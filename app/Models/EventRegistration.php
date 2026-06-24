@@ -10,21 +10,18 @@ class EventRegistration extends Model
     use HasFactory;
 
     protected $fillable = [
-
         'event_id',
-
         'user_id',
-
         'status'
-
     ];
 
     /*
     |--------------------------------------------------------------------------
-    | Event Relationship
+    | Relationships
     |--------------------------------------------------------------------------
     */
 
+    // Related event
     public function event()
     {
         return $this->belongsTo(
@@ -32,12 +29,7 @@ class EventRegistration extends Model
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | User Relationship
-    |--------------------------------------------------------------------------
-    */
-
+    // Registered user
     public function user()
     {
         return $this->belongsTo(

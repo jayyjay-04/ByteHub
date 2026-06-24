@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\MembershipPayment;
 use App\Models\Expense;
-use App\Models\PaymentQr;
 use App\Models\MemberProfile;
+use App\Models\MembershipPayment;
+use App\Models\PaymentQr;
 use Illuminate\Http\Request;
 
 class FeeManagementController extends Controller
@@ -19,125 +19,55 @@ class FeeManagementController extends Controller
 
     public function index(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Statistics Cards
-        |--------------------------------------------------------------------------
-        */
+        $totalCollected = MembershipPayment::where('payment_status', 'approved')
+            ->sum('amount');
 
-        $totalCollected = MembershipPayment::where(
-            'payment_status',
-            'approved'
-        )->sum('amount');
+        $pendingPayments = MembershipPayment::where('payment_status', 'pending')
+            ->count();
 
-        $pendingPayments = MembershipPayment::where(
-            'payment_status',
-            'pending'
-        )->count();
+        $verifiedPayments = MembershipPayment::where('payment_status', 'approved')
+            ->count();
 
-        $verifiedPayments = MembershipPayment::where(
-            'payment_status',
-            'approved'
-        )->count();
-
-        $rejectedPayments = MembershipPayment::where(
-            'payment_status',
-            'rejected'
-        )->count();
+        $rejectedPayments = MembershipPayment::where('payment_status', 'rejected')
+            ->count();
 
         $totalExpenses = Expense::sum('amount');
 
-        /*
-        |--------------------------------------------------------------------------
-        | Payment Query
-        |--------------------------------------------------------------------------
-        */
+        $query = MembershipPayment::with('user.memberProfile');
 
-        $query = MembershipPayment::with([
-            'user.memberProfile'
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Search Member Name
-        |--------------------------------------------------------------------------
-        */
-
+        // Search member name
         if ($request->filled('search')) {
-
             $search = $request->search;
 
-            $query->whereHas(
-                'user.memberProfile',
-                function ($q) use ($search) {
-
-                    $q->where(
-                        'first_name',
-                        'like',
-                        "%{$search}%"
-                    )->orWhere(
-                        'last_name',
-                        'like',
-                        "%{$search}%"
-                    );
-                }
-            );
+            $query->whereHas('user.memberProfile', function ($q) use ($search) {
+                $q->where('first_name', 'like', "%{$search}%")
+                  ->orWhere('last_name', 'like', "%{$search}%");
+            });
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Filter By Status
-        |--------------------------------------------------------------------------
-        */
-
+        // Filter payment status
         if ($request->filled('status')) {
-
-            $query->where(
-                'payment_status',
-                $request->status
-            );
+            $query->where('payment_status', $request->status);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Sorting
-        |--------------------------------------------------------------------------
-        */
-
+        // Sorting options
         switch ($request->sort) {
-
             case 'oldest':
-
                 $query->oldest();
                 break;
 
             case 'amount_desc':
-
-                $query->orderBy(
-                    'amount',
-                    'desc'
-                );
+                $query->orderBy('amount', 'desc');
                 break;
 
             case 'amount_asc':
-
-                $query->orderBy(
-                    'amount',
-                    'asc'
-                );
+                $query->orderBy('amount', 'asc');
                 break;
 
             default:
-
                 $query->latest();
                 break;
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Get Data
-        |--------------------------------------------------------------------------
-        */
 
         $payments = $query->get();
 
@@ -147,25 +77,16 @@ class FeeManagementController extends Controller
 
         $paymentQr = PaymentQr::first();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Return View
-        |--------------------------------------------------------------------------
-        */
-
-        return view(
-            'admin.fees.index',
-            compact(
-                'totalCollected',
-                'pendingPayments',
-                'verifiedPayments',
-                'rejectedPayments',
-                'totalExpenses',
-                'payments',
-                'expenses',
-                'paymentQr'
-            )
-        );
+        return view('admin.fees.index', compact(
+            'totalCollected',
+            'pendingPayments',
+            'verifiedPayments',
+            'rejectedPayments',
+            'totalExpenses',
+            'payments',
+            'expenses',
+            'paymentQr'
+        ));
     }
 
     /*
@@ -176,14 +97,9 @@ class FeeManagementController extends Controller
 
     public function show(MembershipPayment $payment)
     {
-        $payment->load([
-            'user.memberProfile'
-        ]);
+        $payment->load('user.memberProfile');
 
-        return view(
-            'admin.fees.show',
-            compact('payment')
-        );
+        return view('admin.fees.show', compact('payment'));
     }
 
     /*
@@ -194,50 +110,26 @@ class FeeManagementController extends Controller
 
     public function approve(MembershipPayment $payment)
     {
+        // Prevent duplicate approval
+        if ($payment->payment_status === 'approved') {
+            return back()->with('error', 'Payment is already approved.');
+        }
+
         $payment->update([
-
             'payment_status' => 'approved',
-            'approved_by' => auth()->id(),
-            'approved_at' => now(),
-
+            'approved_by'    => auth()->id(),
+            'approved_at'    => now(),
         ]);
 
         $payment->user->update([
-
             'status' => 'active',
-
         ]);
 
-        $memberProfile = $payment->user->memberProfile;
-
-        if (!$memberProfile->membership_id) {
-
-            $lastMember = MemberProfile::whereNotNull(
-                'membership_id'
-            )->latest('id')->first();
-
-            if ($lastMember) {
-
-                $nextId = (int) $lastMember->membership_id + 1;
-
-            } else {
-
-                $nextId = 54101;
-            }
-
-            $memberProfile->update([
-
-                'membership_id' => $nextId
-
-            ]);
-        }
+        $this->generateMembershipId($payment);
 
         return redirect()
             ->route('admin.fees.index')
-            ->with(
-                'success',
-                'Payment approved successfully.'
-            );
+            ->with('success', 'Payment approved successfully.');
     }
 
     /*
@@ -248,26 +140,24 @@ class FeeManagementController extends Controller
 
     public function reject(MembershipPayment $payment)
     {
+        // Prevent duplicate rejection
+        if ($payment->payment_status === 'rejected') {
+            return back()->with('error', 'Payment is already rejected.');
+        }
+
         $payment->update([
-
             'payment_status' => 'rejected',
-            'approved_by' => auth()->id(),
-            'approved_at' => now(),
-
+            'approved_by'    => auth()->id(),
+            'approved_at'    => now(),
         ]);
 
         $payment->user->update([
-
             'status' => 'suspended',
-
         ]);
 
         return redirect()
             ->route('admin.fees.index')
-            ->with(
-                'success',
-                'Payment rejected successfully.'
-            );
+            ->with('success', 'Payment rejected successfully.');
     }
 
     /*
@@ -282,10 +172,7 @@ class FeeManagementController extends Controller
 
         return redirect()
             ->route('admin.fees.index')
-            ->with(
-                'success',
-                'Payment record deleted successfully.'
-            );
+            ->with('success', 'Payment record deleted successfully.');
     }
 
     /*
@@ -294,90 +181,68 @@ class FeeManagementController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function update(
-        Request $request,
-        MembershipPayment $payment
-    ) {
+    public function update(Request $request, MembershipPayment $payment)
+    {
         $request->validate([
-
-            'amount' => 'required|numeric|min:0',
-
+            'amount'         => 'required|numeric|min:0',
             'payment_status' => 'required|in:pending,approved,rejected',
-
-            'remarks' => 'nullable|string|max:255',
-
+            'remarks'        => 'nullable|string|max:255',
         ]);
 
         $payment->update([
-
-            'amount' => $request->amount,
-
+            'amount'         => $request->amount,
             'payment_status' => $request->payment_status,
-
-            'remarks' => $request->remarks,
-
+            'remarks'        => $request->remarks,
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Sync User Status
-        |--------------------------------------------------------------------------
-        */
-
+        // Sync user status with payment status
         if ($request->payment_status === 'approved') {
-
             $payment->user->update([
-
-                'status' => 'active'
-
+                'status' => 'active',
             ]);
 
-            $memberProfile = $payment->user->memberProfile;
-
-            if (!$memberProfile->membership_id) {
-
-                $lastMember = MemberProfile::whereNotNull(
-                    'membership_id'
-                )->latest('id')->first();
-
-                if ($lastMember) {
-
-                    $nextId = (int) $lastMember->membership_id + 1;
-
-                } else {
-
-                    $nextId = 54101;
-                }
-
-                $memberProfile->update([
-
-                    'membership_id' => $nextId
-
-                ]);
-            }
+            $this->generateMembershipId($payment);
 
         } elseif ($request->payment_status === 'pending') {
-
             $payment->user->update([
-
-                'status' => 'pending'
-
+                'status' => 'pending',
             ]);
 
         } elseif ($request->payment_status === 'rejected') {
-
             $payment->user->update([
-
-                'status' => 'suspended'
-
+                'status' => 'suspended',
             ]);
         }
 
         return redirect()
             ->route('admin.fees.index')
-            ->with(
-                'success',
-                'Payment updated successfully.'
-            );
+            ->with('success', 'Payment updated successfully.');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Membership ID
+    |--------------------------------------------------------------------------
+    */
+
+    private function generateMembershipId(MembershipPayment $payment)
+    {
+        $memberProfile = $payment->user->memberProfile;
+
+        if (!$memberProfile || $memberProfile->membership_id) {
+            return;
+        }
+
+        $lastMember = MemberProfile::whereNotNull('membership_id')
+            ->latest('id')
+            ->first();
+
+        $nextId = $lastMember
+            ? (int) $lastMember->membership_id + 1
+            : 54101;
+
+        $memberProfile->update([
+            'membership_id' => $nextId,
+        ]);
     }
 }

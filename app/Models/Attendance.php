@@ -10,23 +10,19 @@ class Attendance extends Model
     use HasFactory;
 
     protected $fillable = [
-
         'event_id',
-
         'user_id',
-
         'attendance_status',
-
         'time_in'
-
     ];
 
     /*
     |--------------------------------------------------------------------------
-    | Event Relationship
+    | Relationships
     |--------------------------------------------------------------------------
     */
 
+    // Related event
     public function event()
     {
         return $this->belongsTo(
@@ -34,12 +30,7 @@ class Attendance extends Model
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | User Relationship
-    |--------------------------------------------------------------------------
-    */
-
+    // Attending user
     public function user()
     {
         return $this->belongsTo(

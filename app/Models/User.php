@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -28,13 +27,13 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'          => 'hashed',
         ];
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Existing Relationships
+    | Core Relationships
     |--------------------------------------------------------------------------
     */
 
@@ -59,12 +58,7 @@ class User extends Authenticatable
     |--------------------------------------------------------------------------
     */
 
-    /*
-    |--------------------------------------------------------------------------
-    | Events Created By User (Admin/Officer)
-    |--------------------------------------------------------------------------
-    */
-
+    // Events created by admin or officer
     public function createdEvents()
     {
         return $this->hasMany(
@@ -73,12 +67,7 @@ class User extends Authenticatable
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Events Registered By User
-    |--------------------------------------------------------------------------
-    */
-
+    // Events registered by member
     public function eventRegistrations()
     {
         return $this->hasMany(
@@ -86,12 +75,7 @@ class User extends Authenticatable
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Attendance Records
-    |--------------------------------------------------------------------------
-    */
-
+    // Attendance records
     public function attendances()
     {
         return $this->hasMany(

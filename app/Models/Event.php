@@ -10,29 +10,17 @@ class Event extends Model
     use HasFactory;
 
     protected $fillable = [
-
         'title',
-
         'description',
-
         'venue',
-
         'event_date',
-
         'event_time',
-
         'poster',
-
         'max_participants',
-
         'registration_deadline',
-
         'registration_status',
-
         'event_status',
-
         'created_by'
-
     ];
 
     /*
@@ -51,7 +39,7 @@ class Event extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | Registrations Relationship
+    | Event Registrations
     |--------------------------------------------------------------------------
     */
 
@@ -64,7 +52,7 @@ class Event extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | Attendance Relationship
+    | Event Attendance
     |--------------------------------------------------------------------------
     */
 
@@ -82,37 +70,28 @@ class Event extends Model
     */
 
     public function registeredCount()
-{
-    return $this->registrations()
-
-        ->where(
-            'status',
-            'registered'
-        )
-
-        ->count();
-}
-
-/*
-|--------------------------------------------------------------------------
-| Registration Slot Display
-|--------------------------------------------------------------------------
-*/
-
-public function participantSlots()
-{
-    return
-
-        $this->registeredCount()
-
-        . '/'
-
-        . $this->max_participants;
-}
+    {
+        return $this->registrations()
+            ->where('status', 'registered')
+            ->count();
+    }
 
     /*
     |--------------------------------------------------------------------------
-    | Auto Event Status
+    | Participant Slots Display
+    |--------------------------------------------------------------------------
+    */
+
+    public function participantSlots()
+    {
+        return $this->registeredCount() .
+            '/' .
+            $this->max_participants;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Event Status
     |--------------------------------------------------------------------------
     */
 
@@ -120,69 +99,48 @@ public function participantSlots()
     {
         $today = now()->toDateString();
 
+        $newStatus = 'finished';
+
         if ($today < $this->event_date) {
+            $newStatus = 'upcoming';
 
-            $this->update([
-
-                'event_status' => 'upcoming'
-
-            ]);
-
+        } elseif ($today == $this->event_date) {
+            $newStatus = 'present';
         }
 
-        elseif ($today == $this->event_date) {
-
+        // Update only if changed
+        if ($this->event_status !== $newStatus) {
             $this->update([
-
-                'event_status' => 'present'
-
+                'event_status' => $newStatus
             ]);
-
-        }
-
-        else {
-
-            $this->update([
-
-                'event_status' => 'finished'
-
-            ]);
-
         }
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Auto Registration Status
+    | Update Registration Status
     |--------------------------------------------------------------------------
     */
 
     public function updateRegistrationStatus()
     {
-        if (
+        $newStatus = 'open';
 
-            now()->greaterThan(
-                $this->registration_deadline
-            )
-
-        ) {
-
-            $this->update([
-
-                'registration_status' => 'closed'
-
-            ]);
-
+        // Close if deadline has passed
+        if (now()->greaterThan($this->registration_deadline)) {
+            $newStatus = 'closed';
         }
 
-        else {
+        // Close if event is full
+        if ($this->registeredCount() >= $this->max_participants) {
+            $newStatus = 'closed';
+        }
 
+        // Update only if changed
+        if ($this->registration_status !== $newStatus) {
             $this->update([
-
-                'registration_status' => 'open'
-
+                'registration_status' => $newStatus
             ]);
-
         }
     }
 }

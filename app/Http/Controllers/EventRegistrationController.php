@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\EventRegistration;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class EventRegistrationController extends Controller
 {
@@ -18,163 +18,68 @@ class EventRegistrationController extends Controller
     {
         $event = Event::findOrFail($eventId);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Deadline Check
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-
-            now()->greaterThan(
-
-                $event->registration_deadline
-
-            )
-
-        ) {
-
-            return redirect()
-                ->back()
-                ->with(
-                    'error',
-                    'Registration deadline has passed.'
-                );
+        // Check registration deadline
+        if (now()->greaterThan($event->registration_deadline)) {
+            return back()->with(
+                'error',
+                'Registration deadline has passed.'
+            );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Closed Check
-        |--------------------------------------------------------------------------
-        */
-
+        // Check registration status
         if ($event->registration_status === 'closed') {
-
-            return redirect()
-                ->back()
-                ->with(
-                    'error',
-                    'Registration is already closed.'
-                );
+            return back()->with(
+                'error',
+                'Registration is already closed.'
+            );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Finished Event Check
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-
-            $event->event_status === 'finished'
-
-        ) {
-
-            return redirect()
-                ->back()
-                ->with(
-                    'error',
-                    'This event has already finished.'
-                );
+        // Check finished event
+        if ($event->event_status === 'finished') {
+            return back()->with(
+                'error',
+                'This event has already finished.'
+            );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Duplicate Registration Check
-        |--------------------------------------------------------------------------
-        */
-
-        $existing = EventRegistration::where(
-
-            'event_id',
-            $eventId
-
-        )->where(
-
-            'user_id',
-            auth()->id()
-
-        )->where(
-
-            'status',
-            'registered'
-
-        )->first();
+        // Prevent duplicate registration
+        $existing = EventRegistration::where('event_id', $eventId)
+            ->where('user_id', auth()->id())
+            ->where('status', 'registered')
+            ->first();
 
         if ($existing) {
-
-            return redirect()
-                ->back()
-                ->with(
-                    'error',
-                    'You are already registered.'
-                );
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Maximum Participants Check
-        |--------------------------------------------------------------------------
-        */
-
-        $registeredCount = EventRegistration::where(
-
-            'event_id',
-            $eventId
-
-        )->where(
-
-            'status',
-            'registered'
-
-        )->count();
-
-        if (
-
-            $registeredCount >=
-
-            $event->max_participants
-
-        ) {
-
-            return redirect()
-                ->back()
-                ->with(
-                    'error',
-                    'Event is already full.'
-                );
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Register Member
-        |--------------------------------------------------------------------------
-        */
-
-        EventRegistration::create([
-
-            'event_id' => $eventId,
-
-            'user_id' => auth()->id(),
-
-            'status' => 'registered'
-
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Auto Close Registration If Full
-        |--------------------------------------------------------------------------
-        */
-
-        $event->checkParticipantLimit();
-
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Successfully registered.'
+            return back()->with(
+                'error',
+                'You are already registered.'
             );
+        }
+
+        DB::transaction(function () use ($event, $eventId) {
+
+            $registeredCount = EventRegistration::where('event_id', $eventId)
+                ->where('status', 'registered')
+                ->count();
+
+            // Check participant limit again inside transaction
+            if ($registeredCount >= $event->max_participants) {
+                abort(400, 'Event is already full.');
+            }
+
+            EventRegistration::create([
+                'event_id' => $eventId,
+                'user_id'  => auth()->id(),
+                'status'   => 'registered'
+            ]);
+
+            // Auto update registration status
+            $event->updateRegistrationStatus();
+        });
+
+        return back()->with(
+            'success',
+            'Successfully registered.'
+        );
     }
 
     /*
@@ -185,29 +90,21 @@ class EventRegistrationController extends Controller
 
     public function cancel($eventId)
     {
-        $registration = EventRegistration::where(
-
-            'event_id',
-            $eventId
-
-        )->where(
-
-            'user_id',
-            auth()->id()
-
-        )->firstOrFail();
+        $registration = EventRegistration::where('event_id', $eventId)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
 
         $registration->update([
-
             'status' => 'cancelled'
-
         ]);
 
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Registration cancelled.'
-            );
+        // Recheck registration status if slot opens again
+        $event = Event::findOrFail($eventId);
+        $event->updateRegistrationStatus();
+
+        return back()->with(
+            'success',
+            'Registration cancelled.'
+        );
     }
 }
