@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
+
 class AuthenticatedSessionController extends Controller
 {
     /**
@@ -22,14 +23,42 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
-    {
-        $request->authenticate();
 
-        $request->session()->regenerate();
+public function store(LoginRequest $request): RedirectResponse
+{
+    $request->authenticate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
-    }
+    $user = Auth::user();
+
+    // suspended users cannot enter system
+    if (auth()->user()->status === 'suspended') {
+
+    auth()->logout();
+
+    return back()->withErrors([
+
+        'email' => 'Your account has been suspended.'
+
+    ]);
+
+}
+
+if (auth()->user()->status === 'expired') {
+
+    auth()->logout();
+
+    return back()->withErrors([
+
+        'email' => 'Your membership has expired.'
+
+    ]);
+
+}
+
+    $request->session()->regenerate();
+
+    return redirect()->intended(route('dashboard'));
+}
 
     /**
      * Destroy an authenticated session.
