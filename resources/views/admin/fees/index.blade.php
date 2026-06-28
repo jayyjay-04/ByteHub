@@ -8,262 +8,277 @@
 
     <x-alert-success />
 
-    <div class="space-y-3 ">
+    <!-- MAIN PAGE CONTAINER -->
 
-        {{-- Header --}}
-        <div>
-            <h1 class="text-3xl font-bold">
+    <div class="h-[calc(100vh-120px)] flex flex-col gap-4 overflow-y-auto overflow-x-hidden pr-2">
+
+        <!-- HEADER -->
+
+        <div class="flex-shrink-0">
+
+            <h1 class="text-4xl font-bold text-gray-900">
+
                 Fee Management
+
             </h1>
 
-            <p class="text-gray-500">
+            <p class="text-gray-500 mt-1">
+
                 Manage and monitor member fees, payments, and expenses.
+
             </p>
+
         </div>
 
-        {{-- Statistics Cards --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
 
-            <div class="bg-white rounded-lg border p-4 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                    <span class="text-green-600 text-lg">₱</span>
+        <!-- STATISTICS CARDS -->
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 flex-shrink-0">
+
+            <!-- TOTAL COLLECTED -->
+
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+
+                    <span class="text-green-600 text-base">
+
+                        ₱
+
+                    </span>
+
                 </div>
 
                 <div>
-                    <p class="text-xs text-gray-500">
+
+                    <p class="text-[11px] text-gray-500">
+
                         Total Collected
+
                     </p>
 
-                    <h2 class="font-bold text-lg">
+                    <h2 class="font-bold text-base">
+
                         ₱{{ number_format($totalCollected, 2) }}
+
                     </h2>
 
-                    <p class="text-xs text-gray-400">
+                    <p class="text-[10px] text-gray-400">
+
                         This Year
+
                     </p>
+
                 </div>
+
             </div>
 
-            <div class="bg-white rounded-lg border p-4 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                    <span class="text-blue-600">⏱</span>
+
+            <!-- PENDING -->
+
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+
+                    <span class="text-blue-600 text-sm">
+
+                        ⏱
+
+                    </span>
+
                 </div>
 
                 <div>
-                    <p class="text-xs text-gray-500">
+
+                    <p class="text-[11px] text-gray-500">
+
                         Pending Payments
+
                     </p>
 
-                    <h2 class="font-bold text-lg">
+                    <h2 class="font-bold text-base">
+
                         {{ $pendingPayments }}
+
                     </h2>
 
-                    <p class="text-xs text-gray-400">
-                        Requires Verification
+                    <p class="text-[10px] text-gray-400">
+
+                        Needs Verification
+
                     </p>
+
                 </div>
+
             </div>
 
-            <div class="bg-white rounded-lg border p-4 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                    <span class="text-green-600">✓</span>
+
+            <!-- VERIFIED -->
+
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+
+                    <span class="text-green-600 text-sm">
+
+                        ✓
+
+                    </span>
+
                 </div>
 
                 <div>
-                    <p class="text-xs text-gray-500">
+
+                    <p class="text-[11px] text-gray-500">
+
                         Verified Payments
+
                     </p>
 
-                    <h2 class="font-bold text-lg">
+                    <h2 class="font-bold text-base">
+
                         {{ $verifiedPayments }}
+
                     </h2>
 
-                    <p class="text-xs text-gray-400">
+                    <p class="text-[10px] text-gray-400">
+
                         This Year
+
                     </p>
+
                 </div>
+
             </div>
 
-            <div class="bg-white rounded-lg border p-4 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
-                    <span class="text-red-600">✕</span>
+
+            <!-- REJECTED -->
+
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+
+                    <span class="text-red-600 text-sm">
+
+                        ✕
+
+                    </span>
+
                 </div>
 
                 <div>
-                    <p class="text-xs text-gray-500">
+
+                    <p class="text-[11px] text-gray-500">
+
                         Rejected Payments
+
                     </p>
 
-                    <h2 class="font-bold text-lg">
+                    <h2 class="font-bold text-base">
+
                         {{ $rejectedPayments }}
+
                     </h2>
 
-                    <p class="text-xs text-gray-400">
+                    <p class="text-[10px] text-gray-400">
+
                         This Year
+
                     </p>
+
                 </div>
+
             </div>
 
-            <div class="bg-white rounded-lg border p-4 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
-                    <span class="text-purple-600">📄</span>
+
+            <!-- EXPENSES -->
+
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+
+                    <span class="text-purple-600 text-sm">
+
+                        ₱
+
+                    </span>
+
                 </div>
 
                 <div>
-                    <p class="text-xs text-gray-500">
+
+                    <p class="text-[11px] text-gray-500">
+
                         Total Expenses
+
                     </p>
 
-                    <h2 class="font-bold text-lg">
+                    <h2 class="font-bold text-base">
+
                         ₱{{ number_format($totalExpenses, 2) }}
+
                     </h2>
 
-                    <p class="text-xs text-gray-400">
+                    <p class="text-[10px] text-gray-400">
+
                         This Year
+
                     </p>
+
                 </div>
+
             </div>
 
         </div>
 
-        {{-- ========================================================= --}}
-        {{-- FEE PAYMENTS TAB --}}
-        {{-- ========================================================= --}}
 
         @php
             $tab = request('tab', 'payments');
         @endphp
 
-        @if ($tab == 'payments')
-            @include('admin.fees.partials.payments')
-        @elseif($tab == 'expenses')
-            @include('admin.fees.partials.expenses')
-        @elseif($tab == 'qr')
-            @include('admin.fees.partials.change-payment-qr')
-        @endif
 
-        <script>
-            function openPaymentModal(
-                id,
-                name,
-                amount,
-                status,
-                date,
-                image
-            ) {
+        <!-- CONTENT SECTION -->
 
-                document.getElementById('modalName').textContent = name;
+        <div class="flex-shrink-0">
 
-                document.getElementById('modalAmount').textContent =
-                    '₱' + parseFloat(amount).toFixed(2);
+            @if ($tab == 'payments')
+                @include('admin.fees.partials.payments')
+            @elseif($tab == 'expenses')
+                @include('admin.fees.partials.expenses')
+            @elseif($tab == 'qr')
+                @include('admin.fees.partials.change-payment-qr')
+            @endif
 
-                document.getElementById('modalStatus').textContent = status;
+        </div>
 
-                document.getElementById('modalDate').textContent = date;
 
-                document.getElementById('modalProof').src = image;
+        <!-- MODALS -->
 
-                document.getElementById('approveForm').action =
-                    '/admin/fees/' + id + '/approve';
+        @include('admin.fees.modals.payment-details-modal')
 
-                document.getElementById('rejectForm').action =
-                    '/admin/fees/' + id + '/reject';
+        @include('admin.fees.modals.edit-payment-modal')
 
-                document.getElementById('paymentModal')
-                    .classList.remove('hidden');
-            }
+        @include('admin.fees.modals.image-preview-modal')
 
-            function closePaymentModal() {
-                document.getElementById('paymentModal')
-                    .classList.add('hidden');
-            }
+        @include('admin.fees.modals.add-expense-modal')
 
-            function openImagePreview() {
-                const image =
-                    document.getElementById('modalProof').src;
+        @include('admin.fees.modals.edit-expense-modal')
 
-                document.getElementById('previewImage').src =
-                    image;
 
-                document.getElementById('imagePreviewModal')
-                    .classList.remove('hidden');
-            }
-
-            function closeImagePreview() {
-                document.getElementById('imagePreviewModal')
-                    .classList.add('hidden');
-            }
-        </script>
-
-        <script>
-            function toggleMenu(id) {
-                const menu = document.getElementById('menu-' + id);
-
-                document.querySelectorAll('[id^="menu-"]').forEach(item => {
-
-                    if (item !== menu) {
-                        item.classList.add('hidden');
-                    }
-
-                });
-
-                menu.classList.toggle('hidden');
-            }
-
-            document.addEventListener('click', function(event) {
-
-                if (
-                    !event.target.closest('.relative')
-                ) {
-
-                    document.querySelectorAll('[id^="menu-"]').forEach(menu => {
-
-                        menu.classList.add('hidden');
-
-                    });
-
-                }
-
-            });
-
-            function openEditModal(
-                id,
-                amount,
-                status,
-                remarks
-            ) {
-                document.getElementById('editAmount').value =
-                    amount;
-
-                document.getElementById('editStatus').value =
-                    status;
-
-                document.getElementById('editRemarks').value =
-                    remarks ?? '';
-
-                document.getElementById('editForm').action =
-                    '/admin/fees/' + id;
-
-                document.getElementById('editModal')
-                    .classList.remove('hidden');
-            }
-
-            function closeEditModal() {
-                document.getElementById('editModal')
-                    .classList.add('hidden');
-            }
-        </script>
+        <!-- SUCCESS ALERT -->
 
         <script>
             document.addEventListener('DOMContentLoaded', function() {
 
-                const successAlert = document.getElementById('successAlert');
+                const successAlert =
+                    document.getElementById('successAlert');
 
                 if (successAlert) {
 
                     setTimeout(() => {
 
-                        successAlert.style.transition = 'opacity 0.5s ease';
+                        successAlert.style.transition =
+                            'opacity 0.5s ease';
 
                         successAlert.style.opacity = '0';
 
@@ -280,4 +295,6 @@
             });
         </script>
 
-    @endsection
+    </div>
+
+@endsection

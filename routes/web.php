@@ -57,7 +57,10 @@ Route::post('/register/complete', [RegistrationController::class, 'completeRegis
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware([
+    'auth',
+    'account.status'
+])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
@@ -78,7 +81,11 @@ Route::middleware(['auth'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:admin,officer'])
+Route::middleware([
+    'auth',
+    'account.status',
+    'role:admin,officer'
+])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -90,6 +97,27 @@ Route::middleware(['auth', 'role:admin,officer'])
         */
 
         Route::resource('members', MemberController::class);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Custom Member Actions
+        |--------------------------------------------------------------------------
+        */
+
+        Route::patch(
+            '/members/{id}/suspend',
+            [MemberController::class, 'suspend']
+        )->name('members.suspend');
+
+        Route::patch(
+            '/members/{id}/activate',
+            [MemberController::class, 'activate']
+        )->name('members.activate');
+
+        Route::patch(
+            '/members/{id}/approve',
+            [MemberController::class, 'approve']
+        )->name('members.approve');
 
         /*
         |--------------------------------------------------------------------------
@@ -151,15 +179,17 @@ Route::middleware(['auth', 'role:admin,officer'])
         |--------------------------------------------------------------------------
         */
 
-       Route::resource('events', EventController::class);
+        Route::resource('events', EventController::class);
 
-Route::get('/events/{id}/participants',
-    [EventController::class, 'participants'])
-    ->name('events.participants');
+        Route::get(
+            '/events/{id}/participants',
+            [EventController::class, 'participants']
+        )->name('events.participants');
 
-Route::get('/events/{id}/participants-data',
-    [EventController::class, 'participantsData'])
-    ->name('events.participants.data');
+        Route::get(
+            '/events/{id}/participants-data',
+            [EventController::class, 'participantsData']
+        )->name('events.participants.data');
 
         /*
         |--------------------------------------------------------------------------
@@ -171,7 +201,7 @@ Route::get('/events/{id}/participants-data',
             ->name('attendance.mark');
 
         Route::post('/attendance/scan', [AttendanceController::class, 'scanQrAttendance'])
-            ->name('attendance.scan'); 
+            ->name('attendance.scan');
     });
 
 /*
@@ -180,7 +210,11 @@ Route::get('/events/{id}/participants-data',
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:member'])
+Route::middleware([
+    'auth',
+    'account.status',
+    'role:member'
+])
     ->group(function () {
 
         Route::view('/member/dashboard', 'member.dashboard')
@@ -191,19 +225,6 @@ Route::middleware(['auth', 'role:member'])
 
         Route::post('/events/{event}/cancel', [EventRegistrationController::class, 'cancel'])
             ->name('events.cancel');
-    });
-
-/*
-|--------------------------------------------------------------------------
-| Applicant Routes
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware(['auth', 'role:applicant'])
-    ->group(function () {
-
-        Route::view('/applicant/dashboard', 'applicant.dashboard')
-            ->name('applicant.dashboard');
     });
 
 /*

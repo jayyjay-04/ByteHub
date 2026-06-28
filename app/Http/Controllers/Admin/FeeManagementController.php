@@ -259,17 +259,25 @@ class FeeManagementController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function destroy(MembershipPayment $payment)
-    {
-        $payment->delete();
+   public function destroy(MembershipPayment $payment)
+{
+    if ($payment->payment_status === 'approved') {
 
-        return redirect()
-            ->route('admin.fees.index')
-            ->with(
-                'success',
-                'Payment record deleted successfully.'
-            );
+        return back()->with(
+            'error',
+            'Approved payments cannot be deleted.'
+        );
     }
+
+    $payment->delete();
+
+    return redirect()
+        ->route('admin.fees.index')
+        ->with(
+            'success',
+            'Payment record deleted successfully.'
+        );
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -278,66 +286,33 @@ class FeeManagementController extends Controller
     */
 
     public function update(
-        Request $request,
-        MembershipPayment $payment
-    )
-    {
-        $request->validate([
+    Request $request,
+    MembershipPayment $payment
+)
+{
+    $request->validate([
 
-            'amount' => 'required|numeric|min:0',
+        'amount' => 'required|numeric|min:0',
 
-            'payment_status' => 'required|in:pending,approved,rejected',
+        'remarks' => 'nullable|string|max:255'
 
-            'remarks' => 'nullable|string|max:255'
+    ]);
 
-        ]);
+    $payment->update([
 
-        $payment->update([
+        'amount' => $request->amount,
 
-            'amount' => $request->amount,
+        'remarks' => $request->remarks
 
-            'payment_status' => $request->payment_status,
+    ]);
 
-            'remarks' => $request->remarks
-
-        ]);
-
-        if ($request->payment_status === 'approved') {
-
-            $payment->user->update([
-
-                'status' => 'active'
-
-            ]);
-
-            $this->generateMembershipAssets(
-                $payment
-            );
-
-        } elseif ($request->payment_status === 'pending') {
-
-            $payment->user->update([
-
-                'status' => 'pending'
-
-            ]);
-
-        } elseif ($request->payment_status === 'rejected') {
-
-            $payment->user->update([
-
-                'status' => 'suspended'
-
-            ]);
-        }
-
-        return redirect()
-            ->route('admin.fees.index')
-            ->with(
-                'success',
-                'Payment updated successfully.'
-            );
-    }
+    return redirect()
+        ->route('admin.fees.index')
+        ->with(
+            'success',
+            'Payment updated successfully.'
+        );
+}
 
     /*
     |--------------------------------------------------------------------------

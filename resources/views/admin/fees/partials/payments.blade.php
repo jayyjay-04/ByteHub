@@ -2,212 +2,322 @@
 {{-- PAYMENT RECORDS SECTION --}}
 {{-- ========================================================= --}}
 
-<div id="paymentsSection" class="overflow-hidden">
+<div class="bg-white rounded-xl shadow border h-full flex flex-col overflow-hidden">
 
     @php
         $tab = request('tab', 'payments');
     @endphp
 
-    <div class="bg-white rounded-lg border">
+    <!-- TABS -->
+
+    <div class="border-b flex-shrink-0">
 
         <div class="flex items-center">
 
             <a href="{{ route('admin.fees.index', ['tab' => 'payments']) }}"
                 class="px-5 py-3 text-sm font-medium
-            {{ $tab == 'payments' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-600 hover:text-[#123f5e]' }}">
+                {{ $tab == 'payments' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-500 hover:text-[#123f5e]' }}">
+
                 Fee Payments
+
             </a>
 
             <a href="{{ route('admin.fees.index', ['tab' => 'expenses']) }}"
                 class="px-5 py-3 text-sm font-medium
-            {{ $tab == 'expenses' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-600 hover:text-[#123f5e]' }}">
+                {{ $tab == 'expenses' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-500 hover:text-[#123f5e]' }}">
+
                 Expenses
+
             </a>
 
             <a href="{{ route('admin.fees.index', ['tab' => 'qr']) }}"
                 class="px-5 py-3 text-sm font-medium
-            {{ $tab == 'qr' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-600 hover:text-[#123f5e]' }}">
+                {{ $tab == 'qr' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-500 hover:text-[#123f5e]' }}">
+
                 Change Payment QR
+
             </a>
 
         </div>
 
     </div>
 
-    <div class="bg-white border rounded-lg overflow-hidden">
 
-        {{-- Header --}}
-        <div class="p-3 border-b">
+    <!-- HEADER -->
 
-            <h2 class="font-semibold text-sm text-gray-800">
-                Fee Records
-            </h2>
+    <div class="p-4 border-b flex-shrink-0">
 
-            <p class="text-xs text-gray-500 mt-1">
-                View and manage all recorded payments.
-            </p>
+        <h2 class="font-semibold text-sm text-gray-800">
 
-        </div>
+            Payment Records
 
-        {{-- Filters --}}
-        <div class="p-4 border-b flex flex-wrap items-center justify-between gap-3">
+        </h2>
 
-            <form method="GET" class="flex flex-wrap items-center gap-2">
+        <p class="text-xs text-gray-500 mt-1">
+
+            Review and manage all submitted membership payments.
+
+        </p>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <div class="p-4 border-b flex-shrink-0">
+
+        <form method="GET">
+
+            <input type="hidden" name="tab" value="payments">
+
+            <div class="flex flex-wrap items-center gap-3">
+
+                <!-- SEARCH -->
 
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search member..."
                     class="h-10 w-64 border rounded-lg px-3 text-sm">
 
-                <select name="type" class="h-10 w-36 border rounded-lg px-3 text-sm">
 
-                    <option value="">All Type</option>
-                    <option value="membership">Membership Fee</option>
-                    <option value="event">Event Fee</option>
-                    <option value="merchandise">Merchandise Fee</option>
+                <!-- TYPE -->
+
+                <select name="type" class="h-10 w-40 border rounded-lg px-3 text-sm">
+
+                    <option value="" {{ request('type') == '' ? 'selected' : '' }}>
+
+                        All Type
+
+                    </option>
+
+                    <option value="membership" {{ request('type') == 'membership' ? 'selected' : '' }}>
+
+                        Membership Fee
+
+                    </option>
+
+                    <option value="event" {{ request('type') == 'event' ? 'selected' : '' }}>
+
+                        Event Fee
+
+                    </option>
+
+                    <option value="merchandise" {{ request('type') == 'merchandise' ? 'selected' : '' }}>
+
+                        Merchandise Fee
+
+                    </option>
 
                 </select>
+
+
+                <!-- STATUS -->
 
                 <select name="status" class="h-10 w-36 border rounded-lg px-3 text-sm">
 
-                    <option value="">All Status</option>
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="rejected">Rejected</option>
+                    <option value="" {{ request('status') == '' ? 'selected' : '' }}>
+
+                        All Status
+
+                    </option>
+
+                    <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>
+
+                        Pending
+
+                    </option>
+
+                    <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>
+
+                        Approved
+
+                    </option>
+
+                    <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>
+
+                        Rejected
+
+                    </option>
 
                 </select>
 
-            </form>
 
-            <button class="h-10 px-4 border border-[#133A50] rounded-lg text-[#133A50] font-medium text-sm">
+                <!-- APPLY -->
 
-                Export Report
+                <button type="submit" class="h-10 px-4 bg-[#123f5e] text-white rounded-lg text-sm">
 
-            </button>
+                    Apply
 
-        </div>
+                </button>
 
-        {{-- Table Container --}}
-        <div class="p-4">
 
-            <div class="w-[95%] mx-auto border border-[#133A50] rounded-xl overflow-hidden flex flex-col h-[430px]">
+                <!-- RESET -->
 
-                {{-- Fixed Header --}}
-                <div class="flex-shrink-0">
+                <a href="{{ route('admin.fees.index', ['tab' => 'payments']) }}"
+                    class="h-10 px-4 border rounded-lg text-sm flex items-center">
 
-                    <table class="w-full text-xs table-fixed">
+                    Reset
 
-                        <thead>
+                </a>
 
-                            <tr>
 
-                                <th class="w-[24%] px-4 py-3 text-left border-b border-[#133A50]">
-                                    Member
-                                </th>
+                <!-- EXPORT -->
 
-                                <th class="w-[18%] px-4 py-3 text-left border-b border-[#133A50]">
-                                    Fee Type
-                                </th>
+                <button type="button"
+                    class="h-10 px-4 ml-auto border border-[#123f5e] rounded-lg text-[#123f5e] text-sm">
 
-                                <th class="w-[12%] px-4 py-3 text-left border-b border-[#133A50]">
-                                    Amount
-                                </th>
+                    Export Report
 
-                                <th class="w-[20%] px-4 py-3 text-left border-b border-[#133A50]">
-                                    Date Submitted
-                                </th>
+                </button>
 
-                                <th class="w-[12%] px-4 py-3 text-left border-b border-[#133A50]">
-                                    Status
-                                </th>
+            </div>
 
-                                <th class="w-[14%] px-4 py-3 text-center border-b border-[#133A50]">
-                                    Actions
-                                </th>
+        </form>
 
-                            </tr>
+    </div>
 
-                        </thead>
+    <!-- TABLE -->
 
-                    </table>
+    <div class="flex-1 p-4 overflow-hidden">
 
-                </div>
+        <div class="h-[400px] border border-[#133A50] rounded-xl overflow-hidden">
 
-                {{-- Scrollable Body --}}
-                <div class="flex-1 overflow-y-auto">
+            <div class="h-full overflow-y-auto">
 
-                    <table class="w-full text-xs table-fixed">
+                <table class="w-full text-[12px]">
 
-                        <tbody>
+                    <thead class="sticky top-0 bg-white z-20">
 
-                            @forelse($payments as $payment)
-                                <tr class="hover:bg-slate-50">
+                        <tr class="border-b border-[#133A50]">
 
-                                    <td class="w-[24%] px-4 py-3 border-b border-[#133A50]">
+                            <th class="px-4 py-3 text-left font-medium">
 
-                                        <div class="font-medium text-[11px]">
+                                Member
 
-                                            {{ $payment->user->memberProfile->first_name ?? '' }}
-                                            {{ $payment->user->memberProfile->last_name ?? '' }}
+                            </th>
 
-                                        </div>
+                            <th class="px-4 py-3 text-left font-medium">
 
-                                        <div class="text-[10px] text-gray-500">
+                                Fee Type
 
-                                            {{ $payment->user->memberProfile->student_number ?? 'N/A' }}
+                            </th>
 
-                                        </div>
+                            <th class="px-4 py-3 text-left font-medium">
 
-                                    </td>
+                                Amount
 
-                                    <td class="w-[18%] px-4 py-3 border-b border-[#133A50]">
+                            </th>
 
-                                        Membership Fee
+                            <th class="px-4 py-3 text-left font-medium">
 
-                                    </td>
+                                Date Submitted
 
-                                    <td class="w-[12%] px-4 py-3 border-b border-[#133A50]">
+                            </th>
 
-                                        ₱{{ number_format($payment->amount, 2) }}
+                            <th class="px-4 py-3 text-left font-medium">
 
-                                    </td>
+                                Status
 
-                                    <td class="w-[20%] px-4 py-3 border-b border-[#133A50]">
+                            </th>
 
-                                        {{ $payment->created_at->format('F d, Y') }}
+                            <th class="px-4 py-3 text-center font-medium">
 
-                                    </td>
+                                Actions
 
-                                    <td class="w-[12%] px-4 py-3 border-b border-[#133A50]">
+                            </th>
 
-                                        @if ($payment->payment_status === 'pending')
-                                            <span class="px-2 py-1 text-[10px] rounded bg-yellow-100 text-yellow-700">
+                        </tr>
 
-                                                Pending
+                    </thead>
 
-                                            </span>
-                                        @elseif($payment->payment_status === 'approved')
-                                            <span class="px-2 py-1 text-[10px] rounded bg-green-100 text-green-700">
 
-                                                Verified
+                    <tbody>
 
-                                            </span>
-                                        @else
-                                            <span class="px-2 py-1 text-[10px] rounded bg-red-100 text-red-700">
+                        @forelse($payments as $payment)
+                            <tr class="border-b border-[#d6dde5] hover:bg-gray-50 h-[54px]">
 
-                                                Rejected
+                                <!-- MEMBER -->
 
-                                            </span>
-                                        @endif
+                                <td class="px-4 py-3">
 
-                                    </td>
+                                    <div class="font-medium text-[11px]">
 
-                                    <td class="w-[14%] px-4 py-3 border-b border-[#133A50]">
+                                        {{ $payment->user->memberProfile->first_name ?? '' }}
+                                        {{ $payment->user->memberProfile->last_name ?? '' }}
 
-                                        <div class="relative">
+                                    </div>
 
-                                            <div class="flex items-center justify-center gap-2">
+                                    <div class="text-[10px] text-gray-500">
 
-                                                <button
-                                                    onclick="openPaymentModal(
+                                        {{ $payment->user->memberProfile->student_number ?? 'N/A' }}
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- TYPE -->
+
+                                <td class="px-4 py-3">
+
+                                    Membership Fee
+
+                                </td>
+
+
+                                <!-- AMOUNT -->
+
+                                <td class="px-4 py-3">
+
+                                    ₱{{ number_format($payment->amount, 2) }}
+
+                                </td>
+
+
+                                <!-- DATE -->
+
+                                <td class="px-4 py-3">
+
+                                    {{ $payment->created_at->format('F d, Y') }}
+
+                                </td>
+
+
+                                <!-- STATUS -->
+
+                                <td class="px-4 py-3">
+
+                                    @if ($payment->payment_status === 'pending')
+                                        <span class="px-2 py-[2px] text-[10px] rounded bg-yellow-100 text-yellow-700">
+
+                                            Pending
+
+                                        </span>
+                                    @elseif($payment->payment_status === 'approved')
+                                        <span class="px-2 py-[2px] text-[10px] rounded bg-green-100 text-green-700">
+
+                                            Verified
+
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-[2px] text-[10px] rounded bg-red-100 text-red-700">
+
+                                            Rejected
+
+                                        </span>
+                                    @endif
+
+                                </td>
+
+
+                                <!-- ACTIONS -->
+
+                                <td class="px-4 py-3">
+
+                                    <div class="relative">
+
+                                        <div class="flex items-center justify-center gap-2">
+
+                                            <button
+                                                onclick="openPaymentModal(
                                                 '{{ $payment->id }}',
                                                 '{{ $payment->user->memberProfile->first_name }} {{ $payment->user->memberProfile->last_name }}',
                                                 '{{ $payment->amount }}',
@@ -215,44 +325,48 @@
                                                 '{{ $payment->created_at->format('M d, Y h:i A') }}',
                                                 '{{ asset('storage/' . $payment->proof_of_payment) }}'
                                             )"
-                                                    class="h-7 min-w-[60px] border border-[#133A50] rounded bg-white text-[11px] hover:bg-gray-50">
+                                                class="h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50">
 
-                                                    View
+                                                View
 
-                                                </button>
+                                            </button>
 
-                                                <button onclick="toggleMenu({{ $payment->id }})"
-                                                    class="w-7 h-7 flex items-center justify-center text-sm">
 
-                                                    ⋮
+                                            <button onclick="toggleMenu({{ $payment->id }})"
+                                                class="w-7 h-7 flex items-center justify-center text-sm">
 
-                                                </button>
+                                                ⋮
 
-                                            </div>
+                                            </button>
 
-                                            <div id="menu-{{ $payment->id }}"
-                                                class="hidden absolute right-0 top-8 w-44 bg-white border rounded-lg shadow-lg z-50">
+                                        </div>
 
-                                                <button type="button"
-                                                    onclick="openEditModal(
+
+                                        <div id="menu-{{ $payment->id }}"
+                                            class="hidden absolute right-0 mt-2 w-44 bg-white border rounded-lg shadow-lg z-50">
+
+                                            <button type="button"
+                                                onclick="openEditModal(
                                                 '{{ $payment->id }}',
                                                 '{{ $payment->amount }}',
-                                                '{{ $payment->payment_status }}',
                                                 '{{ $payment->remarks }}'
                                             )"
-                                                    class="block w-full text-left px-4 py-2 hover:bg-gray-100">
+                                                class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
 
-                                                    Edit Details
+                                                Edit Details
 
-                                                </button>
+                                            </button>
 
-                                                <a href="{{ asset('storage/' . $payment->proof_of_payment) }}" download
-                                                    class="block px-4 py-2 hover:bg-gray-100">
 
-                                                    Download Receipt
+                                            <a href="{{ asset('storage/' . $payment->proof_of_payment) }}" download
+                                                class="block px-4 py-2 text-xs hover:bg-gray-100">
 
-                                                </a>
+                                                Download Receipt
 
+                                            </a>
+
+
+                                            @if ($payment->payment_status !== 'approved')
                                                 <form action="{{ route('admin.fees.destroy', $payment) }}"
                                                     method="POST"
                                                     onsubmit="return confirm('Delete this payment record?')">
@@ -261,376 +375,85 @@
                                                     @method('DELETE')
 
                                                     <button type="submit"
-                                                        class="block w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100">
+                                                        class="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100">
 
                                                         Delete Record
 
                                                     </button>
 
                                                 </form>
-
-                                            </div>
+                                            @endif
 
                                         </div>
 
-                                    </td>
+                                    </div>
 
-                                </tr>
+                                </td>
 
-                            @empty
+                            </tr>
 
-                                <tr>
+                        @empty
 
-                                    <td colspan="6" class="px-6 py-10 text-center text-gray-500">
+                            <tr>
 
-                                        No payment records found.
+                                <td colspan="6" class="py-10 text-center text-gray-500">
 
-                                    </td>
+                                    No payment records found.
 
-                                </tr>
-                            @endforelse
+                                </td>
 
-                        </tbody>
+                            </tr>
+                        @endforelse
 
-                    </table>
+                    </tbody>
 
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div id="paymentModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-
-            <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl">
-
-                <div class="flex items-center justify-between border-b p-5">
-
-                    <h2 class="text-xl font-bold">
-                        Payment Review
-                    </h2>
-
-                    <button onclick="closePaymentModal()" class="text-gray-500 hover:text-gray-700 text-xl">
-                        ×
-                    </button>
-
-                </div>
-
-                <div class="p-6">
-
-                    <div class="grid grid-cols-2 gap-4 mb-6">
-
-                        <div>
-
-                            <p class="text-sm text-gray-500">
-                                Member
-                            </p>
-
-                            <p id="modalName" class="font-medium">
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            <p class="text-sm text-gray-500">
-                                Amount
-                            </p>
-
-                            <p id="modalAmount" class="font-medium">
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            <p class="text-sm text-gray-500">
-                                Payment Date
-                            </p>
-
-                            <p id="modalDate" class="font-medium">
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            <p class="text-sm text-gray-500">
-                                Status
-                            </p>
-
-                            <p id="modalStatus" class="font-medium">
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                    <div>
-
-                        <p class="text-sm text-gray-500 mb-2">
-                            Proof of Payment
-                        </p>
-
-                        <img id="modalProof" src=""
-                            class="w-48 border rounded cursor-pointer hover:opacity-90" onclick="openImagePreview()">
-
-                        <p class="text-xs text-gray-500 mt-2">
-                            Click image to enlarge
-                        </p>
-
-                    </div>
-
-                    <div class="flex gap-3 mt-8">
-
-                        <form id="approveForm" method="POST">
-                            @csrf
-
-                            <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg">
-                                Approve
-                            </button>
-
-                        </form>
-
-                        <form id="rejectForm" method="POST">
-                            @csrf
-
-                            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg">
-                                Reject
-                            </button>
-
-                        </form>
-
-                    </div>
-
-                </div>
+                </table>
 
             </div>
 
         </div>
 
+    </div>
 
-        <div id="imagePreviewModal"
-            class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
+</div>
 
-            <button onclick="closeImagePreview()" class="absolute top-5 right-5 text-white text-4xl">
-                ×
-            </button>
 
-            <img id="previewImage" src="" class="max-w-[90vw] max-h-[90vh] rounded-lg">
+<script>
+    function toggleMenu(id) {
 
-        </div>
+        const menu =
+            document.getElementById('menu-' + id);
 
-        <div id="editModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        document
+            .querySelectorAll('[id^="menu-"]')
+            .forEach(item => {
 
-            <div class="bg-white rounded-xl shadow-lg w-full max-w-lg">
+                if (item !== menu) {
 
-                <div class="flex items-center justify-between border-b p-5">
-
-                    <h2 class="text-xl font-bold">
-                        Edit Payment
-                    </h2>
-
-                    <button type="button" onclick="closeEditModal()" class="text-xl">
-                        ×
-                    </button>
-
-                </div>
-
-                <form id="editForm" method="POST">
-
-                    @csrf
-                    @method('PUT')
-
-                    <div class="p-6 space-y-4">
-
-                        <div>
-
-                            <label class="block text-sm font-medium mb-1">
-                                Amount
-                            </label>
-
-                            <input type="number" step="0.01" name="amount" id="editAmount"
-                                class="w-full border rounded-lg px-3 py-2">
-
-                        </div>
-
-                        <div>
-
-                            <label class="block text-sm font-medium mb-1">
-                                Status
-                            </label>
-
-                            <select name="payment_status" id="editStatus" class="w-full border rounded-lg px-3 py-2">
-
-                                <option value="pending">
-                                    Pending
-                                </option>
-
-                                <option value="approved">
-                                    Approved
-                                </option>
-
-                                <option value="rejected">
-                                    Rejected
-                                </option>
-
-                            </select>
-
-                        </div>
-
-                        <div>
-
-                            <label class="block text-sm font-medium mb-1">
-                                Remarks
-                            </label>
-
-                            <textarea name="remarks" id="editRemarks" rows="3" class="w-full border rounded-lg px-3 py-2"></textarea>
-
-                        </div>
-
-                    </div>
-
-                    <div class="flex gap-3 p-6 border-t">
-
-                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg">
-                            Save Changes
-                        </button>
-
-                        <button type="button" onclick="closeEditModal()" class="px-4 py-2 border rounded-lg">
-                            Cancel
-                        </button>
-
-                    </div>
-
-                </form>
-
-            </div>
-
-        </div>
-
-        <script>
-            function showTab(tab) {
-
-                const paymentsSection = document.getElementById('paymentsSection');
-                const expensesSection = document.getElementById('expensesSection');
-                const qrSection = document.getElementById('qrSection');
-
-                if (paymentsSection) paymentsSection.classList.add('hidden');
-                if (expensesSection) expensesSection.classList.add('hidden');
-                if (qrSection) qrSection.classList.add('hidden');
-
-                document.querySelectorAll('.tab-btn').forEach(button => {
-
-                    button.classList.remove(
-                        'border-b-2',
-                        'border-[#123f5e]',
-                        'text-[#123f5e]',
-                        'font-semibold'
-                    );
-
-                    button.classList.add(
-                        'text-gray-600'
-                    );
-
-                });
-
-                if (tab === 'payments') {
-
-                    if (paymentsSection) {
-                        paymentsSection.classList.remove('hidden');
-                    }
-
-                    const btn = document.getElementById('paymentsTab');
-
-                    if (btn) {
-
-                        btn.classList.remove('text-gray-600');
-
-                        btn.classList.add(
-                            'border-b-2',
-                            'border-[#123f5e]',
-                            'text-[#123f5e]',
-                            'font-semibold'
-                        );
-
-                    }
-
-                }
-
-                if (tab === 'expenses') {
-
-                    if (expensesSection) {
-                        expensesSection.classList.remove('hidden');
-                    }
-
-                    const btn = document.getElementById('expensesTab');
-
-                    if (btn) {
-
-                        btn.classList.remove('text-gray-600');
-
-                        btn.classList.add(
-                            'border-b-2',
-                            'border-[#123f5e]',
-                            'text-[#123f5e]',
-                            'font-semibold'
-                        );
-
-                    }
-
-                }
-
-                if (tab === 'qr') {
-
-                    if (qrSection) {
-                        qrSection.classList.remove('hidden');
-                    }
-
-                    const btn = document.getElementById('qrTab');
-
-                    if (btn) {
-
-                        btn.classList.remove('text-gray-600');
-
-                        btn.classList.add(
-                            'border-b-2',
-                            'border-[#123f5e]',
-                            'text-[#123f5e]',
-                            'font-semibold'
-                        );
-
-                    }
-
-                }
-
-                const url = new URL(window.location);
-
-                url.searchParams.set('tab', tab);
-
-                window.history.replaceState({}, '', url);
-            }
-
-            document.addEventListener('DOMContentLoaded', function() {
-
-                const params = new URLSearchParams(window.location.search);
-
-                const activeTab = params.get('tab');
-
-                if (activeTab === 'expenses') {
-
-                    showTab('expenses');
-
-                } else if (activeTab === 'qr') {
-
-                    showTab('qr');
-
-                } else {
-
-                    showTab('payments');
+                    item.classList.add('hidden');
 
                 }
 
             });
-        </script>
+
+        menu.classList.toggle('hidden');
+
+    }
+
+
+    document.addEventListener('click', function(event) {
+
+        if (!event.target.closest('.relative')) {
+
+            document
+                .querySelectorAll('[id^="menu-"]')
+                .forEach(menu => {
+
+                    menu.classList.add('hidden');
+
+                });
+
+        }
+
+    });
+</script>

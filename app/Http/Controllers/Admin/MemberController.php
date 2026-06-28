@@ -22,37 +22,101 @@ class MemberController extends Controller
             'emergencyContact'
         ]);
 
-        // Search member
+        /*
+        |--------------------------------------------------------------------------
+        | Search
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->filled('search')) {
+
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
+
                 $q->where('first_name', 'like', "%{$search}%")
                     ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhere('student_number', 'like', "%{$search}%");
+                    ->orWhere('student_number', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($user) use ($search) {
+
+                        $user->where(
+                            'email',
+                            'like',
+                            "%{$search}%"
+                        );
+
+                    });
+
             });
+
         }
 
-        // Filter year level
+        /*
+        |--------------------------------------------------------------------------
+        | Filters
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->filled('year_level')) {
-            $query->where('year_level', $request->year_level);
+
+            $query->where(
+                'year_level',
+                $request->year_level
+            );
+
         }
 
-        // Filter section
         if ($request->filled('section')) {
-            $query->where('section', $request->section);
+
+            $query->where(
+                'section',
+                $request->section
+            );
+
         }
 
-        // Filter status
         if ($request->filled('status')) {
+
             $query->whereHas('user', function ($q) use ($request) {
-                $q->where('status', $request->status);
+
+                $q->where(
+                    'status',
+                    $request->status
+                );
+
             });
+
         }
 
-        $members = $query->latest()
+        /*
+        |--------------------------------------------------------------------------
+        | Role Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('role')) {
+
+            $query->whereHas('user', function ($q) use ($request) {
+
+                $q->where(
+                    'role',
+                    $request->role
+                );
+
+            });
+
+        }
+
+        $members = $query
+            ->latest()
             ->paginate(10)
             ->withQueryString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Stats
+        |--------------------------------------------------------------------------
+        */
 
         $totalMembers = MemberProfile::count();
 
@@ -89,47 +153,61 @@ class MemberController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'first_name'   => 'required|string|max:255',
-            'middle_name'  => 'nullable|string|max:255',
-            'last_name'    => 'required|string|max:255',
-            'mobile_number'=> 'required|regex:/^09[0-9]{9}$/',
-            'facebook_link'=> 'nullable|url',
-            'course'       => 'required|string|max:255',
-            'year_level'   => 'required|string|max:255',
-            'section'      => 'required|string|max:255',
-            'status'       => 'required|in:active,pending,suspended,expired',
-            'role'         => 'nullable|in:admin,officer,member,applicant'
+
+            'first_name'    => 'required|string|max:255',
+            'middle_name'   => 'nullable|string|max:255',
+            'last_name'     => 'required|string|max:255',
+            'mobile_number' => 'required|regex:/^09[0-9]{9}$/',
+            'facebook_link' => 'nullable|url',
+            'course'        => 'required|string|max:255',
+            'year_level'    => 'required|string|max:255',
+            'section'       => 'required|string|max:255',
+            'status'        => 'required|in:active,pending,suspended,expired',
+            'role'          => 'nullable|in:admin,officer,member'
+
         ]);
 
         $member = MemberProfile::with([
-            'user',
-            'user.payment'
+            'user'
         ])->findOrFail($id);
 
-        // Officer restrictions
+        /*
+        |--------------------------------------------------------------------------
+        | Officer Restriction
+        |--------------------------------------------------------------------------
+        */
+
         if ($this->officerRestricted($member)) {
+
             return back()->with(
                 'error',
                 'You are not allowed to edit this account.'
             );
+
         }
 
-        // Only admin can assign admin role
+        /*
+        |--------------------------------------------------------------------------
+        | Only Admin Can Change Roles
+        |--------------------------------------------------------------------------
+        */
+
         if (
-            $request->filled('role') &&
             auth()->user()->role !== 'admin' &&
-            $request->role === 'admin'
+            $request->filled('role')
         ) {
+
             return back()->with(
                 'error',
-                'Only admin can assign admin role.'
+                'Only admins can modify account roles.'
             );
+
         }
 
         DB::transaction(function () use ($request, $member) {
 
-            // Update member profile
             $member->update([
+
                 'first_name'    => $request->first_name,
                 'middle_name'   => $request->middle_name,
                 'last_name'     => $request->last_name,
@@ -138,26 +216,36 @@ class MemberController extends Controller
                 'course'        => $request->course,
                 'year_level'    => $request->year_level,
                 'section'       => $request->section
+
             ]);
 
-            // Update account status
             $member->user->update([
+
                 'status' => $request->status
+
             ]);
 
-            $this->syncPaymentStatus($member, $request->status);
+            if (
+                auth()->user()->role === 'admin' &&
+                $request->filled('role')
+            ) {
 
-            // Update role if provided
-            if ($request->filled('role')) {
                 $member->user->update([
+
                     'role' => $request->role
+
                 ]);
+
             }
+
         });
 
         return redirect()
             ->route('admin.members.index')
-            ->with('success', 'Member updated successfully.');
+            ->with(
+                'success',
+                'Member updated successfully.'
+            );
     }
 
     /*
@@ -174,63 +262,170 @@ class MemberController extends Controller
             'user.payment'
         ])->findOrFail($id);
 
-        // Officer restrictions
         if ($this->officerRestricted($member)) {
+
             return back()->with(
                 'error',
                 'You cannot delete this account.'
             );
+
+        }
+
+        if ($member->user->id === auth()->id()) {
+
+            return back()->with(
+                'error',
+                'You cannot delete your own account.'
+            );
+
+        }
+
+        if ($member->user->role === 'admin') {
+
+            return back()->with(
+                'error',
+                'Admin accounts cannot be deleted.'
+            );
+
         }
 
         DB::transaction(function () use ($member) {
 
             if ($member->emergencyContact) {
+
                 $member->emergencyContact->delete();
+
             }
 
             if ($member->user->payment) {
+
                 $member->user->payment->delete();
+
             }
 
             $member->delete();
             $member->user->delete();
+
         });
 
         return redirect()
             ->route('admin.members.index')
-            ->with('success', 'User deleted successfully.');
+            ->with(
+                'success',
+                'User deleted successfully.'
+            );
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Sync Payment Status
+    | Suspend Member
     |--------------------------------------------------------------------------
     */
 
-    private function syncPaymentStatus($member, $status)
+    public function suspend($id)
     {
-        if (!$member->user->payment) {
-            return;
+        $member = MemberProfile::with('user')->findOrFail($id);
+
+        if ($this->officerRestricted($member)) {
+
+            return back()->with(
+                'error',
+                'You cannot modify this account.'
+            );
+
         }
 
-        if ($status === 'active') {
-            $member->user->payment->update([
-                'payment_status' => 'approved'
-            ]);
+        if ($member->user->id === auth()->id()) {
 
-        } elseif ($status === 'pending') {
-            $member->user->payment->update([
-                'payment_status' => 'pending'
-            ]);
+            return back()->with(
+                'error',
+                'You cannot suspend your own account.'
+            );
 
-        } elseif (
-            $status === 'suspended' ||
-            $status === 'expired'
-        ) {
-            $member->user->payment->update([
-                'payment_status' => 'rejected'
-            ]);
         }
+
+        $member->user->update([
+
+            'status' => 'suspended'
+
+        ]);
+
+        return back()->with(
+            'success',
+            'Account suspended successfully.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Activate Member
+    |--------------------------------------------------------------------------
+    */
+
+    public function activate($id)
+    {
+        $member = MemberProfile::with('user')->findOrFail($id);
+
+        if ($this->officerRestricted($member)) {
+
+            return back()->with(
+                'error',
+                'You cannot modify this account.'
+            );
+
+        }
+
+        if ($member->user->id === auth()->id()) {
+
+            return back()->with(
+                'error',
+                'You cannot modify your own account.'
+            );
+
+        }
+
+        $member->user->update([
+
+            'status' => 'active'
+
+        ]);
+
+        return back()->with(
+            'success',
+            'Account activated successfully.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Approve Applicant
+    |--------------------------------------------------------------------------
+    */
+
+    public function approve($id)
+    {
+        $member = MemberProfile::with('user')->findOrFail($id);
+
+        if ($this->officerRestricted($member)) {
+
+            return back()->with(
+                'error',
+                'You cannot modify this account.'
+            );
+
+        }
+
+        $member->user->update([
+
+            'role' => 'member',
+            'status' => 'active'
+
+        ]);
+
+        return back()->with(
+            'success',
+            'Applicant approved successfully.'
+        );
     }
 
     /*
@@ -242,12 +437,17 @@ class MemberController extends Controller
     private function officerRestricted($member)
     {
         if (auth()->user()->role !== 'officer') {
+
             return false;
+
         }
 
         return in_array(
             $member->user->role,
-            ['admin', 'officer']
+            [
+                'admin',
+                'officer'
+            ]
         );
     }
 }
