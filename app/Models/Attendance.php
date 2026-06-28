@@ -10,31 +10,63 @@ class Attendance extends Model
     use HasFactory;
 
     protected $fillable = [
+
         'event_id',
+
         'user_id',
+
+        'recorded_by',
+
         'attendance_status',
+
         'time_in'
+
     ];
 
     /*
     |--------------------------------------------------------------------------
-    | Relationships
+    | Event Relationship
     |--------------------------------------------------------------------------
     */
 
-    // Related event
     public function event()
     {
         return $this->belongsTo(
+
             Event::class
+
         );
     }
 
-    // Attending user
+    /*
+    |--------------------------------------------------------------------------
+    | Member Relationship
+    |--------------------------------------------------------------------------
+    */
+
     public function user()
     {
         return $this->belongsTo(
+
             User::class
+
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Officer/Admin Who Recorded Attendance
+    |--------------------------------------------------------------------------
+    */
+
+    public function recorder()
+    {
+        return $this->belongsTo(
+
+            User::class,
+
+            'recorded_by'
+
         );
     }
 }

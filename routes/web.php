@@ -151,10 +151,15 @@ Route::middleware(['auth', 'role:admin,officer'])
         |--------------------------------------------------------------------------
         */
 
-        Route::resource('events', EventController::class);
+       Route::resource('events', EventController::class);
 
-        Route::get('/events/{id}/participants', [EventController::class, 'participants'])
-            ->name('events.participants');
+Route::get('/events/{id}/participants',
+    [EventController::class, 'participants'])
+    ->name('events.participants');
+
+Route::get('/events/{id}/participants-data',
+    [EventController::class, 'participantsData'])
+    ->name('events.participants.data');
 
         /*
         |--------------------------------------------------------------------------
@@ -164,6 +169,9 @@ Route::middleware(['auth', 'role:admin,officer'])
 
         Route::post('/attendance/mark', [AttendanceController::class, 'markAttendance'])
             ->name('attendance.mark');
+
+        Route::post('/attendance/scan', [AttendanceController::class, 'scanQrAttendance'])
+            ->name('attendance.scan'); 
     });
 
 /*

@@ -141,7 +141,7 @@
 
                 <!-- EVENTS MANAGEMENT -->
 
-                <a href="#"
+                <a href="{{ route('admin.events.index') }}"
                     class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
                     <img src="{{ request()->routeIs('admin.events.*')
@@ -150,9 +150,7 @@
                         alt="Events" class="sidebar-icon w-5 h-5 object-contain">
 
                     <span class="sidebar-text">
-
                         Events
-
                     </span>
 
                 </a>

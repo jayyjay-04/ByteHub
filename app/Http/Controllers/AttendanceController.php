@@ -3,79 +3,211 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance;
+use App\Models\Event;
 use App\Models\EventRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\MemberProfile;
 
 class AttendanceController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | Mark Event Attendance
+    | Scan QR Attendance
     |--------------------------------------------------------------------------
     */
 
-    public function markAttendance(Request $request)
+    public function scanQrAttendance(Request $request)
     {
         $request->validate([
-            'event_id'          => 'required|exists:events,id',
-            'user_id'           => 'required|exists:users,id',
-            'attendance_status' => 'required|in:present,late,absent'
+
+            'event_id' => 'required|exists:events,id',
+
+            'qr_token' => 'required|string'
+
         ]);
 
-        // Check valid registration
-        $registration = EventRegistration::where(
-            'event_id',
-            $request->event_id
-        )->where(
-            'user_id',
-            $request->user_id
-        )->where(
-            'status',
-            'registered'
+        /*
+        |--------------------------------------------------------------------------
+        | Find Member Using QR Token
+        |--------------------------------------------------------------------------
+        */
+
+        $member = MemberProfile::where(
+
+            'qr_token',
+
+            $request->qr_token
+
         )->first();
 
-        if (!$registration) {
-            return back()->with(
-                'error',
-                'User is not eligible for attendance.'
-            );
+        if (!$member) {
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => 'Invalid QR Code.'
+
+            ], 404);
         }
 
-        // Prevent duplicate attendance
-        $existingAttendance = Attendance::where(
-            'event_id',
+        $userId = $member->user_id;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Find Event
+        |--------------------------------------------------------------------------
+        */
+
+        $event = Event::findOrFail(
+
             $request->event_id
+
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Refresh Event Status
+        |--------------------------------------------------------------------------
+        */
+
+        $event->updateEventStatus();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Attendance Only Allowed During Event
+        |--------------------------------------------------------------------------
+        */
+
+        if ($event->event_status !== 'present') {
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => 'Attendance is only available during the event schedule.'
+
+            ], 403);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Duplicate Attendance
+        |--------------------------------------------------------------------------
+        */
+
+        $existingAttendance = Attendance::where(
+
+            'event_id',
+
+            $request->event_id
+
         )->where(
+
             'user_id',
-            $request->user_id
+
+            $userId
+
         )->first();
 
         if ($existingAttendance) {
-            return back()->with(
-                'error',
-                'Attendance already marked.'
-            );
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => 'Attendance already recorded.'
+
+            ], 400);
         }
 
-        DB::transaction(function () use ($request, $registration) {
+        $registration = null;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Check Registration If Required
+        |--------------------------------------------------------------------------
+        */
+
+        if ($event->registration_required) {
+
+            $registration = EventRegistration::where(
+
+                'event_id',
+
+                $request->event_id
+
+            )->where(
+
+                'user_id',
+
+                $userId
+
+            )->where(
+
+                'status',
+
+                'registered'
+
+            )->first();
+
+            if (!$registration) {
+
+                return response()->json([
+
+                    'success' => false,
+
+                    'message' => 'Member is not registered for this event.'
+
+                ], 400);
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Record Attendance
+        |--------------------------------------------------------------------------
+        */
+
+        DB::transaction(function () use (
+
+            $request,
+            $userId,
+            $registration
+
+        ) {
 
             Attendance::create([
-                'event_id'          => $request->event_id,
-                'user_id'           => $request->user_id,
-                'attendance_status' => $request->attendance_status,
-                'time_in'           => now()
+
+                'event_id' => $request->event_id,
+
+                'user_id' => $userId,
+
+                'recorded_by' => auth()->id(),
+
+                'attendance_status' => 'present',
+
+                'time_in' => now()
+
             ]);
 
-            // Update registration after attendance
-            $registration->update([
-                'status' => 'attended'
-            ]);
+            if ($registration) {
+
+                $registration->update([
+
+                    'status' => 'attended'
+
+                ]);
+            }
         });
 
-        return back()->with(
-            'success',
-            'Attendance recorded.'
-        );
+        return response()->json([
+
+            'success' => true,
+
+            'message' => 'Attendance recorded successfully.'
+
+        ]);
     }
 }
