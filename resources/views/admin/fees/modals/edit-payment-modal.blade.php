@@ -173,10 +173,19 @@
 
                             </label>
 
-                            <select name="payment_method" class="w-full border rounded px-3 py-2 text-xs">
+                            <select class="w-full border rounded px-3 py-2 text-xs">
 
-                                <option>Online</option>
-                                <option>Cash</option>
+                                <option>
+
+                                    Online
+
+                                </option>
+
+                                <option>
+
+                                    Cash
+
+                                </option>
 
                             </select>
 
@@ -204,11 +213,25 @@
 
                             </label>
 
-                            <select name="status" class="w-full border rounded px-3 py-2 text-xs">
+                            <select class="w-full border rounded px-3 py-2 text-xs">
 
-                                <option value="approved">Verified</option>
-                                <option value="pending">Pending</option>
-                                <option value="rejected">Rejected</option>
+                                <option>
+
+                                    Verified
+
+                                </option>
+
+                                <option>
+
+                                    Pending
+
+                                </option>
+
+                                <option>
+
+                                    Rejected
+
+                                </option>
 
                             </select>
 
@@ -317,7 +340,6 @@
         studentNumber,
         memberId,
         dateSubmitted,
-        remarks,
         verifiedBy,
         verificationDate,
         updatedAt
@@ -341,9 +363,6 @@
         document.getElementById('editDate').value =
             dateSubmitted;
 
-        document.getElementById('editRemarks').value =
-            remarks ?? '';
-
         document.getElementById('editVerifiedBy').value =
             verifiedBy;
 
@@ -358,12 +377,7 @@
 
         document.getElementById('editModal')
             .classList.remove('hidden');
-    }
 
-    function closeEditModal() {
-
-        document.getElementById('editModal')
-            .classList.add('hidden');
     }
 
 

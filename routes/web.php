@@ -146,6 +146,9 @@ Route::middleware([
         Route::delete('/fees/{payment}', [FeeManagementController::class, 'destroy'])
             ->name('fees.destroy');
 
+        Route::get('/fees/export', [FeeManagementController::class, 'exportPayments'])  
+            ->name('fees.export');
+
         /*
         |--------------------------------------------------------------------------
         | Expense Management

@@ -148,25 +148,14 @@
 
                 </button>
 
-
-                <!-- RESET -->
-
-                <a href="{{ route('admin.fees.index', ['tab' => 'payments']) }}"
-                    class="h-10 px-4 border rounded-lg text-sm flex items-center">
-
-                    Reset
-
-                </a>
-
-
                 <!-- EXPORT -->
 
-                <button type="button"
-                    class="h-10 px-4 ml-auto border border-[#123f5e] rounded-lg text-[#123f5e] text-sm">
+                <a href="{{ route('admin.fees.export', request()->query()) }}"
+                    class="h-10 px-4 ml-auto border border-[#123f5e] rounded-lg text-[#123f5e] text-sm flex items-center">
 
                     Export Report
 
-                </button>
+                </a>
 
             </div>
 
@@ -354,7 +343,6 @@
     '{{ $payment->user->memberProfile->student_number }}',
     '{{ $payment->user->memberProfile->membership_id ?? 'Not Assigned' }}',
     '{{ $payment->created_at->format('F d, Y') }}',
-    '{{ $payment->remarks ?? '' }}',
     '{{ $payment->approver->memberProfile->first_name ?? 'N/A' }} {{ $payment->approver->memberProfile->last_name ?? '' }}',
     '{{ $payment->approved_at ? \Carbon\Carbon::parse($payment->approved_at)->format('F d, Y') : 'N/A' }}',
     '{{ $payment->updated_at->format('F d, Y h:i A') }}'

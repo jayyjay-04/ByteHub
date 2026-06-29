@@ -237,38 +237,68 @@
                                 </td>
 
 
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3 text-center">
 
-                                    <div class="flex items-center justify-center gap-2">
+                                    <div class="relative inline-block">
+
+                                        <!-- VIEW BUTTON -->
 
                                         <button
-                                            onclick="openExpenseEditModal(
-                                            '{{ $expense->id }}',
-                                            '{{ $expense->title }}',
-                                            '{{ $expense->amount }}',
-                                            '{{ $expense->description }}'
-                                        )"
                                             class="h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50">
 
-                                            Edit
+                                            View
 
                                         </button>
 
 
-                                        <form action="{{ route('admin.expenses.destroy', $expense->id) }}"
-                                            method="POST" onsubmit="return confirm('Delete expense record?')">
+                                        <!-- 3 DOTS -->
 
-                                            @csrf
-                                            @method('DELETE')
+                                        <button onclick="toggleExpenseMenu('{{ $expense->id }}')"
+                                            class="ml-1 h-7 w-7 hover:bg-gray-50">
 
-                                            <button type="submit"
-                                                class="h-7 px-3 border border-red-500 text-red-600 rounded text-[11px] hover:bg-red-50">
+                                            ⋮
 
-                                                Delete
+                                        </button>
+
+
+                                        <!-- DROPDOWN -->
+
+                                        <div id="expense-menu-{{ $expense->id }}"
+                                            class="hidden absolute right-0 mt-1 w-36 bg-white border rounded-lg shadow-lg z-50">
+
+                                            <button
+                                                onclick="openExpenseEditModal(
+                    '{{ $expense->id }}',
+                    '{{ $expense->title }}',
+                    '{{ $expense->category }}',
+                    '{{ $expense->amount }}',
+                    '{{ $expense->expense_date }}',
+                    '{{ $expense->status }}',
+                    '{{ $expense->description }}'
+                )"
+                                                class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
+
+                                                Edit Expense
 
                                             </button>
 
-                                        </form>
+
+                                            <form action="{{ route('admin.expenses.destroy', $expense->id) }}"
+                                                method="POST" onsubmit="return confirm('Delete expense record?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit"
+                                                    class="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100">
+
+                                                    Delete Record
+
+                                                </button>
+
+                                            </form>
+
+                                        </div>
 
                                     </div>
 
@@ -312,4 +342,48 @@
 
     </div>
 
+
 </div>
+
+<script>
+    function toggleExpenseMenu(id) {
+
+        const menu =
+            document.getElementById(
+                'expense-menu-' + id
+            );
+
+        document.querySelectorAll('[id^="expense-menu-"]')
+            .forEach(item => {
+
+                if (item !== menu) {
+
+                    item.classList.add('hidden');
+
+                }
+
+            });
+
+        menu.classList.toggle('hidden');
+
+    }
+
+
+    document.addEventListener('click', function(event) {
+
+        if (
+            !event.target.closest('.relative')
+        ) {
+
+            document
+                .querySelectorAll('[id^="expense-menu-"]')
+                .forEach(menu => {
+
+                    menu.classList.add('hidden');
+
+                });
+
+        }
+
+    });
+</script>

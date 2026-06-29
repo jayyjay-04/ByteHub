@@ -1,168 +1,247 @@
 <div id="editExpenseModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
 
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
 
         <!-- HEADER -->
 
-        <div class="flex items-center justify-between px-5 py-4 border-b">
+        <div class="px-5 py-4 border-b">
 
-            <div>
+            <h2 class="text-lg font-bold text-gray-800">
 
-                <h2 class="text-lg font-bold text-gray-800">
+                Edit Expense
 
-                    Edit Expense Record
+            </h2>
 
-                </h2>
+            <p class="text-xs text-gray-500 mt-1">
 
-                <p class="text-xs text-gray-500 mt-1">
+                Update existing organization expense record.
 
-                    Update existing expense information.
-
-                </p>
-
-            </div>
-
-            <button type="button" onclick="closeExpenseEditModal()" class="text-red-500 text-3xl leading-none">
-
-                ×
-
-            </button>
+            </p>
 
         </div>
 
 
         <!-- FORM -->
 
-        <form id="editExpenseForm" method="POST">
+        <form id="editExpenseForm" method="POST" enctype="multipart/form-data">
 
             @csrf
             @method('PUT')
 
 
-            <div class="p-5 grid grid-cols-2 gap-4">
+            <div class="p-5 space-y-5">
 
-                <!-- TITLE -->
+                <!-- BASIC INFORMATION -->
 
                 <div>
 
-                    <label class="block text-sm font-medium mb-2">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
 
-                        Expense Title
+                        Basic Information
 
-                    </label>
+                    </h3>
 
-                    <input type="text" id="editExpenseTitle" name="title" required
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <div class="grid grid-cols-2 gap-4">
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Expense Title/Description <span class="text-red-500">*</span>
+
+                            </label>
+
+                            <input id="editExpenseTitle" type="text" name="title" required
+                                class="w-full border rounded px-3 py-2 text-xs">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Category <span class="text-red-500">*</span>
+
+                            </label>
+
+                            <select id="editExpenseCategory" name="category" required
+                                class="w-full border rounded px-3 py-2 text-xs">
+
+                                <option value="Event">Event</option>
+                                <option value="Equipment">Equipment</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="Food">Food</option>
+                                <option value="Printing">Printing</option>
+                                <option value="Miscellaneous">Miscellaneous</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
 
-                <!-- CATEGORY -->
+                <hr>
+
+
+                <!-- FINANCIAL DETAILS -->
 
                 <div>
 
-                    <label class="block text-sm font-medium mb-2">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
 
-                        Category
+                        Financial Details
 
-                    </label>
+                    </h3>
 
-                    <select id="editExpenseCategory" name="category" required
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <div class="grid grid-cols-3 gap-4">
 
-                        <option value="Event">Event</option>
-                        <option value="Equipment">Equipment</option>
-                        <option value="Marketing">Marketing</option>
-                        <option value="Transportation">Transportation</option>
-                        <option value="Food">Food</option>
-                        <option value="Printing">Printing</option>
-                        <option value="Miscellaneous">Miscellaneous</option>
+                        <div>
 
-                    </select>
+                            <label class="text-xs text-gray-600">
+
+                                Amount <span class="text-red-500">*</span>
+
+                            </label>
+
+                            <input id="editExpenseAmount" type="number" step="0.01" name="amount" required
+                                class="w-full border rounded px-3 py-2 text-xs">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Expense Date <span class="text-red-500">*</span>
+
+                            </label>
+
+                            <input id="editExpenseDate" type="date" name="expense_date" required
+                                class="w-full border rounded px-3 py-2 text-xs">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Status <span class="text-red-500">*</span>
+
+                            </label>
+
+                            <select id="editExpenseStatus" name="status" required
+                                class="w-full border rounded px-3 py-2 text-xs">
+
+                                <option value="approved">
+
+                                    Approved
+
+                                </option>
+
+                                <option value="pending">
+
+                                    Pending
+
+                                </option>
+
+                                <option value="rejected">
+
+                                    Rejected
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
 
-                <!-- AMOUNT -->
+                <hr>
+
+
+                <!-- ADDITIONAL NOTES -->
 
                 <div>
 
-                    <label class="block text-sm font-medium mb-2">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
 
-                        Amount
+                        Additional Notes
 
-                    </label>
+                    </h3>
 
-                    <input type="number" step="0.01" id="editExpenseAmount" name="amount" required
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <div>
+
+                        <label class="text-xs text-gray-600">
+
+                            Description
+
+                        </label>
+
+                        <textarea id="editExpenseDescription" name="description" rows="4"
+                            class="w-full border rounded px-3 py-2 text-xs resize-none"></textarea>
+
+                    </div>
 
                 </div>
 
 
-                <!-- DATE -->
+                <hr>
+
+
+                <!-- ATTACHMENT -->
 
                 <div>
 
-                    <label class="block text-sm font-medium mb-2">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
 
-                        Expense Date
+                        Replace Attachment
 
-                    </label>
+                    </h3>
 
-                    <input type="date" id="editExpenseDate" name="expense_date" required
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <label
+                        class="relative block w-full h-[90px]
+                        border-2 border-dashed border-gray-300
+                        rounded-lg bg-[#dfe7ee]
+                        hover:bg-[#d8e1e8]
+                        cursor-pointer overflow-hidden">
 
-                </div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
 
+                            <svg class="w-7 h-7 text-[#133A50]" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
 
-                <!-- STATUS -->
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 0115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
 
-                <div>
+                            </svg>
 
-                    <label class="block text-sm font-medium mb-2">
+                            <p class="text-xs mt-2 font-medium">
 
-                        Status
+                                Upload new file
 
-                    </label>
+                            </p>
 
-                    <select id="editExpenseStatus" name="status" required
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <p class="text-[10px] text-gray-500">
 
-                        <option value="pending">
+                                Optional replacement
 
-                            Pending
+                            </p>
 
-                        </option>
+                        </div>
 
-                        <option value="approved">
-
-                            Approved
-
-                        </option>
-
-                        <option value="rejected">
-
-                            Rejected
-
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <!-- DESCRIPTION -->
-
-                <div class="col-span-2">
-
-                    <label class="block text-sm font-medium mb-2">
-
-                        Description
+                        <input type="file" name="attachment" class="absolute inset-0 opacity-0 cursor-pointer">
 
                     </label>
-
-                    <textarea id="editExpenseDescription" name="description" rows="4"
-                        class="w-full border rounded-lg px-3 py-2 text-sm resize-none"></textarea>
 
                 </div>
 
@@ -171,15 +250,15 @@
 
             <!-- FOOTER -->
 
-            <div class="flex justify-end gap-3 px-5 py-4 border-t">
+            <div class="px-5 py-4 border-t flex justify-end gap-3">
 
-                <button type="button" onclick="closeExpenseEditModal()" class="border px-5 py-2 rounded-lg text-sm">
+                <button type="button" onclick="closeExpenseEditModal()" class="px-5 py-2 border rounded text-sm">
 
                     Cancel
 
                 </button>
 
-                <button type="submit" class="bg-[#133A50] text-white px-5 py-2 rounded-lg text-sm">
+                <button type="submit" class="px-5 py-2 bg-[#133A50] text-white rounded text-sm">
 
                     Save Changes
 
@@ -196,67 +275,37 @@
 
 <script>
     function openExpenseEditModal(
-
         id,
         title,
+        category,
         amount,
-        description,
-        category = '',
-        expenseDate = '',
-        status = 'pending'
-
+        expenseDate,
+        status,
+        description
     ) {
 
-        document
-            .getElementById('editExpenseForm')
-            .action =
+        document.getElementById('editExpenseTitle').value =
+            title;
+
+        document.getElementById('editExpenseCategory').value =
+            category;
+
+        document.getElementById('editExpenseAmount').value =
+            amount;
+
+        document.getElementById('editExpenseDate').value =
+            expenseDate;
+
+        document.getElementById('editExpenseStatus').value =
+            status;
+
+        document.getElementById('editExpenseDescription').value =
+            description ?? '';
+
+        document.getElementById('editExpenseForm').action =
             '/admin/expenses/' + id;
 
-
-        document
-            .getElementById('editExpenseTitle')
-            .value = title;
-
-
-        document
-            .getElementById('editExpenseAmount')
-            .value = amount;
-
-
-        document
-            .getElementById('editExpenseDescription')
-            .value = description ?? '';
-
-
-        if (category) {
-
-            document
-                .getElementById('editExpenseCategory')
-                .value = category;
-
-        }
-
-
-        if (expenseDate) {
-
-            document
-                .getElementById('editExpenseDate')
-                .value = expenseDate;
-
-        }
-
-
-        if (status) {
-
-            document
-                .getElementById('editExpenseStatus')
-                .value = status;
-
-        }
-
-
-        document
-            .getElementById('editExpenseModal')
+        document.getElementById('editExpenseModal')
             .classList.remove('hidden');
 
     }
@@ -264,8 +313,7 @@
 
     function closeExpenseEditModal() {
 
-        document
-            .getElementById('editExpenseModal')
+        document.getElementById('editExpenseModal')
             .classList.add('hidden');
 
     }

@@ -23,7 +23,16 @@ class ExpenseController extends Controller
             'expense_date' => 'required|date',
             'description' => 'nullable|string',
             'status' => 'required|in:pending,approved,rejected',
+            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
+
+        $attachment = null;
+
+        if ($request->hasFile('attachment')) {
+
+            $attachment = $request->file('attachment')
+                ->store('expense-files', 'public');
+        }
 
         Expense::create([
             'title' => $request->title,
@@ -32,6 +41,7 @@ class ExpenseController extends Controller
             'expense_date' => $request->expense_date,
             'description' => $request->description,
             'status' => $request->status,
+            'attachment' => $attachment,
             'created_by' => auth()->id(),
         ]);
 
@@ -63,7 +73,16 @@ class ExpenseController extends Controller
             'expense_date' => 'required|date',
             'description' => 'nullable|string',
             'status' => 'required|in:pending,approved,rejected',
+            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
+
+        $attachment = $expense->attachment;
+
+        if ($request->hasFile('attachment')) {
+
+            $attachment = $request->file('attachment')
+                ->store('expense-files', 'public');
+        }
 
         $expense->update([
             'title' => $request->title,
@@ -72,6 +91,7 @@ class ExpenseController extends Controller
             'expense_date' => $request->expense_date,
             'description' => $request->description,
             'status' => $request->status,
+            'attachment' => $attachment,
         ]);
 
         return redirect()

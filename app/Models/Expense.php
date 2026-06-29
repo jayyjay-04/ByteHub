@@ -7,7 +7,7 @@ use App\Models\User;
 
 class Expense extends Model
 {
-    protected $fillable = [
+   protected $fillable = [
     'title',
     'category',
     'amount',
@@ -15,6 +15,7 @@ class Expense extends Model
     'description',
     'status',
     'created_by',
+    'attachment'
 ];
 
     public function creator()

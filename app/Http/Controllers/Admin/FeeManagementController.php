@@ -76,6 +76,20 @@ class FeeManagementController extends Controller
         }
 
         /*
+|--------------------------------------------------------------------------
+| Filter Fee Type
+|--------------------------------------------------------------------------
+*/
+
+if ($request->filled('type')) {
+
+    $query->where(
+        'fee_type',
+        $request->type
+    );
+}
+
+        /*
         |--------------------------------------------------------------------------
         | Filter Payment Status
         |--------------------------------------------------------------------------
@@ -308,6 +322,163 @@ class FeeManagementController extends Controller
             'success',
             'Payment updated successfully.'
         );
+}
+
+/*
+|--------------------------------------------------------------------------
+| Export Payment Records
+|--------------------------------------------------------------------------
+*/
+
+public function exportPayments(Request $request)
+{
+    $query = MembershipPayment::with(
+        'user.memberProfile',
+        'approver.memberProfile'
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Apply Search Filter
+    |--------------------------------------------------------------------------
+    */
+
+    if ($request->filled('search')) {
+
+        $search = $request->search;
+
+        $query->whereHas(
+            'user.memberProfile',
+            function ($q) use ($search) {
+
+                $q->where(
+                    'first_name',
+                    'like',
+                    "%{$search}%"
+                )->orWhere(
+                    'last_name',
+                    'like',
+                    "%{$search}%"
+                );
+            }
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Apply Fee Type Filter
+    |--------------------------------------------------------------------------
+    */
+
+    if ($request->filled('type')) {
+
+        $query->where(
+            'fee_type',
+            $request->type
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Apply Status Filter
+    |--------------------------------------------------------------------------
+    */
+
+    if ($request->filled('status')) {
+
+        $query->where(
+            'payment_status',
+            $request->status
+        );
+    }
+
+    $payments = $query
+        ->latest()
+        ->get();
+
+
+    $fileName =
+        'payment-report-' .
+        now()->format('Y-m-d') .
+        '.csv';
+
+
+    $headers = [
+
+        'Content-Type' => 'text/csv',
+
+        'Content-Disposition' =>
+            'attachment; filename="' .
+            $fileName .
+            '"',
+
+    ];
+
+
+    $callback = function () use ($payments) {
+
+        $file = fopen(
+            'php://output',
+            'w'
+        );
+
+
+        fputcsv($file, [
+
+            'Member Name',
+            'Student Number',
+            'Member ID',
+            'Fee Type',
+            'Amount',
+            'Payment Status',
+            'Date Submitted',
+            'Verified By',
+            'Verification Date'
+
+        ]);
+
+
+        foreach ($payments as $payment) {
+
+            fputcsv($file, [
+
+                ($payment->user->memberProfile->first_name ?? '') .
+                ' ' .
+                ($payment->user->memberProfile->last_name ?? ''),
+
+                $payment->user->memberProfile->student_number ?? 'N/A',
+
+                $payment->user->memberProfile->membership_id ?? 'Not Assigned',
+
+                ucfirst($payment->fee_type),
+
+                $payment->amount,
+
+                ucfirst($payment->payment_status),
+
+                $payment->created_at
+                    ->format('Y-m-d H:i:s'),
+
+                ($payment->approver->memberProfile->first_name ?? 'N/A') .
+                ' ' .
+                ($payment->approver->memberProfile->last_name ?? ''),
+
+                $payment->approved_at
+                    ? $payment->approved_at
+                    : 'N/A'
+
+            ]);
+        }
+
+        fclose($file);
+    };
+
+
+    return response()->stream(
+        $callback,
+        200,
+        $headers
+    );
 }
 
     /*
