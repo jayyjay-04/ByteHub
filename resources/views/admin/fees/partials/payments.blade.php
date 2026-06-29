@@ -347,10 +347,18 @@
 
                                             <button type="button"
                                                 onclick="openEditModal(
-                                                '{{ $payment->id }}',
-                                                '{{ $payment->amount }}',
-                                                '{{ $payment->remarks }}'
-                                            )"
+    '{{ $payment->id }}',
+    '{{ $payment->amount }}',
+    '{{ $payment->fee_type }}',
+    '{{ $payment->user->memberProfile->first_name }} {{ $payment->user->memberProfile->last_name }}',
+    '{{ $payment->user->memberProfile->student_number }}',
+    '{{ $payment->user->memberProfile->membership_id ?? 'Not Assigned' }}',
+    '{{ $payment->created_at->format('F d, Y') }}',
+    '{{ $payment->remarks ?? '' }}',
+    '{{ $payment->approver->memberProfile->first_name ?? 'N/A' }} {{ $payment->approver->memberProfile->last_name ?? '' }}',
+    '{{ $payment->approved_at ? \Carbon\Carbon::parse($payment->approved_at)->format('F d, Y') : 'N/A' }}',
+    '{{ $payment->updated_at->format('F d, Y h:i A') }}'
+)"
                                                 class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
 
                                                 Edit Details

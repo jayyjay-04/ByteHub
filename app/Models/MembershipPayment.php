@@ -10,14 +10,15 @@ class MembershipPayment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',
-        'amount',
-        'proof_of_payment',
-        'payment_status',
-        'approved_by',
-        'approved_at',
-        'remarks',
-    ];
+    'user_id',
+    'fee_type',
+    'amount',
+    'proof_of_payment',
+    'payment_status',
+    'approved_by',
+    'approved_at',
+    'remarks',
+];
 
     /*
     |--------------------------------------------------------------------------

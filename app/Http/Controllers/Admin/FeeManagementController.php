@@ -291,20 +291,16 @@ class FeeManagementController extends Controller
 )
 {
     $request->validate([
-
-        'amount' => 'required|numeric|min:0',
-
-        'remarks' => 'nullable|string|max:255'
-
-    ]);
+    'fee_type' => 'required|in:membership,event,merchandise,organization_dues,other',
+    'amount' => 'required|numeric|min:0',
+    'remarks' => 'nullable|string',
+]);
 
     $payment->update([
-
-        'amount' => $request->amount,
-
-        'remarks' => $request->remarks
-
-    ]);
+    'fee_type' => $request->fee_type,
+    'amount' => $request->amount,
+    'remarks' => $request->remarks,
+]);
 
     return redirect()
         ->route('admin.fees.index')

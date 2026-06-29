@@ -1,32 +1,22 @@
 <div id="editModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
 
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
 
         <!-- HEADER -->
 
-        <div class="flex items-center justify-between px-5 py-4 border-b">
+        <div class="px-5 py-4 border-b">
 
-            <div>
+            <h2 class="text-lg font-bold text-gray-800">
 
-                <h2 class="text-lg font-bold text-gray-800">
+                Edit Payment Details
 
-                    Edit Payment Details
+            </h2>
 
-                </h2>
+            <p class="text-xs text-gray-500 mt-1">
 
-                <p class="text-xs text-gray-500 mt-1">
+                Update the fee information and verification status.
 
-                    Update payment record information.
-
-                </p>
-
-            </div>
-
-            <button type="button" onclick="closeEditModal()" class="text-red-500 text-3xl leading-none">
-
-                ×
-
-            </button>
+            </p>
 
         </div>
 
@@ -38,36 +28,254 @@
             @csrf
             @method('PUT')
 
+            <div class="p-5 space-y-5">
 
-            <div class="p-5 space-y-4">
 
-                <!-- AMOUNT -->
+                <!-- MEMBER INFORMATION -->
 
                 <div>
 
-                    <label class="block text-sm font-medium mb-2">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
 
-                        Payment Amount
+                        Member Information
 
-                    </label>
+                    </h3>
 
-                    <input type="number" step="0.01" name="amount" id="editAmount"
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <div class="grid grid-cols-3 gap-3">
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Member Name
+
+                            </label>
+
+                            <input id="editMemberName" type="text" readonly
+                                class="w-full border rounded px-3 py-2 text-xs bg-gray-50">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Student Number
+
+                            </label>
+
+                            <input id="editStudentNumber" type="text" readonly
+                                class="w-full border rounded px-3 py-2 text-xs bg-gray-50">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Member ID
+
+                            </label>
+
+                            <input id="editMemberId" type="text" readonly
+                                class="w-full border rounded px-3 py-2 text-xs bg-gray-50">
+
+                        </div>
+
+                    </div>
 
                 </div>
 
 
-                <!-- REMARKS -->
+                <hr>
+
+
+                <!-- FEE DETAILS -->
 
                 <div>
 
-                    <label class="block text-sm font-medium mb-2">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
 
-                        Remarks
+                        Fee Details
 
-                    </label>
+                    </h3>
 
-                    <textarea name="remarks" id="editRemarks" rows="4" class="w-full border rounded-lg px-3 py-2 text-sm resize-none"></textarea>
+                    <div class="grid grid-cols-3 gap-3">
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Fee Type
+
+                            </label>
+
+                            <select id="editFeeType" name="fee_type" class="w-full border rounded px-3 py-2 text-xs">
+
+                                <option value="membership">
+
+                                    Membership Fee
+
+                                </option>
+
+                                <option value="event">
+
+                                    Event Payment
+
+                                </option>
+
+                                <option value="merchandise">
+
+                                    Merchandise Payment
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Amount
+
+                            </label>
+
+                            <input id="editAmount" name="amount" type="number" step="0.01"
+                                class="w-full border rounded px-3 py-2 text-xs">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Date Submitted
+
+                            </label>
+
+                            <input id="editDate" type="text" readonly
+                                class="w-full border rounded px-3 py-2 text-xs bg-gray-50">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Payment Method
+
+                            </label>
+
+                            <select name="payment_method" class="w-full border rounded px-3 py-2 text-xs">
+
+                                <option>Online</option>
+                                <option>Cash</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Reference Number
+
+                            </label>
+
+                            <input id="editReference" type="text" class="w-full border rounded px-3 py-2 text-xs">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Status
+
+                            </label>
+
+                            <select name="status" class="w-full border rounded px-3 py-2 text-xs">
+
+                                <option value="approved">Verified</option>
+                                <option value="pending">Pending</option>
+                                <option value="rejected">Rejected</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <hr>
+
+
+                <!-- SYSTEM INFO -->
+
+                <div>
+
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
+
+                        System Information
+
+                    </h3>
+
+                    <div class="grid grid-cols-3 gap-3">
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Verified By
+
+                            </label>
+
+                            <input id="editVerifiedBy" type="text" readonly
+                                class="w-full border rounded px-3 py-2 text-xs bg-gray-50">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Verification Date
+
+                            </label>
+
+                            <input id="editVerificationDate" type="text" readonly
+                                class="w-full border rounded px-3 py-2 text-xs bg-gray-50">
+
+                        </div>
+
+
+                        <div>
+
+                            <label class="text-xs text-gray-600">
+
+                                Last Updated
+
+                            </label>
+
+                            <input id="editUpdatedAt" type="text" readonly
+                                class="w-full border rounded px-3 py-2 text-xs bg-gray-50">
+
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -76,15 +284,16 @@
 
             <!-- FOOTER -->
 
-            <div class="flex justify-end gap-3 px-5 py-4 border-t">
+            <div class="px-5 py-4 border-t flex justify-end gap-3">
 
-                <button type="button" onclick="closeEditModal()" class="border px-5 py-2 rounded-lg text-sm">
+                <button type="button" onclick="closeEditModal()" class="px-5 py-2 border rounded text-sm">
 
                     Cancel
 
                 </button>
 
-                <button type="submit" class="bg-[#123f5e] text-white px-5 py-2 rounded-lg text-sm">
+
+                <button type="submit" class="px-5 py-2 bg-[#123f5e] text-white rounded text-sm">
 
                     Save Changes
 
@@ -101,40 +310,66 @@
 
 <script>
     function openEditModal(
-
         id,
         amount,
-        remarks
-
+        feeType,
+        memberName,
+        studentNumber,
+        memberId,
+        dateSubmitted,
+        remarks,
+        verifiedBy,
+        verificationDate,
+        updatedAt
     ) {
 
-        document
-            .getElementById('editAmount')
-            .value = amount;
+        document.getElementById('editAmount').value =
+            amount;
 
+        document.getElementById('editFeeType').value =
+            feeType;
 
-        document
-            .getElementById('editRemarks')
-            .value = remarks ?? '';
+        document.getElementById('editMemberName').value =
+            memberName;
 
+        document.getElementById('editStudentNumber').value =
+            studentNumber;
 
-        document
-            .getElementById('editForm')
-            .action =
+        document.getElementById('editMemberId').value =
+            memberId;
+
+        document.getElementById('editDate').value =
+            dateSubmitted;
+
+        document.getElementById('editRemarks').value =
+            remarks ?? '';
+
+        document.getElementById('editVerifiedBy').value =
+            verifiedBy;
+
+        document.getElementById('editVerificationDate').value =
+            verificationDate;
+
+        document.getElementById('editUpdatedAt').value =
+            updatedAt;
+
+        document.getElementById('editForm').action =
             '/admin/fees/' + id;
 
-
-        document
-            .getElementById('editModal')
+        document.getElementById('editModal')
             .classList.remove('hidden');
+    }
 
+    function closeEditModal() {
+
+        document.getElementById('editModal')
+            .classList.add('hidden');
     }
 
 
     function closeEditModal() {
 
-        document
-            .getElementById('editModal')
+        document.getElementById('editModal')
             .classList.add('hidden');
 
     }
