@@ -61,6 +61,42 @@
 
                 </div>
 
+                <!-- PAYMENT MODE -->
+
+                <div class="mb-6">
+
+                    <label class="block font-bold text-lg lg:text-xl mb-2">
+
+                        Payment Method
+
+                    </label>
+
+                    <p class="text-xs text-gray-400 mb-3">
+
+                        Select how you completed your payment.
+
+                    </p>
+
+                    <select id="paymentMethod" name="payment_method"
+                        class="w-full max-w-[340px] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5c]"
+                        required>
+
+                        <option value="online">
+
+                            Online Payment
+
+                        </option>
+
+                        <option value="cash">
+
+                            Cash Payment
+
+                        </option>
+
+                    </select>
+
+                </div>
+
                 <!-- UPLOAD -->
 
                 <label id="uploadBox" for="proof_of_payment"
@@ -77,10 +113,13 @@
                         </svg>
 
                         <span class="text-sm text-gray-700 text-center leading-5">
+
                             Click to upload or drag and drop
+
                         </span>
 
                     </div>
+
 
                     <div id="uploadedFile" class="hidden flex flex-col items-center text-center px-3">
 
@@ -92,14 +131,17 @@
                         </svg>
 
                         <span id="file-name" class="text-sm font-medium text-[#163f5c] break-all">
+
                         </span>
 
                     </div>
 
                 </label>
 
+
                 <input id="proof_of_payment" type="file" name="proof_of_payment" accept=".jpg,.jpeg,.png,.pdf"
                     class="hidden" required>
+
                 <!-- BUTTONS -->
 
                 <div class="flex gap-3 mt-8">
@@ -334,21 +376,61 @@
     </div>
 
     <script>
-        const fileInput = document.getElementById('proof_of_payment');
-        const checkbox = document.getElementById('agreeTerms');
-        const registerBtn = document.getElementById('registerBtn');
-        const checkboxIcon = document.getElementById('checkboxIcon');
+        const fileInput =
+            document.getElementById('proof_of_payment');
 
-        const placeholder = document.getElementById('uploadPlaceholder');
-        const uploadedFile = document.getElementById('uploadedFile');
-        const fileName = document.getElementById('file-name');
+        const checkbox =
+            document.getElementById('agreeTerms');
+
+        const registerBtn =
+            document.getElementById('registerBtn');
+
+        const checkboxIcon =
+            document.getElementById('checkboxIcon');
+
+        const placeholder =
+            document.getElementById('uploadPlaceholder');
+
+        const uploadedFile =
+            document.getElementById('uploadedFile');
+
+        const fileName =
+            document.getElementById('file-name');
+
+        const paymentMethod =
+            document.getElementById('paymentMethod');
+
+        const uploadBox =
+            document.getElementById('uploadBox');
+
 
         function validateForm() {
 
-            const hasFile = fileInput.files.length > 0;
-            const hasAgreement = checkbox.checked;
+            const method =
+                paymentMethod.value;
 
-            if (hasFile && hasAgreement) {
+            const hasAgreement =
+                checkbox.checked;
+
+            let canRegister = false;
+
+
+            if (method === 'cash') {
+
+                canRegister =
+                    hasAgreement;
+
+            } else {
+
+                const hasFile =
+                    fileInput.files.length > 0;
+
+                canRegister =
+                    hasFile && hasAgreement;
+            }
+
+
+            if (canRegister) {
 
                 registerBtn.disabled = false;
 
@@ -373,69 +455,165 @@
                 registerBtn.classList.remove(
                     'bg-[#163f5c]'
                 );
-
             }
         }
 
-        fileInput.addEventListener('change', function() {
 
-            if (this.files.length > 0) {
+        paymentMethod.addEventListener(
+            'change',
+            function() {
 
-                fileName.textContent = this.files[0].name;
+                if (this.value === 'cash') {
 
-                placeholder.classList.add('hidden');
-                uploadedFile.classList.remove('hidden');
+                    fileInput.disabled = true;
 
-            } else {
+                    fileInput.removeAttribute(
+                        'required'
+                    );
 
-                placeholder.classList.remove('hidden');
-                uploadedFile.classList.add('hidden');
+                    fileInput.value = '';
 
+
+                    placeholder.classList.remove(
+                        'hidden'
+                    );
+
+                    uploadedFile.classList.add(
+                        'hidden'
+                    );
+
+
+                    uploadBox.classList.add(
+                        'opacity-50',
+                        'cursor-not-allowed',
+                        'pointer-events-none'
+                    );
+
+                } else {
+
+                    fileInput.disabled = false;
+
+                    fileInput.setAttribute(
+                        'required',
+                        true
+                    );
+
+                    uploadBox.classList.remove(
+                        'opacity-50',
+                        'cursor-not-allowed',
+                        'pointer-events-none'
+                    );
+                }
+
+                validateForm();
             }
+        );
 
-            validateForm();
 
-        });
+        fileInput.addEventListener(
+            'change',
+            function() {
 
-        checkbox.addEventListener('change', function() {
+                if (this.files.length > 0) {
 
-            if (this.checked) {
+                    fileName.textContent =
+                        this.files[0].name;
 
-                checkboxIcon.src =
-                    "{{ asset('Images/Auth/checkbox.png') }}";
+                    placeholder.classList.add(
+                        'hidden'
+                    );
 
-            } else {
+                    uploadedFile.classList.remove(
+                        'hidden'
+                    );
 
-                checkboxIcon.src =
-                    "{{ asset('Images/Auth/unchecked.png') }}";
+                } else {
 
+                    placeholder.classList.remove(
+                        'hidden'
+                    );
+
+                    uploadedFile.classList.add(
+                        'hidden'
+                    );
+                }
+
+                validateForm();
             }
+        );
 
-            validateForm();
 
-        });
+        checkbox.addEventListener(
+            'change',
+            function() {
 
-        validateForm();
+                if (this.checked) {
+
+                    checkboxIcon.src =
+                        "{{ asset('Images/Auth/checkbox.png') }}";
+
+                } else {
+
+                    checkboxIcon.src =
+                        "{{ asset('Images/Auth/unchecked.png') }}";
+                }
+
+                validateForm();
+            }
+        );
+
 
         function openTermsModal() {
-            document.getElementById('termsModal')
-                .classList.remove('hidden');
+
+            document
+                .getElementById(
+                    'termsModal'
+                )
+                .classList.remove(
+                    'hidden'
+                );
         }
+
 
         function closeTermsModal() {
-            document.getElementById('termsModal')
-                .classList.add('hidden');
+
+            document
+                .getElementById(
+                    'termsModal'
+                )
+                .classList.add(
+                    'hidden'
+                );
         }
+
 
         function openPrivacyModal() {
-            document.getElementById('privacyModal')
-                .classList.remove('hidden');
+
+            document
+                .getElementById(
+                    'privacyModal'
+                )
+                .classList.remove(
+                    'hidden'
+                );
         }
 
+
         function closePrivacyModal() {
-            document.getElementById('privacyModal')
-                .classList.add('hidden');
+
+            document
+                .getElementById(
+                    'privacyModal'
+                )
+                .classList.add(
+                    'hidden'
+                );
         }
+
+
+        paymentMethod.dispatchEvent(
+            new Event('change')
+        );
     </script>
 
 @endsection

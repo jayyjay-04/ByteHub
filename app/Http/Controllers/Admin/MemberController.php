@@ -151,102 +151,166 @@ class MemberController extends Controller
     */
 
     public function update(Request $request, $id)
-    {
-        $request->validate([
+{
+    $request->validate([
 
-            'first_name'    => 'required|string|max:255',
-            'middle_name'   => 'nullable|string|max:255',
-            'last_name'     => 'required|string|max:255',
-            'mobile_number' => 'required|regex:/^09[0-9]{9}$/',
-            'facebook_link' => 'nullable|url',
-            'course'        => 'required|string|max:255',
-            'year_level'    => 'required|string|max:255',
-            'section'       => 'required|string|max:255',
-            'status'        => 'required|in:active,pending,suspended,expired',
-            'role'          => 'nullable|in:admin,officer,member'
+        'first_name'    => 'required|string|max:255',
+        'middle_name'   => 'nullable|string|max:255',
+        'last_name'     => 'required|string|max:255',
+        'mobile_number' => 'required|regex:/^09[0-9]{9}$/',
+        'facebook_link' => 'nullable|url',
+        'course'        => 'required|string|max:255',
+        'year_level'    => 'required|string|max:255',
+        'section'       => 'required|string|max:255',
+        'status'        => 'required|in:active,pending,suspended,expired',
+        'role'          => 'nullable|in:admin,officer,member,applicant'
+
+    ]);
+
+    $member = MemberProfile::with([
+        'user',
+        'user.payment'
+    ])->findOrFail($id);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Officer Restriction
+    |--------------------------------------------------------------------------
+    */
+
+    if ($this->officerRestricted($member)) {
+
+        return back()->with(
+            'error',
+            'You are not allowed to edit this account.'
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Only Admin Can Change Roles
+    |--------------------------------------------------------------------------
+    */
+
+    if (
+        auth()->user()->role !== 'admin' &&
+        $request->filled('role')
+    ) {
+
+        return back()->with(
+            'error',
+            'Only admins can modify account roles.'
+        );
+    }
+
+
+    DB::transaction(function () use ($request, $member) {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Profile
+        |--------------------------------------------------------------------------
+        */
+
+        $member->update([
+
+            'first_name'    => $request->first_name,
+            'middle_name'   => $request->middle_name,
+            'last_name'     => $request->last_name,
+            'mobile_number' => $request->mobile_number,
+            'facebook_link' => $request->facebook_link,
+            'course'        => $request->course,
+            'year_level'    => $request->year_level,
+            'section'       => $request->section
 
         ]);
 
-        $member = MemberProfile::with([
-            'user'
-        ])->findOrFail($id);
 
         /*
         |--------------------------------------------------------------------------
-        | Officer Restriction
+        | Sync Role Based On Status
         |--------------------------------------------------------------------------
         */
 
-        if ($this->officerRestricted($member)) {
+        $newRole = $member->user->role;
+        $paymentStatus = 'pending';
 
-            return back()->with(
-                'error',
-                'You are not allowed to edit this account.'
-            );
 
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Only Admin Can Change Roles
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            auth()->user()->role !== 'admin' &&
-            $request->filled('role')
-        ) {
-
-            return back()->with(
-                'error',
-                'Only admins can modify account roles.'
-            );
-
-        }
-
-        DB::transaction(function () use ($request, $member) {
-
-            $member->update([
-
-                'first_name'    => $request->first_name,
-                'middle_name'   => $request->middle_name,
-                'last_name'     => $request->last_name,
-                'mobile_number' => $request->mobile_number,
-                'facebook_link' => $request->facebook_link,
-                'course'        => $request->course,
-                'year_level'    => $request->year_level,
-                'section'       => $request->section
-
-            ]);
-
-            $member->user->update([
-
-                'status' => $request->status
-
-            ]);
+        if ($request->status === 'active') {
 
             if (
                 auth()->user()->role === 'admin' &&
                 $request->filled('role')
             ) {
 
-                $member->user->update([
-
-                    'role' => $request->role
-
-                ]);
+                $newRole = $request->role;
 
             }
 
-        });
+            $paymentStatus = 'approved';
 
-        return redirect()
-            ->route('admin.members.index')
-            ->with(
-                'success',
-                'Member updated successfully.'
-            );
-    }
+        } else {
+
+            $newRole = 'applicant';
+
+            if (
+                $request->status === 'pending'
+            ) {
+
+                $paymentStatus = 'pending';
+
+            } else {
+
+                $paymentStatus = 'rejected';
+
+            }
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update User Table
+        |--------------------------------------------------------------------------
+        */
+
+        $member->user->update([
+
+            'status' => $request->status,
+
+            'role' => $newRole
+
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Sync Payment Table
+        |--------------------------------------------------------------------------
+        */
+
+        if ($member->user->payment) {
+
+            $member->user->payment->update([
+
+                'payment_status' => $paymentStatus
+
+            ]);
+
+        }
+
+    });
+
+
+    return redirect()
+        ->route('admin.members.index')
+        ->with(
+            'success',
+            'Member updated successfully.'
+        );
+}
 
     /*
     |--------------------------------------------------------------------------

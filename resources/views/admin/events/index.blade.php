@@ -1,146 +1,176 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
+
+@section('page-title', 'Events Management')
 
 @section('content')
-    <div class="p-8">
 
-        <!-- ALERT MESSAGES -->
+    <x-alert-error />
 
-        <x-alert-error />
+    <x-alert-success />
 
-        <x-alert-success />
+    <!-- MAIN PAGE CONTAINER -->
 
+    <div class="h-[calc(100vh-120px)] flex flex-col gap-4 overflow-y-auto overflow-x-hidden pr-2">
 
         <!-- HEADER -->
 
-        <div class="flex justify-between items-center mb-6">
+        <div class="flex-shrink-0">
 
-            <div>
+            <h1 class="text-4xl font-bold text-gray-900">
 
-                <h1 class="text-4xl font-bold text-gray-800">
+                Events Management
 
-                    Events Management
+            </h1>
 
-                </h1>
+            <p class="text-gray-500 mt-1">
 
-                <p class="text-gray-500 mt-1">
+                Create, edit, manage, and post organizational events.
 
-                    Create, edit, manage, and post organizational events.
-
-                </p>
-
-            </div>
-
-            <button onclick="openCreateModal()" class="bg-[#123f5e] text-white px-5 py-3 rounded-lg">
-
-                + Create Events
-
-            </button>
+            </p>
 
         </div>
 
 
         <!-- FILTER BAR -->
 
-        <div class="bg-white border rounded-xl p-4 mb-5 flex justify-between items-center">
+        <div class="bg-white border rounded-xl p-3 shadow-sm flex-shrink-0">
 
-            <div class="flex gap-6 text-sm">
+            <div class="flex justify-between items-center">
 
-                <!-- ALL EVENTS -->
+                <!-- FILTER LINKS -->
 
-                <a href="{{ route('admin.events.index') }}"
-                    class="{{ !request('filter') ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]' : 'text-gray-500' }}">
+                <div class="flex gap-6 text-sm">
 
-                    All Events
+                    <a href="{{ route('admin.events.index') }}"
+                        class="{{ !request('filter') ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]' : 'text-gray-500' }}">
 
-                </a>
+                        All Events
 
-
-                <!-- UPCOMING -->
-
-                <a href="{{ route('admin.events.index', ['filter' => 'upcoming']) }}"
-                    class="{{ request('filter') == 'upcoming'
-                        ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]'
-                        : 'text-gray-500' }}">
-
-                    Upcoming
-
-                </a>
+                    </a>
 
 
-                <!-- PRESENT -->
+                    <a href="{{ route('admin.events.index', ['filter' => 'upcoming']) }}"
+                        class="{{ request('filter') == 'upcoming'
+                            ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]'
+                            : 'text-gray-500' }}">
 
-                <a href="{{ route('admin.events.index', ['filter' => 'present']) }}"
-                    class="{{ request('filter') == 'present'
-                        ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]'
-                        : 'text-gray-500' }}">
+                        Upcoming
 
-                    Present
-
-                </a>
+                    </a>
 
 
-                <!-- FINISHED -->
+                    <a href="{{ route('admin.events.index', ['filter' => 'present']) }}"
+                        class="{{ request('filter') == 'present'
+                            ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]'
+                            : 'text-gray-500' }}">
 
-                <a href="{{ route('admin.events.index', ['filter' => 'finished']) }}"
-                    class="{{ request('filter') == 'finished'
-                        ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]'
-                        : 'text-gray-500' }}">
+                        Present
 
-                    Finished
+                    </a>
 
-                </a>
+
+                    <a href="{{ route('admin.events.index', ['filter' => 'finished']) }}"
+                        class="{{ request('filter') == 'finished'
+                            ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]'
+                            : 'text-gray-500' }}">
+
+                        Finished
+
+                    </a>
+
+                </div>
+
+
+                <!-- SEARCH + BUTTON -->
+
+                <div class="flex items-center gap-3">
+
+                    <form method="GET">
+
+                        @if (request('filter'))
+                            <input type="hidden" name="filter" value="{{ request('filter') }}">
+                        @endif
+
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search events..."
+                            class="h-10 border rounded-lg px-4 text-sm w-64">
+
+                    </form>
+
+
+                    <button onclick="openCreateModal()" class="h-10 px-4 bg-[#123f5e] text-white rounded-lg text-sm">
+
+                        + Create Event
+
+                    </button>
+
+                </div>
 
             </div>
-
-
-            <!-- SEARCH -->
-
-            <form method="GET">
-
-                @if (request('filter'))
-                    <input type="hidden" name="filter" value="{{ request('filter') }}">
-                @endif
-
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search events by title..."
-                    class="border rounded-lg px-4 py-2 w-72">
-
-            </form>
 
         </div>
 
 
         <!-- STATS -->
 
-        @include('admin.events.partials.stats-cards')
+        <div class="flex-shrink-0">
+
+            @include('admin.events.partials.stats-cards')
+
+        </div>
 
 
-        <!-- EVENTS TABLE -->
+        <!-- TABLE SECTION -->
 
-        @include('admin.events.partials.events-table')
+        <div class="flex-shrink-0">
+
+            @include('admin.events.partials.events-table')
+
+        </div>
 
 
-        <!-- CREATE MODAL -->
+        <!-- MODALS -->
 
         @include('admin.events.partials.create-modal')
 
-
-        <!-- EDIT MODAL -->
-
         @include('admin.events.partials.edit-modal')
-
-
-        <!-- VIEW PARTICIPANTS MODAL -->
 
         @include('admin.events.partials.participants-modal')
 
-
-        <!-- QR SCANNER MODAL -->
-
         @include('admin.events.partials.scan-modal')
-
-        <!-- VIEW EVENTS DETAILS MODAL -->
 
         @include('admin.events.partials.event-details-modal')
 
+
+        <!-- SUCCESS ALERT -->
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+
+                const successAlert =
+                    document.getElementById('successAlert');
+
+                if (successAlert) {
+
+                    setTimeout(() => {
+
+                        successAlert.style.transition =
+                            'opacity 0.5s ease';
+
+                        successAlert.style.opacity = '0';
+
+                        setTimeout(() => {
+
+                            successAlert.remove();
+
+                        }, 500);
+
+                    }, 5000);
+
+                }
+
+            });
+        </script>
+
     </div>
+
 @endsection

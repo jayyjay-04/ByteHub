@@ -1,14 +1,12 @@
-<div class="grid grid-cols-4 gap-5 mb-5">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 flex-shrink-0">
 
     <!-- TOTAL EVENTS -->
 
-    <div class="bg-white border border-[#cfd9e5] rounded-xl p-4 flex items-center gap-4">
+    <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-        <!-- Placeholder Icon -->
+        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
 
-        <div class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center shrink-0">
-
-            <span class="text-white text-lg font-bold">
+            <span class="text-blue-600 text-sm">
 
                 E
 
@@ -18,21 +16,21 @@
 
         <div>
 
-            <h3 class="text-xs text-gray-500">
+            <p class="text-[11px] text-gray-500">
 
                 Total Events
 
-            </h3>
+            </p>
 
-            <p class="text-2xl font-bold text-gray-800 mt-1">
+            <h2 class="font-bold text-base">
 
                 {{ $totalEvents }}
 
-            </p>
+            </h2>
 
-            <p class="text-[11px] text-gray-400 mt-1">
+            <p class="text-[10px] text-gray-400">
 
-                All time events
+                All Events
 
             </p>
 
@@ -40,15 +38,14 @@
 
     </div>
 
+
     <!-- UPCOMING EVENTS -->
 
-    <div class="bg-white border border-[#cfd9e5] rounded-xl p-4 flex items-center gap-4">
+    <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-        <!-- Placeholder Icon -->
+        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
 
-        <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center shrink-0">
-
-            <span class="text-white text-lg font-bold">
+            <span class="text-green-600 text-sm">
 
                 U
 
@@ -58,21 +55,21 @@
 
         <div>
 
-            <h3 class="text-xs text-gray-500">
+            <p class="text-[11px] text-gray-500">
 
                 Upcoming Events
 
-            </h3>
+            </p>
 
-            <p class="text-2xl font-bold text-gray-800 mt-1">
+            <h2 class="font-bold text-base">
 
                 {{ $upcomingEvents }}
 
-            </p>
+            </h2>
 
-            <p class="text-[11px] text-gray-400 mt-1">
+            <p class="text-[10px] text-gray-400">
 
-                Scheduled events
+                Scheduled
 
             </p>
 
@@ -80,15 +77,14 @@
 
     </div>
 
+
     <!-- PRESENT EVENTS -->
 
-    <div class="bg-white border border-[#cfd9e5] rounded-xl p-4 flex items-center gap-4">
+    <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-        <!-- Placeholder Icon -->
+        <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0">
 
-        <div class="w-12 h-12 rounded-full bg-yellow-500 flex items-center justify-center shrink-0">
-
-            <span class="text-white text-lg font-bold">
+            <span class="text-yellow-600 text-sm">
 
                 P
 
@@ -98,21 +94,21 @@
 
         <div>
 
-            <h3 class="text-xs text-gray-500">
+            <p class="text-[11px] text-gray-500">
 
                 Present Events
 
-            </h3>
+            </p>
 
-            <p class="text-2xl font-bold text-gray-800 mt-1">
+            <h2 class="font-bold text-base">
 
                 {{ $presentEvents }}
 
-            </p>
+            </h2>
 
-            <p class="text-[11px] text-gray-400 mt-1">
+            <p class="text-[10px] text-gray-400">
 
-                Currently ongoing
+                Ongoing
 
             </p>
 
@@ -120,15 +116,14 @@
 
     </div>
 
+
     <!-- FINISHED EVENTS -->
 
-    <div class="bg-white border border-[#cfd9e5] rounded-xl p-4 flex items-center gap-4">
+    <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-        <!-- Placeholder Icon -->
+        <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
 
-        <div class="w-12 h-12 rounded-full bg-purple-500 flex items-center justify-center shrink-0">
-
-            <span class="text-white text-lg font-bold">
+            <span class="text-purple-600 text-sm">
 
                 F
 
@@ -138,21 +133,21 @@
 
         <div>
 
-            <h3 class="text-xs text-gray-500">
+            <p class="text-[11px] text-gray-500">
 
                 Finished Events
 
-            </h3>
+            </p>
 
-            <p class="text-2xl font-bold text-gray-800 mt-1">
+            <h2 class="font-bold text-base">
 
                 {{ $finishedEvents }}
 
-            </p>
+            </h2>
 
-            <p class="text-[11px] text-gray-400 mt-1">
+            <p class="text-[10px] text-gray-400">
 
-                Completed events
+                Completed
 
             </p>
 

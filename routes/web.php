@@ -14,6 +14,10 @@ use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\AttendanceController;
 
+use App\Http\Controllers\ForumController;
+use App\Http\Controllers\ForumCommentController;
+use App\Http\Controllers\ForumPollController;
+
 /*
 |--------------------------------------------------------------------------
 | Welcome Page
@@ -119,36 +123,42 @@ Route::middleware([
             [MemberController::class, 'approve']
         )->name('members.approve');
 
-        /*
-        |--------------------------------------------------------------------------
-        | Fee Management
-        |--------------------------------------------------------------------------
-        */
+       /*
+|--------------------------------------------------------------------------
+| Fee Management
+|--------------------------------------------------------------------------
+*/
 
-        Route::get('/fees', [FeeManagementController::class, 'index'])
-            ->name('fees.index');
+Route::get('/fees', [FeeManagementController::class, 'index'])
+    ->name('fees.index');
 
-        Route::get('/fees/{payment}', [FeeManagementController::class, 'show'])
-            ->name('fees.show');
+/*
+|--------------------------------------------------------------------------
+| Export Payments
+|--------------------------------------------------------------------------
+| MUST BE ABOVE /fees/{payment}
+*/
 
-        Route::get('/fees/{payment}/edit', [FeeManagementController::class, 'edit'])
-            ->name('fees.edit');
+Route::get('/fees/export', [FeeManagementController::class, 'exportPayments'])
+    ->name('fees.export');
 
-        Route::put('/fees/{payment}', [FeeManagementController::class, 'update'])
-            ->name('fees.update');
+Route::get('/fees/{payment}', [FeeManagementController::class, 'show'])
+    ->name('fees.show');
 
-        Route::post('/fees/{payment}/approve', [FeeManagementController::class, 'approve'])
-            ->name('fees.approve');
+Route::get('/fees/{payment}/edit', [FeeManagementController::class, 'edit'])
+    ->name('fees.edit');
 
-        Route::post('/fees/{payment}/reject', [FeeManagementController::class, 'reject'])
-            ->name('fees.reject');
+Route::put('/fees/{payment}', [FeeManagementController::class, 'update'])
+    ->name('fees.update');
 
-        Route::delete('/fees/{payment}', [FeeManagementController::class, 'destroy'])
-            ->name('fees.destroy');
+Route::post('/fees/{payment}/approve', [FeeManagementController::class, 'approve'])
+    ->name('fees.approve');
 
-        Route::get('/fees/export', [FeeManagementController::class, 'exportPayments'])  
-            ->name('fees.export');
+Route::post('/fees/{payment}/reject', [FeeManagementController::class, 'reject'])
+    ->name('fees.reject');
 
+Route::delete('/fees/{payment}', [FeeManagementController::class, 'destroy'])
+    ->name('fees.destroy');
         /*
         |--------------------------------------------------------------------------
         | Expense Management
@@ -235,5 +245,118 @@ Route::middleware([
 | Authentication Routes
 |--------------------------------------------------------------------------
 */
+
+/*
+|--------------------------------------------------------------------------
+| Forum Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth',
+    'account.status'
+])
+    ->prefix('forums')
+    ->name('forums.')
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Forum Feed
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/',
+            [ForumController::class, 'index']
+        )->name('index');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Post
+        |--------------------------------------------------------------------------
+        */
+
+        Route::post(
+            '/',
+            [ForumController::class, 'store']
+        )->name('store');
+
+        /*
+        |--------------------------------------------------------------------------
+        | View Discussion
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/{forumPost}',
+            [ForumController::class, 'show']
+        )->name('show');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Edit Own Post
+        |--------------------------------------------------------------------------
+        */
+
+        Route::put(
+            '/{forumPost}',
+            [ForumController::class, 'update']
+        )->name('update');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Delete Own Post
+        |--------------------------------------------------------------------------
+        */
+
+        Route::delete(
+            '/{forumPost}',
+            [ForumController::class, 'destroy']
+        )->name('destroy');
+/*
+|--------------------------------------------------------------------------
+| Comment Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::post(
+    '/{forumPost}/comments',
+    [ForumCommentController::class, 'store']
+)->name('comments.store');
+
+Route::put(
+    '/comments/{forumComment}',
+    [ForumCommentController::class, 'update']
+)->name('comments.update');
+
+Route::delete(
+    '/comments/{forumComment}',
+    [ForumCommentController::class, 'destroy']
+)->name('comments.destroy');
+
+Route::post(
+    '/comments/{forumComment}/reply',
+    [ForumCommentController::class, 'reply']
+)->name('comments.reply');
+
+/*
+|--------------------------------------------------------------------------
+| Poll Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::post(
+    '/{forumPost}/poll',
+    [ForumPollController::class, 'store']
+)->name('poll.store');
+
+Route::post(
+    '/{forumPost}/vote',
+    [ForumPollController::class, 'vote']
+)->name('poll.vote');
+    });
+
+    
 
 require __DIR__ . '/auth.php';

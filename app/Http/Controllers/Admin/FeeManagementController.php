@@ -186,46 +186,50 @@ if ($request->filled('type')) {
     */
 
     public function approve(MembershipPayment $payment)
-    {
-        if ($payment->payment_status === 'approved') {
+{
+    if ($payment->payment_status === 'approved') {
 
-            return back()->with(
-                'error',
-                'Payment is already approved.'
-            );
-        }
-
-        DB::transaction(function () use ($payment) {
-
-            $payment->update([
-
-                'payment_status' => 'approved',
-
-                'approved_by' => auth()->id(),
-
-                'approved_at' => now()
-
-            ]);
-
-            $payment->user->update([
-
-                'status' => 'active'
-
-            ]);
-
-            $this->generateMembershipAssets(
-                $payment
-            );
-
-        });
-
-        return redirect()
-            ->route('admin.fees.index')
-            ->with(
-                'success',
-                'Payment approved successfully.'
-            );
+        return back()->with(
+            'error',
+            'Payment is already approved.'
+        );
     }
+
+    DB::transaction(function () use ($payment) {
+
+        $payment->update([
+
+            'payment_status' => 'approved',
+
+            'approved_by' => auth()->id(),
+
+            'approved_at' => now()
+
+        ]);
+
+
+        $payment->user->update([
+
+            'role' => 'member',
+
+            'status' => 'active'
+
+        ]);
+
+
+        $this->generateMembershipAssets(
+            $payment
+        );
+
+    });
+
+    return redirect()
+        ->route('admin.fees.index')
+        ->with(
+            'success',
+            'Payment approved successfully.'
+        );
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -234,39 +238,42 @@ if ($request->filled('type')) {
     */
 
     public function reject(MembershipPayment $payment)
-    {
-        if ($payment->payment_status === 'rejected') {
+{
+    if ($payment->payment_status === 'rejected') {
 
-            return back()->with(
-                'error',
-                'Payment is already rejected.'
-            );
-        }
-
-        $payment->update([
-
-            'payment_status' => 'rejected',
-
-            'approved_by' => auth()->id(),
-
-            'approved_at' => now()
-
-        ]);
-
-        $payment->user->update([
-
-            'status' => 'suspended'
-
-        ]);
-
-        return redirect()
-            ->route('admin.fees.index')
-            ->with(
-                'success',
-                'Payment rejected successfully.'
-            );
+        return back()->with(
+            'error',
+            'Payment is already rejected.'
+        );
     }
 
+    $payment->update([
+
+        'payment_status' => 'rejected',
+
+        'approved_by' => null,
+
+        'approved_at' => null
+
+    ]);
+
+
+    $payment->user->update([
+
+        'role' => 'applicant',
+
+        'status' => 'pending'
+
+    ]);
+
+
+    return redirect()
+        ->route('admin.fees.index')
+        ->with(
+            'success',
+            'Payment rejected successfully.'
+        );
+}
     /*
     |--------------------------------------------------------------------------
     | Delete Payment
@@ -299,22 +306,102 @@ if ($request->filled('type')) {
     |--------------------------------------------------------------------------
     */
 
-    public function update(
+   public function update(
     Request $request,
     MembershipPayment $payment
 )
 {
     $request->validate([
-    'fee_type' => 'required|in:membership,event,merchandise,organization_dues,other',
-    'amount' => 'required|numeric|min:0',
-    'remarks' => 'nullable|string',
-]);
+
+        'fee_type' =>
+            'required|in:membership,event,merchandise,organization_dues,other',
+
+        'amount' =>
+            'required|numeric|min:0',
+
+        'payment_status' =>
+            'required|in:pending,approved,rejected',
+
+        'remarks' =>
+            'nullable|string',
+
+    ]);
+
 
     $payment->update([
-    'fee_type' => $request->fee_type,
-    'amount' => $request->amount,
-    'remarks' => $request->remarks,
-]);
+
+        'fee_type' =>
+            $request->fee_type,
+
+        'amount' =>
+            $request->amount,
+
+        'payment_status' =>
+            $request->payment_status,
+
+        'remarks' =>
+            $request->remarks,
+
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Sync User Based On Payment Status
+    |--------------------------------------------------------------------------
+    */
+
+    if ($request->payment_status === 'approved') {
+
+        $payment->update([
+
+            'approved_by' => auth()->id(),
+
+            'approved_at' => now()
+
+        ]);
+
+
+        $payment->user->update([
+
+            'role' => 'member',
+
+            'status' => 'active'
+
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Generate Membership ID + QR if not existing
+        |--------------------------------------------------------------------------
+        */
+
+        $this->generateMembershipAssets(
+            $payment
+        );
+
+    } else {
+
+        $payment->update([
+
+            'approved_by' => null,
+
+            'approved_at' => null
+
+        ]);
+
+
+        $payment->user->update([
+
+            'role' => 'applicant',
+
+            'status' => 'pending'
+
+        ]);
+
+    }
+
 
     return redirect()
         ->route('admin.fees.index')
@@ -440,35 +527,37 @@ public function exportPayments(Request $request)
 
         foreach ($payments as $payment) {
 
-            fputcsv($file, [
+    fputcsv($file, [
 
-                ($payment->user->memberProfile->first_name ?? '') .
-                ' ' .
-                ($payment->user->memberProfile->last_name ?? ''),
+        ($payment->user->memberProfile->first_name ?? '') .
+        ' ' .
+        ($payment->user->memberProfile->last_name ?? ''),
 
-                $payment->user->memberProfile->student_number ?? 'N/A',
+        $payment->user->memberProfile->student_number ?? 'N/A',
 
-                $payment->user->memberProfile->membership_id ?? 'Not Assigned',
+        $payment->user->memberProfile->membership_id ?? 'Not Assigned',
 
-                ucfirst($payment->fee_type),
+        ucfirst($payment->fee_type),
 
-                $payment->amount,
+        $payment->amount,
 
-                ucfirst($payment->payment_status),
+        ucfirst($payment->payment_status),
 
-                $payment->created_at
-                    ->format('Y-m-d H:i:s'),
+        $payment->created_at
+            ->format('Y-m-d H:i:s'),
 
-                ($payment->approver->memberProfile->first_name ?? 'N/A') .
-                ' ' .
-                ($payment->approver->memberProfile->last_name ?? ''),
+        ($payment->approver->memberProfile->first_name ?? 'N/A') .
+        ' ' .
+        ($payment->approver->memberProfile->last_name ?? ''),
 
+        $payment->approved_at
+            ? \Carbon\Carbon::parse(
                 $payment->approved_at
-                    ? $payment->approved_at
-                    : 'N/A'
+            )->format('Y-m-d H:i:s')
+            : 'N/A'
 
-            ]);
-        }
+    ]);
+}
 
         fclose($file);
     };

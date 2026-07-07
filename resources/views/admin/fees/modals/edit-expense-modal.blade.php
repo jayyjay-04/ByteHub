@@ -1,18 +1,17 @@
-<div id="editExpenseModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+<div id="editExpenseModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
 
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-[760px]">
 
         <!-- HEADER -->
+        <div class="px-4 py-3">
 
-        <div class="px-5 py-4 border-b">
-
-            <h2 class="text-lg font-bold text-gray-800">
+            <h2 class="text-[18px] font-bold text-gray-800">
 
                 Edit Expense
 
             </h2>
 
-            <p class="text-xs text-gray-500 mt-1">
+            <p class="text-[11px] text-gray-500 mt-0.5">
 
                 Update existing organization expense record.
 
@@ -20,53 +19,48 @@
 
         </div>
 
-
         <!-- FORM -->
-
         <form id="editExpenseForm" method="POST" enctype="multipart/form-data">
 
             @csrf
             @method('PUT')
 
-
-            <div class="p-5 space-y-5">
+            <div class="px-4 pb-4 space-y-4">
 
                 <!-- BASIC INFORMATION -->
+                <div class="border-t border-[#cfd9e5] pt-3">
 
-                <div>
-
-                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
+                    <h3 class="text-[13px] font-semibold text-gray-700 mb-2">
 
                         Basic Information
 
                     </h3>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3">
 
                         <div>
 
-                            <label class="text-xs text-gray-600">
+                            <label class="text-[11px] text-gray-600">
 
                                 Expense Title/Description <span class="text-red-500">*</span>
 
                             </label>
 
                             <input id="editExpenseTitle" type="text" name="title" required
-                                class="w-full border rounded px-3 py-2 text-xs">
+                                class="w-full border rounded px-3 py-1 text-[12px]">
 
                         </div>
 
-
                         <div>
 
-                            <label class="text-xs text-gray-600">
+                            <label class="text-[11px] text-gray-600">
 
                                 Category <span class="text-red-500">*</span>
 
                             </label>
 
                             <select id="editExpenseCategory" name="category" required
-                                class="w-full border rounded px-3 py-2 text-xs">
+                                class="w-full border rounded px-3 py-1 text-[12px]">
 
                                 <option value="Event">Event</option>
                                 <option value="Equipment">Equipment</option>
@@ -84,60 +78,53 @@
 
                 </div>
 
-
-                <hr>
-
-
                 <!-- FINANCIAL DETAILS -->
+                <div class="border-t border-[#cfd9e5] pt-3">
 
-                <div>
-
-                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
+                    <h3 class="text-[13px] font-semibold text-gray-700 mb-2">
 
                         Financial Details
 
                     </h3>
 
-                    <div class="grid grid-cols-3 gap-4">
+                    <div class="grid grid-cols-3 gap-3">
 
                         <div>
 
-                            <label class="text-xs text-gray-600">
+                            <label class="text-[11px] text-gray-600">
 
                                 Amount <span class="text-red-500">*</span>
 
                             </label>
 
                             <input id="editExpenseAmount" type="number" step="0.01" name="amount" required
-                                class="w-full border rounded px-3 py-2 text-xs">
+                                class="w-full border rounded px-3 py-1 text-[12px]">
 
                         </div>
 
-
                         <div>
 
-                            <label class="text-xs text-gray-600">
+                            <label class="text-[11px] text-gray-600">
 
                                 Expense Date <span class="text-red-500">*</span>
 
                             </label>
 
                             <input id="editExpenseDate" type="date" name="expense_date" required
-                                class="w-full border rounded px-3 py-2 text-xs">
+                                class="w-full border rounded px-3 py-1 text-[12px]">
 
                         </div>
 
-
                         <div>
 
-                            <label class="text-xs text-gray-600">
+                            <label class="text-[11px] text-gray-600">
 
                                 Status <span class="text-red-500">*</span>
 
                             </label>
 
                             <select id="editExpenseStatus" name="status" required
-                                class="w-full border rounded px-3 py-2 text-xs">
+                                class="w-full border rounded px-3 py-1 text-[12px]">
 
                                 <option value="approved">
 
@@ -165,15 +152,10 @@
 
                 </div>
 
-
-                <hr>
-
-
                 <!-- ADDITIONAL NOTES -->
+                <div class="border-t border-[#cfd9e5] pt-3">
 
-                <div>
-
-                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
+                    <h3 class="text-[13px] font-semibold text-gray-700 mb-2">
 
                         Additional Notes
 
@@ -181,35 +163,30 @@
 
                     <div>
 
-                        <label class="text-xs text-gray-600">
+                        <label class="text-[11px] text-gray-600">
 
                             Description
 
                         </label>
 
-                        <textarea id="editExpenseDescription" name="description" rows="4"
-                            class="w-full border rounded px-3 py-2 text-xs resize-none"></textarea>
+                        <textarea id="editExpenseDescription" name="description" rows="3"
+                            class="w-full border rounded px-3 py-1 text-[12px] resize-none"></textarea>
 
                     </div>
 
                 </div>
 
-
-                <hr>
-
-
                 <!-- ATTACHMENT -->
+                <div class="border-t border-[#cfd9e5] pt-3">
 
-                <div>
-
-                    <h3 class="text-sm font-semibold text-gray-700 mb-3">
+                    <h3 class="text-[13px] font-semibold text-gray-700 mb-2">
 
                         Replace Attachment
 
                     </h3>
 
                     <label
-                        class="relative block w-full h-[90px]
+                        class="relative block w-full h-[70px]
                         border-2 border-dashed border-gray-300
                         rounded-lg bg-[#dfe7ee]
                         hover:bg-[#d8e1e8]
@@ -217,7 +194,7 @@
 
                         <div class="absolute inset-0 flex flex-col items-center justify-center">
 
-                            <svg class="w-7 h-7 text-[#133A50]" fill="none" stroke="currentColor"
+                            <svg class="w-5 h-5 text-[#133A50]" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
 
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -225,13 +202,13 @@
 
                             </svg>
 
-                            <p class="text-xs mt-2 font-medium">
+                            <p class="text-[11px] mt-1 font-medium">
 
                                 Upload new file
 
                             </p>
 
-                            <p class="text-[10px] text-gray-500">
+                            <p class="text-[9px] text-gray-500">
 
                                 Optional replacement
 
@@ -247,18 +224,16 @@
 
             </div>
 
-
             <!-- FOOTER -->
+            <div class="px-4 py-3 border-t flex justify-end gap-2">
 
-            <div class="px-5 py-4 border-t flex justify-end gap-3">
-
-                <button type="button" onclick="closeExpenseEditModal()" class="px-5 py-2 border rounded text-sm">
+                <button type="button" onclick="closeExpenseEditModal()" class="px-4 py-1.5 border rounded text-[11px]">
 
                     Cancel
 
                 </button>
 
-                <button type="submit" class="px-5 py-2 bg-[#133A50] text-white rounded text-sm">
+                <button type="submit" class="px-4 py-1.5 bg-[#133A50] text-white rounded text-[11px]">
 
                     Save Changes
 
@@ -271,7 +246,6 @@
     </div>
 
 </div>
-
 
 <script>
     function openExpenseEditModal(
@@ -309,7 +283,6 @@
             .classList.remove('hidden');
 
     }
-
 
     function closeExpenseEditModal() {
 

@@ -1,215 +1,241 @@
-<div id="memberModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
+<div id="memberModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
 
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-[430px] max-h-[90vh] overflow-y-auto">
-
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-[980px]">
         <!-- HEADER -->
+        <div class="px-6 py-4 border-b">
 
-        <div class="flex justify-between items-center px-4 py-3 border-b">
+            <div class="flex justify-between items-center">
 
-            <h2 class="text-[17px] font-bold text-gray-800">
+                <h2 class="text-xl font-semibold text-gray-800">
 
-                Member Details
+                    Member Details
 
-            </h2>
+                </h2>
 
-            <button onclick="closeMemberModal()" class="text-red-500 text-2xl leading-none">
+                <button onclick="closeMemberModal()" class="text-red-500 text-2xl leading-none">
 
-                ×
+                    ×
 
-            </button>
+                </button>
+
+            </div>
 
         </div>
 
-        <div class="p-3">
+        <div class="p-6">
 
-            <!-- PROFILE -->
+            <!-- TOP PROFILE -->
+            <div class="flex items-start gap-4 mb-6">
 
-            <div class="flex justify-between items-start">
+                <!-- Avatar -->
+                <div
+                    class="w-12 h-12 rounded-full bg-[#123f5e] text-white flex items-center justify-center font-bold flex-shrink-0">
 
-                <div class="flex gap-2">
+                    <span id="memberInitials">
 
-                    <div
-                        class="w-9 h-9 rounded-full bg-[#123f5e] text-white flex items-center justify-center font-bold text-xs">
+                        RL
 
-                        <span id="memberInitials">
+                    </span>
 
-                            RL
+                </div>
 
-                        </span>
+                <!-- Info -->
+                <div class="flex-1">
 
-                    </div>
+                    <!-- Name + Status -->
+                    <div class="flex items-center gap-3">
 
-                    <div>
-
-                        <h3 id="memberName" class="text-[15px] font-bold text-gray-800">
+                        <h3 id="memberName" class="text-lg font-semibold text-gray-800">
 
                         </h3>
 
-                        <span id="memberRole"
-                            class="inline-block text-[9px] px-2 py-[1px] bg-blue-100 text-blue-700 rounded mt-1">
+                        <span id="memberStatus" class="px-3 py-1 rounded text-xs font-medium">
 
                         </span>
 
-                        <p id="memberStudentNumber" class="text-[10px] text-gray-500 mt-1">
+                    </div>
 
-                        </p>
+                    <!-- Role -->
+                    <div class="mt-1">
 
-                        <p id="memberMembershipId" class="text-[10px] text-gray-500">
+                        <span id="memberRole" class="inline-block px-2 py-[2px] rounded text-[10px] font-medium">
 
-                        </p>
+                        </span>
+
+                    </div>
+
+                    <!-- Student Number -->
+                    <p id="memberStudentNumber" class="text-xs text-gray-500 mt-2">
+
+                    </p>
+
+                    <!-- Membership ID -->
+                    <p id="memberMembershipId" class="text-xs text-gray-500">
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- 2 COLUMN GRID -->
+            <div class="grid grid-cols-2 gap-6">
+
+                <!-- LEFT COLUMN -->
+                <div class="space-y-4">
+
+                    <!-- PERSONAL -->
+                    <div class="border rounded-lg overflow-hidden">
+
+                        <div class="bg-[#d9e2e8] px-3 py-2 border-b">
+
+                            <p class="text-[10px] uppercase font-medium">
+
+                                Personal Information
+
+                            </p>
+
+                        </div>
+
+                        <div class="text-sm">
+
+                            <div class="px-3 py-2 border-b flex justify-between">
+
+                                <span>Email</span>
+                                <span id="memberEmail"></span>
+
+                            </div>
+
+                            <div class="px-3 py-2 border-b flex justify-between">
+
+                                <span>Mobile</span>
+                                <span id="memberPhone"></span>
+
+                            </div>
+
+                            <div class="px-3 py-2 flex justify-between">
+
+                                <span>Facebook</span>
+
+                                <span id="memberFacebook" class="max-w-[220px] truncate text-right"></span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- EMERGENCY -->
+                    <div class="border rounded-lg overflow-hidden">
+
+                        <div class="bg-red-100 px-3 py-2 border-b">
+
+                            <p class="text-[10px] uppercase font-medium text-red-700">
+
+                                Emergency Contact Information
+
+                            </p>
+
+                        </div>
+
+                        <div class="text-sm">
+
+                            <div class="px-3 py-2 border-b flex justify-between">
+
+                                <span>Guardian</span>
+                                <span id="memberGuardian"></span>
+
+                            </div>
+
+                            <div class="px-3 py-2 border-b flex justify-between">
+
+                                <span>Contact</span>
+                                <span id="memberGuardianNumber"></span>
+
+                            </div>
+
+                            <div class="px-3 py-2 flex justify-between">
+
+                                <span>Address</span>
+
+                                <span id="memberAddress" class="max-w-[220px] text-right"></span>
+
+                            </div>
+
+                        </div>
 
                     </div>
 
                 </div>
 
-                <span id="memberStatus"
-                    class="px-2 py-[1px] rounded text-[9px] font-medium bg-green-100 text-green-700">
+                <!-- RIGHT COLUMN -->
+                <div class="space-y-4">
 
-                    Active
+                    <!-- ACADEMIC -->
+                    <div class="border rounded-lg overflow-hidden">
 
-                </span>
+                        <div class="bg-[#d9e2e8] px-3 py-2 border-b">
 
-            </div>
+                            <p class="text-[10px] uppercase font-medium">
 
+                                Academic Information
 
-            <!-- PERSONAL -->
+                            </p>
 
-            <div class="border rounded-lg mt-3 overflow-hidden">
+                        </div>
 
-                <div class="bg-[#d9e2e8] px-3 py-1 border-b">
+                        <div class="text-sm">
 
-                    <p class="text-[9px] uppercase font-medium">
+                            <div class="px-3 py-2 border-b flex justify-between">
 
-                        Personal Information
+                                <span>Program</span>
+                                <span id="memberCourse"></span>
 
-                    </p>
+                            </div>
 
-                </div>
+                            <div class="px-3 py-2 border-b flex justify-between">
 
-                <div class="px-3 py-1.5 border-b flex justify-between text-[11px]">
+                                <span>Year Level</span>
+                                <span id="memberYear"></span>
 
-                    <span>Email</span>
-                    <span id="memberEmail"></span>
+                            </div>
 
-                </div>
+                            <div class="px-3 py-2 flex justify-between">
 
-                <div class="px-3 py-1.5 border-b flex justify-between text-[11px]">
+                                <span>Section</span>
+                                <span id="memberSection"></span>
 
-                    <span>Mobile</span>
-                    <span id="memberPhone"></span>
+                            </div>
 
-                </div>
+                        </div>
 
-                <div class="px-3 py-1.5 flex justify-between text-[11px]">
+                    </div>
 
-                    <span>Facebook</span>
+                    <!-- REGISTRATION -->
+                    <div class="border rounded-lg overflow-hidden">
 
-                    <span id="memberFacebook" class="truncate max-w-[150px] text-right">
+                        <div class="bg-[#d9e2e8] px-3 py-2 border-b">
 
-                    </span>
+                            <p class="text-[10px] uppercase font-medium">
 
-                </div>
+                                Registration Information
 
-            </div>
+                            </p>
 
+                        </div>
 
-            <!-- EMERGENCY -->
+                        <div class="text-sm">
 
-            <div class="border rounded-lg mt-2 overflow-hidden">
+                            <div class="px-3 py-2 flex justify-between">
 
-                <div class="bg-red-100 px-3 py-1 border-b">
+                                <span>Date Registered</span>
+                                <span id="memberCreatedAt"></span>
 
-                    <p class="text-[9px] uppercase font-medium text-red-700">
+                            </div>
 
-                        Emergency Contact
+                        </div>
 
-                    </p>
-
-                </div>
-
-                <div class="px-3 py-1.5 border-b flex justify-between text-[11px]">
-
-                    <span>Guardian</span>
-                    <span id="memberGuardian"></span>
-
-                </div>
-
-                <div class="px-3 py-1.5 border-b flex justify-between text-[11px]">
-
-                    <span>Contact</span>
-                    <span id="memberGuardianNumber"></span>
-
-                </div>
-
-                <div class="px-3 py-1.5 flex justify-between text-[11px]">
-
-                    <span>Address</span>
-
-                    <span id="memberAddress" class="text-right max-w-[150px]">
-
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <!-- ACADEMIC -->
-
-            <div class="border rounded-lg mt-2 overflow-hidden">
-
-                <div class="bg-[#d9e2e8] px-3 py-1 border-b">
-
-                    <p class="text-[9px] uppercase font-medium">
-
-                        Academic Information
-
-                    </p>
-
-                </div>
-
-                <div class="px-3 py-1.5 border-b flex justify-between text-[11px]">
-
-                    <span>Program</span>
-                    <span id="memberCourse"></span>
-
-                </div>
-
-                <div class="px-3 py-1.5 border-b flex justify-between text-[11px]">
-
-                    <span>Year</span>
-                    <span id="memberYear"></span>
-
-                </div>
-
-                <div class="px-3 py-1.5 flex justify-between text-[11px]">
-
-                    <span>Section</span>
-                    <span id="memberSection"></span>
-
-                </div>
-
-            </div>
-
-
-            <!-- REGISTRATION -->
-
-            <div class="border rounded-lg mt-2 overflow-hidden">
-
-                <div class="bg-[#d9e2e8] px-3 py-1 border-b">
-
-                    <p class="text-[9px] uppercase font-medium">
-
-                        Registration Info
-
-                    </p>
-
-                </div>
-
-                <div class="px-3 py-1.5 flex justify-between text-[11px]">
-
-                    <span>Date Registered</span>
-                    <span id="memberCreatedAt"></span>
+                    </div>
 
                 </div>
 
@@ -276,8 +302,50 @@
 
         document.getElementById('memberCreatedAt').textContent = createdAt;
 
-        document.getElementById('memberRole').textContent =
+        let roleBadge = document.getElementById('memberRole');
+
+        roleBadge.textContent =
             role.charAt(0).toUpperCase() + role.slice(1);
+
+        roleBadge.className =
+            "inline-block px-2 py-[2px] rounded text-[10px] font-medium";
+
+        if (role === 'admin') {
+
+            roleBadge.classList.add(
+                'bg-blue-100',
+                'text-blue-700'
+            );
+
+        } else if (role === 'officer') {
+
+            roleBadge.classList.add(
+                'bg-purple-100',
+                'text-purple-700'
+            );
+
+        } else if (role === 'member') {
+
+            roleBadge.classList.add(
+                'bg-green-100',
+                'text-green-700'
+            );
+
+        } else if (role === 'applicant') {
+
+            roleBadge.classList.add(
+                'bg-yellow-100',
+                'text-yellow-700'
+            );
+
+        } else {
+
+            roleBadge.classList.add(
+                'bg-gray-100',
+                'text-gray-700'
+            );
+
+        }
 
         const initials = name
             .split(' ')

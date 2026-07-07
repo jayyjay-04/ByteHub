@@ -10,34 +10,29 @@ class MembershipPayment extends Model
     use HasFactory;
 
     protected $fillable = [
-    'user_id',
-    'fee_type',
-    'amount',
-    'proof_of_payment',
-    'payment_status',
-    'approved_by',
-    'approved_at',
-    'remarks',
-];
+        'user_id',
+        'fee_type',
+        'payment_title',
+        'payment_method',
+        'reference_number',
+        'amount',
+        'proof_of_payment',
+        'payment_status',
+        'approved_by',
+        'approved_at',
+        'remarks',
+    ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | Payment Owner
-    |--------------------------------------------------------------------------
-    */
+    protected $casts = [
+
+        'approved_at' => 'datetime',
+
+    ];
 
     public function user()
     {
-        return $this->belongsTo(
-            User::class
-        );
+        return $this->belongsTo(User::class);
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Payment Approver
-    |--------------------------------------------------------------------------
-    */
 
     public function approver()
     {

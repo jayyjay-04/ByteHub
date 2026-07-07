@@ -1,32 +1,26 @@
 <div id="paymentModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
 
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-xl max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
 
         <!-- HEADER -->
 
-        <div class="flex items-center justify-between border-b px-5 py-4">
+        <div class="px-5 py-4 border-b flex justify-between items-start">
 
             <div>
 
-                <h2 class="text-lg font-bold text-gray-800">
+                <h2 class="text-xl font-bold text-gray-800">
 
-                    Payment Review
+                    Members Fee Details
 
                 </h2>
 
                 <p class="text-xs text-gray-500 mt-1">
 
-                    Review submitted membership payment.
+                    View member fee details and payment submission.
 
                 </p>
 
             </div>
-
-            <button onclick="closePaymentModal()" class="text-red-500 text-3xl leading-none">
-
-                ×
-
-            </button>
 
         </div>
 
@@ -35,90 +29,80 @@
 
         <div class="p-5">
 
-            <!-- PAYMENT DETAILS -->
+            <div class="grid grid-cols-2 gap-8">
 
-            <div class="grid grid-cols-2 gap-4 text-sm">
+                <!-- LEFT SIDE -->
 
-                <div>
+                <div class="space-y-3 text-sm">
 
-                    <p class="text-gray-500 text-xs mb-1">
+                    <div class="grid grid-cols-[160px_1fr] gap-3">
+                        <span class="text-gray-500">Member</span>
+                        <span id="modalName" class="font-semibold text-gray-800"></span>
+                    </div>
 
-                        Member
+                    <div class="grid grid-cols-[160px_1fr] gap-3">
+                        <span class="text-gray-500">Payment Type</span>
+                        <span id="modalFeeType" class="font-semibold text-gray-800"></span>
+                    </div>
+
+                    <div class="grid grid-cols-[160px_1fr] gap-3">
+                        <span class="text-gray-500">Payment Title</span>
+                        <span id="modalPaymentTitle" class="font-semibold text-gray-800"></span>
+                    </div>
+
+                    <div class="grid grid-cols-[160px_1fr] gap-3">
+                        <span class="text-gray-500">Amount Paid</span>
+                        <span id="modalAmount" class="font-semibold text-gray-800"></span>
+                    </div>
+
+                    <div class="grid grid-cols-[160px_1fr] gap-3">
+                        <span class="text-gray-500">Payment Method</span>
+                        <span id="modalMethod" class="font-semibold text-gray-800"></span>
+                    </div>
+
+                    <div class="grid grid-cols-[160px_1fr] gap-3">
+                        <span class="text-gray-500">Reference Number</span>
+                        <span id="modalReference" class="font-semibold text-gray-800"></span>
+                    </div>
+
+                    <div class="grid grid-cols-[160px_1fr] gap-3">
+                        <span class="text-gray-500">Submitted On</span>
+                        <span id="modalDate" class="font-semibold text-gray-800"></span>
+                    </div>
+
+                    <div class="grid grid-cols-[160px_1fr] gap-3">
+                        <span class="text-gray-500">Reviewed On</span>
+                        <span id="modalReviewedOn" class="font-semibold text-gray-800"></span>
+                    </div>
+
+                    <div class="grid grid-cols-[160px_1fr] gap-3">
+                        <span class="text-gray-500">Reviewed By</span>
+                        <span id="modalReviewedBy" class="font-semibold text-gray-800"></span>
+                    </div>
+
+                </div>
+
+
+                <!-- RIGHT SIDE -->
+
+                <div id="proofSection">
+
+                    <p class="text-gray-500 text-sm mb-3">
+
+                        Proof of Payment
 
                     </p>
 
-                    <p id="modalName" class="font-medium text-gray-800">
+                    <img id="modalProof" src="" onclick="openImagePreview()"
+                        class="w-[180px] h-[180px] object-cover border cursor-pointer hover:opacity-90">
+
+                    <p id="proofText" class="text-gray-400 text-xs mt-2">
+
+                        Click image to enlarge
 
                     </p>
 
                 </div>
-
-
-                <div>
-
-                    <p class="text-gray-500 text-xs mb-1">
-
-                        Amount
-
-                    </p>
-
-                    <p id="modalAmount" class="font-medium text-gray-800">
-
-                    </p>
-
-                </div>
-
-
-                <div>
-
-                    <p class="text-gray-500 text-xs mb-1">
-
-                        Payment Date
-
-                    </p>
-
-                    <p id="modalDate" class="font-medium text-gray-800">
-
-                    </p>
-
-                </div>
-
-
-                <div>
-
-                    <p class="text-gray-500 text-xs mb-1">
-
-                        Status
-
-                    </p>
-
-                    <p id="modalStatus" class="font-medium text-gray-800">
-
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- PROOF -->
-
-            <div class="mt-6">
-
-                <p class="text-xs text-gray-500 mb-2">
-
-                    Proof of Payment
-
-                </p>
-
-                <img id="modalProof" src="" onclick="openImagePreview()"
-                    class="w-44 border rounded-lg cursor-pointer hover:opacity-90 transition">
-
-                <p class="text-[11px] text-gray-400 mt-2">
-
-                    Click image to enlarge
-
-                </p>
 
             </div>
 
@@ -131,7 +115,7 @@
 
                     @csrf
 
-                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm">
+                    <button type="submit" class="w-28 py-2 bg-green-700 text-white rounded-lg text-sm">
 
                         Approve
 
@@ -144,7 +128,7 @@
 
                     @csrf
 
-                    <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm">
+                    <button type="submit" class="w-28 py-2 bg-red-600 text-white rounded-lg text-sm">
 
                         Reject
 
@@ -153,8 +137,7 @@
                 </form>
 
 
-                <button type="button" onclick="closePaymentModal()"
-                    class="px-4 py-2 border rounded-lg text-sm ml-auto">
+                <button onclick="closePaymentModal()" class="ml-auto px-5 py-2 border rounded-lg text-sm">
 
                     Close
 
@@ -171,66 +154,82 @@
 
 <script>
     function openPaymentModal(
-
         id,
         name,
+        feeType,
+        paymentTitle,
         amount,
-        status,
-        date,
+        paymentMethod,
+        referenceNumber,
+        dateSubmitted,
+        reviewedOn,
+        reviewedBy,
         image
-
     ) {
 
-        document
-            .getElementById('modalName')
-            .textContent = name;
+        document.getElementById('modalName').textContent =
+            name;
 
+        document.getElementById('modalFeeType').textContent =
+            feeType;
 
-        document
-            .getElementById('modalAmount')
-            .textContent =
+        document.getElementById('modalPaymentTitle').textContent =
+            paymentTitle ?? '-';
+
+        document.getElementById('modalAmount').textContent =
             '₱' + parseFloat(amount).toFixed(2);
 
+        document.getElementById('modalMethod').textContent =
+            paymentMethod ?? '-';
 
-        document
-            .getElementById('modalStatus')
-            .textContent = status;
+        document.getElementById('modalReference').textContent =
+            referenceNumber ?? '-';
+
+        document.getElementById('modalDate').textContent =
+            dateSubmitted;
+
+        document.getElementById('modalReviewedOn').textContent =
+            reviewedOn ?? '--';
+
+        document.getElementById('modalReviewedBy').textContent =
+            reviewedBy ?? '--';
 
 
-        document
-            .getElementById('modalDate')
-            .textContent = date;
+        const proofSection =
+            document.getElementById('proofSection');
+
+        const proofImage =
+            document.getElementById('modalProof');
 
 
-        document
-            .getElementById('modalProof')
-            .src = image;
+        if (paymentMethod === 'cash') {
+
+            proofSection.style.display = 'none';
+
+        } else {
+
+            proofSection.style.display = 'block';
+
+            proofImage.src = image;
+
+        }
 
 
-        document
-            .getElementById('approveForm')
-            .action =
+        document.getElementById('approveForm').action =
             '/admin/fees/' + id + '/approve';
 
-
-        document
-            .getElementById('rejectForm')
-            .action =
+        document.getElementById('rejectForm').action =
             '/admin/fees/' + id + '/reject';
 
 
-        document
-            .getElementById('paymentModal')
+        document.getElementById('paymentModal')
             .classList.remove('hidden');
-
     }
 
 
     function closePaymentModal() {
 
-        document
-            .getElementById('paymentModal')
+        document.getElementById('paymentModal')
             .classList.add('hidden');
-
     }
 </script>

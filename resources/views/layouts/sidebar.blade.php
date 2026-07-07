@@ -16,7 +16,7 @@
         duration-300">
 
         <!-- PROFILE -->
-        <div class="p-5">
+        <div class="p-5 sidebar-content">
 
             <div class="sidebar-text">
 
@@ -56,10 +56,26 @@
         </div>
 
         <!-- MENU -->
-        <nav class="flex-1 px-4">
+        <nav class="flex-1 px-4 sidebar-content">
+
+            <!-- FORUMS -->
+            <a href="{{ route('forums.index') }}"
+                class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
+
+                <img src="{{ request()->routeIs('forums.*')
+                    ? asset('Images/sidebar-imgs/forums_selected.png')
+                    : asset('Images/sidebar-imgs/forums_unselected.png') }}"
+                    alt="Forums" class="sidebar-icon w-5 h-5 object-contain">
+
+                <span class="sidebar-text">
+
+                    Forums
+
+                </span>
+
+            </a>
 
             <!-- EVENTS -->
-
             <a href="#"
                 class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
@@ -77,7 +93,6 @@
             </a>
 
             <!-- FEES -->
-
             <a href="#"
                 class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
@@ -94,26 +109,10 @@
 
             </a>
 
-            <!-- FORUMS -->
 
-            <a href="#"
-                class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
-
-                <img src="{{ request()->routeIs('member.forums.*')
-                    ? asset('Images/sidebar-imgs/forums_selected.png')
-                    : asset('Images/sidebar-imgs/forums_unselected.png') }}"
-                    alt="Forums" class="sidebar-icon w-5 h-5 object-contain">
-
-                <span class="sidebar-text">
-
-                    Forums
-
-                </span>
-
-            </a>
 
             @if (auth()->user()->role !== 'member')
-                <hr class="my-6">
+                <hr class="my-6 sidebar-text">
 
                 <p class="sidebar-text text-xs uppercase tracking-[0.2em] mb-4">
 
@@ -122,7 +121,6 @@
                 </p>
 
                 <!-- MEMBERS -->
-
                 <a href="{{ route('admin.members.index') }}"
                     class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
@@ -140,7 +138,6 @@
                 </a>
 
                 <!-- EVENTS MANAGEMENT -->
-
                 <a href="{{ route('admin.events.index') }}"
                     class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
@@ -150,13 +147,14 @@
                         alt="Events" class="sidebar-icon w-5 h-5 object-contain">
 
                     <span class="sidebar-text">
+
                         Events
+
                     </span>
 
                 </a>
 
                 <!-- FEES MANAGEMENT -->
-
                 <a href="{{ route('admin.fees.index') }}"
                     class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
@@ -173,8 +171,7 @@
 
                 </a>
 
-                <!-- MEETINGS MANAGEMENT -->
-
+                <!-- MEETINGS -->
                 <a href="#"
                     class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
@@ -195,8 +192,7 @@
         </nav>
 
         <!-- FOOTER -->
-
-        <div class="sidebar-text p-5 text-xs text-gray-400 mt-auto">
+        <div class="sidebar-text sidebar-content p-5 text-xs text-gray-400 mt-auto">
 
             ByteHub System, 2026.
 
@@ -205,7 +201,6 @@
     </aside>
 
     <!-- TOGGLE BUTTON -->
-
     <button id="sidebarToggle"
         class="absolute
         top-40
@@ -231,6 +226,7 @@
 
         const sidebar = document.getElementById('sidebar');
         const toggle = document.getElementById('sidebarToggle');
+        const contents = document.querySelectorAll('.sidebar-content');
 
         let collapsed = false;
 
@@ -241,30 +237,26 @@
             if (collapsed) {
 
                 sidebar.classList.remove('w-60');
-                sidebar.classList.add('w-16');
+                sidebar.classList.add('w-8');
+
+                contents.forEach(item => {
+
+                    item.classList.add('hidden');
+
+                });
 
             } else {
 
-                sidebar.classList.remove('w-16');
+                sidebar.classList.remove('w-8');
                 sidebar.classList.add('w-60');
 
+                contents.forEach(item => {
+
+                    item.classList.remove('hidden');
+
+                });
+
             }
-
-            document
-                .querySelectorAll('.sidebar-text')
-                .forEach(item => {
-
-                    item.classList.toggle('hidden');
-
-                });
-
-            document
-                .querySelectorAll('.sidebar-link')
-                .forEach(link => {
-
-                    link.classList.toggle('justify-center');
-
-                });
 
         });
 

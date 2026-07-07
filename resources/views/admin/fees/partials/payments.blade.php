@@ -307,13 +307,18 @@
 
                                             <button
                                                 onclick="openPaymentModal(
-                                                '{{ $payment->id }}',
-                                                '{{ $payment->user->memberProfile->first_name }} {{ $payment->user->memberProfile->last_name }}',
-                                                '{{ $payment->amount }}',
-                                                '{{ $payment->payment_status }}',
-                                                '{{ $payment->created_at->format('M d, Y h:i A') }}',
-                                                '{{ asset('storage/' . $payment->proof_of_payment) }}'
-                                            )"
+'{{ $payment->id }}',
+'{{ $payment->user->memberProfile->first_name }} {{ $payment->user->memberProfile->last_name }}',
+'{{ $payment->fee_type }}',
+'{{ $payment->payment_title }}',
+'{{ $payment->amount }}',
+'{{ $payment->payment_method }}',
+'{{ $payment->reference_number }}',
+'{{ $payment->created_at->format('M d, Y h:i A') }}',
+'{{ $payment->approved_at ? $payment->approved_at->format('M d, Y h:i A') : '' }}',
+'{{ $payment->approver?->username ?? '' }}',
+'{{ asset('storage/' . $payment->proof_of_payment) }}'
+)"
                                                 class="h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50">
 
                                                 View

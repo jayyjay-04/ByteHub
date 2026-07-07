@@ -1,166 +1,170 @@
-<div class="bg-white border border-[#8ea5bb] rounded-xl overflow-hidden">
+<div class="bg-white rounded-xl shadow border h-full flex flex-col overflow-hidden">
 
-    <div class="h-[500px] overflow-y-auto">
+    <div class="flex-1 p-4 overflow-hidden">
 
-        <table class="w-full text-xs">
+        <div class="h-[400px] border border-[#133A50] rounded-xl overflow-hidden">
 
-            <thead class="bg-[#f8fafc] border-b border-[#8ea5bb] sticky top-0 z-10">
+            <div class="h-full overflow-y-auto">
 
-                <tr class="text-[#123f5e]">
+                <table class="w-full text-[12px]">
 
-                    <th class="px-5 py-4 text-left font-semibold">
-                        Event
-                    </th>
+                    <thead class="sticky top-0 bg-white z-20">
 
-                    <th class="px-4 py-4 text-left font-semibold">
-                        Date & Time
-                    </th>
+                        <tr class="border-b border-[#133A50]">
 
-                    <th class="px-4 py-4 text-left font-semibold">
-                        Venue
-                    </th>
+                            <th class="px-4 py-3 text-left font-medium">
+                                Event
+                            </th>
 
-                    <th class="px-4 py-4 text-center font-semibold">
-                        Pre-Registration
-                    </th>
+                            <th class="px-4 py-3 text-left font-medium">
+                                Date & Time
+                            </th>
 
-                    <th class="px-4 py-4 text-center font-semibold">
-                        Registered
-                    </th>
+                            <th class="px-4 py-3 text-left font-medium">
+                                Venue
+                            </th>
 
-                    <th class="px-4 py-4 text-center font-semibold">
-                        Status
-                    </th>
+                            <th class="px-4 py-3 text-center font-medium">
+                                Pre-Registration
+                            </th>
 
-                    <th class="px-4 py-4 text-center font-semibold">
-                        Actions
-                    </th>
+                            <th class="px-4 py-3 text-center font-medium">
+                                Registered
+                            </th>
 
-                </tr>
+                            <th class="px-4 py-3 text-center font-medium">
+                                Status
+                            </th>
 
-            </thead>
+                            <th class="px-4 py-3 text-center font-medium">
+                                Actions
+                            </th>
 
-            <tbody>
+                        </tr>
 
-                @forelse($events as $event)
-                    <tr class="border-b border-[#d6dde5] hover:bg-gray-50">
+                    </thead>
 
-                        <!-- EVENT -->
+                    <tbody>
 
-                        <td class="px-5 py-4 w-[28%] align-top">
+                        @forelse($events as $event)
+                            <tr class="border-b border-[#d6dde5] hover:bg-gray-50 h-[54px]">
 
-                            <p class="font-semibold text-[11px] uppercase text-gray-800">
+                                <!-- EVENT -->
 
-                                {{ $event->title }}
+                                <td class="px-4 py-3 w-[28%] align-top">
 
-                            </p>
+                                    <p class="font-medium text-[11px] uppercase text-gray-800">
 
-                            <p class="text-[10px] text-gray-500 mt-1 line-clamp-2">
+                                        {{ $event->title }}
 
-                                {{ Str::limit($event->description, 55) }}
+                                    </p>
 
-                            </p>
+                                    <p class="text-[10px] text-gray-500 mt-1 line-clamp-2">
 
-                        </td>
+                                        {{ Str::limit($event->description, 55) }}
 
-                        <!-- DATE -->
+                                    </p>
 
-                        <td class="px-4 py-4 align-top">
+                                </td>
 
-                            <div class="text-[11px] text-gray-700">
+                                <!-- DATE -->
 
-                                {{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}
+                                <td class="px-4 py-3 align-top">
 
-                            </div>
+                                    <div class="text-[11px] text-gray-700">
 
-                            <div class="text-[10px] text-gray-500 mt-1">
+                                        {{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}
 
-                                {{ \Carbon\Carbon::parse($event->event_time)->format('h:i A') }}
+                                    </div>
 
-                            </div>
+                                    <div class="text-[10px] text-gray-500 mt-1">
 
-                        </td>
+                                        {{ \Carbon\Carbon::parse($event->event_time)->format('h:i A') }}
 
-                        <!-- VENUE -->
+                                    </div>
 
-                        <td class="px-4 py-4 text-gray-600 align-top">
+                                </td>
 
-                            {{ $event->venue }}
+                                <!-- VENUE -->
 
-                        </td>
+                                <td class="px-4 py-3 text-gray-600 align-top">
 
-                        <!-- PRE REG -->
+                                    {{ $event->venue }}
 
-                        <td class="px-4 py-4 text-center align-top">
+                                </td>
 
-                            @if ($event->registration_required)
-                                <span class="px-3 py-1 text-[10px] rounded bg-green-100 text-green-700">
+                                <!-- PRE REG -->
 
-                                    {{ ucfirst($event->registration_status) }}
+                                <td class="px-4 py-3 text-center align-top">
 
-                                </span>
+                                    @if ($event->registration_required)
+                                        <span class="px-2 py-[2px] text-[10px] rounded bg-green-100 text-green-700">
 
-                                <div class="text-[10px] text-gray-500 mt-1">
+                                            {{ ucfirst($event->registration_status) }}
 
-                                    Close on
+                                        </span>
 
-                                    {{ \Carbon\Carbon::parse($event->registration_deadline)->format('M d, Y') }}
+                                        <div class="text-[10px] text-gray-500 mt-1">
 
-                                </div>
-                            @else
-                                <span class="px-3 py-1 text-[10px] rounded bg-blue-100 text-blue-700">
+                                            Close on
 
-                                    Open Attendance
+                                            {{ \Carbon\Carbon::parse($event->registration_deadline)->format('M d, Y') }}
 
-                                </span>
-                            @endif
+                                        </div>
+                                    @else
+                                        <span class="px-2 py-[2px] text-[10px] rounded bg-blue-100 text-blue-700">
 
-                        </td>
+                                            Open Attendance
 
-                        <!-- REGISTERED -->
+                                        </span>
+                                    @endif
 
-                        <td class="px-4 py-4 text-center align-top text-gray-600">
+                                </td>
 
-                            {{ $event->participantSlots() }}
+                                <!-- REGISTERED -->
 
-                        </td>
+                                <td class="px-4 py-3 text-center align-top text-gray-600">
 
-                        <!-- STATUS -->
+                                    {{ $event->participantSlots() }}
 
-                        <td class="px-4 py-4 text-center align-top">
+                                </td>
 
-                            @if ($event->event_status == 'upcoming')
-                                <span class="px-4 py-1 text-[10px] rounded bg-blue-100 text-blue-700">
+                                <!-- STATUS -->
 
-                                    Upcoming
+                                <td class="px-4 py-3 text-center align-top">
 
-                                </span>
-                            @elseif($event->event_status == 'present')
-                                <span class="px-4 py-1 text-[10px] rounded bg-yellow-100 text-yellow-700">
+                                    @if ($event->event_status == 'upcoming')
+                                        <span class="px-2 py-[2px] text-[10px] rounded bg-blue-100 text-blue-700">
 
-                                    On-Going
+                                            Upcoming
 
-                                </span>
-                            @else
-                                <span class="px-4 py-1 text-[10px] rounded bg-purple-100 text-purple-700">
+                                        </span>
+                                    @elseif($event->event_status == 'present')
+                                        <span class="px-2 py-[2px] text-[10px] rounded bg-yellow-100 text-yellow-700">
 
-                                    Finished
+                                            On-Going
 
-                                </span>
-                            @endif
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-[2px] text-[10px] rounded bg-purple-100 text-purple-700">
 
-                        </td>
+                                            Finished
 
-                        <!-- ACTIONS -->
+                                        </span>
+                                    @endif
 
-                        <td class="px-4 py-4">
+                                </td>
 
-                            <div class="flex items-center justify-center gap-2">
+                                <!-- ACTIONS -->
 
-                                <!-- View Participants -->
+                                <td class="px-4 py-3">
 
-                                <button
-                                    onclick="openParticipantsModal(
+                                    <div class="flex items-center justify-center gap-2">
+
+                                        <!-- View Participants -->
+
+                                        <button
+                                            onclick="openParticipantsModal(
 
             {{ $event->id }},
 
@@ -173,24 +177,22 @@
             '{{ $event->participantSlots() }}'
 
         )"
-                                    class="w-8 h-8 rounded-lg border border-gray-200
-        hover:bg-blue-50 transition
-        flex items-center justify-center"
-                                    title="View Participants">
+                                            class="w-8 h-8 rounded-lg border border-gray-200 hover:bg-blue-50 transition flex items-center justify-center"
+                                            title="View Participants">
 
-                                    <span class="text-[11px] font-medium text-[#123f5e]">
+                                            <span class="text-[11px] font-medium text-[#123f5e]">
 
-                                        VP
+                                                VP
 
-                                    </span>
+                                            </span>
 
-                                </button>
+                                        </button>
 
-                                <!-- Edit Event -->
+                                        <!-- Edit Event -->
 
-                                @if ($event->event_status !== 'finished')
-                                    <button
-                                        onclick="openEditModal(
+                                        @if ($event->event_status !== 'finished')
+                                            <button
+                                                onclick="openEditModal(
 
                 '{{ $event->id }}',
 
@@ -215,122 +217,111 @@
                 '{{ $event->poster }}'
 
             )"
-                                        class="w-8 h-8 rounded-lg border border-gray-200
-            hover:bg-green-50 transition
-            flex items-center justify-center"
-                                        title="Edit Event">
+                                                class="w-8 h-8 rounded-lg border border-gray-200 hover:bg-green-50 transition flex items-center justify-center"
+                                                title="Edit Event">
 
-                                        <span class="text-[11px] font-medium text-[#123f5e]">
+                                                <span class="text-[11px] font-medium text-[#123f5e']">
 
-                                            ED
+                                                    ED
 
-                                        </span>
+                                                </span>
 
-                                    </button>
-                                @else
-                                    <button disabled
-                                        class="w-8 h-8 rounded-lg border border-gray-200
-            bg-gray-50 cursor-not-allowed
-            flex items-center justify-center opacity-50"
-                                        title="Finished events cannot be edited">
+                                            </button>
+                                        @else
+                                            <button disabled
+                                                class="w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 cursor-not-allowed flex items-center justify-center opacity-50"
+                                                title="Finished events cannot be edited">
 
-                                        <span class="text-[11px] font-medium text-gray-400">
+                                                <span class="text-[11px] font-medium text-gray-400">
 
-                                            ED
+                                                    ED
 
-                                        </span>
+                                                </span>
 
-                                    </button>
-                                @endif
+                                            </button>
+                                        @endif
 
-                                <!-- QR Attendance -->
+                                        <!-- QR -->
 
-                                @if ($event->event_status === 'present')
-                                    <button
-                                        onclick="openQrScannerModal(
+                                        @if ($event->event_status === 'present')
+                                            <button
+                                                onclick="openQrScannerModal(
 
                 '{{ $event->id }}',
 
                 '{{ $event->title }}'
 
             )"
-                                        class="w-8 h-8 rounded-lg border border-gray-200
-            hover:bg-yellow-50 transition
-            flex items-center justify-center"
-                                        title="Scan Attendance">
+                                                class="w-8 h-8 rounded-lg border border-gray-200 hover:bg-yellow-50 transition flex items-center justify-center"
+                                                title="Scan Attendance">
 
-                                        <span class="text-[11px] font-medium text-[#123f5e]">
+                                                <span class="text-[11px] font-medium text-[#123f5e]">
 
-                                            QR
+                                                    QR
 
-                                        </span>
+                                                </span>
 
-                                    </button>
-                                @else
-                                    <button disabled
-                                        class="w-8 h-8 rounded-lg border border-gray-200
-            bg-gray-50 cursor-not-allowed
-            flex items-center justify-center opacity-50"
-                                        title="Attendance only available when event is on-going">
+                                            </button>
+                                        @else
+                                            <button disabled
+                                                class="w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 cursor-not-allowed flex items-center justify-center opacity-50"
+                                                title="Attendance only available when event is on-going">
 
-                                        <span class="text-[11px] font-medium text-gray-400">
+                                                <span class="text-[11px] font-medium text-gray-400">
 
-                                            QR
+                                                    QR
 
-                                        </span>
+                                                </span>
 
-                                    </button>
-                                @endif
+                                            </button>
+                                        @endif
 
-                                <!-- More Actions -->
+                                        <!-- MORE -->
 
-                                <div class="relative">
+                                        <div class="relative">
 
-                                    <button onclick="toggleDropdown('{{ $event->id }}')"
-                                        class="w-8 h-8 rounded-lg border border-gray-200
-            hover:bg-gray-50 transition
-            flex items-center justify-center"
-                                        title="More Actions">
+                                            <button onclick="toggleDropdown('{{ $event->id }}')"
+                                                class="w-7 h-7 flex items-center justify-center text-sm"
+                                                title="More Actions">
 
-                                        <span class="text-[11px] font-medium text-[#123f5e]">
-
-                                            •••
-
-                                        </span>
-
-                                    </button>
-
-                                    <div id="dropdown-{{ $event->id }}"
-                                        class="hidden absolute right-0 mt-2 w-36 bg-white border rounded-lg shadow-lg z-50">
-
-                                        <form method="POST" action="{{ route('admin.events.destroy', $event->id) }}">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit"
-                                                class="w-full text-left px-4 py-2 text-xs hover:bg-red-50">
-
-                                                Delete Event
+                                                ⋮
 
                                             </button>
 
-                                        </form>
+                                            <div id="dropdown-{{ $event->id }}"
+                                                class="hidden absolute right-0 mt-2 w-36 bg-white border rounded-lg shadow-lg z-50">
 
-                                        <button class="w-full text-left px-4 py-2 text-xs hover:bg-gray-50">
+                                                <form method="POST"
+                                                    action="{{ route('admin.events.destroy', $event->id) }}">
 
-                                            Archive
+                                                    @csrf
+                                                    @method('DELETE')
 
-                                        </button>
+                                                    <button type="submit"
+                                                        class="block w-full text-left px-4 py-2 text-xs hover:bg-red-50">
 
-                                        <button class="w-full text-left px-4 py-2 text-xs hover:bg-gray-50">
+                                                        Delete Event
 
-                                            Duplicate
+                                                    </button>
 
-                                        </button>
+                                                </form>
 
-                                        <button
-                                            onclick="openEventDetailsModal(
+                                                <button
+                                                    class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
+
+                                                    Archive
+
+                                                </button>
+
+                                                <button
+                                                    class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
+
+                                                    Duplicate
+
+                                                </button>
+
+                                                <button
+                                                    onclick="openEventDetailsModal(
 
                     '{{ $event->title }}',
 
@@ -351,38 +342,42 @@
                     '{{ ucfirst($event->event_status) }}'
 
                 )"
-                                            class="w-full text-left px-4 py-2 text-xs hover:bg-blue-50">
+                                                    class="block w-full text-left px-4 py-2 text-xs hover:bg-blue-50">
 
-                                            View Details
+                                                    View Details
 
-                                        </button>
+                                                </button>
+
+                                            </div>
+
+                                        </div>
 
                                     </div>
 
-                                </div>
+                                </td>
 
-                            </div>
+                            </tr>
 
-                        </td>
+                        @empty
 
-                    </tr>
+                            <tr>
 
-                @empty
+                                <td colspan="7" class="py-10 text-center text-gray-500">
 
-                    <tr>
+                                    No events found.
 
-                        <td colspan="7" class="text-center py-8 text-gray-400">
+                                </td>
 
-                            No events found.
+                            </tr>
+                        @endforelse
 
-                        </td>
+                    </tbody>
 
-                    </tr>
-                @endforelse
+                </table>
 
-            </tbody>
+            </div>
 
-        </table>
+        </div>
 
     </div>
 

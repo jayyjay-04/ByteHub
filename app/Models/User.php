@@ -82,4 +82,31 @@ class User extends Authenticatable
             Attendance::class
         );
     }
+
+    /*
+|--------------------------------------------------------------------------
+| Forum Relationships
+|--------------------------------------------------------------------------
+*/
+
+public function forumPosts()
+{
+    return $this->hasMany(
+        ForumPost::class
+    );
+}
+
+public function forumComments()
+{
+    return $this->hasMany(
+        ForumComment::class
+    );
+}
+
+public function forumPollVotes()
+{
+    return $this->hasMany(
+        ForumPollVote::class
+    );
+}
 }

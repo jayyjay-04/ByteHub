@@ -28,14 +28,14 @@ class RegistrationController extends Controller
     {
         $validated = $request->validate([
             'student_number' => 'required|string|max:255|unique:member_profiles,student_number',
-            'first_name'     => 'required|string|max:255',
-            'middle_name'    => 'nullable|string|max:255',
-            'last_name'      => 'required|string|max:255',
-            'facebook_link'  => 'required|url',
-            'mobile_number'  => ['required', 'regex:/^09\d{9}$/'],
-            'course'         => 'required|string|max:255',
-            'year_level'     => 'required|string|max:255',
-            'section'        => 'required|string|max:255',
+            'first_name' => 'required|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'facebook_link' => 'required|url',
+            'mobile_number' => ['required', 'regex:/^09\d{9}$/'],
+            'course' => 'required|string|max:255',
+            'year_level' => 'required|string|max:255',
+            'section' => 'required|string|max:255',
         ]);
 
         session([
@@ -64,9 +64,9 @@ class RegistrationController extends Controller
     {
         $validated = $request->validate([
             'guardian_name' => 'required|string|max:255',
-            'relationship'  => 'required|string|max:255',
-            'contact_number'=> ['required', 'regex:/^09\d{9}$/'],
-            'address'       => 'required|string|max:500',
+            'relationship' => 'required|string|max:255',
+            'contact_number' => ['required', 'regex:/^09\d{9}$/'],
+            'address' => 'required|string|max:500',
         ]);
 
         session([
@@ -99,14 +99,14 @@ class RegistrationController extends Controller
     {
         $validated = $request->validate([
             'username' => 'required|string|max:255|unique:users,username',
-            'email'    => 'required|email|max:255|unique:users,email',
+            'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|min:8|confirmed',
         ]);
 
         session([
             'registration.account' => [
                 'username' => $validated['username'],
-                'email'    => $validated['email'],
+                'email' => $validated['email'],
                 'password' => $validated['password'],
             ]
         ]);
@@ -151,57 +151,122 @@ class RegistrationController extends Controller
     public function completeRegistration(Request $request)
     {
         $request->validate([
-            'proof_of_payment' => 'required|image|mimes:jpg,jpeg,png|max:2048',
-            'agreement'        => 'accepted',
-        ]);
+
+    'payment_method' => 'required|in:online,cash',
+
+    'reference_number' =>
+        $request->payment_method === 'online'
+
+        ? 'required|string|unique:membership_payments,reference_number'
+
+        : 'nullable',
+
+    'proof_of_payment' =>
+        $request->payment_method === 'online'
+
+        ? 'required|image|mimes:jpg,jpeg,png|max:2048'
+
+        : 'nullable',
+
+    'agreement' => 'accepted',
+]);
+
 
         DB::transaction(function () use ($request) {
 
-            $proofPath = $request->file('proof_of_payment')
-                ->store('payment_proofs', 'public');
+            $proofPath = null;
 
-            $personal  = session('registration.personal');
+            if ($request->payment_method === 'online') {
+
+                $proofPath = $request
+                    ->file('proof_of_payment')
+                    ->store(
+                        'payment_proofs',
+                        'public'
+                    );
+            }
+
+
+            $personal = session('registration.personal');
             $emergency = session('registration.emergency');
-            $account   = session('registration.account');
+            $account = session('registration.account');
+
 
             $user = User::create([
+
                 'username' => $account['username'],
-                'email'    => $account['email'],
+
+                'email' => $account['email'],
+
                 'password' => $account['password'],
-                'role'     => 'applicant',
-                'status'   => 'pending',
+
+                'role' => 'applicant',
+
+                'status' => 'pending',
             ]);
+
 
             MemberProfile::create([
-                'user_id'        => $user->id,
+
+                'user_id' => $user->id,
+
                 'student_number' => $personal['student_number'],
-                'first_name'     => $personal['first_name'],
-                'middle_name'    => $personal['middle_name'],
-                'last_name'      => $personal['last_name'],
-                'facebook_link'  => $personal['facebook_link'],
-                'mobile_number'  => $personal['mobile_number'],
-                'course'         => $personal['course'],
-                'year_level'     => $personal['year_level'],
-                'section'        => $personal['section'],
+
+                'first_name' => $personal['first_name'],
+
+                'middle_name' => $personal['middle_name'],
+
+                'last_name' => $personal['last_name'],
+
+                'facebook_link' => $personal['facebook_link'],
+
+                'mobile_number' => $personal['mobile_number'],
+
+                'course' => $personal['course'],
+
+                'year_level' => $personal['year_level'],
+
+                'section' => $personal['section'],
             ]);
+
 
             EmergencyContact::create([
-                'user_id'        => $user->id,
-                'guardian_name'  => $emergency['guardian_name'],
-                'relationship'   => $emergency['relationship'],
+
+                'user_id' => $user->id,
+
+                'guardian_name' => $emergency['guardian_name'],
+
+                'relationship' => $emergency['relationship'],
+
                 'contact_number' => $emergency['contact_number'],
-                'address'        => $emergency['address'],
+
+                'address' => $emergency['address'],
             ]);
+
 
             MembershipPayment::create([
-                'user_id'          => $user->id,
-                'amount'           => 150,
-                'proof_of_payment' => $proofPath,
-                'payment_status'   => 'pending',
-            ]);
+
+    'user_id' => $user->id,
+
+    'amount' => 150,
+
+    'fee_type' => 'membership',
+
+    'payment_title' => 'Annual Membership Fee',
+
+    'payment_method' => $request->payment_method,
+
+    'reference_number' => $request->reference_number,
+
+    'proof_of_payment' => $proofPath,
+
+    'payment_status' => 'pending',
+]);
         });
 
+
         session()->forget('registration');
+
 
         return redirect()
             ->route('login')

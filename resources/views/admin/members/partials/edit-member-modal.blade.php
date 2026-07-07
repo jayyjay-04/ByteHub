@@ -1,28 +1,27 @@
 <div id="editMemberModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
 
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-[760px]">
 
         <!-- HEADER -->
-
-        <div class="flex items-start justify-between px-5 py-4 border-b">
+        <div class="flex justify-between items-start px-4 py-3">
 
             <div>
 
-                <h2 class="text-[20px] font-bold text-gray-800">
+                <h2 class="text-[18px] font-bold text-gray-800">
 
                     Edit Member Information
 
                 </h2>
 
-                <p class="text-[12px] text-gray-500 mt-1">
+                <p class="text-[11px] text-gray-500 mt-0.5">
 
-                    Update and manage user information.
+                    Update and manage user role and information.
 
                 </p>
 
             </div>
 
-            <button onclick="closeEditMemberModal()" class="text-red-500 text-3xl leading-none">
+            <button onclick="closeEditMemberModal()" class="text-red-500 text-2xl leading-none">
 
                 ×
 
@@ -30,262 +29,269 @@
 
         </div>
 
-
         <!-- FORM -->
-
         <form id="editMemberForm" method="POST">
 
             @csrf
             @method('PUT')
 
-            <div class="p-5 grid grid-cols-2 gap-3">
+            <div class="px-4 pb-4">
 
-                <!-- FIRST NAME -->
+                <!-- MEMBER INFORMATION -->
+                <div class="border-t border-[#cfd9e5] pt-3">
 
-                <div>
+                    <h3 class="font-semibold text-[13px] text-gray-800 mb-2">
 
-                    <label class="block text-xs font-medium mb-1">
+                        Member Information
 
-                        First Name
+                    </h3>
 
-                    </label>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-2.5">
 
-                    <input id="editFirstName" name="first_name" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <!-- FIRST NAME -->
+                        <div>
 
-                </div>
+                            <label class="block text-[11px] mb-1">
 
+                                First Name
 
-                <!-- MIDDLE NAME -->
+                            </label>
 
-                <div>
+                            <input id="editFirstName" name="first_name"
+                                class="w-full border rounded-md px-3 py-1 text-[12px]">
 
-                    <label class="block text-xs font-medium mb-1">
+                        </div>
 
-                        Middle Name
+                        <!-- MIDDLE NAME -->
+                        <div>
 
-                    </label>
+                            <label class="block text-[11px] mb-1">
 
-                    <input id="editMiddleName" name="middle_name" class="w-full border rounded-lg px-3 py-2 text-sm">
+                                Middle Name
 
-                </div>
+                            </label>
 
+                            <input id="editMiddleName" name="middle_name"
+                                class="w-full border rounded-md px-3 py-1 text-[12px]">
 
-                <!-- LAST NAME -->
+                        </div>
 
-                <div>
+                        <!-- LAST NAME -->
+                        <div>
 
-                    <label class="block text-xs font-medium mb-1">
+                            <label class="block text-[11px] mb-1">
 
-                        Last Name
+                                Last Name
 
-                    </label>
+                            </label>
 
-                    <input id="editLastName" name="last_name" class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <input id="editLastName" name="last_name"
+                                class="w-full border rounded-md px-3 py-1 text-[12px]">
 
-                </div>
+                        </div>
 
+                        <!-- STUDENT NUMBER -->
+                        <div>
 
-                <!-- STUDENT NUMBER -->
+                            <label class="block text-[11px] mb-1">
 
-                <div>
+                                Student Number
 
-                    <label class="block text-xs font-medium mb-1">
+                            </label>
 
-                        Student Number
+                            <input id="editStudentNumber" name="student_number" readonly
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px]">
 
-                    </label>
+                        </div>
 
-                    <input id="editStudentNumber" name="student_number" readonly
-                        class="w-full bg-gray-100 border rounded-lg px-3 py-2 text-sm">
+                        <!-- MOBILE -->
+                        <div>
 
-                </div>
+                            <label class="block text-[11px] mb-1">
 
+                                Mobile Number
 
-                <!-- MOBILE -->
+                            </label>
 
-                <div>
+                            <input id="editMobileNumber" name="mobile_number" maxlength="11"
+                                class="w-full border rounded-md px-3 py-1 text-[12px]">
 
-                    <label class="block text-xs font-medium mb-1">
+                        </div>
 
-                        Mobile Number
+                        <!-- FACEBOOK -->
+                        <div>
 
-                    </label>
+                            <label class="block text-[11px] mb-1">
 
-                    <input id="editMobileNumber" name="mobile_number" maxlength="11"
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                                Facebook Link
 
-                </div>
+                            </label>
 
+                            <input id="editFacebookLink" name="facebook_link"
+                                class="w-full border rounded-md px-3 py-1 text-[12px]">
 
-                <!-- FACEBOOK -->
+                        </div>
 
-                <div>
+                        <!-- PROGRAM -->
+                        <div>
 
-                    <label class="block text-xs font-medium mb-1">
+                            <label class="block text-[11px] mb-1">
 
-                        Facebook Link
+                                Program
 
-                    </label>
+                            </label>
 
-                    <input id="editFacebookLink" name="facebook_link"
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <input id="editCourse" name="course"
+                                class="w-full border rounded-md px-3 py-1 text-[12px]">
 
-                </div>
+                        </div>
 
+                        <!-- YEAR LEVEL -->
+                        <div>
 
-                <!-- COURSE -->
+                            <label class="block text-[11px] mb-1">
 
-                <div>
+                                Year Level
 
-                    <label class="block text-xs font-medium mb-1">
+                            </label>
 
-                        Program
+                            <select id="editYearLevel" name="year_level"
+                                class="w-full border rounded-md px-3 py-1 text-[12px]">
 
-                    </label>
+                                <option>1st Year</option>
+                                <option>2nd Year</option>
+                                <option>3rd Year</option>
+                                <option>4th Year</option>
 
-                    <input id="editCourse" name="course" class="w-full border rounded-lg px-3 py-2 text-sm">
+                            </select>
 
-                </div>
+                        </div>
 
+                        <!-- SECTION -->
+                        <div>
 
-                <!-- YEAR -->
+                            <label class="block text-[11px] mb-1">
 
-                <div>
+                                Section
 
-                    <label class="block text-xs font-medium mb-1">
+                            </label>
 
-                        Year Level
+                            <input id="editSection" name="section"
+                                class="w-full border rounded-md px-3 py-1 text-[12px]">
 
-                    </label>
-
-                    <select id="editYearLevel" name="year_level" class="w-full border rounded-lg px-3 py-2 text-sm">
-
-                        <option>1st Year</option>
-                        <option>2nd Year</option>
-                        <option>3rd Year</option>
-                        <option>4th Year</option>
-
-                    </select>
-
-                </div>
-
-
-                <!-- SECTION -->
-
-                <div>
-
-                    <label class="block text-xs font-medium mb-1">
-
-                        Section
-
-                    </label>
-
-                    <input id="editSection" name="section" class="w-full border rounded-lg px-3 py-2 text-sm">
-
-                </div>
-
-
-                <!-- STATUS -->
-
-                <div>
-
-                    <label class="block text-xs font-medium mb-1">
-
-                        Account Status
-
-                    </label>
-
-                    <select id="editStatus" name="status" class="w-full border rounded-lg px-3 py-2 text-sm">
-
-                        <option value="active">
-
-                            Active
-
-                        </option>
-
-                        <option value="pending">
-
-                            Pending
-
-                        </option>
-
-                        <option value="suspended">
-
-                            Suspended
-
-                        </option>
-
-                        <option value="expired">
-
-                            Expired
-
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <!-- ROLE -->
-
-                @if (auth()->user()->role === 'admin')
-                    <div>
-
-                        <label class="block text-xs font-medium mb-1">
-
-                            System Role
-
-                        </label>
-
-                        <select id="editRole" name="role" class="w-full border rounded-lg px-3 py-2 text-sm">
-
-                            <option value="admin">
-
-                                Admin
-
-                            </option>
-
-                            <option value="officer">
-
-                                Officer
-
-                            </option>
-
-                            <option value="member">
-
-                                Member
-
-                            </option>
-
-                            <option value="applicant">
-
-                                Applicant
-
-                            </option>
-
-                        </select>
+                        </div>
 
                     </div>
-                @endif
 
-            </div>
+                </div>
 
+                <!-- MEMBER SETTINGS -->
+                <div class="border-t border-[#cfd9e5] mt-5 pt-3">
 
-            <!-- FOOTER -->
+                    <h3 class="font-semibold text-[13px] text-gray-800 mb-2">
 
-            <div class="flex justify-end gap-3 px-5 py-4 border-t">
+                        Member Settings
 
-                <button type="button" onclick="closeEditMemberModal()" class="border px-5 py-2 rounded-lg text-sm">
+                    </h3>
 
-                    Cancel
+                    <div class="grid grid-cols-2 gap-4">
 
-                </button>
+                        <!-- ROLE -->
+                        @if (auth()->user()->role === 'admin')
+                            <div>
 
-                <button type="submit" class="bg-[#123f5e] text-white px-6 py-2 rounded-lg text-sm">
+                                <label class="block text-[11px] mb-1">
 
-                    Save Changes
+                                    Position
 
-                </button>
+                                </label>
+
+                                <select id="editRole" name="role"
+                                    class="w-full border rounded-md px-3 py-1 text-[12px]">
+
+                                    <option value="admin">
+
+                                        Admin
+
+                                    </option>
+
+                                    <option value="officer">
+
+                                        Officer
+
+                                    </option>
+
+                                    <option value="member">
+
+                                        Member
+
+                                    </option>
+
+                                    <option value="applicant">
+
+                                        Applicant
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+                        @endif
+
+                        <!-- STATUS -->
+                        <div>
+
+                            <label class="block text-[11px] mb-1">
+
+                                Account Status
+
+                            </label>
+
+                            <select id="editStatus" name="status"
+                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+
+                                <option value="active">
+
+                                    Active
+
+                                </option>
+
+                                <option value="pending">
+
+                                    Pending
+
+                                </option>
+
+                                <option value="suspended">
+
+                                    Suspended
+
+                                </option>
+
+                                <option value="expired">
+
+                                    Expired
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- SAVE BUTTON -->
+                    <div class="flex justify-end mt-4">
+
+                        <button type="submit" class="bg-[#123f5e] text-white px-5 py-1.5 rounded-md text-[11px]">
+
+                            Save Changes
+
+                        </button>
+
+                    </div>
+
+                </div>
 
             </div>
 
