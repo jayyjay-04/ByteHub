@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\VotePollRequest;
 use App\Models\ForumPollOption;
 use App\Models\ForumPollVote;
 use App\Models\ForumPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
-use App\Http\Requests\VotePollRequest;
 
 class ForumPollController extends Controller
 {
@@ -42,7 +41,7 @@ class ForumPollController extends Controller
 
         );
 
-        $validated = $request->validated([
+        $validated = $request->validate([
 
             'options' => 'required|array|min:2|max:10',
 
@@ -56,7 +55,7 @@ class ForumPollController extends Controller
 
                 'forum_post_id' => $forumPost->id,
 
-                'option_text' => $option,
+                'option_text' => trim($option),
 
             ]);
 
@@ -87,13 +86,25 @@ class ForumPollController extends Controller
 
         );
 
-        $validated = $request->validated([
+        $validated = $request->validated();
 
-            'option_id' =>
+        $option = ForumPollOption::where(
 
-            'required|exists:forum_poll_options,id',
+            'id',
 
-        ]);
+            $validated['option_id']
+
+        )
+
+        ->where(
+
+            'forum_post_id',
+
+            $forumPost->id
+
+        )
+
+        ->firstOrFail();
 
         $alreadyVoted = ForumPollVote::where(
 
@@ -117,45 +128,19 @@ class ForumPollController extends Controller
 
             return back()->withErrors([
 
-                'vote' =>
-
-                'You have already voted in this poll.'
+                'vote' => 'You have already voted in this poll.'
 
             ]);
 
         }
 
-        $option = ForumPollOption::findOrFail(
-
-            $validated['option_id']
-
-        );
-
-        if (
-
-            $option->forum_post_id !==
-
-            $forumPost->id
-
-        ) {
-
-            abort(403);
-
-        }
-
         ForumPollVote::create([
 
-            'forum_post_id' =>
+            'forum_post_id' => $forumPost->id,
 
-            $forumPost->id,
+            'forum_poll_option_id' => $option->id,
 
-            'forum_poll_option_id' =>
-
-            $option->id,
-
-            'user_id' =>
-
-            Auth::id(),
+            'user_id' => Auth::id(),
 
         ]);
 

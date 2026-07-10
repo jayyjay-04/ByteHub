@@ -1,6 +1,12 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => {
 
+        /*
+        |--------------------------------------------------------------------------
+        | Elements
+        |--------------------------------------------------------------------------
+        */
+
         const modal = document.getElementById('createPostModal');
 
         const openBtn = document.getElementById('createPostBtn');
@@ -10,6 +16,40 @@
         const closeBtn = document.getElementById('closeCreatePostModal');
 
         const cancelBtn = document.getElementById('cancelCreatePost');
+
+        const forumForm = document.getElementById('forumForm');
+
+        const formMethod = document.getElementById('formMethod');
+
+        const modalTitle = document.getElementById('forumModalTitle');
+
+        const submitButton = document.getElementById('forumSubmitButton');
+
+        const titleInput = document.getElementById('forumTitle');
+
+        const categoryInput = document.getElementById('forumCategory');
+
+        const postType = document.getElementById('postType');
+
+        const hiddenInput = document.getElementById('forumBody');
+
+        const imageInput = document.getElementById('postImage');
+
+        const imagePreview = document.getElementById('imagePreview');
+
+        const previewImage = document.getElementById('previewImage');
+
+        const pollContainer = document.getElementById('pollOptionsContainer');
+
+        const pollOptions = document.getElementById('pollOptions');
+
+        const addOptionBtn = document.getElementById('addPollOption');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Modal Functions
+        |--------------------------------------------------------------------------
+        */
 
         function openModal() {
 
@@ -23,15 +63,65 @@
 
         }
 
+        function resetForumForm() {
+
+            forumForm.reset();
+
+            forumForm.action = "{{ route('forums.store') }}";
+
+            formMethod.value = "POST";
+
+            modalTitle.textContent = "Create Discussion";
+
+            submitButton.textContent = "Publish";
+
+            if (window.quill) {
+
+                window.quill.root.innerHTML = "";
+
+            }
+
+            hiddenInput.value = "";
+
+            imagePreview.classList.add('hidden');
+
+            pollContainer.classList.add('hidden');
+
+            while (pollOptions.children.length > 2) {
+
+                pollOptions.removeChild(pollOptions.lastChild);
+
+            }
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Open / Close
+        |--------------------------------------------------------------------------
+        */
+
         if (openBtn) {
 
-            openBtn.addEventListener('click', openModal);
+            openBtn.addEventListener('click', () => {
+
+                resetForumForm();
+
+                openModal();
+
+            });
 
         }
 
         if (emptyBtn) {
 
-            emptyBtn.addEventListener('click', openModal);
+            emptyBtn.addEventListener('click', () => {
+
+                resetForumForm();
+
+                openModal();
+
+            });
 
         }
 
@@ -47,27 +137,29 @@
 
         }
 
-        modal.addEventListener('click', function(e) {
+        if (modal) {
 
-            if (e.target === modal) {
+            modal.addEventListener('click', function(e) {
 
-                closeModal();
+                if (e.target === modal) {
 
-            }
+                    closeModal();
 
-        });
+                }
+
+            });
+
+        }
 
         /*
         |--------------------------------------------------------------------------
-        | Quill Editor
+        | Quill
         |--------------------------------------------------------------------------
         */
 
-        const editor = document.getElementById('forumEditor');
+        if (document.getElementById('forumEditor')) {
 
-        if (editor) {
-
-            const quill = new Quill('#forumEditor', {
+            window.quill = new Quill('#forumEditor', {
 
                 theme: 'snow',
 
@@ -107,35 +199,25 @@
 
             });
 
-            const hiddenInput = document.getElementById('forumBody');
+            window.quill.on('text-change', function() {
 
-            quill.on('text-change', () => {
-
-                hiddenInput.value = quill.root.innerHTML;
+                hiddenInput.value = window.quill.root.innerHTML;
 
             });
 
         }
 
         /*
-|--------------------------------------------------------------------------
-| Poll Options
-|--------------------------------------------------------------------------
-*/
-
-        const postType = document.getElementById('postType');
-
-        const pollContainer = document.getElementById('pollOptionsContainer');
-
-        const addOptionBtn = document.getElementById('addPollOption');
-
-        const pollOptions = document.getElementById('pollOptions');
+        |--------------------------------------------------------------------------
+        | Poll
+        |--------------------------------------------------------------------------
+        */
 
         if (postType) {
 
             postType.addEventListener('change', function() {
 
-                if (this.value === 'poll') {
+                if (this.value === "poll") {
 
                     pollContainer.classList.remove('hidden');
 
@@ -151,13 +233,13 @@
 
         if (addOptionBtn) {
 
-            addOptionBtn.addEventListener('click', () => {
+            addOptionBtn.addEventListener('click', function() {
 
-                const totalOptions = pollOptions.querySelectorAll('input').length;
+                const total = pollOptions.querySelectorAll('input').length;
 
-                if (totalOptions >= 10) {
+                if (total >= 10) {
 
-                    alert('Maximum of 10 poll options.');
+                    alert("Maximum of 10 options.");
 
                     return;
 
@@ -165,18 +247,173 @@
 
                 const input = document.createElement('input');
 
-                input.type = 'text';
+                input.type = "text";
 
-                input.name = 'options[]';
+                input.name = "options[]";
 
-                input.placeholder = 'Option ' + (totalOptions + 1);
+                input.placeholder = "Option " + (total + 1);
 
-                input.className =
-                    'w-full border rounded-lg px-4 py-2 text-sm mt-3';
+                input.className = "w-full border rounded-lg px-3 py-2 text-sm";
 
                 pollOptions.appendChild(input);
 
             });
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Image Preview
+        |--------------------------------------------------------------------------
+        */
+
+        if (imageInput) {
+
+            imageInput.addEventListener('change', function() {
+
+                const file = this.files[0];
+
+                if (!file) {
+
+                    imagePreview.classList.add('hidden');
+
+                    return;
+
+                }
+
+                previewImage.src = URL.createObjectURL(file);
+
+                imagePreview.classList.remove('hidden');
+
+            });
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Post Menu
+        |--------------------------------------------------------------------------
+        */
+
+        document.querySelectorAll('.postMenuBtn').forEach(button => {
+
+            button.addEventListener('click', function(e) {
+
+                e.stopPropagation();
+
+                document.querySelectorAll('.postMenu').forEach(menu => {
+
+                    if (menu !== this.nextElementSibling) {
+
+                        menu.classList.add('hidden');
+
+                    }
+
+                });
+
+                this.nextElementSibling.classList.toggle('hidden');
+
+            });
+
+        });
+
+        document.addEventListener('click', () => {
+
+            document.querySelectorAll('.postMenu').forEach(menu => {
+
+                menu.classList.add('hidden');
+
+            });
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Edit Discussion
+        |--------------------------------------------------------------------------
+        */
+
+        document.querySelectorAll('.editPostBtn').forEach(button => {
+
+            button.addEventListener('click', function() {
+
+                resetForumForm();
+
+                modalTitle.textContent = "Edit Discussion";
+
+                submitButton.textContent = "Update Discussion";
+
+                forumForm.action = "/forums/" + this.dataset.id;
+
+                formMethod.value = "PUT";
+
+                titleInput.value = this.dataset.title;
+
+                categoryInput.value = this.dataset.category;
+
+                postType.value = this.dataset.type;
+
+                if (this.dataset.type === "poll") {
+
+                    pollContainer.classList.remove('hidden');
+
+                }
+
+                window.quill.root.innerHTML = this.dataset.body;
+
+                hiddenInput.value = this.dataset.body;
+
+                openModal();
+
+            });
+
+        });
+
+    });
+
+    /*
+|--------------------------------------------------------------------------
+| Edit Comment Modal
+|--------------------------------------------------------------------------
+*/
+
+    const editCommentModal = document.getElementById('editCommentModal');
+
+    const editCommentForm = document.getElementById('editCommentForm');
+
+    const editCommentContent = document.getElementById('editCommentContent');
+
+    document.querySelectorAll('.editCommentBtn').forEach(button => {
+
+        button.addEventListener('click', function() {
+
+            editCommentForm.action = "/forums/comments/" + this.dataset.id;
+
+            editCommentContent.value = this.dataset.content;
+
+            editCommentModal.classList.remove('hidden');
+
+        });
+
+    });
+
+    document.getElementById('closeCommentModal')?.addEventListener('click', function() {
+
+        editCommentModal.classList.add('hidden');
+
+    });
+
+    document.getElementById('cancelCommentEdit')?.addEventListener('click', function() {
+
+        editCommentModal.classList.add('hidden');
+
+    });
+
+    editCommentModal?.addEventListener('click', function(e) {
+
+        if (e.target === editCommentModal) {
+
+            editCommentModal.classList.add('hidden');
 
         }
 

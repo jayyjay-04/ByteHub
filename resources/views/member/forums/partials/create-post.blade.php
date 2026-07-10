@@ -8,7 +8,7 @@
 
             <div>
 
-                <h2 class="text-lg font-semibold text-gray-800">
+                <h2 id="forumModalTitle" class="text-lg font-semibold text-gray-800">
 
                     Create Discussion
 
@@ -30,9 +30,11 @@
 
         </div>
 
-        <form action="{{ route('forums.store') }}" method="POST" enctype="multipart/form-data">
+        <form id="forumForm" action="{{ route('forums.store') }}" method="POST" enctype="multipart/form-data">
 
             @csrf
+
+            <input type="hidden" id="formMethod" name="_method" value="POST">
 
             <div class="p-5 space-y-4">
 
@@ -46,7 +48,7 @@
 
                     </label>
 
-                    <input type="text" name="title" maxlength="255" required
+                    <input id="forumTitle" type="text" name="title" maxlength="255" required
                         class="w-full border rounded-lg px-3 py-2 text-sm">
 
                 </div>
@@ -61,7 +63,8 @@
 
                     </label>
 
-                    <select name="forum_category_id" required class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <select id="forumCategory" name="forum_category_id" required
+                        class="w-full border rounded-lg px-3 py-2 text-sm">
 
                         @foreach ($categories as $category)
                             <option value="{{ $category->id }}">
@@ -185,7 +188,8 @@
 
                 </button>
 
-                <button type="submit" class="bg-[#123f5e] text-white rounded-lg px-6 py-2 text-sm">
+                <button id="forumSubmitButton" type="submit"
+                    class="bg-[#123f5e] text-white rounded-lg px-6 py-2 text-sm">
 
                     Publish
 

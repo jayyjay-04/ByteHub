@@ -9,7 +9,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>
+
         {{ $title ?? 'ByteHub' }}
+
     </title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -35,7 +37,13 @@
 
     </div>
 
+    <!-- Html5 QR Code Library -->
 
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <!-- Page Scripts -->
+
+    @stack('scripts')
 
 </body>
 

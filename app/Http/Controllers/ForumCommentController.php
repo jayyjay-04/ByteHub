@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCommentRequest;
 use App\Models\ForumComment;
 use App\Models\ForumPost;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
-use App\Http\Requests\StoreCommentRequest;
 
 class ForumCommentController extends Controller
 {
@@ -17,19 +15,15 @@ class ForumCommentController extends Controller
     |--------------------------------------------------------------------------
     */
 
-public function store(StoreCommentRequest $request, ForumPost $forumPost)  
-  {
+    public function store(StoreCommentRequest $request, ForumPost $forumPost)
+    {
         if ($forumPost->is_locked) {
 
             abort(403);
 
         }
 
-        $validated = $request->validated([
-
-            'content' => 'required|string|max:5000',
-
-        ]);
+        $validated = $request->validated();
 
         ForumComment::create([
 
@@ -56,7 +50,7 @@ public function store(StoreCommentRequest $request, ForumPost $forumPost)
     |--------------------------------------------------------------------------
     */
 
-public function reply(StoreCommentRequest $request, ForumComment $forumComment)
+    public function reply(StoreCommentRequest $request, ForumComment $forumComment)
     {
         if ($forumComment->parent_comment_id !== null) {
 
@@ -74,11 +68,7 @@ public function reply(StoreCommentRequest $request, ForumComment $forumComment)
 
         }
 
-       $validated = $request->validated([
-
-            'content' => 'required|string|max:5000',
-
-        ]);
+        $validated = $request->validated();
 
         ForumComment::create([
 
@@ -107,7 +97,7 @@ public function reply(StoreCommentRequest $request, ForumComment $forumComment)
     |--------------------------------------------------------------------------
     */
 
-    public function update(Request $request, ForumComment $forumComment)
+    public function update(StoreCommentRequest $request, ForumComment $forumComment)
     {
         abort_if(
 
@@ -117,11 +107,7 @@ public function reply(StoreCommentRequest $request, ForumComment $forumComment)
 
         );
 
-        $validated = $request->validated([
-
-            'content' => 'required|string|max:5000',
-
-        ]);
+        $validated = $request->validated();
 
         $forumComment->update([
 

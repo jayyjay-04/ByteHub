@@ -18,6 +18,8 @@ use App\Http\Controllers\ForumController;
 use App\Http\Controllers\ForumCommentController;
 use App\Http\Controllers\ForumPollController;
 
+use App\Http\Controllers\MemberEventController;
+
 /*
 |--------------------------------------------------------------------------
 | Welcome Page
@@ -238,6 +240,11 @@ Route::middleware([
 
         Route::post('/events/{event}/cancel', [EventRegistrationController::class, 'cancel'])
             ->name('events.cancel');
+
+        Route::get(
+    '/events',
+    [MemberEventController::class, 'index']
+)->name('member.events.index');
     });
 
 /*

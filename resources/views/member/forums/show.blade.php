@@ -27,6 +27,7 @@
         <div class="mt-6">
 
             @include('member.forums.partials.comments-section')
+            @include('member.forums.partials.edit-comment')
 
         </div>
 

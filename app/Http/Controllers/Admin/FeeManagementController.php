@@ -571,97 +571,120 @@ public function exportPayments(Request $request)
 }
 
     /*
+|--------------------------------------------------------------------------
+| Generate Membership Assets
+|--------------------------------------------------------------------------
+*/
+
+private function generateMembershipAssets(
+    MembershipPayment $payment
+)
+{
+    $memberProfile = $payment
+        ->user
+        ->memberProfile;
+
+    if (!$memberProfile) {
+
+        return;
+
+    }
+
+    /*
     |--------------------------------------------------------------------------
-    | Generate Membership Assets
+    | Skip If Membership Assets Already Exist
     |--------------------------------------------------------------------------
     */
 
-    private function generateMembershipAssets(
-        MembershipPayment $payment
-    )
-    {
-        $memberProfile = $payment
-            ->user
-            ->memberProfile;
+    if (
 
-        if (!$memberProfile) {
+        $memberProfile->membership_id &&
+        $memberProfile->qr_token &&
+        $memberProfile->qr_code_path
 
-            return;
-        }
+    ) {
 
-        /*
-        |--------------------------------------------------------------------------
-        | Prevent Duplicate Generation
-        |--------------------------------------------------------------------------
-        */
+        return;
 
-        if ($memberProfile->membership_id) {
+    }
 
-            return;
-        }
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Membership ID
+    |--------------------------------------------------------------------------
+    */
+
+    if ($memberProfile->membership_id) {
+
+        $membershipId = $memberProfile->membership_id;
+
+    } else {
 
         $lastMember = MemberProfile::whereNotNull(
             'membership_id'
-        )->latest(
-            'id'
-        )->first();
+        )->latest('id')->first();
 
-        $nextId = $lastMember
+        $membershipId = $lastMember
             ? (int) $lastMember->membership_id + 1
             : 54101;
 
-        $qrToken = 'BH-' .
-            $nextId .
-            '-' .
-            strtoupper(
-                substr(
-                    md5(
-                        uniqid()
-                    ),
-                    0,
-                    6
-                )
-            );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Generate QR Code Image
-        |--------------------------------------------------------------------------
-        */
-
-        $qrImage = QrCode::format(
-            'svg'
-        )->size(
-            500
-        )->generate(
-            $qrToken
-        );
-
-        $fileName = $nextId . '.svg';
-
-        $filePath = 'member-qr/' . $fileName;
-
-        Storage::disk(
-            'public'
-        )->put(
-            $filePath,
-            $qrImage
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Save Database
-        |--------------------------------------------------------------------------
-        */
-
-        $memberProfile->update([
-
-            'membership_id' => $nextId,
-
-            'qr_token' => $qrToken,
-
-            'qr_code_path' => $filePath
-
-        ]);
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Generate QR Token
+    |--------------------------------------------------------------------------
+    */
+
+    $qrToken = 'BH-' .
+        $membershipId .
+        '-' .
+        strtoupper(
+            substr(
+                md5(
+                    uniqid()
+                ),
+                0,
+                6
+            )
+        );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Generate QR Image
+    |--------------------------------------------------------------------------
+    */
+
+    $qrImage = QrCode::format('svg')
+        ->size(500)
+        ->generate($qrToken);
+
+    $fileName = $membershipId . '.svg';
+
+    $filePath = 'member-qr/' . $fileName;
+
+    Storage::disk('public')->put(
+
+        $filePath,
+
+        $qrImage
+
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Save Membership Assets
+    |--------------------------------------------------------------------------
+    */
+
+    $memberProfile->update([
+
+        'membership_id' => $membershipId,
+
+        'qr_token' => $qrToken,
+
+        'qr_code_path' => $filePath,
+
+    ]);
+}
 }

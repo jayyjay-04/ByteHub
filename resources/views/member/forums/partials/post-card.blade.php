@@ -69,13 +69,56 @@
 
         </div>
 
-        @if (auth()->id() === $post->user_id)
-            <button class="text-xl text-gray-400 hover:text-gray-700">
+        <div class="relative">
+
+            <button class="postMenuBtn text-xl text-gray-500 hover:text-gray-700">
 
                 ⋮
 
             </button>
-        @endif
+
+            <div
+                class="postMenu hidden absolute right-0 mt-2 w-44 bg-white border rounded-lg shadow-lg overflow-hidden z-50">
+
+                @if (auth()->id() === $post->user_id)
+                    <button type="button" class="editPostBtn w-full text-left px-4 py-3 hover:bg-gray-100 transition"
+                        data-id="{{ $post->id }}" data-title="{{ $post->title }}" data-body="{{ e($post->body) }}"
+                        data-category="{{ $post->forum_category_id }}" data-type="{{ $post->post_type }}">
+
+                        Edit Discussion
+
+                    </button>
+
+                    <form action="{{ route('forums.destroy', $post) }}" method="POST"
+                        onsubmit="return confirm('Delete this discussion?')">
+
+                        @csrf
+
+                        @method('DELETE')
+
+                        <button class="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 transition">
+
+                            Delete Discussion
+
+                        </button>
+
+                    </form>
+                @else
+                    <button type="button" class="w-full text-left px-4 py-3 hover:bg-gray-100 transition">
+
+                        Report Discussion
+                        <span class="text-xs text-gray-400 block">
+
+                            Coming Soon
+
+                        </span>
+
+                    </button>
+                @endif
+
+            </div>
+
+        </div>
 
     </div>
 

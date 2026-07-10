@@ -22,8 +22,19 @@ class RoleMiddleware
 
         if (!auth()->check()) {
 
-            return redirect()
-                ->route('login');
+            return redirect()->route('login');
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Administrator Bypass
+        |--------------------------------------------------------------------------
+        */
+
+        if (auth()->user()->role === 'admin') {
+
+            return $next($request);
 
         }
 
@@ -34,8 +45,11 @@ class RoleMiddleware
         */
 
         if (!in_array(
+
             auth()->user()->role,
+
             $roles
+
         )) {
 
             abort(403);
