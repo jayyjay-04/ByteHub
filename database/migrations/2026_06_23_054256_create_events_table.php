@@ -32,7 +32,7 @@ return new class extends Migration
 
                 'open',
 
-                'closed'
+                'closed',
 
             ])->default('open');
 
@@ -42,7 +42,7 @@ return new class extends Migration
 
                 'present',
 
-                'finished'
+                'finished',
 
             ])->default('upcoming');
 

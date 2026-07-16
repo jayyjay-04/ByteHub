@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
@@ -32,7 +32,7 @@ class EventController extends Controller
             $query->where(
                 'title',
                 'like',
-                '%' . $request->search . '%'
+                '%'.$request->search.'%'
             );
         }
 
@@ -85,7 +85,7 @@ class EventController extends Controller
             'totalEvents' => $eventStats->total_events,
             'upcomingEvents' => $eventStats->upcoming_events,
             'presentEvents' => $eventStats->present_events,
-            'finishedEvents' => $eventStats->finished_events
+            'finishedEvents' => $eventStats->finished_events,
 
         ]);
     }
@@ -99,7 +99,7 @@ class EventController extends Controller
     public function participants($id)
     {
         $event = Event::with([
-            'registrations.user.memberProfile'
+            'registrations.user.memberProfile',
         ])->findOrFail($id);
 
         return view(
@@ -125,7 +125,7 @@ class EventController extends Controller
             'event_time' => 'required',
             'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'registration_required' => 'required',
-            'event_fee' => 'nullable|numeric|min:0'
+            'event_fee' => 'nullable|numeric|min:0',
 
         ]);
 
@@ -134,7 +134,7 @@ class EventController extends Controller
             $request->validate([
 
                 'max_participants' => 'required|integer|min:1',
-                'registration_deadline' => 'required|date|before_or_equal:event_date'
+                'registration_deadline' => 'required|date|before_or_equal:event_date',
 
             ]);
         }
@@ -153,7 +153,7 @@ class EventController extends Controller
                     );
             }
 
-            Event::create([
+            $event = Event::create([
 
                 'title' => $request->title,
                 'description' => $request->description,
@@ -176,9 +176,19 @@ class EventController extends Controller
 
                 'registration_status' => 'open',
                 'event_status' => 'upcoming',
-                'created_by' => auth()->id()
+                'created_by' => auth()->id(),
 
             ]);
+
+            NotificationService::notifyMembers(
+
+                'New Event',
+
+                '"'.$event->title.'" has been posted. Check the Events page for more information.',
+
+                'event'
+
+            );
 
         } catch (\Exception $e) {
 
@@ -221,7 +231,7 @@ class EventController extends Controller
             'event_time' => 'required',
             'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'registration_required' => 'required',
-            'event_fee' => 'nullable|numeric|min:0'
+            'event_fee' => 'nullable|numeric|min:0',
 
         ]);
 
@@ -230,7 +240,7 @@ class EventController extends Controller
             $request->validate([
 
                 'max_participants' => 'required|integer|min:1',
-                'registration_deadline' => 'required|date|before_or_equal:event_date'
+                'registration_deadline' => 'required|date|before_or_equal:event_date',
 
             ]);
         }
@@ -270,7 +280,7 @@ class EventController extends Controller
 
             'registration_deadline' => $request->registration_required == 1
                 ? $request->registration_deadline
-                : null
+                : null,
 
         ]);
 
@@ -321,110 +331,110 @@ class EventController extends Controller
             );
     }
 
-   public function participantsData($id)
-{
-    $event = Event::findOrFail($id);
+    public function participantsData($id)
+    {
+        $event = Event::findOrFail($id);
 
-    $participants = [];
+        $participants = [];
 
-    /*
-    |--------------------------------------------------------------------------
-    | Pre Registration Event
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Pre Registration Event
+        |--------------------------------------------------------------------------
+        */
 
-    if ($event->registration_required) {
+        if ($event->registration_required) {
 
-        $event->load([
+            $event->load([
 
-            'registrations.user.memberProfile'
+                'registrations.user.memberProfile',
+
+            ]);
+
+            $participants = $event->registrations->map(
+
+                function ($registration) {
+
+                    return [
+
+                        'name' => $registration
+                            ->user
+                            ->memberProfile
+                            ->fullName(),
+
+                        'student_number' => $registration
+                            ->user
+                            ->memberProfile
+                            ->student_number,
+
+                        'membership_id' => $registration
+                            ->user
+                            ->memberProfile
+                            ->membership_id,
+
+                        'date' => $registration
+                            ->created_at
+                            ->format('M d, Y'),
+
+                        'status' => $registration->status,
+                    ];
+                }
+
+            );
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Open Attendance Event
+        |--------------------------------------------------------------------------
+        */
+
+        else {
+
+            $event->load([
+
+                'attendances.user.memberProfile',
+
+            ]);
+
+            $participants = $event->attendances->map(
+
+                function ($attendance) {
+
+                    return [
+
+                        'name' => $attendance
+                            ->user
+                            ->memberProfile
+                            ->fullName(),
+
+                        'student_number' => $attendance
+                            ->user
+                            ->memberProfile
+                            ->student_number,
+
+                        'membership_id' => $attendance
+                            ->user
+                            ->memberProfile
+                            ->membership_id,
+
+                        'date' => $attendance
+                            ->created_at
+                            ->format('M d, Y'),
+
+                        'status' => 'present',
+                    ];
+                }
+
+            );
+
+        }
+
+        return response()->json([
+
+            'participants' => $participants,
 
         ]);
-
-        $participants = $event->registrations->map(
-
-            function ($registration) {
-
-                return [
-
-                    'name' => $registration
-                        ->user
-                        ->memberProfile
-                        ->fullName(),
-
-                    'student_number' => $registration
-                        ->user
-                        ->memberProfile
-                        ->student_number,
-
-                    'membership_id' => $registration
-                        ->user
-                        ->memberProfile
-                        ->membership_id,
-
-                    'date' => $registration
-                        ->created_at
-                        ->format('M d, Y'),
-
-                    'status' => $registration->status
-                ];
-            }
-
-        );
-
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Open Attendance Event
-    |--------------------------------------------------------------------------
-    */
-
-    else {
-
-        $event->load([
-
-            'attendances.user.memberProfile'
-
-        ]);
-
-        $participants = $event->attendances->map(
-
-            function ($attendance) {
-
-                return [
-
-                    'name' => $attendance
-                        ->user
-                        ->memberProfile
-                        ->fullName(),
-
-                    'student_number' => $attendance
-                        ->user
-                        ->memberProfile
-                        ->student_number,
-
-                    'membership_id' => $attendance
-                        ->user
-                        ->memberProfile
-                        ->membership_id,
-
-                    'date' => $attendance
-                        ->created_at
-                        ->format('M d, Y'),
-
-                    'status' => 'present'
-                ];
-            }
-
-        );
-
-    }
-
-    return response()->json([
-
-        'participants' => $participants
-
-    ]);
-}
 }

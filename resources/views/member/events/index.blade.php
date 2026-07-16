@@ -4,11 +4,11 @@
 
 @section('content')
 
-    <div class="max-w-7xl mx-auto">
+    <div class="h-[calc(100vh-120px)] overflow-y-auto overflow-x-hidden pr-2 max-w-7xl mx-auto">
 
         <!-- Banner -->
 
-        <div class="relative overflow-hidden rounded-2xl bg-[#123f5e] text-white mb-8 shadow-lg">
+        <div class="relative overflow-hidden rounded-2xl bg-[#123f5e] text-white mb-7 shadow-lg">
 
             <div class="absolute inset-0">
 
@@ -16,13 +16,13 @@
 
             </div>
 
-            <div class="relative px-8 py-6 flex flex-col lg:flex-row justify-between items-center">
+            <div class="relative px-7 py-5 flex justify-between items-center">
 
-                <!-- Left -->
+                <!-- LEFT -->
 
                 <div>
 
-                    <div class="inline-flex items-center gap-2 bg-white/20 rounded-xl px-4 py-2 mb-6">
+                    <div class="inline-flex items-center gap-2 bg-white/20 rounded-lg px-4 py-2 mb-5">
 
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -36,7 +36,7 @@
 
                     </div>
 
-                    <h1 class="text-4xl font-bold">
+                    <h1 class="text-[28px] font-bold">
 
                         Good Day,
 
@@ -44,7 +44,7 @@
 
                     </h1>
 
-                    <p class="mt-3 text-blue-100 max-w-xl">
+                    <p class="mt-2 text-blue-100">
 
                         Your gateway to upcoming activities, programs, and opportunities.
 
@@ -54,7 +54,7 @@
 
                 <!-- QR -->
 
-                <div class="mt-8 lg:mt-0">
+                <div>
 
                     <div id="qrPreview" class="bg-white rounded-xl p-3 shadow-lg cursor-pointer hover:scale-105 transition">
 
@@ -71,7 +71,7 @@
 
                         <p class="text-xs text-gray-700 text-center mt-2">
 
-                            Member Qr
+                            QR Code for attendance
 
                         </p>
 
@@ -83,7 +83,7 @@
 
         </div>
 
-        <!-- QR Preview Modal -->
+        <!-- QR Modal -->
 
         <div id="qrModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
 
@@ -114,70 +114,46 @@
 
         </div>
 
-        <!-- Search -->
+        <!-- STATUS TABS -->
 
-        <div class="mb-6">
+        <div class="flex justify-center mb-8">
 
-            <form action="{{ route('member.events.index') }}" method="GET">
+            <div class="bg-white rounded-full shadow-md p-1 flex w-[460px]">
 
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search events..."
-                    class="w-full border border-[#cfd9e5] rounded-xl px-5 py-3 shadow-sm">
+                <a href="{{ route('member.events.index', ['status' => 'upcoming']) }}"
+                    class="flex-1 text-center py-2 rounded-full text-sm font-medium transition
 
-            </form>
+                {{ request('status', 'upcoming') == 'upcoming'
+                    ? 'text-[#123f5e] border-b-[3px] border-[#123f5e]'
+                    : 'text-gray-400' }}">
 
-        </div>
+                    Upcoming
 
-        <!-- Status Tabs -->
+                </a>
 
-        <div class="flex justify-center gap-4 mb-10">
+                <a href="{{ route('member.events.index', ['status' => 'present']) }}"
+                    class="flex-1 text-center py-2 rounded-full text-sm font-medium transition
 
-            <a href="{{ route('member.events.index') }}"
-                class="px-6 py-2 rounded-full transition
+                {{ request('status') == 'present' ? 'text-[#123f5e] border-b-[3px] border-[#123f5e]' : 'text-gray-400' }}">
 
-                {{ request('status') == null
-                    ? 'bg-[#123f5e] text-white'
-                    : 'bg-white border border-[#cfd9e5] hover:bg-[#123f5e] hover:text-white' }}">
+                    Present
 
-                All
+                </a>
 
-            </a>
+                <a href="{{ route('member.events.index', ['status' => 'finished']) }}"
+                    class="flex-1 text-center py-2 rounded-full text-sm font-medium transition
 
-            <a href="{{ route('member.events.index', ['status' => 'upcoming']) }}"
-                class="px-6 py-2 rounded-full transition
+                {{ request('status') == 'finished' ? 'text-[#123f5e] border-b-[3px] border-[#123f5e]' : 'text-gray-400' }}">
 
-                {{ request('status') == 'upcoming'
-                    ? 'bg-[#123f5e] text-white'
-                    : 'bg-white border border-[#cfd9e5] hover:bg-[#123f5e] hover:text-white' }}">
+                    Finished
 
-                Upcoming
+                </a>
 
-            </a>
-
-            <a href="{{ route('member.events.index', ['status' => 'present']) }}"
-                class="px-6 py-2 rounded-full transition
-
-                {{ request('status') == 'present'
-                    ? 'bg-[#123f5e] text-white'
-                    : 'bg-white border border-[#cfd9e5] hover:bg-[#123f5e] hover:text-white' }}">
-
-                Present
-
-            </a>
-
-            <a href="{{ route('member.events.index', ['status' => 'finished']) }}"
-                class="px-6 py-2 rounded-full transition
-
-                {{ request('status') == 'finished'
-                    ? 'bg-[#123f5e] text-white'
-                    : 'bg-white border border-[#cfd9e5] hover:bg-[#123f5e] hover:text-white' }}">
-
-                Finished
-
-            </a>
+            </div>
 
         </div>
 
-        <!-- Carousel -->
+        <!-- EVENTS -->
 
         @if ($events->count())
             @include('member.events.partials.event-carousel', [
@@ -194,7 +170,7 @@
 
                 <p class="mt-3 text-gray-500">
 
-                    There are currently no events under this category.
+                    There are currently no events available.
 
                 </p>
 

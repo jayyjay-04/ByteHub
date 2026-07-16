@@ -47,7 +47,7 @@ class ExpenseController extends Controller
 
         return redirect()
             ->route('admin.fees.index', [
-                'tab' => 'expenses'
+                'tab' => 'expenses',
             ])
             ->with(
                 'success',
@@ -96,7 +96,7 @@ class ExpenseController extends Controller
 
         return redirect()
             ->route('admin.fees.index', [
-                'tab' => 'expenses'
+                'tab' => 'expenses',
             ])
             ->with(
                 'success',
@@ -116,7 +116,7 @@ class ExpenseController extends Controller
 
         return redirect()
             ->route('admin.fees.index', [
-                'tab' => 'expenses'
+                'tab' => 'expenses',
             ])
             ->with(
                 'success',

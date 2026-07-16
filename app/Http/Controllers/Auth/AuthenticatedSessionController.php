@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-
 class AuthenticatedSessionController extends Controller
 {
     /**
@@ -23,48 +22,100 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
+    public function store(LoginRequest $request): RedirectResponse
+    {
 
-public function store(LoginRequest $request): RedirectResponse
-{
-    $request->authenticate();
+        $request->authenticate();
 
-    $user = Auth::user();
+        $user = Auth::user();
 
-    // suspended users cannot enter system
-    if (auth()->user()->status === 'suspended') {
+        /*
+        |--------------------------------------------------------------------------
+        | Account Restrictions
+        |--------------------------------------------------------------------------
+        */
 
-    auth()->logout();
+        // Suspended users cannot enter system
 
-    return back()->withErrors([
+        if ($user->status === 'suspended') {
 
-        'email' => 'Your account has been suspended.'
+            Auth::logout();
 
-    ]);
+            return back()->withErrors([
 
-}
+                'email' => 'Your account has been suspended.',
 
-if (auth()->user()->status === 'expired') {
+            ]);
 
-    auth()->logout();
+        }
 
-    return back()->withErrors([
+        // Expired membership cannot enter system
 
-        'email' => 'Your membership has expired.'
+        if ($user->status === 'expired') {
 
-    ]);
+            Auth::logout();
 
-}
+            return back()->withErrors([
 
-    $request->session()->regenerate();
+                'email' => 'Your membership has expired.',
 
-    return redirect()->intended(route('dashboard'));
-}
+            ]);
+
+        }
+
+        $request->session()->regenerate();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Role Based Redirect
+        |--------------------------------------------------------------------------
+        */
+
+        // Regular members go directly to forums
+
+        if ($user->role === 'member') {
+
+            return redirect()->route('forums.index');
+
+        }
+
+        // Admin and officers go to management side
+
+        if (
+            $user->role === 'admin' ||
+            $user->role === 'officer'
+        ) {
+
+            return redirect()->route('admin.members.index');
+
+        }
+
+        // Applicants cannot access the system yet
+
+        if ($user->role === 'applicant') {
+
+            Auth::logout();
+
+            return back()->withErrors([
+
+                'email' => 'Your membership application is still pending approval.',
+
+            ]);
+
+        }
+
+        // Default fallback
+
+        return redirect()->route('forums.index');
+
+    }
 
     /**
      * Destroy an authenticated session.
      */
     public function destroy(Request $request): RedirectResponse
     {
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
@@ -72,5 +123,6 @@ if (auth()->user()->status === 'expired') {
         $request->session()->regenerateToken();
 
         return redirect('/');
+
     }
 }

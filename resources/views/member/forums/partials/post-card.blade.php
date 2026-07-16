@@ -1,172 +1,173 @@
-<div class="bg-white rounded-xl border border-[#cfd9e5] shadow-sm overflow-hidden">
+@php
+    $initials =
+        strtoupper(substr($post->user->memberProfile->first_name ?? 'U', 0, 1)) .
+        strtoupper(substr($post->user->memberProfile->last_name ?? 'N', 0, 1));
 
-    <!-- HEADER -->
+    $studentNumber = $post->user->memberProfile->student_number ?? '--------';
 
-    <div class="flex items-start justify-between p-5">
+    $role = ucfirst($post->user->role);
 
-        <div class="flex gap-3">
+    $category = $post->category->name ?? '';
 
-            <!-- Avatar -->
+    $isOwner = auth()->id() === $post->user_id;
 
-            <div
-                class="w-11 h-11 rounded-full bg-[#123f5e] text-white flex items-center justify-center font-semibold text-sm">
+    $roleClasses = [
+        'admin' => 'bg-red-100 text-red-700',
+        'officer' => 'bg-blue-100 text-blue-700',
+        'member' => 'bg-green-100 text-green-700',
+        'applicant' => 'bg-yellow-100 text-yellow-700',
+    ];
+@endphp
 
-                {{ strtoupper(substr($post->user->memberProfile->first_name ?? 'U', 0, 1)) }}
-                {{ strtoupper(substr($post->user->memberProfile->last_name ?? 'N', 0, 1)) }}
+<div class="bg-white rounded-[24px] shadow-lg overflow-hidden mb-5">
 
-            </div>
+    <div class="px-6 pt-6 pb-5">
 
-            <div>
+        <div class="flex items-start justify-between">
 
-                <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-[19px] font-semibold text-gray-900 leading-snug max-w-[88%]">
 
-                    <h3 class="font-semibold text-gray-800">
+                {{ $post->title }}
 
-                        {{ $post->user->memberProfile->fullName() }}
+            </h2>
 
-                    </h3>
+            @if (!$isOwner)
+                <button type="button" onclick="openReportModal({{ $post->id }})"
+                    class="text-red-500 hover:text-red-600 transition">
 
-                    @php
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
 
-                        $roleClasses = [
-                            'admin' => 'bg-red-100 text-red-700',
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3v18m0-18h9l-1 3h6l-2 5h-8l1-3H5" />
 
-                            'officer' => 'bg-blue-100 text-blue-700',
+                    </svg>
 
-                            'member' => 'bg-green-100 text-green-700',
+                </button>
+            @endif
 
-                            'applicant' => 'bg-yellow-100 text-yellow-700',
-                        ];
+        </div>
 
-                    @endphp
+        <div class="flex items-center justify-between mt-4">
 
-                    <span
-                        class="px-2 py-0.5 rounded text-[10px] font-medium {{ $roleClasses[$post->user->role] ?? 'bg-gray-100 text-gray-700' }}">
+            <div class="flex items-center gap-3">
 
-                        {{ ucfirst($post->user->role) }}
+                <div
+                    class="w-9 h-9 rounded-full bg-[#123f5e] text-white flex items-center justify-center text-sm font-semibold">
 
-                    </span>
-
-                    <span class="px-2 py-0.5 rounded text-[10px] bg-[#eef3f7] text-[#123f5e]">
-
-                        {{ $post->category->name }}
-
-                    </span>
+                    {{ $initials }}
 
                 </div>
 
-                <p class="text-xs text-gray-500 mt-1">
+                <div>
 
-                    {{ $post->created_at->diffForHumans() }}
+                    <div class="flex items-center gap-2 text-sm">
 
-                    @if ($post->is_edited)
-                        • Edited
-                    @endif
+                        <span class="text-gray-800 font-medium">
 
-                </p>
-
-            </div>
-
-        </div>
-
-        <div class="relative">
-
-            <button class="postMenuBtn text-xl text-gray-500 hover:text-gray-700">
-
-                ⋮
-
-            </button>
-
-            <div
-                class="postMenu hidden absolute right-0 mt-2 w-44 bg-white border rounded-lg shadow-lg overflow-hidden z-50">
-
-                @if (auth()->id() === $post->user_id)
-                    <button type="button" class="editPostBtn w-full text-left px-4 py-3 hover:bg-gray-100 transition"
-                        data-id="{{ $post->id }}" data-title="{{ $post->title }}" data-body="{{ e($post->body) }}"
-                        data-category="{{ $post->forum_category_id }}" data-type="{{ $post->post_type }}">
-
-                        Edit Discussion
-
-                    </button>
-
-                    <form action="{{ route('forums.destroy', $post) }}" method="POST"
-                        onsubmit="return confirm('Delete this discussion?')">
-
-                        @csrf
-
-                        @method('DELETE')
-
-                        <button class="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 transition">
-
-                            Delete Discussion
-
-                        </button>
-
-                    </form>
-                @else
-                    <button type="button" class="w-full text-left px-4 py-3 hover:bg-gray-100 transition">
-
-                        Report Discussion
-                        <span class="text-xs text-gray-400 block">
-
-                            Coming Soon
+                            {{ $studentNumber }}
 
                         </span>
 
-                    </button>
-                @endif
+                        <span class="text-gray-300">
+
+                            •
+
+                        </span>
+
+                        <span class="text-gray-400">
+
+                            {{ $role }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="text-[11px] text-gray-400">
+
+                        {{ $post->created_at->diffForHumans() }}
+
+                        @if ($post->is_edited)
+                            • Edited
+                        @endif
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <span class="px-3 py-1 rounded-full border border-[#123f5e] text-[#123f5e] text-[10px]">
+
+                {{ $category }}
+
+            </span>
+
+        </div>
+
+        <!-- BODY -->
+
+        <div class="mt-5">
+
+            <div class="prose prose-sm max-w-none text-gray-700 leading-7">
+
+                {!! $post->body !!}
 
             </div>
 
         </div>
 
-    </div>
+        <!-- IMAGE -->
 
-    <!-- BODY -->
+        @if ($post->image_path)
+            <div class="mt-5">
 
-    <div class="px-5">
+                <img src="{{ asset('storage/' . $post->image_path) }}" alt="Forum Image"
+                    class="w-full rounded-2xl max-h-[500px] object-cover">
 
-        <h2 class="text-lg font-semibold text-gray-800">
-
-            {{ $post->title }}
-
-        </h2>
-
-        <div class="mt-3 text-sm text-gray-700 prose max-w-none">
-
-            {!! $post->body !!}
-
-        </div>
+            </div>
+        @endif
 
     </div>
-
-    <!-- IMAGE -->
-
-    @if ($post->image_path)
-        <div class="mt-4">
-
-            <img src="{{ asset('storage/' . $post->image_path) }}" class="w-full max-h-[500px] object-cover">
-
-        </div>
-    @endif
 
     <!-- FOOTER -->
 
-    <div class="border-t mt-5 px-5 py-4 flex items-center justify-between">
+    <div class="border-t border-gray-100 px-6 py-4">
 
-        <span class="text-sm text-gray-500">
+        <div class="flex items-center justify-between">
 
-            {{ $post->comments_count }}
+            <a href="{{ route('forums.show', $post) }}"
+                class="flex items-center gap-2 text-gray-500 hover:text-[#123f5e] transition">
 
-            {{ Str::plural('Comment', $post->comments_count) }}
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
 
-        </span>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 10h8M8 14h5m7-2a9 9 0 11-18 0a9 9 0 0118 0z" />
 
-        <a href="{{ route('forums.show', $post) }}" class="text-sm font-medium text-[#123f5e] hover:underline">
+                </svg>
 
-            View Discussion
+                <span class="text-sm font-medium">
 
-        </a>
+                    {{ $post->comments_count }}
+
+                </span>
+
+            </a>
+
+            <a href="{{ route('forums.show', $post) }}" class="text-gray-500 hover:text-[#123f5e] transition">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M14 3h7v7m0-7L10 14m-4-7H3v14h14v-3" />
+
+                </svg>
+
+            </a>
+
+        </div>
 
     </div>
 

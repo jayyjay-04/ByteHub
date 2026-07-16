@@ -101,19 +101,10 @@
                     Course
                 </label>
 
-                <select name="course" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
-                    <option value="">Select</option>
+                <input type="text" value="BSIT"
+                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-gray-100" readonly>
 
-                    <option value="BSIT"
-                        {{ old('course', session('registration.personal.course')) == 'BSIT' ? 'selected' : '' }}>
-                        BSIT
-                    </option>
-
-                    <option value="BSCS"
-                        {{ old('course', session('registration.personal.course')) == 'BSCS' ? 'selected' : '' }}>
-                        BSCS
-                    </option>
-                </select>
+                <input type="hidden" name="course" value="BSIT">
             </div>
 
             <div>

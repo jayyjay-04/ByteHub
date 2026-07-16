@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\ForumCategory;
+use Illuminate\Database\Seeder;
 
 class ForumCategorySeeder extends Seeder
 {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCommentRequest;
 use App\Models\ForumComment;
 use App\Models\ForumPost;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\Auth;
 
 class ForumCommentController extends Controller
@@ -35,6 +36,31 @@ class ForumCommentController extends Controller
 
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Notify Post Owner
+        |--------------------------------------------------------------------------
+        */
+
+        if ($forumPost->user_id !== Auth::id()) {
+
+            NotificationService::notifyUser(
+
+                $forumPost->user_id,
+
+                'New Reply on Your Post',
+
+                auth()->user()->memberProfile->fullName().
+                ' commented on your post "'.
+                $forumPost->title.
+                '".',
+
+                'forum'
+
+            );
+
+        }
+
         return back()->with(
 
             'success',
@@ -56,7 +82,7 @@ class ForumCommentController extends Controller
 
             return back()->withErrors([
 
-                'reply' => 'Replies cannot have replies.'
+                'reply' => 'Replies cannot have replies.',
 
             ]);
 
@@ -81,6 +107,29 @@ class ForumCommentController extends Controller
             'content' => $validated['content'],
 
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Notify Comment Owner
+        |--------------------------------------------------------------------------
+        */
+
+        if ($forumComment->user_id !== Auth::id()) {
+
+            NotificationService::notifyUser(
+
+                $forumComment->user_id,
+
+                'New Reply to Your Comment',
+
+                auth()->user()->memberProfile->fullName().
+                ' replied to your comment.',
+
+                'forum'
+
+            );
+
+        }
 
         return back()->with(
 
@@ -140,7 +189,7 @@ class ForumCommentController extends Controller
 
             Auth::id() !== $forumComment->user_id &&
 
-            !in_array(
+            ! in_array(
 
                 Auth::user()->role,
 

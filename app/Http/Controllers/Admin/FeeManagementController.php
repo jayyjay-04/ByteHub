@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
+use App\Models\Fee;
 use App\Models\MemberProfile;
 use App\Models\MembershipPayment;
 use App\Models\PaymentQr;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class FeeManagementController extends Controller
 {
@@ -81,13 +83,13 @@ class FeeManagementController extends Controller
 |--------------------------------------------------------------------------
 */
 
-if ($request->filled('type')) {
+        if ($request->filled('type')) {
 
-    $query->where(
-        'fee_type',
-        $request->type
-    );
-}
+            $query->where(
+                'fee_type',
+                $request->type
+            );
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -140,6 +142,49 @@ if ($request->filled('type')) {
 
         $payments = $query->get();
 
+        $feeQuery = Fee::with('creator.memberProfile')
+            ->where('status', '!=', 'archived');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Search Fee
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('fee_search')) {
+
+            $feeQuery->where('title', 'like', '%'.$request->fee_search.'%');
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Fee Type
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('fee_type')) {
+
+            $feeQuery->where('fee_type', $request->fee_type);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Fee Status
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('fee_status')) {
+
+            $feeQuery->where('status', $request->fee_status);
+
+        }
+
+        $fees = $feeQuery
+            ->latest()
+            ->get();
+
         $expenses = Expense::with(
             'creator'
         )->latest()->get();
@@ -154,6 +199,7 @@ if ($request->filled('type')) {
                 'verifiedPayments',
                 'rejectedPayments',
                 'totalExpenses',
+                'fees',
                 'payments',
                 'expenses',
                 'paymentQr'
@@ -186,50 +232,51 @@ if ($request->filled('type')) {
     */
 
     public function approve(MembershipPayment $payment)
-{
-    if ($payment->payment_status === 'approved') {
+    {
+        if ($payment->payment_status === 'approved') {
 
-        return back()->with(
-            'error',
-            'Payment is already approved.'
-        );
+            return back()->with(
+                'error',
+                'Payment is already approved.'
+            );
+
+        }
+
+        DB::transaction(function () use ($payment) {
+
+            $payment->update([
+
+                'payment_status' => 'approved',
+
+                'approved_by' => auth()->id(),
+
+                'approved_at' => now(),
+
+            ]);
+
+            if ($payment->fee_type === 'membership') {
+
+                $payment->user->update([
+
+                    'role' => 'member',
+
+                    'status' => 'active',
+
+                ]);
+
+                $this->generateMembershipAssets($payment);
+
+            }
+
+        });
+
+        return redirect()
+            ->route('admin.fees.index')
+            ->with(
+                'success',
+                'Payment approved successfully.'
+            );
     }
-
-    DB::transaction(function () use ($payment) {
-
-        $payment->update([
-
-            'payment_status' => 'approved',
-
-            'approved_by' => auth()->id(),
-
-            'approved_at' => now()
-
-        ]);
-
-
-        $payment->user->update([
-
-            'role' => 'member',
-
-            'status' => 'active'
-
-        ]);
-
-
-        $this->generateMembershipAssets(
-            $payment
-        );
-
-    });
-
-    return redirect()
-        ->route('admin.fees.index')
-        ->with(
-            'success',
-            'Payment approved successfully.'
-        );
-}
 
     /*
     |--------------------------------------------------------------------------
@@ -238,67 +285,70 @@ if ($request->filled('type')) {
     */
 
     public function reject(MembershipPayment $payment)
-{
-    if ($payment->payment_status === 'rejected') {
+    {
+        if ($payment->payment_status === 'rejected') {
 
-        return back()->with(
-            'error',
-            'Payment is already rejected.'
-        );
+            return back()->with(
+                'error',
+                'Payment is already rejected.'
+            );
+
+        }
+
+        $payment->update([
+
+            'payment_status' => 'rejected',
+
+            'approved_by' => null,
+
+            'approved_at' => null,
+
+        ]);
+
+        if ($payment->fee_type === 'membership') {
+
+            $payment->user->update([
+
+                'role' => 'applicant',
+
+                'status' => 'pending',
+
+            ]);
+
+        }
+
+        return redirect()
+            ->route('admin.fees.index')
+            ->with(
+                'success',
+                'Payment rejected successfully.'
+            );
     }
-
-    $payment->update([
-
-        'payment_status' => 'rejected',
-
-        'approved_by' => null,
-
-        'approved_at' => null
-
-    ]);
-
-
-    $payment->user->update([
-
-        'role' => 'applicant',
-
-        'status' => 'pending'
-
-    ]);
-
-
-    return redirect()
-        ->route('admin.fees.index')
-        ->with(
-            'success',
-            'Payment rejected successfully.'
-        );
-}
     /*
     |--------------------------------------------------------------------------
     | Delete Payment
     |--------------------------------------------------------------------------
     */
 
-   public function destroy(MembershipPayment $payment)
-{
-    if ($payment->payment_status === 'approved') {
+    public function destroy(MembershipPayment $payment)
+    {
+        if ($payment->payment_status === 'approved') {
 
-        return back()->with(
-            'error',
-            'Approved payments cannot be deleted.'
-        );
+            return back()->with(
+                'error',
+                'Approved payments cannot be deleted.'
+            );
+        }
+
+        $payment->delete();
+
+        return redirect()
+            ->route('admin.fees.index')
+            ->with(
+                'success',
+                'Payment record deleted successfully.'
+            );
     }
-
-    $payment->delete();
-
-    return redirect()
-        ->route('admin.fees.index')
-        ->with(
-            'success',
-            'Payment record deleted successfully.'
-        );
-}
 
     /*
     |--------------------------------------------------------------------------
@@ -306,269 +356,247 @@ if ($request->filled('type')) {
     |--------------------------------------------------------------------------
     */
 
-   public function update(
-    Request $request,
-    MembershipPayment $payment
-)
-{
-    $request->validate([
+    public function update(
+        Request $request,
+        MembershipPayment $payment
+    ) {
+        $request->validate([
 
-        'fee_type' =>
-            'required|in:membership,event,merchandise,organization_dues,other',
+            'fee_type' => 'required|in:membership,event,merchandise,organization_dues,other',
 
-        'amount' =>
-            'required|numeric|min:0',
+            'amount' => 'required|numeric|min:0',
 
-        'payment_status' =>
-            'required|in:pending,approved,rejected',
+            'payment_status' => 'required|in:pending,approved,rejected',
 
-        'remarks' =>
-            'nullable|string',
+            'remarks' => 'nullable|string',
 
-    ]);
-
-
-    $payment->update([
-
-        'fee_type' =>
-            $request->fee_type,
-
-        'amount' =>
-            $request->amount,
-
-        'payment_status' =>
-            $request->payment_status,
-
-        'remarks' =>
-            $request->remarks,
-
-    ]);
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Sync User Based On Payment Status
-    |--------------------------------------------------------------------------
-    */
-
-    if ($request->payment_status === 'approved') {
+        ]);
 
         $payment->update([
 
-            'approved_by' => auth()->id(),
+            'fee_type' => $request->fee_type,
 
-            'approved_at' => now()
+            'amount' => $request->amount,
 
-        ]);
+            'payment_status' => $request->payment_status,
 
-
-        $payment->user->update([
-
-            'role' => 'member',
-
-            'status' => 'active'
+            'remarks' => $request->remarks,
 
         ]);
-
 
         /*
         |--------------------------------------------------------------------------
-        | Generate Membership ID + QR if not existing
+        | Sync User Based On Payment Status
         |--------------------------------------------------------------------------
         */
 
-        $this->generateMembershipAssets(
-            $payment
-        );
+        if ($request->payment_status === 'approved') {
 
-    } else {
+            $payment->update([
 
-        $payment->update([
+                'approved_by' => auth()->id(),
 
-            'approved_by' => null,
+                'approved_at' => now(),
 
-            'approved_at' => null
+            ]);
 
-        ]);
+            if ($payment->fee_type === 'membership') {
 
+                $payment->user->update([
 
-        $payment->user->update([
+                    'role' => 'member',
 
-            'role' => 'applicant',
+                    'status' => 'active',
 
-            'status' => 'pending'
+                ]);
 
-        ]);
+                $this->generateMembershipAssets($payment);
 
-    }
-
-
-    return redirect()
-        ->route('admin.fees.index')
-        ->with(
-            'success',
-            'Payment updated successfully.'
-        );
-}
-
-/*
-|--------------------------------------------------------------------------
-| Export Payment Records
-|--------------------------------------------------------------------------
-*/
-
-public function exportPayments(Request $request)
-{
-    $query = MembershipPayment::with(
-        'user.memberProfile',
-        'approver.memberProfile'
-    );
-
-    /*
-    |--------------------------------------------------------------------------
-    | Apply Search Filter
-    |--------------------------------------------------------------------------
-    */
-
-    if ($request->filled('search')) {
-
-        $search = $request->search;
-
-        $query->whereHas(
-            'user.memberProfile',
-            function ($q) use ($search) {
-
-                $q->where(
-                    'first_name',
-                    'like',
-                    "%{$search}%"
-                )->orWhere(
-                    'last_name',
-                    'like',
-                    "%{$search}%"
-                );
             }
-        );
+
+        } elseif ($request->payment_status === 'rejected') {
+
+            $payment->update([
+
+                'approved_by' => null,
+
+                'approved_at' => null,
+
+            ]);
+
+            if ($payment->fee_type === 'membership') {
+
+                $payment->user->update([
+
+                    'role' => 'applicant',
+
+                    'status' => 'pending',
+
+                ]);
+
+            }
+
+        }
+
+        return redirect()
+            ->route('admin.fees.index')
+            ->with(
+                'success',
+                'Payment updated successfully.'
+            );
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Apply Fee Type Filter
+    | Export Payment Records
     |--------------------------------------------------------------------------
     */
 
-    if ($request->filled('type')) {
+    public function exportPayments(Request $request)
+    {
+        $query = MembershipPayment::with(
+            'user.memberProfile',
+            'approver.memberProfile'
+        );
 
-        $query->where(
-            'fee_type',
-            $request->type
+        /*
+        |--------------------------------------------------------------------------
+        | Apply Search Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('search')) {
+
+            $search = $request->search;
+
+            $query->whereHas(
+                'user.memberProfile',
+                function ($q) use ($search) {
+
+                    $q->where(
+                        'first_name',
+                        'like',
+                        "%{$search}%"
+                    )->orWhere(
+                        'last_name',
+                        'like',
+                        "%{$search}%"
+                    );
+                }
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Apply Fee Type Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('type')) {
+
+            $query->where(
+                'fee_type',
+                $request->type
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Apply Status Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('status')) {
+
+            $query->where(
+                'payment_status',
+                $request->status
+            );
+        }
+
+        $payments = $query
+            ->latest()
+            ->get();
+
+        $fileName =
+            'payment-report-'.
+            now()->format('Y-m-d').
+            '.csv';
+
+        $headers = [
+
+            'Content-Type' => 'text/csv',
+
+            'Content-Disposition' => 'attachment; filename="'.
+                $fileName.
+                '"',
+
+        ];
+
+        $callback = function () use ($payments) {
+
+            $file = fopen(
+                'php://output',
+                'w'
+            );
+
+            fputcsv($file, [
+
+                'Member Name',
+                'Student Number',
+                'Member ID',
+                'Fee Type',
+                'Amount',
+                'Payment Status',
+                'Date Submitted',
+                'Verified By',
+                'Verification Date',
+
+            ]);
+
+            foreach ($payments as $payment) {
+
+                fputcsv($file, [
+
+                    ($payment->user->memberProfile->first_name ?? '').
+                    ' '.
+                    ($payment->user->memberProfile->last_name ?? ''),
+
+                    $payment->user->memberProfile->student_number ?? 'N/A',
+
+                    $payment->user->memberProfile->membership_id ?? 'Not Assigned',
+
+                    ucfirst($payment->fee_type),
+
+                    $payment->amount,
+
+                    ucfirst($payment->payment_status),
+
+                    $payment->created_at
+                        ->format('Y-m-d H:i:s'),
+
+                    ($payment->approver->memberProfile->first_name ?? 'N/A').
+                    ' '.
+                    ($payment->approver->memberProfile->last_name ?? ''),
+
+                    $payment->approved_at
+                        ? Carbon::parse(
+                            $payment->approved_at
+                        )->format('Y-m-d H:i:s')
+                        : 'N/A',
+
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream(
+            $callback,
+            200,
+            $headers
         );
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Apply Status Filter
-    |--------------------------------------------------------------------------
-    */
-
-    if ($request->filled('status')) {
-
-        $query->where(
-            'payment_status',
-            $request->status
-        );
-    }
-
-    $payments = $query
-        ->latest()
-        ->get();
-
-
-    $fileName =
-        'payment-report-' .
-        now()->format('Y-m-d') .
-        '.csv';
-
-
-    $headers = [
-
-        'Content-Type' => 'text/csv',
-
-        'Content-Disposition' =>
-            'attachment; filename="' .
-            $fileName .
-            '"',
-
-    ];
-
-
-    $callback = function () use ($payments) {
-
-        $file = fopen(
-            'php://output',
-            'w'
-        );
-
-
-        fputcsv($file, [
-
-            'Member Name',
-            'Student Number',
-            'Member ID',
-            'Fee Type',
-            'Amount',
-            'Payment Status',
-            'Date Submitted',
-            'Verified By',
-            'Verification Date'
-
-        ]);
-
-
-        foreach ($payments as $payment) {
-
-    fputcsv($file, [
-
-        ($payment->user->memberProfile->first_name ?? '') .
-        ' ' .
-        ($payment->user->memberProfile->last_name ?? ''),
-
-        $payment->user->memberProfile->student_number ?? 'N/A',
-
-        $payment->user->memberProfile->membership_id ?? 'Not Assigned',
-
-        ucfirst($payment->fee_type),
-
-        $payment->amount,
-
-        ucfirst($payment->payment_status),
-
-        $payment->created_at
-            ->format('Y-m-d H:i:s'),
-
-        ($payment->approver->memberProfile->first_name ?? 'N/A') .
-        ' ' .
-        ($payment->approver->memberProfile->last_name ?? ''),
-
-        $payment->approved_at
-            ? \Carbon\Carbon::parse(
-                $payment->approved_at
-            )->format('Y-m-d H:i:s')
-            : 'N/A'
-
-    ]);
-}
-
-        fclose($file);
-    };
-
-
-    return response()->stream(
-        $callback,
-        200,
-        $headers
-    );
-}
 
     /*
 |--------------------------------------------------------------------------
@@ -576,115 +604,114 @@ public function exportPayments(Request $request)
 |--------------------------------------------------------------------------
 */
 
-private function generateMembershipAssets(
-    MembershipPayment $payment
-)
-{
-    $memberProfile = $payment
-        ->user
-        ->memberProfile;
-
-    if (!$memberProfile) {
-
-        return;
-
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Skip If Membership Assets Already Exist
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-
-        $memberProfile->membership_id &&
-        $memberProfile->qr_token &&
-        $memberProfile->qr_code_path
-
+    private function generateMembershipAssets(
+        MembershipPayment $payment
     ) {
+        $memberProfile = $payment
+            ->user
+            ->memberProfile;
 
-        return;
+        if (! $memberProfile) {
 
-    }
+            return;
 
-    /*
-    |--------------------------------------------------------------------------
-    | Generate Membership ID
-    |--------------------------------------------------------------------------
-    */
+        }
 
-    if ($memberProfile->membership_id) {
+        /*
+        |--------------------------------------------------------------------------
+        | Skip If Membership Assets Already Exist
+        |--------------------------------------------------------------------------
+        */
 
-        $membershipId = $memberProfile->membership_id;
+        if (
 
-    } else {
+            $memberProfile->membership_id &&
+            $memberProfile->qr_token &&
+            $memberProfile->qr_code_path
 
-        $lastMember = MemberProfile::whereNotNull(
-            'membership_id'
-        )->latest('id')->first();
+        ) {
 
-        $membershipId = $lastMember
-            ? (int) $lastMember->membership_id + 1
-            : 54101;
+            return;
 
-    }
+        }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Generate QR Token
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Generate Membership ID
+        |--------------------------------------------------------------------------
+        */
 
-    $qrToken = 'BH-' .
-        $membershipId .
-        '-' .
-        strtoupper(
-            substr(
-                md5(
-                    uniqid()
-                ),
-                0,
-                6
-            )
+        if ($memberProfile->membership_id) {
+
+            $membershipId = $memberProfile->membership_id;
+
+        } else {
+
+            $lastMember = MemberProfile::whereNotNull(
+                'membership_id'
+            )->latest('id')->first();
+
+            $membershipId = $lastMember
+                ? (int) $lastMember->membership_id + 1
+                : 54101;
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Generate QR Token
+        |--------------------------------------------------------------------------
+        */
+
+        $qrToken = 'BH-'.
+            $membershipId.
+            '-'.
+            strtoupper(
+                substr(
+                    md5(
+                        uniqid()
+                    ),
+                    0,
+                    6
+                )
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Generate QR Image
+        |--------------------------------------------------------------------------
+        */
+
+        $qrImage = QrCode::format('svg')
+            ->size(500)
+            ->generate($qrToken);
+
+        $fileName = $membershipId.'.svg';
+
+        $filePath = 'member-qr/'.$fileName;
+
+        Storage::disk('public')->put(
+
+            $filePath,
+
+            $qrImage
+
         );
 
-    /*
-    |--------------------------------------------------------------------------
-    | Generate QR Image
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Save Membership Assets
+        |--------------------------------------------------------------------------
+        */
 
-    $qrImage = QrCode::format('svg')
-        ->size(500)
-        ->generate($qrToken);
+        $memberProfile->update([
 
-    $fileName = $membershipId . '.svg';
+            'membership_id' => $membershipId,
 
-    $filePath = 'member-qr/' . $fileName;
+            'qr_token' => $qrToken,
 
-    Storage::disk('public')->put(
+            'qr_code_path' => $filePath,
 
-        $filePath,
-
-        $qrImage
-
-    );
-
-    /*
-    |--------------------------------------------------------------------------
-    | Save Membership Assets
-    |--------------------------------------------------------------------------
-    */
-
-    $memberProfile->update([
-
-        'membership_id' => $membershipId,
-
-        'qr_token' => $qrToken,
-
-        'qr_code_path' => $filePath,
-
-    ]);
-}
+        ]);
+    }
 }

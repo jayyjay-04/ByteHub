@@ -4,18 +4,26 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ForumComment extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
 
         'forum_post_id',
+
         'user_id',
+
         'parent_comment_id',
+
         'content',
+
+        'moderation_status',
+
         'is_edited',
+
         'edited_at',
 
     ];
@@ -54,6 +62,13 @@ class ForumComment extends Model
         return $this->hasMany(
             ForumComment::class,
             'parent_comment_id'
+        );
+    }
+
+    public function reports()
+    {
+        return $this->hasMany(
+            ForumReport::class
         );
     }
 }

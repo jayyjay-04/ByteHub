@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class EventRegistration extends Model
 {
@@ -12,7 +12,7 @@ class EventRegistration extends Model
     protected $fillable = [
         'event_id',
         'user_id',
-        'status'
+        'status',
     ];
 
     /*

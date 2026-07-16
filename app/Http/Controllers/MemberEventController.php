@@ -17,21 +17,20 @@ class MemberEventController extends Controller
 
         });
 
-       $query = Event::with([
-    'registrations' => function ($query) {
+        $query = Event::with([
+            'registrations' => function ($query) {
 
-        $query->where('user_id', auth()->id());
+                $query->where('user_id', auth()->id());
 
-    }
-]);
+            },
+        ]);
 
         if ($request->filled('search')) {
 
             $query->where(function ($q) use ($request) {
 
-                $q->where('title', 'like', '%' . $request->search . '%')
-
-                  ->orWhere('venue', 'like', '%' . $request->search . '%');
+                $q->where('title', 'like', '%'.$request->search.'%')
+                    ->orWhere('venue', 'like', '%'.$request->search.'%');
 
             });
 
@@ -59,18 +58,18 @@ class MemberEventController extends Controller
 
         $memberProfile = auth()->user()->memberProfile;
 
-return view(
+        return view(
 
-    'member.events.index',
+            'member.events.index',
 
-    compact(
+            compact(
 
-        'events',
+                'events',
 
-        'memberProfile'
+                'memberProfile'
 
-    )
+            )
 
-);
+        );
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class MembershipPayment extends Model
 {
@@ -11,6 +11,8 @@ class MembershipPayment extends Model
 
     protected $fillable = [
         'user_id',
+        'fee_id',
+        'event_id',
         'fee_type',
         'payment_title',
         'payment_method',
@@ -24,14 +26,25 @@ class MembershipPayment extends Model
     ];
 
     protected $casts = [
-
         'approved_at' => 'datetime',
-
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function fee()
+    {
+        return $this->belongsTo(Fee::class);
     }
 
     public function approver()
@@ -40,5 +53,10 @@ class MembershipPayment extends Model
             User::class,
             'approved_by'
         );
+    }
+
+    public function event()
+    {
+        return $this->belongsTo(Event::class);
     }
 }

@@ -31,7 +31,7 @@ return new class extends Migration
 
             $table->unique([
                 'forum_post_id',
-                'user_id'
+                'user_id',
             ]);
 
         });

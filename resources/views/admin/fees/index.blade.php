@@ -8,8 +8,6 @@
 
     <x-alert-success />
 
-    <!-- MAIN PAGE CONTAINER -->
-
     <div class="h-[calc(100vh-120px)] flex flex-col gap-4 overflow-y-auto overflow-x-hidden pr-2">
 
         <!-- HEADER -->
@@ -30,8 +28,7 @@
 
         </div>
 
-
-        <!-- STATISTICS CARDS -->
+        <!-- STATISTICS -->
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 flex-shrink-0">
 
@@ -39,7 +36,7 @@
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
 
                     <span class="text-green-600 text-base">
 
@@ -73,14 +70,13 @@
 
             </div>
 
-
             <!-- PENDING -->
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
 
-                    <span class="text-blue-600 text-sm">
+                    <span class="text-blue-600">
 
                         ⏱
 
@@ -112,14 +108,13 @@
 
             </div>
 
-
             <!-- VERIFIED -->
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
 
-                    <span class="text-green-600 text-sm">
+                    <span class="text-green-600">
 
                         ✓
 
@@ -151,14 +146,13 @@
 
             </div>
 
-
             <!-- REJECTED -->
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
 
-                    <span class="text-red-600 text-sm">
+                    <span class="text-red-600">
 
                         ✕
 
@@ -190,14 +184,13 @@
 
             </div>
 
-
             <!-- EXPENSES -->
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
 
-                    <span class="text-purple-600 text-sm">
+                    <span class="text-purple-600">
 
                         ₱
 
@@ -231,17 +224,17 @@
 
         </div>
 
-
         @php
-            $tab = request('tab', 'payments');
+
+            $tab = request('tab', 'fees');
+
         @endphp
-
-
-        <!-- CONTENT SECTION -->
 
         <div class="flex-shrink-0">
 
-            @if ($tab == 'payments')
+            @if ($tab == 'fees')
+                @include('admin.fees.partials.create-fees')
+            @elseif($tab == 'payments')
                 @include('admin.fees.partials.payments')
             @elseif($tab == 'expenses')
                 @include('admin.fees.partials.expenses')
@@ -251,10 +244,13 @@
 
         </div>
 
-
-        <!-- MODALS -->
-
         @include('admin.fees.modals.payment-details-modal')
+
+        @include('admin.fees.modals.create-fee-modal')
+
+        @include('admin.fees.modals.edit-fee-modal')
+
+        @include('admin.fees.modals.view-fee-modal')
 
         @include('admin.fees.modals.edit-payment-modal')
 
@@ -265,20 +261,16 @@
         @include('admin.fees.modals.edit-expense-modal')
 
 
-        <!-- SUCCESS ALERT -->
-
         <script>
             document.addEventListener('DOMContentLoaded', function() {
 
-                const successAlert =
-                    document.getElementById('successAlert');
+                const successAlert = document.getElementById('successAlert');
 
                 if (successAlert) {
 
                     setTimeout(() => {
 
-                        successAlert.style.transition =
-                            'opacity 0.5s ease';
+                        successAlert.style.transition = 'opacity .5s';
 
                         successAlert.style.opacity = '0';
 

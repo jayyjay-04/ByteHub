@@ -3,9 +3,9 @@
     <!-- Previous Button -->
 
     <button id="prevEvents"
-        class="hidden absolute -left-16 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white border border-gray-200 shadow hover:bg-gray-100 transition">
+        class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-md hover:bg-gray-100 transition flex items-center justify-center">
 
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-auto" fill="none" viewBox="0 0 24 24"
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#123f5e]" fill="none" viewBox="0 0 24 24"
             stroke="currentColor">
 
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -17,9 +17,9 @@
     <!-- Next Button -->
 
     <button id="nextEvents"
-        class="hidden absolute -right-16 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white border border-gray-200 shadow hover:bg-gray-100 transition">
+        class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-md hover:bg-gray-100 transition flex items-center justify-center">
 
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mx-auto" fill="none" viewBox="0 0 24 24"
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#123f5e]" fill="none" viewBox="0 0 24 24"
             stroke="currentColor">
 
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />

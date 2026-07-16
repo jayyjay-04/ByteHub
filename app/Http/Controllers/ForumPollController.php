@@ -21,7 +21,7 @@ class ForumPollController extends Controller
     {
         abort_if(
 
-            !in_array(
+            ! in_array(
 
                 Auth::user()->role,
 
@@ -95,16 +95,14 @@ class ForumPollController extends Controller
             $validated['option_id']
 
         )
+            ->where(
 
-        ->where(
+                'forum_post_id',
 
-            'forum_post_id',
+                $forumPost->id
 
-            $forumPost->id
-
-        )
-
-        ->firstOrFail();
+            )
+            ->firstOrFail();
 
         $alreadyVoted = ForumPollVote::where(
 
@@ -113,22 +111,20 @@ class ForumPollController extends Controller
             $forumPost->id
 
         )
+            ->where(
 
-        ->where(
+                'user_id',
 
-            'user_id',
+                Auth::id()
 
-            Auth::id()
-
-        )
-
-        ->exists();
+            )
+            ->exists();
 
         if ($alreadyVoted) {
 
             return back()->withErrors([
 
-                'vote' => 'You have already voted in this poll.'
+                'vote' => 'You have already voted in this poll.',
 
             ]);
 

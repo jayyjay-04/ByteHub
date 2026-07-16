@@ -295,28 +295,6 @@
         |--------------------------------------------------------------------------
         */
 
-        document.querySelectorAll('.postMenuBtn').forEach(button => {
-
-            button.addEventListener('click', function(e) {
-
-                e.stopPropagation();
-
-                document.querySelectorAll('.postMenu').forEach(menu => {
-
-                    if (menu !== this.nextElementSibling) {
-
-                        menu.classList.add('hidden');
-
-                    }
-
-                });
-
-                this.nextElementSibling.classList.toggle('hidden');
-
-            });
-
-        });
-
         document.addEventListener('click', () => {
 
             document.querySelectorAll('.postMenu').forEach(menu => {
@@ -418,4 +396,52 @@
         }
 
     });
+
+    /*
+|--------------------------------------------------------------------------
+| Report Post Modal
+|--------------------------------------------------------------------------
+*/
+
+    const reportModal = document.getElementById('reportModal');
+
+    const reportForm = document.getElementById('reportForm');
+
+
+    window.openReportModal = function(postId) {
+
+        reportForm.action = "/forums/" + postId + "/report";
+
+
+        reportModal.classList.remove('hidden');
+
+        reportModal.classList.add('flex');
+
+    };
+
+
+
+    window.closeReportModal = function() {
+
+        reportModal.classList.remove('flex');
+
+        reportModal.classList.add('hidden');
+
+    };
+
+
+
+    if (reportModal) {
+
+        reportModal.addEventListener('click', function(e) {
+
+            if (e.target === reportModal) {
+
+                closeReportModal();
+
+            }
+
+        });
+
+    }
 </script>

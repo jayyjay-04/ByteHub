@@ -14,7 +14,7 @@ return new class extends Migration
 
                 'event_id',
 
-                'user_id'
+                'user_id',
 
             ]);
 
@@ -26,7 +26,7 @@ return new class extends Migration
 
                 'event_id',
 
-                'user_id'
+                'user_id',
 
             ]);
 
@@ -41,7 +41,7 @@ return new class extends Migration
 
                 'event_id',
 
-                'user_id'
+                'user_id',
 
             ]);
 
@@ -53,7 +53,7 @@ return new class extends Migration
 
                 'event_id',
 
-                'user_id'
+                'user_id',
 
             ]);
 

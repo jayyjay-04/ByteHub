@@ -1,5 +1,4 @@
-<div class="bg-white rounded-xl border border-[#cfd9e5] shadow-sm overflow-hidden">
-
+<div class="pb-8">
     <!-- HEADER -->
 
     <div class="p-6 flex justify-between items-start">

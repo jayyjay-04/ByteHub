@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\EventRegistration;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class EventRegistrationController extends Controller
 {
@@ -15,51 +15,51 @@ class EventRegistrationController extends Controller
     |--------------------------------------------------------------------------
     */
 
-public function register(Request $request, $eventId)
+    public function register(Request $request, $eventId)
     {
-$event = Event::findOrFail($eventId);
+        $event = Event::findOrFail($eventId);
 
-$request->validate([
+        $request->validate([
 
-    'membership_id' => 'required'
+            'membership_id' => 'required',
 
-]);
+        ]);
 
-$memberProfile = auth()->user()->memberProfile;
+        $memberProfile = auth()->user()->memberProfile;
 
-if (!$memberProfile) {
+        if (! $memberProfile) {
 
-    return back()->with(
+            return back()->with(
 
-        'error',
+                'error',
 
-        'Membership profile not found.'
+                'Membership profile not found.'
 
-    );
+            );
 
-}
+        }
 
-if (
+        if (
 
-    $memberProfile->membership_id !=
+            $memberProfile->membership_id !=
 
-    $request->membership_id
+            $request->membership_id
 
-) {
+        ) {
 
-    return back()->with(
+            return back()->with(
 
-        'error',
+                'error',
 
-        'Invalid Membership ID.'
+                'Invalid Membership ID.'
 
-    );
+            );
 
-}
+        }
 
-$event->updateEventStatus();
+        $event->updateEventStatus();
 
-$event->updateRegistrationStatus();
+        $event->updateRegistrationStatus();
         // Check registration deadline
         if (now()->greaterThan($event->registration_deadline)) {
             return back()->with(
@@ -110,8 +110,8 @@ $event->updateRegistrationStatus();
 
             EventRegistration::create([
                 'event_id' => $eventId,
-                'user_id'  => auth()->id(),
-                'status'   => 'registered'
+                'user_id' => auth()->id(),
+                'status' => 'registered',
             ]);
 
             // Auto update registration status
@@ -137,7 +137,7 @@ $event->updateRegistrationStatus();
             ->firstOrFail();
 
         $registration->update([
-            'status' => 'cancelled'
+            'status' => 'cancelled',
         ]);
 
         // Recheck registration status if slot opens again

@@ -11,9 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::table('expenses', function (Blueprint $table) {
-    $table->string('attachment')->nullable();
-});
+        Schema::table('expenses', function (Blueprint $table) {
+            $table->string('attachment')->nullable();
+        });
     }
 
     /**

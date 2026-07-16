@@ -3,20 +3,19 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
 
 class Expense extends Model
 {
-   protected $fillable = [
-    'title',
-    'category',
-    'amount',
-    'expense_date',
-    'description',
-    'status',
-    'created_by',
-    'attachment'
-];
+    protected $fillable = [
+        'title',
+        'category',
+        'amount',
+        'expense_date',
+        'description',
+        'status',
+        'created_by',
+        'attachment',
+    ];
 
     public function creator()
     {

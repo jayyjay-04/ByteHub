@@ -26,7 +26,7 @@ return new class extends Migration
 
                 'cancelled',
 
-                'attended'
+                'attended',
 
             ])->default('registered');
 

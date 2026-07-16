@@ -45,7 +45,7 @@
                     this.dataset.title;
 
                 registerForm.action =
-                    "/events/" + this.dataset.id + "/register";
+                    "{{ url('/member/events') }}/" + this.dataset.id + "/register";
 
                 const status = this.dataset.status;
 

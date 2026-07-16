@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Fee;
+use App\Services\NotificationService;
+use Illuminate\Http\Request;
+
+class FeeController extends Controller
+{
+    /*
+    |--------------------------------------------------------------------------
+    | Store Fee
+    |--------------------------------------------------------------------------
+    */
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'fee_type' => 'required|in:membership,event,merchandise',
+            'amount' => 'required|numeric|min:0',
+            'due_date' => 'required|date',
+            'status' => 'required|in:open,closed,archived',
+        ]);
+
+        $validated['created_by'] = auth()->id();
+
+        $fee = Fee::create($validated);
+
+        $type = ucfirst($fee->fee_type);
+
+        NotificationService::notifyMembers(
+
+            "New {$type} Fee",
+
+            '"'.$fee->title.'" is now available for payment.',
+
+            'payment'
+
+        );
+
+        return redirect()
+            ->route('admin.fees.index', ['tab' => 'fees'])
+            ->with('success', 'Fee created successfully.');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | View Fee
+    |--------------------------------------------------------------------------
+    */
+
+    public function show(Fee $fee)
+    {
+        return response()->json($fee);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Fee
+    |--------------------------------------------------------------------------
+    */
+
+    public function update(Request $request, Fee $fee)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'fee_type' => 'required|in:membership,event,merchandise',
+            'amount' => 'required|numeric|min:0',
+            'due_date' => 'required|date',
+            'status' => 'required|in:open,closed,archived',
+        ]);
+
+        $fee->update($validated);
+
+        return redirect()
+            ->route('admin.fees.index', ['tab' => 'fees'])
+            ->with('success', 'Fee updated successfully.');
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| Archive Fee
+|--------------------------------------------------------------------------
+*/
+
+    public function archive(Fee $fee)
+    {
+        if ($fee->status === 'archived') {
+
+            return redirect()
+                ->route('admin.fees.index', ['tab' => 'fees'])
+                ->with('error', 'This fee is already archived.');
+
+        }
+
+        $fee->update([
+
+            'status' => 'archived',
+
+        ]);
+
+        return redirect()
+            ->route('admin.fees.index', ['tab' => 'fees'])
+            ->with('success', 'Fee archived successfully.');
+    }
+}

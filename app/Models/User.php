@@ -27,7 +27,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
+            'password' => 'hashed',
         ];
     }
 
@@ -89,24 +89,45 @@ class User extends Authenticatable
 |--------------------------------------------------------------------------
 */
 
-public function forumPosts()
-{
-    return $this->hasMany(
-        ForumPost::class
-    );
-}
+    public function forumPosts()
+    {
+        return $this->hasMany(
+            ForumPost::class
+        );
+    }
 
-public function forumComments()
-{
-    return $this->hasMany(
-        ForumComment::class
-    );
-}
+    public function forumComments()
+    {
+        return $this->hasMany(
+            ForumComment::class
+        );
+    }
 
-public function forumPollVotes()
-{
-    return $this->hasMany(
-        ForumPollVote::class
-    );
-}
+    public function forumPollVotes()
+    {
+        return $this->hasMany(
+            ForumPollVote::class
+        );
+    }
+
+    public function forumReports()
+    {
+        return $this->hasMany(
+            ForumReport::class,
+            'reporter_id'
+        );
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| Notifications
+|--------------------------------------------------------------------------
+*/
+
+    public function notifications()
+    {
+        return $this->hasMany(
+            NotificationUser::class
+        );
+    }
 }

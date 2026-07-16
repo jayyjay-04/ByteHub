@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreForumPostRequest;
+use App\Http\Requests\UpdateForumPostRequest;
 use App\Models\ForumCategory;
 use App\Models\ForumPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-
-use App\Http\Requests\StoreForumPostRequest;
-use App\Http\Requests\UpdateForumPostRequest;
 
 class ForumController extends Controller
 {
@@ -23,11 +22,11 @@ class ForumController extends Controller
     {
         $query = ForumPost::query()
             ->with([
-    'user.memberProfile',
-    'category',
-    'pollOptions.votes',
-])
-->withCount('comments');
+                'user.memberProfile',
+                'category',
+                'pollOptions.votes',
+            ])
+            ->withCount('comments');
 
         /*
         |--------------------------------------------------------------------------
@@ -125,119 +124,119 @@ class ForumController extends Controller
     |--------------------------------------------------------------------------
     */
 
-public function store(StoreForumPostRequest $request)
-{
-    $validated = $request->validated();
+    public function store(StoreForumPostRequest $request)
+    {
+        $validated = $request->validated();
 
-    /*
-    |--------------------------------------------------------------------------
-    | Poll Permission
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Poll Permission
+        |--------------------------------------------------------------------------
+        */
 
-    if (
+        if (
 
-        $validated['post_type'] === 'poll' &&
+            $validated['post_type'] === 'poll' &&
 
-        !in_array(
+            ! in_array(
 
-            Auth::user()->role,
+                Auth::user()->role,
 
-            ['admin', 'officer']
+                ['admin', 'officer']
 
-        )
+            )
 
-    ) {
+        ) {
 
-        abort(403);
-
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Upload Image
-    |--------------------------------------------------------------------------
-    */
-
-    $imagePath = null;
-
-    if ($request->hasFile('image')) {
-
-        $imagePath = $request
-            ->file('image')
-            ->store(
-                'forum-images',
-                'public'
-            );
-
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Create Post
-    |--------------------------------------------------------------------------
-    */
-
-    $post = ForumPost::create([
-
-        'user_id' => Auth::id(),
-
-        'forum_category_id' => $validated['forum_category_id'],
-
-        'post_type' => $validated['post_type'],
-
-        'title' => $validated['title'],
-
-        'body' => $validated['body'],
-
-        'image_path' => $imagePath,
-
-    ]);
-
-    /*
-    |--------------------------------------------------------------------------
-    | Create Poll Options
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-
-        $validated['post_type'] === 'poll' &&
-
-        $request->filled('options')
-
-    ) {
-
-        foreach ($request->options as $option) {
-
-            if (blank($option)) {
-
-                continue;
-
-            }
-
-            $post->pollOptions()->create([
-
-                'option_text' => trim($option),
-
-            ]);
+            abort(403);
 
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Upload Image
+        |--------------------------------------------------------------------------
+        */
+
+        $imagePath = null;
+
+        if ($request->hasFile('image')) {
+
+            $imagePath = $request
+                ->file('image')
+                ->store(
+                    'forum-images',
+                    'public'
+                );
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Post
+        |--------------------------------------------------------------------------
+        */
+
+        $post = ForumPost::create([
+
+            'user_id' => Auth::id(),
+
+            'forum_category_id' => $validated['forum_category_id'],
+
+            'post_type' => $validated['post_type'],
+
+            'title' => $validated['title'],
+
+            'body' => $validated['body'],
+
+            'image_path' => $imagePath,
+
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Poll Options
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+
+            $validated['post_type'] === 'poll' &&
+
+            $request->filled('options')
+
+        ) {
+
+            foreach ($request->options as $option) {
+
+                if (blank($option)) {
+
+                    continue;
+
+                }
+
+                $post->pollOptions()->create([
+
+                    'option_text' => trim($option),
+
+                ]);
+
+            }
+
+        }
+
+        return redirect()
+
+            ->route('forums.index')
+
+            ->with(
+
+                'success',
+
+                'Discussion posted successfully.'
+
+            );
     }
-
-    return redirect()
-
-        ->route('forums.index')
-
-        ->with(
-
-            'success',
-
-            'Discussion posted successfully.'
-
-        );
-}
 
     /*
     |--------------------------------------------------------------------------
@@ -259,7 +258,7 @@ public function store(StoreForumPostRequest $request)
 
             'pollOptions',
 
-            'pollVotes'
+            'pollVotes',
 
         ]);
 
@@ -282,7 +281,8 @@ public function store(StoreForumPostRequest $request)
     |--------------------------------------------------------------------------
     */
 
-    public function update(UpdateForumPostRequest $request, ForumPost $forumPost) {
+    public function update(UpdateForumPostRequest $request, ForumPost $forumPost)
+    {
 
         abort_if(
 
@@ -326,29 +326,17 @@ public function store(StoreForumPostRequest $request)
 
         $forumPost->update([
 
-            'forum_category_id' =>
+            'forum_category_id' => $validated['forum_category_id'],
 
-            $validated['forum_category_id'],
+            'title' => $validated['title'],
 
-            'title' =>
+            'body' => $validated['body'],
 
-            $validated['title'],
+            'image_path' => $forumPost->image_path,
 
-            'body' =>
+            'is_edited' => true,
 
-            $validated['body'],
-
-            'image_path' =>
-
-            $forumPost->image_path,
-
-            'is_edited' =>
-
-            true,
-
-            'edited_at' =>
-
-            now(),
+            'edited_at' => now(),
 
         ]);
 
@@ -383,7 +371,7 @@ public function store(StoreForumPostRequest $request)
 
             Auth::id() !== $forumPost->user_id &&
 
-            !in_array(
+            ! in_array(
 
                 Auth::user()->role,
 

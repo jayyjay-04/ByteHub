@@ -1,0 +1,87 @@
+<div id="announcementModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6">
+
+    <div class="relative bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+
+        <!-- Close -->
+
+        <button id="closeAnnouncementModal" class="absolute top-5 right-6 text-3xl text-red-500 z-10">
+
+            ×
+
+        </button>
+
+        <!-- Cover -->
+
+        <img id="announcementModalImage" class="w-full h-72 object-cover hidden">
+
+        <div id="announcementPlaceholder" class="w-full h-72 bg-[#597892] flex items-center justify-center">
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-24 h-24 text-white" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14-4H5m14 8H5" />
+
+            </svg>
+
+        </div>
+
+        <!-- Body -->
+
+        <div class="p-8 overflow-y-auto max-h-[55vh]">
+
+            <div class="flex justify-between items-start">
+
+                <div>
+
+                    <h1 id="announcementModalTitle" class="text-4xl font-bold text-gray-900">
+
+                    </h1>
+
+                    <div class="mt-3 flex items-center gap-4 text-sm text-gray-500">
+
+                        <span id="announcementModalAuthor">
+
+                        </span>
+
+                        <span id="announcementModalDate">
+
+                        </span>
+
+                        <span id="announcementModalViews">
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div id="announcementModalBody" class="mt-8 whitespace-pre-line leading-8 text-gray-700">
+
+            </div>
+
+            <div id="attachmentContainer" class="hidden mt-10">
+
+                <a id="announcementAttachment" target="_blank"
+                    class="inline-flex items-center gap-3 rounded-xl border border-gray-300 px-5 py-3 hover:bg-gray-50">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#123f5e]" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828L18 9.828A4 4 0 0012.343 4.17L5.757 10.757a6 6 0 108.486 8.486L20.5 13" />
+
+                    </svg>
+
+                    Download Attachment
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

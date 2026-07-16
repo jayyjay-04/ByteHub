@@ -26,7 +26,7 @@ return new class extends Migration
 
                 'late',
 
-                'absent'
+                'absent',
 
             ])->default('absent');
 

@@ -1,0 +1,113 @@
+<div id="editMeetingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+
+    <div class="w-full max-w-xl rounded-2xl bg-white shadow-xl">
+
+        <!-- Header -->
+
+        <div class="flex items-center justify-between border-b px-6 py-5">
+
+            <div>
+
+                <h2 class="text-xl font-semibold text-gray-800">
+
+                    Edit Meeting Link
+
+                </h2>
+
+                <p class="mt-1 text-sm text-gray-500">
+
+                    Update the meeting information.
+
+                </p>
+
+            </div>
+
+            <button type="button" onclick="closeEditMeetingModal()"
+                class="text-3xl leading-none text-gray-400 hover:text-red-500">
+
+                &times;
+
+            </button>
+
+        </div>
+
+        <form id="editMeetingForm" method="POST">
+
+            @csrf
+
+            @method('PUT')
+
+            <div class="space-y-5 p-6">
+
+                <!-- Meeting Link -->
+
+                <div>
+
+                    <label class="mb-2 block text-sm font-medium text-gray-700">
+
+                        Meeting Link
+
+                    </label>
+
+                    <input id="editMeetingLink" type="url" name="meeting_link" required
+                        class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#123f5e] focus:outline-none">
+
+                </div>
+
+                <!-- Meeting Title -->
+
+                <div>
+
+                    <label class="mb-2 block text-sm font-medium text-gray-700">
+
+                        Meeting Title
+
+                    </label>
+
+                    <input id="editMeetingTitle" type="text" name="title" required
+                        class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#123f5e] focus:outline-none">
+
+                </div>
+
+                <!-- Description -->
+
+                <div>
+
+                    <label class="mb-2 block text-sm font-medium text-gray-700">
+
+                        Description
+
+                    </label>
+
+                    <textarea id="editMeetingDescription" name="description" rows="5"
+                        class="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 focus:border-[#123f5e] focus:outline-none"></textarea>
+
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+
+            <div class="flex justify-end gap-3 border-t px-6 py-5">
+
+                <button type="button" onclick="closeEditMeetingModal()"
+                    class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                    class="rounded-lg bg-[#123f5e] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0f3650]">
+
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

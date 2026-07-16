@@ -14,6 +14,14 @@
 
         <div class="flex items-center">
 
+            <a href="{{ route('admin.fees.index', ['tab' => 'fees']) }}"
+                class="px-5 py-3 text-sm font-medium
+                {{ $tab == 'fees' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-500 hover:text-[#123f5e]' }}">
+
+                Create Fee
+
+            </a>
+
             <a href="{{ route('admin.fees.index', ['tab' => 'payments']) }}"
                 class="px-5 py-3 text-sm font-medium
                 {{ $tab == 'payments' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-500 hover:text-[#123f5e]' }}">
@@ -247,7 +255,22 @@
 
                                 <td class="px-4 py-3">
 
-                                    Membership Fee
+                                    @switch($payment->fee_type)
+                                        @case('membership')
+                                            Membership Fee
+                                        @break
+
+                                        @case('event')
+                                            Event Fee
+                                        @break
+
+                                        @case('merchandise')
+                                            Merchandise Fee
+                                        @break
+
+                                        @default
+                                            {{ ucfirst(str_replace('_', ' ', $payment->fee_type)) }}
+                                    @endswitch
 
                                 </td>
 
@@ -393,22 +416,24 @@
 
                             </tr>
 
-                        @empty
+                            @empty
 
-                            <tr>
+                                <tr>
 
-                                <td colspan="6" class="py-10 text-center text-gray-500">
+                                    <td colspan="6" class="py-10 text-center text-gray-500">
 
-                                    No payment records found.
+                                        No payment records found.
 
-                                </td>
+                                    </td>
 
-                            </tr>
-                        @endforelse
+                                </tr>
+                            @endforelse
 
-                    </tbody>
+                        </tbody>
 
-                </table>
+                    </table>
+
+                </div>
 
             </div>
 
@@ -416,45 +441,43 @@
 
     </div>
 
-</div>
 
+    <script>
+        function toggleMenu(id) {
 
-<script>
-    function toggleMenu(id) {
-
-        const menu =
-            document.getElementById('menu-' + id);
-
-        document
-            .querySelectorAll('[id^="menu-"]')
-            .forEach(item => {
-
-                if (item !== menu) {
-
-                    item.classList.add('hidden');
-
-                }
-
-            });
-
-        menu.classList.toggle('hidden');
-
-    }
-
-
-    document.addEventListener('click', function(event) {
-
-        if (!event.target.closest('.relative')) {
+            const menu =
+                document.getElementById('menu-' + id);
 
             document
                 .querySelectorAll('[id^="menu-"]')
-                .forEach(menu => {
+                .forEach(item => {
 
-                    menu.classList.add('hidden');
+                    if (item !== menu) {
+
+                        item.classList.add('hidden');
+
+                    }
 
                 });
 
+            menu.classList.toggle('hidden');
+
         }
 
-    });
-</script>
+
+        document.addEventListener('click', function(event) {
+
+            if (!event.target.closest('.relative')) {
+
+                document
+                    .querySelectorAll('[id^="menu-"]')
+                    .forEach(menu => {
+
+                        menu.classList.add('hidden');
+
+                    });
+
+            }
+
+        });
+    </script>

@@ -17,8 +17,8 @@ class PaymentQrController extends Controller
 
         $paymentQr = PaymentQr::first();
 
-        if (!$paymentQr) {
-            $paymentQr = new PaymentQr();
+        if (! $paymentQr) {
+            $paymentQr = new PaymentQr;
         }
 
         if ($request->hasFile('qr_code')) {

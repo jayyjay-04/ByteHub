@@ -31,7 +31,7 @@ return new class extends Migration
 
             $table->dropForeign([
 
-                'recorded_by'
+                'recorded_by',
 
             ]);
 

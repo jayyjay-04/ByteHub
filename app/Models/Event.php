@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Event extends Model
 {
@@ -35,7 +35,7 @@ class Event extends Model
 
         'event_status',
 
-        'created_by'
+        'created_by',
 
     ];
 
@@ -153,7 +153,7 @@ class Event extends Model
         |--------------------------------------------------------------------------
         */
 
-        if (!$this->registration_required) {
+        if (! $this->registration_required) {
 
             return $this->participantCount();
         }
@@ -162,9 +162,9 @@ class Event extends Model
 
             $this->registeredCount()
 
-            . '/'
+            .'/'
 
-            . $this->max_participants;
+            .$this->max_participants;
     }
 
     /*
@@ -202,9 +202,7 @@ class Event extends Model
 
             $newStatus = 'upcoming';
 
-        }
-
-        elseif (
+        } elseif (
 
             $today == $this->event_date
 
@@ -228,7 +226,7 @@ class Event extends Model
 
             $this->update([
 
-                'event_status' => $newStatus
+                'event_status' => $newStatus,
 
             ]);
         }
@@ -248,11 +246,11 @@ class Event extends Model
         |--------------------------------------------------------------------------
         */
 
-        if (!$this->registration_required) {
+        if (! $this->registration_required) {
 
             $this->update([
 
-                'registration_status' => 'open'
+                'registration_status' => 'open',
 
             ]);
 
@@ -315,7 +313,7 @@ class Event extends Model
 
             $this->update([
 
-                'registration_status' => $newStatus
+                'registration_status' => $newStatus,
 
             ]);
         }

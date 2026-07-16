@@ -13,14 +13,25 @@ class ForumPost extends Model
     protected $fillable = [
 
         'user_id',
+
         'forum_category_id',
+
         'post_type',
+
         'title',
+
         'body',
+
         'image_path',
+
         'is_pinned',
+
         'is_locked',
+
+        'moderation_status',
+
         'is_edited',
+
         'edited_at',
 
     ];
@@ -64,6 +75,13 @@ class ForumPost extends Model
     {
         return $this->hasMany(
             ForumPollVote::class
+        );
+    }
+
+    public function reports()
+    {
+        return $this->hasMany(
+            ForumReport::class
         );
     }
 }

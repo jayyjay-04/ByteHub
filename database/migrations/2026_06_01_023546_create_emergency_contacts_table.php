@@ -10,22 +10,22 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('emergency_contacts', function (Blueprint $table) {
-        $table->id();
+    {
+        Schema::create('emergency_contacts', function (Blueprint $table) {
+            $table->id();
 
-        $table->foreignId('user_id')
-            ->constrained()
-            ->onDelete('cascade');
+            $table->foreignId('user_id')
+                ->constrained()
+                ->onDelete('cascade');
 
-        $table->string('guardian_name');
-        $table->string('relationship');
-        $table->string('contact_number');
-        $table->text('address');
+            $table->string('guardian_name');
+            $table->string('relationship');
+            $table->string('contact_number');
+            $table->text('address');
 
-        $table->timestamps();
-    });
-}
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

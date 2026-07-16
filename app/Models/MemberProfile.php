@@ -32,7 +32,7 @@ class MemberProfile extends Model
 
         'year_level',
 
-        'section'
+        'section',
 
     ];
 
@@ -61,7 +61,7 @@ class MemberProfile extends Model
     {
         return $this->hasOne(
 
-            \App\Models\EmergencyContact::class,
+            EmergencyContact::class,
 
             'user_id',
 
@@ -80,9 +80,9 @@ class MemberProfile extends Model
     {
         return trim(
 
-            $this->first_name . ' ' .
+            $this->first_name.' '.
 
-            $this->middle_name . ' ' .
+            $this->middle_name.' '.
 
             $this->last_name
 

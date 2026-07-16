@@ -16,7 +16,7 @@ return new class extends Migration
 
             $table->enum('payment_method', [
                 'online',
-                'cash'
+                'cash',
             ])
                 ->default('online')
                 ->after('payment_title');
@@ -35,7 +35,7 @@ return new class extends Migration
             $table->dropColumn([
                 'payment_title',
                 'payment_method',
-                'reference_number'
+                'reference_number',
             ]);
 
         });

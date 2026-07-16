@@ -14,7 +14,7 @@ return new class extends Migration
             $table->enum('status', [
                 'pending',
                 'approved',
-                'rejected'
+                'rejected',
             ])->default('pending')->after('description');
         });
     }
@@ -24,7 +24,7 @@ return new class extends Migration
         Schema::table('expenses', function (Blueprint $table) {
             $table->dropColumn([
                 'category',
-                'status'
+                'status',
             ]);
         });
     }

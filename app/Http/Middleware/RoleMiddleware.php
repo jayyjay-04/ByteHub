@@ -12,15 +12,14 @@ class RoleMiddleware
         Request $request,
         Closure $next,
         ...$roles
-    ): Response
-    {
+    ): Response {
         /*
         |--------------------------------------------------------------------------
         | Check Authentication
         |--------------------------------------------------------------------------
         */
 
-        if (!auth()->check()) {
+        if (! auth()->check()) {
 
             return redirect()->route('login');
 
@@ -44,7 +43,7 @@ class RoleMiddleware
         |--------------------------------------------------------------------------
         */
 
-        if (!in_array(
+        if (! in_array(
 
             auth()->user()->role,
 

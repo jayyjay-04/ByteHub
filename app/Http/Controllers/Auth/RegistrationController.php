@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\MemberProfile;
 use App\Models\EmergencyContact;
+use App\Models\MemberProfile;
 use App\Models\MembershipPayment;
 use App\Models\PaymentQr;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -39,7 +39,7 @@ class RegistrationController extends Controller
         ]);
 
         session([
-            'registration.personal' => $validated
+            'registration.personal' => $validated,
         ]);
 
         return redirect()->route('register.step2');
@@ -53,7 +53,7 @@ class RegistrationController extends Controller
 
     public function showStep2()
     {
-        if (!$this->hasPersonalStep()) {
+        if (! $this->hasPersonalStep()) {
             return redirect()->route('register.step1');
         }
 
@@ -70,7 +70,7 @@ class RegistrationController extends Controller
         ]);
 
         session([
-            'registration.emergency' => $validated
+            'registration.emergency' => $validated,
         ]);
 
         return redirect()->route('register.step3');
@@ -84,11 +84,11 @@ class RegistrationController extends Controller
 
     public function showStep3()
     {
-        if (!$this->hasPersonalStep()) {
+        if (! $this->hasPersonalStep()) {
             return redirect()->route('register.step1');
         }
 
-        if (!session()->has('registration.emergency')) {
+        if (! session()->has('registration.emergency')) {
             return redirect()->route('register.step2');
         }
 
@@ -108,7 +108,7 @@ class RegistrationController extends Controller
                 'username' => $validated['username'],
                 'email' => $validated['email'],
                 'password' => $validated['password'],
-            ]
+            ],
         ]);
 
         return redirect()->route('register.step4');
@@ -122,15 +122,15 @@ class RegistrationController extends Controller
 
     public function showStep4()
     {
-        if (!$this->hasPersonalStep()) {
+        if (! $this->hasPersonalStep()) {
             return redirect()->route('register.step1');
         }
 
-        if (!session()->has('registration.emergency')) {
+        if (! session()->has('registration.emergency')) {
             return redirect()->route('register.step2');
         }
 
-        if (!session()->has('registration.account')) {
+        if (! session()->has('registration.account')) {
             return redirect()->route('register.step3');
         }
 
@@ -152,25 +152,17 @@ class RegistrationController extends Controller
     {
         $request->validate([
 
-    'payment_method' => 'required|in:online,cash',
+            'payment_method' => 'required|in:online,cash',
 
-    'reference_number' =>
-        $request->payment_method === 'online'
+            'proof_of_payment' => $request->payment_method === 'online'
 
-        ? 'required|string|unique:membership_payments,reference_number'
+                ? 'required|image|mimes:jpg,jpeg,png|max:2048'
 
-        : 'nullable',
+                : 'nullable',
 
-    'proof_of_payment' =>
-        $request->payment_method === 'online'
+            'agreement' => 'accepted',
 
-        ? 'required|image|mimes:jpg,jpeg,png|max:2048'
-
-        : 'nullable',
-
-    'agreement' => 'accepted',
-]);
-
+        ]);
 
         DB::transaction(function () use ($request) {
 
@@ -186,11 +178,9 @@ class RegistrationController extends Controller
                     );
             }
 
-
             $personal = session('registration.personal');
             $emergency = session('registration.emergency');
             $account = session('registration.account');
-
 
             $user = User::create([
 
@@ -204,7 +194,6 @@ class RegistrationController extends Controller
 
                 'status' => 'pending',
             ]);
-
 
             MemberProfile::create([
 
@@ -229,7 +218,6 @@ class RegistrationController extends Controller
                 'section' => $personal['section'],
             ]);
 
-
             EmergencyContact::create([
 
                 'user_id' => $user->id,
@@ -243,30 +231,27 @@ class RegistrationController extends Controller
                 'address' => $emergency['address'],
             ]);
 
-
             MembershipPayment::create([
 
-    'user_id' => $user->id,
+                'user_id' => $user->id,
 
-    'amount' => 150,
+                'amount' => 100,
 
-    'fee_type' => 'membership',
+                'fee_type' => 'membership',
 
-    'payment_title' => 'Annual Membership Fee',
+                'payment_title' => 'Membership Fee',
 
-    'payment_method' => $request->payment_method,
+                'payment_method' => $request->payment_method,
 
-    'reference_number' => $request->reference_number,
+                'reference_number' => $request->reference_number,
 
-    'proof_of_payment' => $proofPath,
+                'proof_of_payment' => $proofPath,
 
-    'payment_status' => 'pending',
-]);
+                'payment_status' => 'pending',
+            ]);
         });
 
-
         session()->forget('registration');
-
 
         return redirect()
             ->route('login')

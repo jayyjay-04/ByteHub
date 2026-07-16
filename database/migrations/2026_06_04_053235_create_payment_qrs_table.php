@@ -10,17 +10,17 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('payment_qrs', function (Blueprint $table) {
-        $table->id();
+    {
+        Schema::create('payment_qrs', function (Blueprint $table) {
+            $table->id();
 
-        $table->string('qr_code')->nullable();
+            $table->string('qr_code')->nullable();
 
-        $table->string('contact_number')->nullable();
+            $table->string('contact_number')->nullable();
 
-        $table->timestamps();
-    });
-}
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

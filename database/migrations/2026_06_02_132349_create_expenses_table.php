@@ -11,31 +11,31 @@ return new class extends Migration
      */
     public function up(): void
     {
-      Schema::create('expenses', function (Blueprint $table) {
+        Schema::create('expenses', function (Blueprint $table) {
 
-    $table->id();
+            $table->id();
 
-    $table->string('expense_name');
+            $table->string('expense_name');
 
-    $table->decimal(
-        'amount',
-        10,
-        2
-    );
+            $table->decimal(
+                'amount',
+                10,
+                2
+            );
 
-    $table->date('expense_date');
+            $table->date('expense_date');
 
-    $table->text('remarks')
-        ->nullable();
+            $table->text('remarks')
+                ->nullable();
 
-    $table->foreignId('created_by')
-        ->nullable()
-        ->constrained('users')
-        ->nullOnDelete();
+            $table->foreignId('created_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
 
-    $table->timestamps();
+            $table->timestamps();
 
-});
+        });
     }
 
     /**

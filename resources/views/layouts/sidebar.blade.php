@@ -93,7 +93,7 @@
             </a>
 
             <!-- FEES -->
-            <a href="#"
+            <a href="{{ route('member.fees.index') }}"
                 class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
                 <img src="{{ request()->routeIs('member.fees.*')
@@ -172,7 +172,7 @@
                 </a>
 
                 <!-- MEETINGS -->
-                <a href="#"
+                <a href="{{ route('admin.meetings.index') }}"
                     class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
                     <img src="{{ request()->routeIs('admin.meetings.*')
@@ -183,6 +183,25 @@
                     <span class="sidebar-text">
 
                         Meetings
+
+                    </span>
+
+                </a>
+
+                <!-- FORUM MODERATION -->
+
+                <a href="{{ route('admin.forums.moderation') }}"
+                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
+
+                    <img src="{{ request()->routeIs('admin.forums.*')
+                        ? asset('Images/sidebar-imgs/forums_mngt_selected.png')
+                        : asset('Images/sidebar-imgs/forums_mngt_unselected.png') }}"
+                        alt="Forum Moderation" class="sidebar-icon w-5 h-5 object-contain">
+
+
+                    <span class="sidebar-text">
+
+                        Forum Moderation
 
                     </span>
 

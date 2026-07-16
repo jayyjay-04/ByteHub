@@ -13,7 +13,7 @@ return new class extends Migration
             $table->enum('fee_type', [
                 'membership',
                 'event',
-                'merchandise'
+                'merchandise',
             ])->default('membership')->after('user_id');
 
         });

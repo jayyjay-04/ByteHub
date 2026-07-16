@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Models\MemberProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Models\MemberProfile;
 
 class AttendanceController extends Controller
 {
@@ -23,7 +23,7 @@ class AttendanceController extends Controller
 
             'event_id' => 'required|exists:events,id',
 
-            'qr_token' => 'required|string'
+            'qr_token' => 'required|string',
 
         ]);
 
@@ -41,13 +41,13 @@ class AttendanceController extends Controller
 
         )->first();
 
-        if (!$member) {
+        if (! $member) {
 
             return response()->json([
 
                 'success' => false,
 
-                'message' => 'Invalid QR Code.'
+                'message' => 'Invalid QR Code.',
 
             ], 404);
         }
@@ -86,7 +86,7 @@ class AttendanceController extends Controller
 
                 'success' => false,
 
-                'message' => 'Attendance is only available during the event schedule.'
+                'message' => 'Attendance is only available during the event schedule.',
 
             ], 403);
         }
@@ -117,7 +117,7 @@ class AttendanceController extends Controller
 
                 'success' => false,
 
-                'message' => 'Attendance already recorded.'
+                'message' => 'Attendance already recorded.',
 
             ], 400);
         }
@@ -152,13 +152,13 @@ class AttendanceController extends Controller
 
             )->first();
 
-            if (!$registration) {
+            if (! $registration) {
 
                 return response()->json([
 
                     'success' => false,
 
-                    'message' => 'Member is not registered for this event.'
+                    'message' => 'Member is not registered for this event.',
 
                 ], 400);
             }
@@ -188,7 +188,7 @@ class AttendanceController extends Controller
 
                 'attendance_status' => 'present',
 
-                'time_in' => now()
+                'time_in' => now(),
 
             ]);
 
@@ -196,7 +196,7 @@ class AttendanceController extends Controller
 
                 $registration->update([
 
-                    'status' => 'attended'
+                    'status' => 'attended',
 
                 ]);
             }
@@ -206,7 +206,7 @@ class AttendanceController extends Controller
 
             'success' => true,
 
-            'message' => 'Attendance recorded successfully.'
+            'message' => 'Attendance recorded successfully.',
 
         ]);
     }

@@ -18,7 +18,7 @@ return new class extends Migration
 
             $table->enum('payment_type', [
                 'membership',
-                'event'
+                'event',
             ]);
 
             $table->decimal('amount', 10, 2);
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->enum('status', [
                 'pending',
                 'approved',
-                'rejected'
+                'rejected',
             ])->default('pending');
 
             $table->text('remarks')->nullable();

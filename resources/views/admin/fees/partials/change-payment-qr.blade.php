@@ -10,6 +10,14 @@
 
         <div class="flex items-center">
 
+            <a href="{{ route('admin.fees.index', ['tab' => 'fees']) }}"
+                class="px-5 py-3 text-sm font-medium
+                {{ $tab == 'fees' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-500 hover:text-[#123f5e]' }}">
+
+                Create Fee
+
+            </a>
+
             <a href="{{ route('admin.fees.index', ['tab' => 'payments']) }}"
                 class="px-5 py-3 text-sm font-medium
                 {{ $tab == 'payments' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-500 hover:text-[#123f5e]' }}">

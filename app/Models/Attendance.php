@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Attendance extends Model
 {
@@ -19,7 +19,7 @@ class Attendance extends Model
 
         'attendance_status',
 
-        'time_in'
+        'time_in',
 
     ];
 
