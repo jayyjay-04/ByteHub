@@ -1,0 +1,98 @@
+<?php
+namespace App\Http\Controllers\Member;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+class ProfileController extends Controller
+{
+    public function myProfile()
+    {
+        $user = auth()->user();
+        if(!$user->memberProfile){
+            $user->memberProfile()->create([
+                'first_name'=>'Rovic',
+                'middle_name'=>'',
+                'last_name'=>'Lolong',
+                'course'=>'BS Information Technology',
+                'year_level'=>'3rd Year',
+                'mobile_number'=>'09123456789',
+                'membership_id'=>'CS-'.rand(1000,9999),
+                'address'=>'San Jose del Monte, Bulacan',
+                'gender'=>'Male',
+                'date_of_birth'=>'2002-02-10',
+            ]);
+        }
+        if(!$user->emergencyContact){
+            $user->emergencyContact()->create([
+                'guardian_name'=>'Maria Lolong',
+                'relationship'=>'Mother',
+                'contact_number'=>'09123456789',
+                'address'=>'San Jose del Monte, Bulacan',
+            ]);
+        }
+        $user->load(['memberProfile','emergencyContact']);
+        return view('member.profile.my-profile', [
+            'user'=>$user,
+            'profile'=>$user->memberProfile,
+            'emergency'=>$user->emergencyContact
+        ]);
+    }
+
+    public function accountSettings()
+    {
+        $user = auth()->user()->load(['memberProfile','emergencyContact']);
+        return view('member.profile.account-settings', [
+            'user'=>$user,
+            'profile'=>$user->memberProfile,
+            'emergency'=>$user->emergencyContact
+        ]);
+    }
+
+    public function updatePersonal(Request $request)
+    {
+        $request->validate([
+            'full_name'=>'required','username'=>'required',
+            'mobile_number'=>'required','address'=>'required',
+            'date_of_birth'=>'required|date','gender'=>'required'
+        ]);
+        $parts = explode(' ', trim($request->full_name), 3);
+        $profile = auth()->user()->memberProfile;
+        $profile->first_name = $parts[0]?? $profile->first_name;
+        $profile->middle_name = $parts[1]?? $profile->middle_name;
+        $profile->last_name = $parts[2]?? $profile->last_name;
+        $profile->mobile_number = $request->mobile_number;
+        $profile->address = $request->address;
+        $profile->date_of_birth = $request->date_of_birth;
+        $profile->gender = $request->gender;
+        $profile->save();
+        auth()->user()->update(['username'=>$request->username]);
+        return back()->with('success','Updated');
+    }
+
+    public function updateEmergency(Request $request)
+    {
+        $request->validate([
+            'guardian_name'=>'required','relationship'=>'required',
+            'contact_number'=>'required','address'=>'required'
+        ]);
+        auth()->user()->emergencyContact()->updateOrCreate(
+            ['user_id'=>auth()->id()],
+            $request->only(['guardian_name','relationship','contact_number','address'])
+        );
+        return back()->with('success','Updated');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password'=>'required',
+            'new_password'=>'required|min:8|confirmed'
+        ]);
+        if(!Hash::check($request->current_password, auth()->user()->password)){
+            return back()->withErrors(['current_password'=>'Current password incorrect']);
+        }
+        auth()->user()->update(['password'=>Hash::make($request->new_password)]);
+        return back()->with('success','Password updated');
+    }
+}

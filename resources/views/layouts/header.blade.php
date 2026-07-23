@@ -113,12 +113,18 @@
 
         <!-- Calendar -->
 
-        <button id="calendarBtn" class="transition">
+        <div class="relative">
 
-            <img id="calendarIcon" src="{{ asset('Images/header-imgs/calendar_unselected.png') }}"
-                class="w-6 h-6 object-contain">
+            <button id="calendarBtn" type="button" class="transition">
 
-        </button>
+                <img id="calendarIcon" src="{{ asset('Images/header-imgs/calendar_unselected.png') }}"
+                    class="w-6 h-6 object-contain">
+
+            </button>
+
+            @include('layouts.partials.calendar-dropdown')
+
+        </div>
 
         <!-- Notification -->
 
@@ -240,84 +246,99 @@
         <div class="w-px h-6 bg-gray-300"></div>
 
         <!-- Profile -->
-
         <div class="relative">
-
-            <button id="profileButton" onclick="toggleProfileMenu(event)"
+            <button id="profileButton" type="button"
                 class="w-9 h-9 rounded-full bg-[#123f5e] text-white text-sm font-semibold flex items-center justify-center">
-
-                {{ strtoupper(substr(auth()->user()->memberProfile->first_name ?? 'J', 0, 1)) }}
-                {{ strtoupper(substr(auth()->user()->memberProfile->last_name ?? 'L', 0, 1)) }}
-
+                {{ strtoupper(substr(auth()->user()->memberProfile->first_name ?? 'J', 0, 1)) }}{{ strtoupper(substr(auth()->user()->memberProfile->last_name ?? 'L', 0, 1)) }}
             </button>
 
-            <!-- Dropdown -->
-
-            <div id="profileMenu" class="hidden absolute right-0 mt-2 w-50 bg-white rounded-lg shadow-lg border z-50">
-
-                <div class="px-4 py-3 border-b">
-
-                    <p class="text-sm font-medium text-gray-800">
-
-                        {{ auth()->user()->memberProfile->first_name ?? 'User' }}
-
-                    </p>
-
-                    <p class="text-xs text-gray-500">
-
-                        {{ auth()->user()->email }}
-
-                    </p>
-
-                </div>
-
+            <!-- Dropdown - STRICT TO MOCKUP -->
+            <div id="profileMenu"
+                class="hidden absolute right-0 mt-3 w-60 bg-white rounded-xl shadow-lg border z-50 py-2">
+                <a href="{{ route('member.profile.index') }}"
+                    class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
+                    </svg>
+                    My Profile
+                </a>
+                <a href="{{ route('member.account-settings.index') }}"
+                    class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M15 11V9c0-1.66-1.34-3-3-3s-3 1.34-3 3v2c-1.11 0-2.9-2 2v5c0 1.1.89 2 2 2h6c1.1 0 2-.9 2-2v-5c0-1.1-.9-2-2-2zm-3-5c.55 0 1.45 1 1v2h-2V7c0-.55.45-1 1-1zM7.5 6c1.66 0 3 1.34 3 3v2.5l-1.5-1.5-1.5 1.5V9c0-1.38 1.12-2.5 2.5-2.5H8c-.28 0-.5-.22-.5-.5S7.72 6 8 6h-.5zM4 10.5c1.38 0 2.5 1.12 2.5 2.5v2.5L5 14l-1.5 1.5V13c0-1.38 1.12-2.5 2.5-2.5z" />
+                    </svg>
+                    Account Settings
+                </a>
                 <form method="POST" action="{{ route('logout') }}">
-
                     @csrf
-
                     <button type="submit"
-                        class="w-full text-left px-4 py-3 text-sm text-red-500 hover:bg-gray-50 rounded-b-lg">
-
+                        class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2.9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+                        </svg>
                         Logout
-
                     </button>
-
                 </form>
-
             </div>
-
         </div>
 
     </div>
 
     @include('layouts.partials.announcement-modal')
-
     @include('layouts.partials.create-announcement-modal')
-
     @include('layouts.partials.edit-announcement-modal')
 
+    <script>
+        /*
+                        |--------------------------------------------------------------------------
+                        | Header Dropdown Helper
+                        |--------------------------------------------------------------------------
+                        */
+
+        function closeAllHeaderDropdowns() {
+
+            document.getElementById('announcementDropdown')?.classList.add('hidden');
+            document.getElementById('calendarDropdown')?.classList.add('hidden');
+            document.getElementById('notificationDropdown')?.classList.add('hidden');
+            document.getElementById('profileMenu')?.classList.add('hidden');
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Header Icons
+        |--------------------------------------------------------------------------
+        */
+
+        function resetHeaderIcons() {
+
+            document.getElementById('announcementIcon').src =
+                "{{ asset('Images/header-imgs/announcement_unselected.png') }}";
+
+            document.getElementById('calendarIcon').src =
+                "{{ asset('Images/header-imgs/calendar_unselected.png') }}";
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Notification Dropdown From Closing
+        |--------------------------------------------------------------------------
+        */
+
+        document.getElementById('notificationDropdown')?.addEventListener('click', function(e) {
+
+            e.stopPropagation();
+
+        });
+    </script>
+
+    @include('layouts.partials.scripts.calendar')
     @include('layouts.partials.scripts.announcement')
-
     @include('layouts.partials.scripts.notification')
-
     @include('layouts.partials.scripts.profile')
 
 </header>
-
-<script>
-    function resetHeaderIcons() {
-
-        document.getElementById('announcementIcon').src =
-            "{{ asset('Images/header-imgs/announcement_unselected.png') }}";
-
-        document.getElementById('calendarIcon').src =
-            "{{ asset('Images/header-imgs/calendar_unselected.png') }}";
-
-    }
-
-    notificationDropdown?.addEventListener('click', function(e) {
-
-        e.stopPropagation();
-
-    });
-</script>

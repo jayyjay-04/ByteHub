@@ -9,8 +9,6 @@
     const announcementDropdown = document.getElementById("announcementDropdown");
     const announcementList = document.getElementById("announcementList");
 
-    const notificationDropdown = document.getElementById("notificationDropdown");
-
     /*
     |--------------------------------------------------------------------------
     | View Announcement Modal
@@ -67,9 +65,15 @@
 
         e.stopPropagation();
 
-        notificationDropdown?.classList.add("hidden");
+        const isHidden = announcementDropdown.classList.contains("hidden");
 
-        announcementDropdown.classList.toggle("hidden");
+        closeAllHeaderDropdowns();
+
+        if (isHidden) {
+
+            announcementDropdown.classList.remove("hidden");
+
+        }
 
     });
 
@@ -81,7 +85,7 @@
 
     document.addEventListener("click", function() {
 
-        announcementDropdown?.classList.add("hidden");
+        closeAllHeaderDropdowns();
 
     });
 

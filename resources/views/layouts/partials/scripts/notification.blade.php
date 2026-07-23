@@ -1,20 +1,26 @@
 <script>
     /*
-|--------------------------------------------------------------------------
-| Notification Dropdown
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Notification Dropdown
+    |--------------------------------------------------------------------------
+    */
 
-    const notificationButton =
-        document.getElementById("notificationButton");
+    const notificationButton = document.getElementById("notificationButton");
+    const notificationDropdown = document.getElementById("notificationDropdown");
 
     notificationButton?.addEventListener("click", function(e) {
 
         e.stopPropagation();
 
-        announcementDropdown?.classList.add("hidden");
+        const isHidden = notificationDropdown.classList.contains("hidden");
 
-        notificationDropdown?.classList.toggle("hidden");
+        closeAllHeaderDropdowns();
+
+        if (isHidden) {
+
+            notificationDropdown.classList.remove("hidden");
+
+        }
 
     });
 
@@ -26,7 +32,7 @@
 
     document.addEventListener("click", function() {
 
-        notificationDropdown?.classList.add("hidden");
+        closeAllHeaderDropdowns();
 
     });
 </script>

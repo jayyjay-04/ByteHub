@@ -647,14 +647,17 @@ class FeeManagementController extends Controller
 
         } else {
 
-            $lastMember = MemberProfile::whereNotNull(
-                'membership_id'
-            )->latest('id')->first();
+            $membershipId = MemberProfile::max('membership_id');
 
-            $membershipId = $lastMember
-                ? (int) $lastMember->membership_id + 1
+            $membershipId = $membershipId
+                ? ((int) $membershipId + 1)
                 : 54101;
 
+            while (
+                MemberProfile::where('membership_id', $membershipId)->exists()
+            ) {
+                $membershipId++;
+            }
         }
 
         /*

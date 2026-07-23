@@ -1,42 +1,30 @@
 <script>
-    /*
-    |--------------------------------------------------------------------------
-    | Profile Menu
-    |--------------------------------------------------------------------------
-    */
+    const profileButton = document.getElementById("profileButton");
+    const profileMenu = document.getElementById("profileMenu");
 
-    const profileButton =
-        document.getElementById("profileButton");
-
-    const profileMenu =
-        document.getElementById("profileMenu");
-
-    function toggleProfileMenu(event) {
-
-        event.stopPropagation();
-
-        profileMenu?.classList.toggle("hidden");
-
-    }
+    profileButton?.addEventListener("click", function(e) {
+        e.stopPropagation();
+        const isHidden = profileMenu.classList.contains('hidden');
+        closeAllHeaderDropdowns(); // close announcement, calendar, notif
+        if (isHidden) {
+            profileMenu.classList.remove("hidden");
+        }
+    });
 
     profileMenu?.addEventListener("click", function(e) {
-
         e.stopPropagation();
-
     });
 
-    document.addEventListener("click", function(e) {
-
-        if (
-            profileButton &&
-            profileMenu &&
-            !profileButton.contains(e.target) &&
-            !profileMenu.contains(e.target)
-        ) {
-
-            profileMenu.classList.add("hidden");
-
-        }
-
+    document.addEventListener("click", function() {
+        profileMenu?.classList.add("hidden");
     });
+
+    // keep your old function for compatibility if header uses onclick
+    function toggleProfileMenu(event) {
+        event.stopPropagation();
+        const isHidden = profileMenu.classList.contains('hidden');
+        closeAllHeaderDropdowns();
+        if (isHidden) profileMenu.classList.remove("hidden");
+        else profileMenu.classList.add("hidden");
+    }
 </script>

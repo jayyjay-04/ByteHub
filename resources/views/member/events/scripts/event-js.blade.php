@@ -356,3 +356,31 @@
 
     }
 </script>
+
+<script>
+    // === CALENDAR AUTO-OPEN FIX ===
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const openEventId = urlParams.get('openEvent');
+
+        if (openEventId) {
+            // Give the carousel time to render
+            setTimeout(() => {
+                const targetBtn = document.querySelector(`.readMoreBtn[data-id="${openEventId}"]`);
+
+                if (targetBtn) {
+                    targetBtn.click(); // Triggers your existing modal open logic
+
+                    // Optional: clean URL after opening
+                    // window.history.replaceState({}, document.title, window.location.pathname);
+                } else {
+                    console.log(
+                        'Event ID from calendar not found on this tab. Trying to show anyway...');
+                    // Fallback: If event is on a different tab (finished/present), 
+                    // you need to switch tabs. For now just alert:
+                    // window.location.href = `/member/events?status=upcoming&openEvent=${openEventId}`;
+                }
+            }, 400);
+        }
+    });
+</script>
