@@ -6,16 +6,15 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('expenses', function (Blueprint $table) {
 
             $table->id();
 
-            $table->string('expense_name');
+            $table->string('title');
+
+            $table->string('category');
 
             $table->decimal(
                 'amount',
@@ -25,7 +24,16 @@ return new class extends Migration
 
             $table->date('expense_date');
 
-            $table->text('remarks')
+            $table->text('description')
+                ->nullable();
+
+            $table->enum('status', [
+                'pending',
+                'approved',
+                'rejected',
+            ])->default('pending');
+
+            $table->string('attachment')
                 ->nullable();
 
             $table->foreignId('created_by')
@@ -38,9 +46,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('expenses');

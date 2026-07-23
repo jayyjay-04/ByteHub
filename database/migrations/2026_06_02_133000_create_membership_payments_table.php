@@ -18,6 +18,12 @@ return new class extends Migration
         ->constrained()
         ->cascadeOnDelete();
 
+        $table->enum('fee_type', [
+    'membership',
+    'event',
+    'merchandise'
+])->default('membership');
+
     $table->string('payment_title')->nullable();
 
     $table->enum('payment_method', [
