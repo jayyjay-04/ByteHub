@@ -10,6 +10,7 @@ use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class MemberFeeController extends Controller
 {
@@ -307,11 +308,10 @@ class MemberFeeController extends Controller
 
         ]);
 
-        $proof = $request->file('proof_of_payment')
-            ->store(
-                'payment-proofs',
-                'public'
-            );
+        $proof = Storage::disk('public-bucket')->putFile(
+    'payment-proofs',
+    $request->file('proof_of_payment')
+);
 
         /*
 |--------------------------------------------------------------------------
