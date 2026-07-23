@@ -296,7 +296,12 @@
         if (poster) {
 
             document.getElementById('editPosterPreview')
-                .src = '/storage/' + poster;
+                .src = poster;
+
+        } else {
+
+            document.getElementById('editPosterPreview')
+                .src = "{{ asset('Images/placeholder-image.png') }}";
 
         }
 
