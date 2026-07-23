@@ -146,7 +146,7 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'account.status', 'role:member'])->group(function () {
+Route::middleware(['auth', 'account.status', 'role:member,officer'])->group(function () {
 
     // Member Events
     Route::get('/member/events', [MemberEventController::class, 'index'])->name('member.events.index');
