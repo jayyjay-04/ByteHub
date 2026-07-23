@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 <div class="bg-white rounded-xl shadow border h-full flex flex-col overflow-hidden">
 
     <div class="flex-1 p-4 overflow-hidden">
@@ -193,6 +197,7 @@
                                         @if ($event->event_status !== 'finished')
                                             <button
                                                 onclick="openEditModal(
+                                            
 
                 '{{ $event->id }}',
 
@@ -214,7 +219,7 @@
 
                 '{{ $event->registration_deadline }}',
 
-                '{{ $event->poster }}'
+                '{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}'
 
             )"
                                                 class="w-8 h-8 rounded-lg border border-gray-200 hover:bg-green-50 transition flex items-center justify-center"
@@ -327,7 +332,7 @@
 
                     @js($event->description),
 
-                    '{{ $event->poster }}',
+                    '{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}',
 
                     '{{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}',
 
