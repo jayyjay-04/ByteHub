@@ -340,7 +340,7 @@
 '{{ $payment->created_at->format('M d, Y h:i A') }}',
 '{{ $payment->approved_at ? $payment->approved_at->format('M d, Y h:i A') : '' }}',
 '{{ $payment->approver?->username ?? '' }}',
-'{{ Storage::disk('public-bucket')->url($payment->proof_of_payment) }}'
+'{{ $payment->proof_of_payment ? Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) : '' }}'
 )"
                                                 class="h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50">
 
@@ -382,12 +382,16 @@
                                             </button>
 
 
-                                            <a href="{{ Storage::disk('public-bucket')->url($payment->proof_of_payment) }}"
-                                                download class="block px-4 py-2 text-xs hover:bg-gray-100">
-
-                                                Download Receipt
-
-                                            </a>
+                                            @if ($payment->proof_of_payment)
+                                                <a href="{{ Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) }}"
+                                                    download class="block px-4 py-2 text-xs hover:bg-gray-100">
+                                                    Download Receipt
+                                                </a>
+                                            @else
+                                                <span class="block px-4 py-2 text-xs text-gray-400">
+                                                    No receipt uploaded
+                                                </span>
+                                            @endif
 
 
                                             @if ($payment->payment_status !== 'approved')
