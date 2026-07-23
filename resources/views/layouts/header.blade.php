@@ -2,7 +2,7 @@
 
     <a href="{{ route('forums.index') }}" class="flex items-center">
 
-        <img src="{{ asset('Images/Logos/ByteHub logo_Colored.png') }}" alt="ByteHub Logo"
+        <img src="{{ public/Images/Logos/ByteHub Logo_Colored.png }}" alt="ByteHub Logo"
             class="h-8 transition hover:opacity-80">
 
     </a>
@@ -293,10 +293,10 @@
 
     <script>
         /*
-                        |--------------------------------------------------------------------------
-                        | Header Dropdown Helper
-                        |--------------------------------------------------------------------------
-                        */
+                            |--------------------------------------------------------------------------
+                            | Header Dropdown Helper
+                            |--------------------------------------------------------------------------
+                            */
 
         function closeAllHeaderDropdowns() {
 

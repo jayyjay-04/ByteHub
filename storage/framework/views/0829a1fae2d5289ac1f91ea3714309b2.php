@@ -155,7 +155,7 @@
             <!-- CS BYTE LOGO -->
             <div class="absolute inset-0 flex items-center justify-center">
 
-                <img src="<?php echo e(asset('images/Logos/csbyte_logo_logo.png')); ?>" alt="CS-BYTE"
+                <img src="<?php echo e(asset('Images/Logos/csbyte_logo_logo.png')); ?>" alt="CS-BYTE"
                     class="w-[600px] drop-shadow-2xl">
 
             </div>
