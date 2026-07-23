@@ -1,5 +1,9 @@
 @extends('layouts.member')
 
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 @section('title', 'Events')
 
 @section('content')
@@ -59,7 +63,7 @@
                     <div id="qrPreview" class="bg-white rounded-xl p-3 shadow-lg cursor-pointer hover:scale-105 transition">
 
                         @if ($memberProfile->qr_code_path)
-                            <img src="{{ asset('storage/' . $memberProfile->qr_code_path) }}"
+                            <img src="{{ Storage::disk(config('filesystems.default'))->url($memberProfile->qr_code_path) }}"
                                 class="w-32 h-32 object-contain">
                         @else
                             <div class="w-32 h-32 flex items-center justify-center text-gray-400">
@@ -95,7 +99,10 @@
 
                 </button>
 
-                <img src="{{ asset('storage/' . $memberProfile->qr_code_path) }}" class="w-96 h-96 object-contain">
+                @if ($memberProfile->qr_code_path)
+                    <img src="{{ Storage::disk(config('filesystems.default'))->url($memberProfile->qr_code_path) }}"
+                        class="w-96 h-96 object-contain">
+                @endif
 
                 <p class="mt-4 text-center font-semibold text-lg">
 

@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 <div class="mt-8">
 
     <!-- Header -->
@@ -220,7 +224,7 @@
 
                     @if ($payment->proof_of_payment)
                         <button type="button"
-                            onclick="openReceiptModal('{{ asset('storage/' . $payment->proof_of_payment) }}')"
+                            onclick="openReceiptModal('{{ Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) }}')"
                             class="inline-flex items-center gap-2 text-sm font-medium text-[#2563eb] hover:underline">
 
                             View Receipt

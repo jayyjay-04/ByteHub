@@ -693,13 +693,13 @@ class FeeManagementController extends Controller
 
         $filePath = 'member-qr/'.$fileName;
 
-        Storage::disk('public')->put(
+        Storage::disk(config('filesystems.default'))->put(
 
-            $filePath,
+    $filePath,
 
-            $qrImage
+    $qrImage
 
-        );
+);
 
         /*
         |--------------------------------------------------------------------------
