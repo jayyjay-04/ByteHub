@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 <div class="bg-white rounded-2xl shadow-md overflow-hidden flex flex-col h-full">
 
     @php
@@ -9,7 +13,7 @@
     <div class="h-44 bg-gray-100 overflow-hidden">
 
         @if ($event->poster)
-            <img src="{{ asset('storage/' . $event->poster) }}"
+            <img src="{{ Storage::disk(config('filesystems.default'))->url($event->poster) }}"
                 class="w-full h-full object-cover transition duration-300 hover:scale-105">
         @else
             <div class="w-full h-full flex items-center justify-center text-gray-400 text-sm">
@@ -43,7 +47,8 @@
                 class="readMoreBtn inline-flex items-center gap-1 bg-[#123f5e] hover:bg-[#0f3650] text-white text-[10px] px-2.5 py-1 rounded-md transition"
                 data-id="{{ $event->id }}" data-title="{{ $event->title }}"
                 data-description="{{ e($event->description) }}" data-date="{{ $event->event_date }}"
-                data-time="{{ $event->event_time }}" data-venue="{{ $event->venue }}" data-poster="{{ $event->poster }}"
+                data-time="{{ $event->event_time }}" data-venue="{{ $event->venue }}"
+                data-poster="{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}"
                 data-status="{{ $event->event_status }}" data-registration="{{ $event->registration_status }}"
                 data-required="{{ $event->registration_required }}" data-fee="{{ $event->event_fee }}"
                 data-slots="{{ $event->participantSlots() }}"

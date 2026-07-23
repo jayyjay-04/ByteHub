@@ -145,11 +145,10 @@ class EventController extends Controller
 
             if ($request->hasFile('poster')) {
 
-                $posterPath = $request
-                    ->file('poster')
-                    ->store(
+                $posterPath = Storage::disk(config('filesystems.default'))
+                    ->putFile(
                         'event-posters',
-                        'public'
+                        $request->file('poster')
                     );
             }
 
@@ -251,16 +250,17 @@ class EventController extends Controller
 
             if ($event->poster) {
 
-                Storage::disk('public')
+                Storage::disk(config('filesystems.default'))
                     ->delete($event->poster);
+
             }
 
-            $posterPath = $request
-                ->file('poster')
-                ->store(
+            $posterPath = Storage::disk(config('filesystems.default'))
+                ->putFile(
                     'event-posters',
-                    'public'
+                    $request->file('poster')
                 );
+
         }
 
         $event->update([
@@ -317,7 +317,7 @@ class EventController extends Controller
 
         if ($event->poster) {
 
-            Storage::disk('public')
+            Storage::disk(config('filesystems.default'))
                 ->delete($event->poster);
         }
 

@@ -21,10 +21,9 @@
 
             button.addEventListener('click', function() {
 
-                document.getElementById('modalPoster').src =
-                    this.dataset.poster ?
-                    "/storage/" + this.dataset.poster :
-                    "";
+                const modalPoster = document.getElementById('modalPoster');
+
+                modalPoster.src = this.dataset.poster || "";
 
                 document.getElementById('modalEventTitle').textContent =
                     this.dataset.title;

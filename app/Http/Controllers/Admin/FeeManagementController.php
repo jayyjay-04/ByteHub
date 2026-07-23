@@ -695,11 +695,11 @@ class FeeManagementController extends Controller
 
         Storage::disk(config('filesystems.default'))->put(
 
-    $filePath,
+            $filePath,
 
-    $qrImage
+            $qrImage
 
-);
+        );
 
         /*
         |--------------------------------------------------------------------------
