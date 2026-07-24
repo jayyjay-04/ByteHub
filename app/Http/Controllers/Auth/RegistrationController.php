@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\OtpMail;
+use App\Models\EmailOtp;
 use App\Models\EmergencyContact;
 use App\Models\MemberProfile;
 use App\Models\MembershipPayment;
 use App\Models\PaymentQr;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class RegistrationController extends Controller
 {
@@ -102,6 +106,19 @@ class RegistrationController extends Controller
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|min:8|confirmed',
         ]);
+
+        if (
+            ! session('registration.email_verified') ||
+            session('registration.verified_email') !== $validated['email']
+        ) {
+
+            return back()
+                ->withErrors([
+                    'otp' => 'Please verify your email before continuing.',
+                ])
+                ->withInput();
+
+        }
 
         session([
             'registration.account' => [
@@ -266,6 +283,80 @@ class RegistrationController extends Controller
     | Step Validation Helper
     |--------------------------------------------------------------------------
     */
+
+    public function sendOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        session()->forget([
+            'registration.email_verified',
+            'registration.verified_email',
+        ]);
+
+        EmailOtp::where('email', $request->email)->delete();
+
+        $otp = random_int(100000, 999999);
+
+        EmailOtp::create([
+            'email' => $request->email,
+            'otp' => $otp,
+            'expires_at' => Carbon::now()->addMinutes(5),
+        ]);
+
+        Mail::to($request->email)
+            ->send(new OtpMail($otp));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'OTP sent successfully.',
+        ]);
+    }
+
+    public function verifyOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'otp' => 'required|digits:6',
+        ]);
+
+        $record = EmailOtp::where('email', $request->email)
+    ->latest()
+    ->first();
+
+if (! $record) {
+
+    return response()->json([
+        'success' => false,
+        'message' => 'No OTP found for this email.',
+    ], 422);
+
+}
+
+if ($record->otp !== $request->otp) {
+
+    return response()->json([
+        'success' => false,
+        'message' => 'Incorrect OTP.',
+    ], 422);
+
+}
+
+        $record->update([
+            'verified_at' => now(),
+        ]);
+
+        session([
+            'registration.email_verified' => true,
+            'registration.verified_email' => $request->email,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email verified.',
+        ]);
+    }
 
     private function hasPersonalStep()
     {

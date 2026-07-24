@@ -62,7 +62,11 @@ Route::get('/register/step-3', [RegistrationController::class, 'showStep3'])->na
 Route::post('/register/step-3', [RegistrationController::class, 'storeStep3']);
 Route::get('/register/step-4', [RegistrationController::class, 'showStep4'])->name('register.step4');
 Route::post('/register/complete', [RegistrationController::class, 'completeRegistration'])->name('register.complete');
+Route::post('/register/send-otp', [RegistrationController::class, 'sendOtp'])
+    ->name('register.send-otp');
 
+Route::post('/register/verify-otp', [RegistrationController::class, 'verifyOtp'])
+    ->name('register.verify-otp');
 /*
 |--------------------------------------------------------------------------
 | Shared Authenticated Routes

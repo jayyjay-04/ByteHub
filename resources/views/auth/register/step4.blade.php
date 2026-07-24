@@ -27,8 +27,8 @@
                 </h3>
 
                 @if ($paymentQr && $paymentQr->qr_code)
-                    <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR"
-                        class="w-64 h-64 object-contain mx-auto">
+                    <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR" onclick="openQrModal()"
+                        class="w-64 h-64 object-contain mx-auto cursor-zoom-in transition hover:scale-105">
                 @else
                     <div
                         class="w-64 h-64 mx-auto border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-500">
@@ -380,6 +380,16 @@
 
     </div>
 
+    <div id="qrModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+
+        <button onclick="closeQrModal()" class="absolute top-6 right-8 text-white text-4xl hover:text-gray-300">
+            &times;
+        </button>
+
+        <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR"
+            class="max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl">
+    </div>
+
     <script>
         const fileInput =
             document.getElementById('proof_of_payment');
@@ -619,6 +629,36 @@
         paymentMethod.dispatchEvent(
             new Event('change')
         );
+
+        function openQrModal() {
+
+            document
+                .getElementById('qrModal')
+                .classList
+                .remove('hidden');
+
+        }
+
+        function closeQrModal() {
+
+            document
+                .getElementById('qrModal')
+                .classList
+                .add('hidden');
+
+        }
+
+        document
+            .getElementById('qrModal')
+            .addEventListener('click', function(e) {
+
+                if (e.target === this) {
+
+                    closeQrModal();
+
+                }
+
+            });
     </script>
 
 @endsection
