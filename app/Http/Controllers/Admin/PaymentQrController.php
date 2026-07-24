@@ -24,17 +24,21 @@ class PaymentQrController extends Controller
 
         if ($request->hasFile('qr_code')) {
 
-    if ($paymentQr->qr_code) {
+            $disk = config('filesystems.default');
 
-        Storage::disk('public')->delete($paymentQr->qr_code);
+            if ($paymentQr->qr_code) {
 
-    }
+                Storage::disk($disk)->delete($paymentQr->qr_code);
 
-    $path = $request->file('qr_code')
-        ->store('payment-qr', 'public');
+            }
 
-    $paymentQr->qr_code = $path;
-}
+            $path = $request->file('qr_code')->store(
+                'payment-qr',
+                $disk
+            );
+
+            $paymentQr->qr_code = $path;
+        }
 
         $paymentQr->contact_number =
             $request->contact_number;
