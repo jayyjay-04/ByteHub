@@ -30,8 +30,23 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+use Illuminate\Support\Facades\Auth;
+
 Route::get('/', function () {
-    return view('welcome');
+
+    if (Auth::check()) {
+
+        $user = Auth::user();
+
+        if (in_array($user->role, ['admin', 'officer'])) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->route('member.events.index');
+    }
+
+    return redirect()->route('login');
+
 });
 
 /*
