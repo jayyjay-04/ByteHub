@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentQr;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PaymentQrController extends Controller
 {
@@ -22,6 +23,12 @@ class PaymentQrController extends Controller
         }
 
         if ($request->hasFile('qr_code')) {
+
+            if ($paymentQr->qr_code) {
+
+                Storage::disk('public')->delete($paymentQr->qr_code);
+
+            }
 
             $path = $request->file('qr_code')
                 ->store('payment-qr', 'public');

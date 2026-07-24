@@ -128,7 +128,8 @@
                     cursor-pointer overflow-hidden">
 
 
-                    <div id="uploadPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center">
+                    <div id="uploadPlaceholder"
+                        class="absolute inset-0 flex flex-col items-center justify-center {{ $paymentQr && $paymentQr->qr_code ? 'hidden' : '' }}">
 
                         <svg class="w-10 h-10 text-[#123f5e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 
@@ -152,7 +153,9 @@
                     </div>
 
 
-                    <img id="qrPreviewImage" src="" class="hidden w-full h-full object-contain p-4">
+                    <img id="qrPreviewImage"
+                        src="{{ $paymentQr && $paymentQr->qr_code ? Storage::url($paymentQr->qr_code) : '' }}"
+                        class="{{ $paymentQr && $paymentQr->qr_code ? '' : 'hidden' }} w-full h-full object-contain p-4">
 
 
                     <input id="qrInput" type="file" name="qr_code" accept="image/*"

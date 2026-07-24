@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\User;
+use Illuminate\Console\Command;
 
 class MakeAdmin extends Command
 {
@@ -15,8 +15,9 @@ class MakeAdmin extends Command
     {
         $user = User::where('email', $this->argument('email'))->first();
 
-        if (!$user) {
+        if (! $user) {
             $this->error('User not found');
+
             return;
         }
 
