@@ -27,13 +27,13 @@
                 </h3>
 
                 @if ($paymentQr && $paymentQr->qr_code)
-                    @if ($paymentQr && $paymentQr->qr_code)
-                        <p>{{ $paymentQr->qr_code }}</p>
-
-                        <p>{{ Storage::url($paymentQr->qr_code) }}</p>
-
-                        <img src="{{ Storage::url($paymentQr->qr_code) }}" class="w-64 h-64 object-contain mx-auto">
-                    @endif
+                    <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR"
+                        class="w-64 h-64 object-contain mx-auto">
+                @else
+                    <div
+                        class="w-64 h-64 mx-auto border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-500">
+                        QR Code Not Available
+                    </div>
                 @endif
 
             </div>
