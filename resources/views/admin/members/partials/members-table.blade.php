@@ -188,14 +188,14 @@
 
                                 <button
                                     onclick="openMemberModal(
-'{{ $member->first_name }} {{ $member->last_name }}',
-'{{ $member->student_number }}',
+@js($member->first_name . ' ' . $member->last_name),
+@js($member->student_number),
 '{{ $member->user->email }}',
 '{{ $member->mobile_number ?? 'N/A' }}',
 '{{ $member->facebook_link ?? 'N/A' }}',
 '{{ $member->emergencyContact->guardian_name ?? 'N/A' }}',
 '{{ $member->emergencyContact->contact_number ?? 'N/A' }}',
-'{{ $member->emergencyContact->address ?? 'N/A' }}',
+@js($member->emergencyContact ? $member->emergencyContact->street_address . ', ' . $member->emergencyContact->barangay . ', ' . $member->emergencyContact->city . ', ' . $member->emergencyContact->province : 'N/A'),
 '{{ $member->course ?? 'N/A' }}',
 '{{ $member->year_level ?? 'N/A' }}',
 '{{ $member->section ?? 'N/A' }}',

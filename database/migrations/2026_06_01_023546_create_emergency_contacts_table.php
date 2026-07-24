@@ -12,18 +12,29 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('emergency_contacts', function (Blueprint $table) {
+
             $table->id();
 
             $table->foreignId('user_id')
                 ->constrained()
-                ->onDelete('cascade');
+                ->cascadeOnDelete();
 
             $table->string('guardian_name');
+
             $table->string('relationship');
+
             $table->string('contact_number');
-            $table->text('address');
+
+            $table->string('province');
+
+            $table->string('city');
+
+            $table->string('barangay');
+
+            $table->string('street_address');
 
             $table->timestamps();
+
         });
     }
 

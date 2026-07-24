@@ -81,8 +81,15 @@
 
                 <p class="mt-1 font-semibold">
 
-                    <?php echo e($emergency?->address ?: 'Edit in Profile Settings'); ?>
+                    <?php if($emergency): ?>
+                        <?php echo e($emergency->street_address); ?>,
+                        <?php echo e($emergency->barangay); ?>,
+                        <?php echo e($emergency->city); ?>,
+                        <?php echo e($emergency->province); ?>
 
+                    <?php else: ?>
+                        Edit in Profile Settings
+                    <?php endif; ?>
 
                 </p>
 

@@ -13,7 +13,7 @@
 @endsection
 
 <h2 class="text-2xl font-bold text-gray-800 mb-12">
-    In case of Emergency
+    In Case of Emergency
 </h2>
 
 <form method="POST" action="{{ url('/register/step-2') }}">
@@ -21,7 +21,7 @@
 
     <div class="max-w-[700px] mx-auto">
 
-        <!-- FIRST ROW -->
+        <!-- ROW 1 -->
 
         <div class="grid grid-cols-2 gap-8">
 
@@ -40,7 +40,7 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Relationship Parent/Guardian
+                    Relationship
                 </label>
 
                 <input type="text" name="relationship"
@@ -51,9 +51,9 @@
 
         </div>
 
-        <!-- SECOND ROW -->
+        <!-- ROW 2 -->
 
-        <div class="grid grid-cols-2 gap-8 mt-10">
+        <div class="grid grid-cols-2 gap-8 mt-8">
 
             <div>
 
@@ -61,8 +61,8 @@
                     Parent/Guardian Contact Number
                 </label>
 
-                <input type="text" name="contact_number"
-                    value="{{ old('contact_number', session('registration.emergency.contact_number')) }}" maxlength="11"
+                <input type="text" name="contact_number" maxlength="11"
+                    value="{{ old('contact_number', session('registration.emergency.contact_number')) }}"
                     class="w-full border border-gray-400 rounded px-3 py-2 text-sm" required>
 
             </div>
@@ -70,20 +70,65 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Parent/Guardian Full Address
+                    Province
                 </label>
 
-                <input type="text" name="address"
-                    value="{{ old('address', session('registration.emergency.address')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" required>
+                <input type="text" name="province"
+                    value="{{ old('province', session('registration.emergency.province')) }}"
+                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Bulacan" required>
 
             </div>
 
         </div>
 
+        <!-- ROW 3 -->
+
+        <div class="grid grid-cols-2 gap-8 mt-8">
+
+            <div>
+
+                <label class="block text-sm text-gray-700 mb-2">
+                    City / Municipality
+                </label>
+
+                <input type="text" name="city" value="{{ old('city', session('registration.emergency.city')) }}"
+                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. San Miguel"
+                    required>
+
+            </div>
+
+            <div>
+
+                <label class="block text-sm text-gray-700 mb-2">
+                    Barangay
+                </label>
+
+                <input type="text" name="barangay"
+                    value="{{ old('barangay', session('registration.emergency.barangay')) }}"
+                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Salacot" required>
+
+            </div>
+
+        </div>
+
+        <!-- ROW 4 -->
+
+        <div class="mt-8">
+
+            <label class="block text-sm text-gray-700 mb-2">
+                House No. / Street / Purok
+            </label>
+
+            <input type="text" name="street_address"
+                value="{{ old('street_address', session('registration.emergency.street_address')) }}"
+                class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Blk 2 Lot 5, Purok 3"
+                required>
+
+        </div>
+
         <!-- BUTTONS -->
 
-        <div class="flex justify-center items-center gap-6 mt-24">
+        <div class="flex justify-center items-center gap-6 mt-16">
 
             <a href="{{ route('register.step1') }}"
                 class="border border-[#163f5c] text-[#163f5c] px-10 py-2 rounded-md font-medium">
@@ -115,12 +160,30 @@
 </form>
 
 <script>
-    document.querySelector('[name="contact_number"]').addEventListener('input', function() {
+    const guardianName = document.querySelector('[name="guardian_name"]');
+    const relationship = document.querySelector('[name="relationship"]');
+    const contactNumber = document.querySelector('[name="contact_number"]');
+
+    guardianName.addEventListener('input', function() {
+
+        this.value = this.value.replace(/[^a-zA-Z\s'-]/g, '');
+
+    });
+
+    relationship.addEventListener('input', function() {
+
+        this.value = this.value.replace(/[^a-zA-Z\s]/g, '');
+
+    });
+
+    contactNumber.addEventListener('input', function() {
 
         this.value = this.value.replace(/\D/g, '');
 
         if (this.value.length > 11) {
+
             this.value = this.value.slice(0, 11);
+
         }
 
     });

@@ -28,7 +28,7 @@
 
                 @if ($paymentQr && $paymentQr->qr_code)
                     <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR" onclick="openQrModal()"
-                        class="w-64 h-64 object-contain mx-auto cursor-zoom-in transition hover:scale-105">
+                        class="w-80 h-80 lg:w-96 lg:h-96 object-contain mx-auto cursor-zoom-in transition hover:scale-105">
                 @else
                     <div
                         class="w-64 h-64 mx-auto border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-500">
@@ -53,16 +53,52 @@
                 </h3>
 
                 <p class="text-xs text-gray-400 mb-3">
-                    If any concerns, please contact us through:
+                    If you have any concerns regarding your registration or payment, you may contact us through:
                 </p>
 
-                <div class="border rounded-lg px-4 py-3 w-fit mb-6 flex items-center gap-3">
+                <div class="space-y-3 mb-6">
 
-                    <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="Phone" class="w-5 h-5">
+                    <!-- Contact Number -->
 
-                    <span class="text-sm font-medium">
-                        {{ $paymentQr->contact_number ?? 'No contact number available' }}
-                    </span>
+                    <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
+
+                        <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="Phone" class="w-5 h-5">
+
+                        <span class="text-sm font-medium">
+                            {{ $paymentQr->contact_number ?? 'No contact number available' }}
+                        </span>
+
+                    </div>
+
+                    <!-- Email -->
+
+                    <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
+
+                        <img src="{{ asset('Images/Auth/email.png') }}" alt="Email" class="w-5 h-5">
+
+                        <a href="mailto:csbyte.bulsu.mc@gmail.com"
+                            class="text-sm font-medium text-blue-600 hover:underline">
+
+                            csbyte.bulsu.mc@gmail.com
+
+                        </a>
+
+                    </div>
+
+                    <!-- Facebook -->
+
+                    <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
+
+                        <img src="{{ asset('Images/Auth/facebook.png') }}" alt="Facebook" class="w-5 h-5">
+
+                        <a href="https://www.facebook.com/CSBYTEofficial" target="_blank"
+                            class="text-sm font-medium text-blue-600 hover:underline">
+
+                            facebook.com/CSBYTEofficial
+
+                        </a>
+
+                    </div>
 
                 </div>
 
@@ -117,11 +153,21 @@
 
                         </svg>
 
-                        <span class="text-sm text-gray-700 text-center leading-5">
+                        <div class="text-center">
 
-                            Click to upload or drag and drop
+                            <span class="block text-sm font-medium text-gray-700">
+                                Click to upload or drag and drop
+                            </span>
 
-                        </span>
+                            <span class="block mt-1 text-xs text-gray-500">
+                                Accepted formats: JPG, JPEG, PNG, PDF
+                            </span>
+
+                            <span class="block text-xs text-gray-500">
+                                Maximum file size: 2 MB
+                            </span>
+
+                        </div>
 
                     </div>
 
@@ -380,15 +426,18 @@
 
     </div>
 
-    <div id="qrModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    @if ($paymentQr && $paymentQr->qr_code)
+        <div id="qrModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
 
-        <button onclick="closeQrModal()" class="absolute top-6 right-8 text-white text-4xl hover:text-gray-300">
-            &times;
-        </button>
+            <button onclick="closeQrModal()" class="absolute top-6 right-8 text-white text-4xl hover:text-gray-300">
+                &times;
+            </button>
 
-        <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR"
-            class="max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl">
-    </div>
+            <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR"
+                class="max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl">
+
+        </div>
+    @endif
 
     <script>
         const fileInput =
@@ -430,19 +479,9 @@
             let canRegister = false;
 
 
-            if (method === 'cash') {
+            const hasFile = fileInput.files.length > 0;
 
-                canRegister =
-                    hasAgreement;
-
-            } else {
-
-                const hasFile =
-                    fileInput.files.length > 0;
-
-                canRegister =
-                    hasFile && hasAgreement;
-            }
+            canRegister = hasFile && hasAgreement;
 
 
             if (canRegister) {
@@ -478,47 +517,21 @@
             'change',
             function() {
 
-                if (this.value === 'cash') {
-
-                    fileInput.disabled = true;
-
-                    fileInput.removeAttribute(
-                        'required'
-                    );
-
-                    fileInput.value = '';
-
-
-                    placeholder.classList.remove(
-                        'hidden'
-                    );
-
-                    uploadedFile.classList.add(
-                        'hidden'
-                    );
-
-
-                    uploadBox.classList.add(
-                        'opacity-50',
-                        'cursor-not-allowed',
-                        'pointer-events-none'
-                    );
-
-                } else {
+                paymentMethod.addEventListener('change', function() {
 
                     fileInput.disabled = false;
 
-                    fileInput.setAttribute(
-                        'required',
-                        true
-                    );
+                    fileInput.setAttribute('required', true);
 
                     uploadBox.classList.remove(
                         'opacity-50',
                         'cursor-not-allowed',
                         'pointer-events-none'
                     );
-                }
+
+                    validateForm();
+
+                });
 
                 validateForm();
             }

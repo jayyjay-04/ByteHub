@@ -31,9 +31,10 @@
                     Username
                 </label>
 
-                <input type="text" name="username"
+                <input id="username" type="text" name="username" minlength="4" maxlength="20"
                     value="{{ old('username', session('registration.account.username')) }}"
-                    class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm" required>
+                    class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm" placeholder="john_doe"
+                    required>
 
             </div>
 
@@ -61,8 +62,21 @@
                     Password
                 </label>
 
-                <input type="password" name="password"
-                    class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm" required>
+                <div class="relative">
+
+                    <input id="password" type="password" name="password" minlength="8"
+                        class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
+
+                    <button type="button" id="togglePassword"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+                <p id="passwordStrength" class="text-xs mt-2 text-gray-500"></p>
 
             </div>
 
@@ -72,8 +86,21 @@
                     Re-enter Password
                 </label>
 
-                <input type="password" name="password_confirmation"
-                    class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm" required>
+                <div class="relative">
+
+                    <input id="password_confirmation" type="password" name="password_confirmation"
+                        class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
+
+                    <button type="button" id="toggleConfirmPassword"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+                <p id="passwordMatch" class="text-xs mt-2"></p>
 
             </div>
 
@@ -269,6 +296,87 @@
             message.innerHTML = data.message;
 
             message.className = "mt-2 text-red-600 text-sm";
+
+        }
+
+    });
+
+    const username = document.getElementById('username');
+
+    const password = document.getElementById('password');
+
+    const confirmPassword = document.getElementById('password_confirmation');
+
+    const passwordStrength = document.getElementById('passwordStrength');
+
+    const passwordMatch = document.getElementById('passwordMatch');
+
+    document.getElementById('togglePassword').onclick = function() {
+
+        password.type = password.type === 'password' ? 'text' : 'password';
+
+        this.innerHTML = password.type === 'password' ? 'Show' : 'Hide';
+
+    };
+
+    document.getElementById('toggleConfirmPassword').onclick = function() {
+
+        confirmPassword.type =
+            confirmPassword.type === 'password' ?
+            'text' :
+            'password';
+
+        this.innerHTML =
+            confirmPassword.type === 'password' ?
+            'Show' :
+            'Hide';
+
+    };
+
+    username.addEventListener('input', function() {
+
+        this.value = this.value.replace(/[^a-zA-Z0-9._]/g, '');
+
+    });
+
+    password.addEventListener('input', function() {
+
+        const value = this.value;
+
+        const strong =
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()_\-+=])[A-Za-z\d@$!%*?&^#()_\-+=]{8,}$/.test(
+            value);
+
+        if (strong) {
+
+            passwordStrength.innerHTML = 'Strong password';
+
+            passwordStrength.className = 'text-xs mt-2 text-green-600';
+
+        } else {
+
+            passwordStrength.innerHTML =
+                'Minimum 8 characters with uppercase, lowercase, number and special character';
+
+            passwordStrength.className = 'text-xs mt-2 text-red-600';
+
+        }
+
+    });
+
+    confirmPassword.addEventListener('input', function() {
+
+        if (password.value === confirmPassword.value) {
+
+            passwordMatch.innerHTML = 'Passwords match';
+
+            passwordMatch.className = 'text-xs mt-2 text-green-600';
+
+        } else {
+
+            passwordMatch.innerHTML = 'Passwords do not match';
+
+            passwordMatch.className = 'text-xs mt-2 text-red-600';
 
         }
 

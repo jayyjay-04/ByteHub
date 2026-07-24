@@ -23,6 +23,8 @@ use App\Http\Controllers\MemberEventController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+
 /*
 |--------------------------------------------------------------------------
 | Welcome Page
@@ -209,6 +211,21 @@ Route::middleware(['auth', 'account.status'])->prefix('forums')->name('forums.')
 
     Route::post('/{forumPost}/poll/vote', [ForumPollController::class, 'vote'])->name('poll.vote');
 });
+
+Route::post(
+    '/forgot-password/send-otp',
+    [ForgotPasswordController::class, 'sendOtp']
+)->name('forgot-password.send-otp');
+
+Route::post(
+    '/forgot-password/verify-otp',
+    [ForgotPasswordController::class, 'verifyOtp']
+)->name('forgot-password.verify-otp');
+
+Route::post(
+    '/forgot-password/reset',
+    [ForgotPasswordController::class, 'resetPassword']
+)->name('forgot-password.reset');
 
 /*
 |--------------------------------------------------------------------------

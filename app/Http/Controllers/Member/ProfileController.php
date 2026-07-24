@@ -30,7 +30,10 @@ class ProfileController extends Controller
                 'guardian_name' => 'Maria Lolong',
                 'relationship' => 'Mother',
                 'contact_number' => '09123456789',
-                'address' => 'San Jose del Monte, Bulacan',
+                'province' => 'Bulacan',
+                'city' => 'San Jose del Monte',
+                'barangay' => 'Graceville',
+                'street_address' => 'Sample Street',
             ]);
         }
         $user->load(['memberProfile', 'emergencyContact']);
@@ -78,15 +81,31 @@ class ProfileController extends Controller
     public function updateEmergency(Request $request)
     {
         $request->validate([
-            'guardian_name' => 'required', 'relationship' => 'required',
-            'contact_number' => 'required', 'address' => 'required',
+            'guardian_name' => 'required|string|max:255',
+            'relationship' => 'required|string|max:255',
+            'contact_number' => 'required|regex:/^09\d{9}$/',
+            'province' => 'required|string|max:100',
+            'city' => 'required|string|max:100',
+            'barangay' => 'required|string|max:100',
+            'street_address' => 'required|string|max:255',
         ]);
+
         auth()->user()->emergencyContact()->updateOrCreate(
-            ['user_id' => auth()->id()],
-            $request->only(['guardian_name', 'relationship', 'contact_number', 'address'])
+            [
+                'user_id' => auth()->id(),
+            ],
+            [
+                'guardian_name' => $request->guardian_name,
+                'relationship' => $request->relationship,
+                'contact_number' => $request->contact_number,
+                'province' => $request->province,
+                'city' => $request->city,
+                'barangay' => $request->barangay,
+                'street_address' => $request->street_address,
+            ]
         );
 
-        return back()->with('success', 'Updated');
+        return back()->with('success', 'Emergency contact updated successfully.');
     }
 
     public function updatePassword(Request $request)

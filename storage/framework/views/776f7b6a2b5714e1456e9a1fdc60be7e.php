@@ -137,11 +137,21 @@
 
                         </svg>
 
-                        <span class="text-sm text-gray-700 text-center leading-5">
+                        <div class="text-center">
 
-                            Click to upload or drag and drop
+                            <span class="block text-sm font-medium text-gray-700">
+                                Click to upload or drag and drop
+                            </span>
 
-                        </span>
+                            <span class="block mt-1 text-xs text-gray-500">
+                                Accepted formats: JPG, JPEG, PNG, PDF
+                            </span>
+
+                            <span class="block text-xs text-gray-500">
+                                Maximum file size: 2 MB
+                            </span>
+
+                        </div>
 
                     </div>
 
@@ -400,15 +410,18 @@
 
     </div>
 
-    <div id="qrModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <?php if($paymentQr && $paymentQr->qr_code): ?>
+        <div id="qrModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
 
-        <button onclick="closeQrModal()" class="absolute top-6 right-8 text-white text-4xl hover:text-gray-300">
-            &times;
-        </button>
+            <button onclick="closeQrModal()" class="absolute top-6 right-8 text-white text-4xl hover:text-gray-300">
+                &times;
+            </button>
 
-        <img src="<?php echo e(Storage::url($paymentQr->qr_code)); ?>" alt="Payment QR"
-            class="max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl">
-    </div>
+            <img src="<?php echo e(Storage::url($paymentQr->qr_code)); ?>" alt="Payment QR"
+                class="max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl">
+
+        </div>
+    <?php endif; ?>
 
     <script>
         const fileInput =

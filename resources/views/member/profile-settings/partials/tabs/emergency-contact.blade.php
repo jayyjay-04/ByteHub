@@ -59,17 +59,62 @@
 
             </div>
 
-            <!-- Address -->
+            <!-- Province -->
 
             <div>
 
                 <label class="block text-xs text-gray-500 mb-2">
 
-                    Address
+                    Province
 
                 </label>
 
-                <input type="text" name="address" value="{{ $emergency->address ?? '' }}"
+                <input type="text" name="province" value="{{ $emergency->province ?? '' }}"
+                    class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#123f5e] focus:outline-none">
+
+            </div>
+
+            <!-- City / Municipality -->
+
+            <div>
+
+                <label class="block text-xs text-gray-500 mb-2">
+
+                    City / Municipality
+
+                </label>
+
+                <input type="text" name="city" value="{{ $emergency->city ?? '' }}"
+                    class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#123f5e] focus:outline-none">
+
+            </div>
+
+            <!-- Barangay -->
+
+            <div>
+
+                <label class="block text-xs text-gray-500 mb-2">
+
+                    Barangay
+
+                </label>
+
+                <input type="text" name="barangay" value="{{ $emergency->barangay ?? '' }}"
+                    class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#123f5e] focus:outline-none">
+
+            </div>
+
+            <!-- House No. / Street / Purok -->
+
+            <div>
+
+                <label class="block text-xs text-gray-500 mb-2">
+
+                    House No. / Street / Purok
+
+                </label>
+
+                <input type="text" name="street_address" value="{{ $emergency->street_address ?? '' }}"
                     class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#123f5e] focus:outline-none">
 
             </div>

@@ -11,7 +11,10 @@ class EmergencyContact extends Model
         'guardian_name',
         'relationship',
         'contact_number',
-        'address',
+        'province',
+        'city',
+        'barangay',
+        'street_address',
     ];
 
     public function user()

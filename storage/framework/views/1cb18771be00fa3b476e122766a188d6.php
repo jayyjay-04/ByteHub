@@ -1,4 +1,3 @@
-otp.blade.php
 <!DOCTYPE html>
 <html>
 

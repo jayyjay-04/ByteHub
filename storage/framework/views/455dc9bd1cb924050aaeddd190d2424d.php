@@ -194,14 +194,14 @@
 
                                 <button
                                     onclick="openMemberModal(
-'<?php echo e($member->first_name); ?> <?php echo e($member->last_name); ?>',
-'<?php echo e($member->student_number); ?>',
+<?php echo \Illuminate\Support\Js::from($member->first_name . ' ' . $member->last_name)->toHtml() ?>,
+<?php echo \Illuminate\Support\Js::from($member->student_number)->toHtml() ?>,
 '<?php echo e($member->user->email); ?>',
 '<?php echo e($member->mobile_number ?? 'N/A'); ?>',
 '<?php echo e($member->facebook_link ?? 'N/A'); ?>',
 '<?php echo e($member->emergencyContact->guardian_name ?? 'N/A'); ?>',
 '<?php echo e($member->emergencyContact->contact_number ?? 'N/A'); ?>',
-'<?php echo e($member->emergencyContact->address ?? 'N/A'); ?>',
+<?php echo \Illuminate\Support\Js::from($member->emergencyContact ? $member->emergencyContact->street_address . ', ' . $member->emergencyContact->barangay . ', ' . $member->emergencyContact->city . ', ' . $member->emergencyContact->province : 'N/A')->toHtml() ?>,
 '<?php echo e($member->course ?? 'N/A'); ?>',
 '<?php echo e($member->year_level ?? 'N/A'); ?>',
 '<?php echo e($member->section ?? 'N/A'); ?>',

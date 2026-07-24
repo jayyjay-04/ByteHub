@@ -43,7 +43,7 @@ class AuthenticatedSessionController extends Controller
 
             return back()->withErrors([
 
-                'email' => 'Your account has been suspended.',
+                'login' => 'Your account has been suspended.',
 
             ]);
 
@@ -57,7 +57,7 @@ class AuthenticatedSessionController extends Controller
 
             return back()->withErrors([
 
-                'email' => 'Your membership has expired.',
+                'login' => 'Your membership has expired.',
 
             ]);
 
@@ -98,7 +98,7 @@ class AuthenticatedSessionController extends Controller
 
             return back()->withErrors([
 
-                'email' => 'Your membership application is still pending approval.',
+                'login' => 'Your membership application is still pending approval.',
 
             ]);
 

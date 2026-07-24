@@ -31,17 +31,58 @@ class RegistrationController extends Controller
     public function storeStep1(Request $request)
     {
         $validated = $request->validate([
-            'student_number' => 'required|string|max:255|unique:member_profiles,student_number',
-            'first_name' => 'required|string|max:255',
-            'middle_name' => 'nullable|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'facebook_link' => 'required|url',
-            'mobile_number' => ['required', 'regex:/^09\d{9}$/'],
-            'course' => 'required|string|max:255',
-            'year_level' => 'required|string|max:255',
-            'section' => 'required|string|max:255',
-        ]);
 
+    'student_number' => [
+        'required',
+        'digits:10',
+        'unique:member_profiles,student_number',
+    ],
+
+    'first_name' => [
+        'required',
+        'max:255',
+        'regex:/^[A-Za-z\s\'-]+$/',
+    ],
+
+    'middle_name' => [
+        'nullable',
+        'max:255',
+        'regex:/^[A-Za-z\s\'-]+$/',
+    ],
+
+    'last_name' => [
+        'required',
+        'max:255',
+        'regex:/^[A-Za-z\s\'-]+$/',
+    ],
+
+    'facebook_link' => [
+        'required',
+        'url',
+        'starts_with:https://',
+    ],
+
+    'mobile_number' => [
+        'required',
+        'regex:/^09\d{9}$/',
+    ],
+
+    'course' => [
+        'required',
+        'in:BSIT',
+    ],
+
+    'year_level' => [
+        'required',
+        'in:1st Year,2nd Year,3rd Year,4th Year',
+    ],
+
+    'section' => [
+        'required',
+        'in:A,B,C,D',
+    ],
+
+]);
         session([
             'registration.personal' => $validated,
         ]);
@@ -67,11 +108,45 @@ class RegistrationController extends Controller
     public function storeStep2(Request $request)
     {
         $validated = $request->validate([
-            'guardian_name' => 'required|string|max:255',
-            'relationship' => 'required|string|max:255',
-            'contact_number' => ['required', 'regex:/^09\d{9}$/'],
-            'address' => 'required|string|max:500',
-        ]);
+
+    'guardian_name' => [
+        'required',
+        'max:255',
+        'regex:/^[A-Za-z\s\'-]+$/',
+    ],
+
+    'relationship' => [
+        'required',
+        'max:255',
+        'regex:/^[A-Za-z\s]+$/',
+    ],
+
+    'contact_number' => [
+        'required',
+        'regex:/^09\d{9}$/',
+    ],
+
+    'province' => [
+        'required',
+        'max:100',
+    ],
+
+    'city' => [
+        'required',
+        'max:100',
+    ],
+
+    'barangay' => [
+        'required',
+        'max:100',
+    ],
+
+    'street_address' => [
+        'required',
+        'max:255',
+    ],
+
+]);
 
         session([
             'registration.emergency' => $validated,
@@ -102,10 +177,30 @@ class RegistrationController extends Controller
     public function storeStep3(Request $request)
     {
         $validated = $request->validate([
-            'username' => 'required|string|max:255|unique:users,username',
-            'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|min:8|confirmed',
-        ]);
+
+    'username' => [
+        'required',
+        'min:4',
+        'max:20',
+        'regex:/^[A-Za-z0-9._]+$/',
+        'unique:users,username',
+    ],
+
+    'email' => [
+        'required',
+        'email',
+        'max:255',
+        'unique:users,email',
+    ],
+
+    'password' => [
+        'required',
+        'confirmed',
+        'min:8',
+        'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()_\-+=])[A-Za-z\d@$!%*?&^#()_\-+=]{8,}$/',
+    ],
+
+]);
 
         if (
             ! session('registration.email_verified') ||
@@ -171,11 +266,7 @@ class RegistrationController extends Controller
 
             'payment_method' => 'required|in:online,cash',
 
-            'proof_of_payment' => $request->payment_method === 'online'
-
-                ? 'required|image|mimes:jpg,jpeg,png|max:2048'
-
-                : 'nullable',
+            'proof_of_payment' => 'required|mimes:jpg,jpeg,png,pdf|max:2048',
 
             'agreement' => 'accepted',
 
@@ -237,16 +328,23 @@ class RegistrationController extends Controller
 
             EmergencyContact::create([
 
-                'user_id' => $user->id,
+    'user_id' => $user->id,
 
-                'guardian_name' => $emergency['guardian_name'],
+    'guardian_name' => $emergency['guardian_name'],
 
-                'relationship' => $emergency['relationship'],
+    'relationship' => $emergency['relationship'],
 
-                'contact_number' => $emergency['contact_number'],
+    'contact_number' => $emergency['contact_number'],
 
-                'address' => $emergency['address'],
-            ]);
+    'province' => $emergency['province'],
+
+    'city' => $emergency['city'],
+
+    'barangay' => $emergency['barangay'],
+
+    'street_address' => $emergency['street_address'],
+
+]);
 
             MembershipPayment::create([
 
@@ -322,26 +420,26 @@ class RegistrationController extends Controller
         ]);
 
         $record = EmailOtp::where('email', $request->email)
-    ->latest()
-    ->first();
+            ->latest()
+            ->first();
 
-if (! $record) {
+        if (! $record) {
 
-    return response()->json([
-        'success' => false,
-        'message' => 'No OTP found for this email.',
-    ], 422);
+            return response()->json([
+                'success' => false,
+                'message' => 'No OTP found for this email.',
+            ], 422);
 
-}
+        }
 
-if ($record->otp !== $request->otp) {
+        if ($record->otp !== $request->otp) {
 
-    return response()->json([
-        'success' => false,
-        'message' => 'Incorrect OTP.',
-    ], 422);
+            return response()->json([
+                'success' => false,
+                'message' => 'Incorrect OTP.',
+            ], 422);
 
-}
+        }
 
         $record->update([
             'verified_at' => now(),

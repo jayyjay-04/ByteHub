@@ -54,8 +54,8 @@
                                 <img src="{{ asset('Images/Auth/user_icon.png') }}" alt="ByteHub" class="w-5" />
                             </span>
 
-                            <input id="email" type="text" name="email" value="{{ old('email') }}"
-                                placeholder="Email" required autofocus
+                            <input id="login" type="text" name="login" value="{{ old('login') }}"
+                                placeholder="Username or Email" required autofocus
                                 class="w-full pl-12 pr-4 py-3 border border-[#234f70] rounded-lg focus:outline-none">
                         </div>
 
@@ -84,15 +84,15 @@
                     </div>
 
                     <!-- FORGOT PASSWORD -->
-                    @if (Route::has('password.request'))
-                        <div class="text-right mt-3">
+                    <div class="text-right mt-3">
 
-                            <a href="{{ route('password.request') }}" class="text-sm font-semibold">
-                                Forgot Password?
-                            </a>
+                        <button type="button" onclick="openForgotPasswordModal()" class="text-sm font-semibold">
 
-                        </div>
-                    @endif
+                            Forgot Password?
+
+                        </button>
+
+                    </div>
 
                     <!-- LOGIN BUTTON -->
                     <div class="mt-10 flex justify-center">
@@ -145,21 +145,264 @@
 
     </div>
 
+    @include('auth.partials.forgot-password-modal')
+
     <script>
         function togglePassword() {
+
             const password = document.getElementById('password');
             const icon = document.getElementById('password-toggle-icon');
 
             if (password.type === 'password') {
+
                 password.type = 'text';
 
                 icon.src = "{{ asset('Images/Auth/show_password.png') }}";
+
             } else {
+
                 password.type = 'password';
 
                 icon.src = "{{ asset('Images/Auth/hide_password.png') }}";
+
             }
+
         }
+
+        const forgotModal = document.getElementById('forgotPasswordModal');
+        const verifyModal = document.getElementById('verifyOtpModal');
+        const resetModal = document.getElementById('resetPasswordModal');
+
+        function openForgotPasswordModal() {
+
+            forgotModal.classList.remove('hidden');
+            forgotModal.classList.add('flex');
+
+        }
+
+        function closeForgotPasswordModal() {
+
+            forgotModal.classList.remove('flex');
+            forgotModal.classList.add('hidden');
+
+            verifyModal.classList.remove('flex');
+            verifyModal.classList.add('hidden');
+
+            resetModal.classList.remove('flex');
+            resetModal.classList.add('hidden');
+
+        }
+
+        document.getElementById('sendForgotOtp').addEventListener('click', async function() {
+
+            const btn = this;
+            const message = document.getElementById('forgotMessage');
+
+            btn.disabled = true;
+            btn.innerHTML = "Sending...";
+
+            const response = await fetch("{{ route('forgot-password.send-otp') }}", {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
+
+                },
+
+                body: JSON.stringify({
+
+                    email: document.getElementById('forgotEmail').value
+
+                })
+
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+
+                btn.disabled = false;
+                btn.innerHTML = "Send OTP";
+
+                message.innerHTML = data.message ?? "Unable to send OTP.";
+                message.className = "mt-4 text-red-600 text-sm";
+
+                return;
+
+            }
+
+            message.innerHTML = data.message;
+            message.className = "mt-4 text-green-600 text-sm";
+
+            let seconds = 60;
+
+            const timer = setInterval(function() {
+
+                btn.innerHTML = "Resend OTP (" + seconds + ")";
+
+                seconds--;
+
+                if (seconds < 0) {
+
+                    clearInterval(timer);
+
+                    btn.disabled = false;
+                    btn.innerHTML = "Send OTP";
+
+                }
+
+            }, 1000);
+
+            setTimeout(function() {
+
+                forgotModal.classList.remove('flex');
+                forgotModal.classList.add('hidden');
+
+                verifyModal.classList.remove('hidden');
+                verifyModal.classList.add('flex');
+
+            }, 1000);
+
+        });
+
+        document.getElementById('verifyForgotOtp').addEventListener('click', async function() {
+
+            const btn = this;
+            const message = document.getElementById('verifyMessage');
+
+            btn.disabled = true;
+            btn.innerHTML = "Verifying...";
+
+            const response = await fetch("{{ route('forgot-password.verify-otp') }}", {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
+
+                },
+
+                body: JSON.stringify({
+
+                    otp: document.getElementById('forgotOtp').value
+
+                })
+
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok || !data.success) {
+
+                btn.disabled = false;
+                btn.innerHTML = "Verify OTP";
+
+                message.innerHTML = data.message ?? "Invalid OTP.";
+                message.className = "mt-4 text-red-600 text-sm";
+
+                return;
+
+            }
+
+            verifyModal.classList.remove('flex');
+            verifyModal.classList.add('hidden');
+
+            resetModal.classList.remove('hidden');
+            resetModal.classList.add('flex');
+
+        });
+
+        document.getElementById('resetPasswordBtn').addEventListener('click', async function() {
+
+            const btn = this;
+            const message = document.getElementById('resetMessage');
+
+            const password = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+
+            const regex =
+                /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()_\-+=]).{8,}$/;
+
+            if (!regex.test(password)) {
+
+                message.innerHTML =
+                    "Password must contain at least one uppercase letter, one lowercase letter, one number, one special character and be at least 8 characters.";
+
+                message.className = "mt-4 text-red-600 text-sm";
+
+                return;
+
+            }
+
+            if (password !== confirm) {
+
+                message.innerHTML = "Passwords do not match.";
+
+                message.className = "mt-4 text-red-600 text-sm";
+
+                return;
+
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = "Changing Password...";
+
+            const response = await fetch("{{ route('forgot-password.reset') }}", {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
+
+                },
+
+                body: JSON.stringify({
+
+                    password: password,
+
+                    password_confirmation: confirm
+
+                })
+
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok || !data.success) {
+
+                btn.disabled = false;
+                btn.innerHTML = "Change Password";
+
+                message.innerHTML = data.message ?? "Unable to change password.";
+
+                message.className = "mt-4 text-red-600 text-sm";
+
+                return;
+
+            }
+
+            message.innerHTML = data.message;
+            message.className = "mt-4 text-green-600 text-sm";
+
+            setTimeout(function() {
+
+                window.location.href = "{{ route('login') }}";
+
+            }, 1500);
+
+
+
+        });
     </script>
 
 </body>

@@ -78,7 +78,14 @@
 
                 <p class="mt-1 font-semibold">
 
-                    {{ $emergency?->address ?: 'Edit in Profile Settings' }}
+                    @if ($emergency)
+                        {{ $emergency->street_address }},
+                        {{ $emergency->barangay }},
+                        {{ $emergency->city }},
+                        {{ $emergency->province }}
+                    @else
+                        Edit in Profile Settings
+                    @endif
 
                 </p>
 
