@@ -27,7 +27,7 @@
                 </h3>
 
                 @if ($paymentQr && $paymentQr->qr_code)
-                    <img src="{{ asset('storage/' . $paymentQr->qr_code) }}" alt="Payment QR"
+                    <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR"
                         class="w-64 h-64 object-contain mx-auto">
                 @endif
 
