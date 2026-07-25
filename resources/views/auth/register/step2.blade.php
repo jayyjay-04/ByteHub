@@ -92,8 +92,7 @@
                 </label>
 
                 <input type="text" name="city" value="{{ old('city', session('registration.emergency.city')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. San Miguel"
-                    required>
+                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Bulakan" required>
 
             </div>
 
@@ -105,7 +104,8 @@
 
                 <input type="text" name="barangay"
                     value="{{ old('barangay', session('registration.emergency.barangay')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Salacot" required>
+                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Matungao"
+                    required>
 
             </div>
 
@@ -121,7 +121,7 @@
 
             <input type="text" name="street_address"
                 value="{{ old('street_address', session('registration.emergency.street_address')) }}"
-                class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Blk 2 Lot 5, Purok 3"
+                class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Triple junction"
                 required>
 
         </div>
