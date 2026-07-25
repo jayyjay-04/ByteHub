@@ -31,7 +31,7 @@
 
                 <input type="text" name="student_number" maxlength="10" inputmode="numeric" pattern="[0-9]{10}"
                     value="{{ old('student_number', session('registration.personal.student_number')) }}"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" placeholder="2023400175"
+                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" placeholder="eg., 2023400***"
                     required>
             </div>
 
@@ -42,6 +42,7 @@
 
                 <input type="text" name="first_name"
                     value="{{ old('first_name', session('registration.personal.first_name')) }}"
+                    placeholder="Enter you first name"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
             </div>
 
@@ -56,6 +57,7 @@
 
                 <input type="text" name="middle_name"
                     value="{{ old('middle_name', session('registration.personal.middle_name')) }}"
+                    placeholder="Enter your middle name"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
             </div>
 
@@ -66,6 +68,7 @@
 
                 <input type="text" name="last_name"
                     value="{{ old('last_name', session('registration.personal.last_name')) }}"
+                    placeholder="Enter your last name"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
             </div>
 
@@ -80,6 +83,7 @@
 
                 <input type="url" name="facebook_link"
                     value="{{ old('facebook_link', session('registration.personal.facebook_link')) }}"
+                    placeholder="e.g., https://facebook.com/yourname"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
             </div>
 
@@ -89,7 +93,8 @@
                 </label>
 
                 <input type="text" name="mobile_number"
-                    value="{{ old('mobile_number', session('registration.personal.mobile_number')) }}" maxlength="11"
+                    value="{{ old('mobile_number', session('registration.personal.mobile_number')) }}"
+                    placeholder="09123456789" maxlength="11"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
             </div>
 
@@ -114,7 +119,7 @@
                 </label>
 
                 <select name="year_level" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
-                    <option value="">Select</option>
+                    <option value="">Select your year level</option>
 
                     <option value="1st Year"
                         {{ old('year_level', session('registration.personal.year_level')) == '1st Year' ? 'selected' : '' }}>
@@ -145,7 +150,7 @@
 
                 <select name="section" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
 
-                    <option value="">Select</option>
+                    <option value="">Select your ssection</option>
 
                     <option value="A"
                         {{ old('section', session('registration.personal.section')) == 'A' ? 'selected' : '' }}>
