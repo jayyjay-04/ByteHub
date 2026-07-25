@@ -179,12 +179,30 @@
 </form>
 
 <script>
-    document.querySelector('[name="contact_number"]').addEventListener('input', function() {
+    const guardianName = document.querySelector('[name="guardian_name"]');
+    const relationship = document.querySelector('[name="relationship"]');
+    const contactNumber = document.querySelector('[name="contact_number"]');
+
+    guardianName.addEventListener('input', function() {
+
+        this.value = this.value.replace(/[^a-zA-Z\s'-]/g, '');
+
+    });
+
+    relationship.addEventListener('input', function() {
+
+        this.value = this.value.replace(/[^a-zA-Z\s]/g, '');
+
+    });
+
+    contactNumber.addEventListener('input', function() {
 
         this.value = this.value.replace(/\D/g, '');
 
         if (this.value.length > 11) {
+
             this.value = this.value.slice(0, 11);
+
         }
 
     });

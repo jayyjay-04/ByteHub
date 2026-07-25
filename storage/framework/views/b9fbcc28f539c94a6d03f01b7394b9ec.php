@@ -48,9 +48,10 @@
                     Student Number
                 </label>
 
-                <input type="text" name="student_number"
+                <input type="text" name="student_number" maxlength="10" inputmode="numeric" pattern="[0-9]{10}"
                     value="<?php echo e(old('student_number', session('registration.personal.student_number'))); ?>"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
+                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" placeholder="2023400175"
+                    required>
             </div>
 
             <div>
@@ -161,9 +162,31 @@
                     Section
                 </label>
 
-                <input type="text" name="section"
-                    value="<?php echo e(old('section', session('registration.personal.section'))); ?>"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
+                <select name="section" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
+
+                    <option value="">Select</option>
+
+                    <option value="A"
+                        <?php echo e(old('section', session('registration.personal.section')) == 'A' ? 'selected' : ''); ?>>
+                        A
+                    </option>
+
+                    <option value="B"
+                        <?php echo e(old('section', session('registration.personal.section')) == 'B' ? 'selected' : ''); ?>>
+                        B
+                    </option>
+
+                    <option value="C"
+                        <?php echo e(old('section', session('registration.personal.section')) == 'C' ? 'selected' : ''); ?>>
+                        C
+                    </option>
+
+                    <option value="D"
+                        <?php echo e(old('section', session('registration.personal.section')) == 'D' ? 'selected' : ''); ?>>
+                        D
+                    </option>
+
+                </select>
             </div>
 
         </div>
@@ -191,13 +214,42 @@
 </form>
 
 <script>
-    document.querySelector('[name="mobile_number"]').addEventListener('input', function() {
+    const studentNumber = document.querySelector('[name="student_number"]');
+    const mobileNumber = document.querySelector('[name="mobile_number"]');
+
+    const nameFields = [
+        document.querySelector('[name="first_name"]'),
+        document.querySelector('[name="middle_name"]'),
+        document.querySelector('[name="last_name"]')
+    ];
+
+    studentNumber.addEventListener('input', function() {
+
+        this.value = this.value.replace(/\D/g, '');
+
+        if (this.value.length > 10) {
+            this.value = this.value.slice(0, 10);
+        }
+
+    });
+
+    mobileNumber.addEventListener('input', function() {
 
         this.value = this.value.replace(/\D/g, '');
 
         if (this.value.length > 11) {
             this.value = this.value.slice(0, 11);
         }
+
+    });
+
+    nameFields.forEach(field => {
+
+        field.addEventListener('input', function() {
+
+            this.value = this.value.replace(/[^a-zA-Z\s'-]/g, '');
+
+        });
 
     });
 </script>

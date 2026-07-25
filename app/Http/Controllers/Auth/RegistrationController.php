@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Hash;
 
 class RegistrationController extends Controller
 {
@@ -296,7 +297,7 @@ class RegistrationController extends Controller
 
                 'email' => $account['email'],
 
-                'password' => $account['password'],
+                'password' => Hash::make($account['password']),
 
                 'role' => 'applicant',
 
