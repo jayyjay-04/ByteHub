@@ -33,7 +33,7 @@
 
                 <input id="username" type="text" name="username" minlength="4" maxlength="20"
                     value="{{ old('username', session('registration.account.username')) }}"
-                    class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm" placeholder="john_doe"
+                    class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm" placeholder="juan_D"
                     required>
 
             </div>
@@ -46,7 +46,7 @@
                 <input id="email" type="email" name="email"
                     value="{{ old('email', session('registration.account.email')) }}"
                     class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm"
-                    placeholder="example@gmail.com" required>
+                    placeholder="eg., juandelacruz@gmail.com" required>
 
             </div>
 
@@ -65,6 +65,7 @@
                 <div class="relative">
 
                     <input id="password" type="password" name="password" minlength="8"
+                        placeholder="Enter your password"
                         class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
 
                     <button type="button" id="togglePassword"
@@ -89,6 +90,7 @@
                 <div class="relative">
 
                     <input id="password_confirmation" type="password" name="password_confirmation"
+                        placeholder="Re-enter your password"
                         class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
 
                     <button type="button" id="toggleConfirmPassword"
@@ -345,7 +347,7 @@
 
         const strong =
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()_\-+=])[A-Za-z\d@$!%*?&^#()_\-+=]{8,}$/.test(
-            value);
+                value);
 
         if (strong) {
 
