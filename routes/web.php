@@ -40,8 +40,8 @@ Route::get('/', function () {
         $user = Auth::user();
 
         if (in_array($user->role, ['admin', 'officer'])) {
-            return redirect()->route('admin.dashboard');
-        }
+return redirect()->route('admin.members.index');      
+  }
 
         return redirect()->route('member.events.index');
     }
