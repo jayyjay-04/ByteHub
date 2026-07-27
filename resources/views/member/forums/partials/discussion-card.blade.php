@@ -123,7 +123,13 @@
 
             </h3>
 
-            @if (!$userVote)
+            @php
+
+                $canVote = auth()->user()->role === 'member' && !$userVote;
+
+            @endphp
+
+            @if ($canVote)
 
                 <form action="{{ route('forums.poll.vote', $forumPost) }}" method="POST">
 
@@ -152,6 +158,14 @@
 
                 </form>
             @else
+                @if (auth()->user()->role !== 'member')
+                    <p class="text-sm text-gray-500 mb-4">
+
+                        Poll Results
+
+                    </p>
+                @endif
+
                 @foreach ($forumPost->pollOptions as $option)
                     @php
 
@@ -159,47 +173,142 @@
 
                         $percentage = round(($votes / $totalVotes) * 100);
 
+                        $isSelected = $userVote && $userVote->forum_poll_option_id == $option->id;
+
                     @endphp
 
                     <div class="mb-5">
 
                         <div class="flex justify-between mb-2">
 
-                            <span>
+                            <div class="flex items-center gap-2">
 
-                                {{ $option->option_text }}
+                                <span>
 
-                            </span>
+                                    {{ $option->option_text }}
 
-                            <span>
+                                </span>
 
-                                {{ $percentage }}%
+                                @php
 
-                            </span>
+                                    $canVote = auth()->user()->role === 'member' && !$userVote;
 
-                        </div>
+                                @endphp
 
-                        <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                                @if ($canVote)
 
-                            <div class="h-full bg-[#123f5e]" style="width: {{ $percentage }}%">
+                                    <form action="{{ route('forums.poll.vote', $forumPost) }}" method="POST">
+
+                                        @csrf
+
+                                        @foreach ($forumPost->pollOptions as $option)
+
+                                            <label
+                                                class="flex items-center gap-3 border rounded-lg px-4 py-3 mb-3 cursor-pointer hover:bg-gray-50">
+
+                                                <input type="radio" name="option_id" value="{{ $option->id }}"
+                                                    required>
+
+                                                <span>
+
+                                                    {{ $option->option_text }}
+
+                                                </span>
+
+                                            </label>
+
+                                        @endforeach
+
+                                        <button class="bg-[#123f5e] text-white px-6 py-2 rounded-lg">
+
+                                            Submit Vote
+
+                                        </button>
+
+                                    </form>
+                                @else
+                                    @if (auth()->user()->role !== 'member')
+
+                                        <p class="text-sm text-gray-500 mb-4">
+
+                                            Poll Results
+
+                                        </p>
+
+                                    @endif
+
+                                    @foreach ($forumPost->pollOptions as $option)
+
+                                        @php
+
+                                            $votes = $option->votes->count();
+
+                                            $percentage = round(($votes / $totalVotes) * 100);
+
+                                            $isSelected = $userVote && $userVote->forum_poll_option_id == $option->id;
+
+                                        @endphp
+
+                                        <div class="mb-5">
+
+                                            <div class="flex justify-between mb-2">
+
+                                                <div class="flex items-center gap-2">
+
+                                                    <span>
+
+                                                        {{ $option->option_text }}
+
+                                                    </span>
+
+                                                    @if ($isSelected)
+
+                                                        <span class="text-green-600 text-xs font-medium">
+
+                                                            Your Vote
+
+                                                        </span>
+
+                                                    @endif
+
+                                                </div>
+
+                                                <span>
+
+                                                    {{ $percentage }}%
+
+                                                </span>
+
+                                            </div>
+
+                                            <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+
+                                                <div class="h-full bg-[#123f5e]" style="width: {{ $percentage }}%">
+
+                                                </div>
+
+                                            </div>
+
+                                            <p class="text-xs text-gray-500 mt-1">
+
+                                                {{ $votes }} vote{{ $votes != 1 ? 's' : '' }}
+
+                                            </p>
+
+                                        </div>
+
+                                    @endforeach
+
+                                    <p class="text-sm text-gray-500 mt-4">
+
+                                        Total Votes: {{ $forumPost->pollVotes->count() }}
+
+                                    </p>
+
+                                @endif
 
                             </div>
 
-                        </div>
-
-                        <p class="text-xs text-gray-500 mt-1">
-
-                            {{ $votes }} vote{{ $votes != 1 ? 's' : '' }}
-
-                        </p>
-
-                    </div>
-                @endforeach
-
-            @endif
+                @endif
 
         </div>
-
-    @endif
-
-</div>

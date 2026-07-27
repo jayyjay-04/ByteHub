@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\ForumCategory;
+use Illuminate\Database\Seeder;
 
 class ForumCategorySeeder extends Seeder
 {
@@ -30,9 +30,11 @@ class ForumCategorySeeder extends Seeder
 
         foreach ($categories as $category) {
 
-            ForumCategory::firstOrCreate(
+            ForumCategory::updateOrCreate(
 
-                ['name' => $category['name']],
+                [
+                    'name' => $category['name'],
+                ],
 
                 $category
 
