@@ -8,6 +8,7 @@ use App\Models\ForumCategory;
 use App\Models\ForumPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class ForumController extends Controller
@@ -25,6 +26,7 @@ class ForumController extends Controller
                 'user.memberProfile',
                 'category',
                 'pollOptions.votes',
+                'pollVotes',
             ])
             ->withCount('comments');
 
@@ -57,11 +59,8 @@ class ForumController extends Controller
                     ->orWhereHas('user.memberProfile', function ($member) use ($search) {
 
                         $member->whereRaw(
-
                             "CONCAT(first_name,' ',last_name) LIKE ?",
-
                             ["%{$search}%"]
-
                         );
 
                     });
@@ -100,6 +99,38 @@ class ForumController extends Controller
             ->paginate(10)
 
             ->withQueryString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Poll Statistics
+        |--------------------------------------------------------------------------
+        */
+
+        foreach ($posts as $post) {
+
+            if ($post->post_type !== 'poll') {
+                continue;
+            }
+
+            $totalVotes = $post->pollVotes->count();
+
+            $post->total_votes = $totalVotes;
+
+            $post->has_voted = $post->pollVotes
+                ->where('user_id', Auth::id())
+                ->isNotEmpty();
+
+            foreach ($post->pollOptions as $option) {
+
+                $voteCount = $option->votes->count();
+
+                $option->vote_count = $voteCount;
+
+                $option->percentage = $totalVotes > 0
+                    ? round(($voteCount / $totalVotes) * 100)
+                    : 0;
+            }
+        }
 
         $categories = ForumCategory::orderBy('name')->get();
 
@@ -152,78 +183,73 @@ class ForumController extends Controller
 
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Upload Image
-        |--------------------------------------------------------------------------
-        */
+        DB::transaction(function () use ($request, $validated) {
 
-        $imagePath = null;
+            /*
+            |--------------------------------------------------------------------------
+            | Upload Image
+            |--------------------------------------------------------------------------
+            */
 
-        if ($request->hasFile('image')) {
+            $imagePath = null;
 
-            $imagePath = $request
-                ->file('image')
-                ->store(
-                    'forum-images',
-                    'public'
-                );
+            if ($request->hasFile('image')) {
 
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Create Post
-        |--------------------------------------------------------------------------
-        */
-
-        $post = ForumPost::create([
-
-            'user_id' => Auth::id(),
-
-            'forum_category_id' => $validated['forum_category_id'],
-
-            'post_type' => $validated['post_type'],
-
-            'title' => $validated['title'],
-
-            'body' => $validated['body'],
-
-            'image_path' => $imagePath,
-
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Create Poll Options
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-
-            $validated['post_type'] === 'poll' &&
-
-            $request->filled('options')
-
-        ) {
-
-            foreach ($request->options as $option) {
-
-                if (blank($option)) {
-
-                    continue;
-
-                }
-
-                $post->pollOptions()->create([
-
-                    'option_text' => trim($option),
-
-                ]);
+                $imagePath = $request
+                    ->file('image')
+                    ->store(
+                        'forum-images',
+                        'public'
+                    );
 
             }
 
-        }
+            /*
+            |--------------------------------------------------------------------------
+            | Create Post
+            |--------------------------------------------------------------------------
+            */
+
+            $post = ForumPost::create([
+
+                'user_id' => Auth::id(),
+
+                'forum_category_id' => $validated['forum_category_id'],
+
+                'post_type' => $validated['post_type'],
+
+                'title' => $validated['title'],
+
+                'body' => $validated['body'],
+
+                'image_path' => $imagePath,
+
+            ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create Poll Options
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                $validated['post_type'] === 'poll' &&
+                ! empty($validated['options'])
+            ) {
+
+                foreach ($validated['options'] as $option) {
+
+                    $post->pollOptions()->create([
+
+                        'option_text' => $option,
+
+                    ]);
+
+                }
+
+            }
+
+        });
 
         return redirect()
 
@@ -256,11 +282,45 @@ class ForumController extends Controller
 
             'comments.replies.user.memberProfile',
 
-            'pollOptions',
+            'pollOptions.votes',
 
             'pollVotes',
 
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Poll Statistics
+        |--------------------------------------------------------------------------
+        */
+
+        if ($forumPost->post_type === 'poll') {
+
+            $totalVotes = $forumPost->pollVotes->count();
+
+            $forumPost->total_votes = $totalVotes;
+
+            $forumPost->has_voted = $forumPost->pollVotes
+
+                ->where('user_id', Auth::id())
+
+                ->isNotEmpty();
+
+            foreach ($forumPost->pollOptions as $option) {
+
+                $voteCount = $option->votes->count();
+
+                $option->vote_count = $voteCount;
+
+                $option->percentage = $totalVotes > 0
+
+                    ? round(($voteCount / $totalVotes) * 100)
+
+                    : 0;
+
+            }
+
+        }
 
         return view(
 

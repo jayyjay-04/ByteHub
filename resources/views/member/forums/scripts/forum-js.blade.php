@@ -31,6 +31,12 @@
 
         const postType = document.getElementById('postType');
 
+        const textTab = document.getElementById('textTab');
+
+        const pollTab = document.getElementById('pollTab');
+
+        const contentContainer = document.getElementById('contentContainer');
+
         const hiddenInput = document.getElementById('forumBody');
 
         const imageInput = document.getElementById('postImage');
@@ -85,13 +91,11 @@
 
             imagePreview.classList.add('hidden');
 
-            pollContainer.classList.add('hidden');
+            hiddenInput.value = "";
 
-            while (pollOptions.children.length > 2) {
+            imagePreview.classList.add("hidden");
 
-                pollOptions.removeChild(pollOptions.lastChild);
-
-            }
+            switchToText();
 
         }
 
@@ -213,53 +217,53 @@
         |--------------------------------------------------------------------------
         */
 
-        if (postType) {
+        function switchToText() {
 
-            postType.addEventListener('change', function() {
+            postType.value = "text";
 
-                if (this.value === "poll") {
+            contentContainer.classList.remove("hidden");
 
-                    pollContainer.classList.remove('hidden');
+            pollContainer.classList.add("hidden");
 
-                } else {
+            textTab.classList.add("forum-tab-active");
+            textTab.classList.remove("forum-tab-inactive");
 
-                    pollContainer.classList.add('hidden');
+            document.getElementById("pollQuestion").disabled = true;
+            hiddenInput.disabled = false;
 
-                }
+            if (pollTab) {
 
-            });
+                pollTab.classList.remove("forum-tab-active");
+                pollTab.classList.add("forum-tab-inactive");
+
+            }
+
+        }
+
+        function switchToPoll() {
+
+            postType.value = "poll";
+
+            contentContainer.classList.add("hidden");
+
+            pollContainer.classList.remove("hidden");
+
+            pollTab.classList.add("forum-tab-active");
+            pollTab.classList.remove("forum-tab-inactive");
+
+            textTab.classList.remove("forum-tab-active");
+            textTab.classList.add("forum-tab-inactive");
+
+            document.getElementById("pollQuestion").disabled = false;
+            hiddenInput.disabled = true;
 
         }
 
-        if (addOptionBtn) {
+        textTab?.addEventListener("click", switchToText);
 
-            addOptionBtn.addEventListener('click', function() {
+        pollTab?.addEventListener("click", switchToPoll);
 
-                const total = pollOptions.querySelectorAll('input').length;
-
-                if (total >= 10) {
-
-                    alert("Maximum of 10 options.");
-
-                    return;
-
-                }
-
-                const input = document.createElement('input');
-
-                input.type = "text";
-
-                input.name = "options[]";
-
-                input.placeholder = "Option " + (total + 1);
-
-                input.className = "w-full border rounded-lg px-3 py-2 text-sm";
-
-                pollOptions.appendChild(input);
-
-            });
-
-        }
+        switchToText();
 
         /*
         |--------------------------------------------------------------------------
@@ -333,7 +337,11 @@
 
                 if (this.dataset.type === "poll") {
 
-                    pollContainer.classList.remove('hidden');
+                    switchToPoll();
+
+                } else {
+
+                    switchToText();
 
                 }
 
@@ -445,3 +453,15 @@
 
     }
 </script>
+
+<style>
+    .forum-tab-active {
+        background-color: #123f5e;
+        color: white;
+    }
+
+    .forum-tab-inactive {
+        background-color: transparent;
+        color: #6b7280;
+    }
+</style>

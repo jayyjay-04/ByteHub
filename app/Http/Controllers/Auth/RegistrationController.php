@@ -13,8 +13,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class RegistrationController extends Controller
 {
@@ -33,57 +33,57 @@ class RegistrationController extends Controller
     {
         $validated = $request->validate([
 
-    'student_number' => [
-        'required',
-        'digits:10',
-        'unique:member_profiles,student_number',
-    ],
+            'student_number' => [
+                'required',
+                'digits:10',
+                'unique:member_profiles,student_number',
+            ],
 
-    'first_name' => [
-        'required',
-        'max:255',
-        'regex:/^[A-Za-z\s\'-]+$/',
-    ],
+            'first_name' => [
+                'required',
+                'max:255',
+                'regex:/^[A-Za-z\s\'-]+$/',
+            ],
 
-    'middle_name' => [
-        'nullable',
-        'max:255',
-        'regex:/^[A-Za-z\s\'-]+$/',
-    ],
+            'middle_name' => [
+                'nullable',
+                'max:255',
+                'regex:/^[A-Za-z\s\'-]+$/',
+            ],
 
-    'last_name' => [
-        'required',
-        'max:255',
-        'regex:/^[A-Za-z\s\'-]+$/',
-    ],
+            'last_name' => [
+                'required',
+                'max:255',
+                'regex:/^[A-Za-z\s\'-]+$/',
+            ],
 
-    'facebook_link' => [
-        'required',
-        'url',
-        'starts_with:https://',
-    ],
+            'facebook_link' => [
+                'required',
+                'url',
+                'starts_with:https://',
+            ],
 
-    'mobile_number' => [
-        'required',
-        'regex:/^09\d{9}$/',
-    ],
+            'mobile_number' => [
+                'required',
+                'regex:/^09\d{9}$/',
+            ],
 
-    'course' => [
-        'required',
-        'in:BSIT',
-    ],
+            'course' => [
+                'required',
+                'in:BSIT',
+            ],
 
-    'year_level' => [
-        'required',
-        'in:1st Year,2nd Year,3rd Year,4th Year',
-    ],
+            'year_level' => [
+                'required',
+                'in:1st Year,2nd Year,3rd Year,4th Year',
+            ],
 
-    'section' => [
-        'required',
-        'in:A,B,C,D',
-    ],
+            'section' => [
+                'required',
+                'in:A,B,C,D',
+            ],
 
-]);
+        ]);
         session([
             'registration.personal' => $validated,
         ]);
@@ -110,44 +110,44 @@ class RegistrationController extends Controller
     {
         $validated = $request->validate([
 
-    'guardian_name' => [
-        'required',
-        'max:255',
-        'regex:/^[A-Za-z\s\'-]+$/',
-    ],
+            'guardian_name' => [
+                'required',
+                'max:255',
+                'regex:/^[A-Za-z\s\'-]+$/',
+            ],
 
-    'relationship' => [
-        'required',
-        'max:255',
-        'regex:/^[A-Za-z\s]+$/',
-    ],
+            'relationship' => [
+                'required',
+                'max:255',
+                'regex:/^[A-Za-z\s]+$/',
+            ],
 
-    'contact_number' => [
-        'required',
-        'regex:/^09\d{9}$/',
-    ],
+            'contact_number' => [
+                'required',
+                'regex:/^09\d{9}$/',
+            ],
 
-    'province' => [
-        'required',
-        'max:100',
-    ],
+            'province' => [
+                'required',
+                'max:100',
+            ],
 
-    'city' => [
-        'required',
-        'max:100',
-    ],
+            'city' => [
+                'required',
+                'max:100',
+            ],
 
-    'barangay' => [
-        'required',
-        'max:100',
-    ],
+            'barangay' => [
+                'required',
+                'max:100',
+            ],
 
-    'street_address' => [
-        'required',
-        'max:255',
-    ],
+            'street_address' => [
+                'required',
+                'max:255',
+            ],
 
-]);
+        ]);
 
         session([
             'registration.emergency' => $validated,
@@ -179,29 +179,29 @@ class RegistrationController extends Controller
     {
         $validated = $request->validate([
 
-    'username' => [
-        'required',
-        'min:4',
-        'max:20',
-        'regex:/^[A-Za-z0-9._]+$/',
-        'unique:users,username',
-    ],
+            'username' => [
+                'required',
+                'min:4',
+                'max:20',
+                'regex:/^[A-Za-z0-9._]+$/',
+                'unique:users,username',
+            ],
 
-    'email' => [
-        'required',
-        'email',
-        'max:255',
-        'unique:users,email',
-    ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                'unique:users,email',
+            ],
 
-    'password' => [
-        'required',
-        'confirmed',
-        'min:8',
-        'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()_\-+=])[A-Za-z\d@$!%*?&^#()_\-+=]{8,}$/',
-    ],
+            'password' => [
+                'required',
+                'confirmed',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()_\-+=])[A-Za-z\d@$!%*?&^#()_\-+=]{8,}$/',
+            ],
 
-]);
+        ]);
 
         if (
             ! session('registration.email_verified') ||
@@ -329,23 +329,23 @@ class RegistrationController extends Controller
 
             EmergencyContact::create([
 
-    'user_id' => $user->id,
+                'user_id' => $user->id,
 
-    'guardian_name' => $emergency['guardian_name'],
+                'guardian_name' => $emergency['guardian_name'],
 
-    'relationship' => $emergency['relationship'],
+                'relationship' => $emergency['relationship'],
 
-    'contact_number' => $emergency['contact_number'],
+                'contact_number' => $emergency['contact_number'],
 
-    'province' => $emergency['province'],
+                'province' => $emergency['province'],
 
-    'city' => $emergency['city'],
+                'city' => $emergency['city'],
 
-    'barangay' => $emergency['barangay'],
+                'barangay' => $emergency['barangay'],
 
-    'street_address' => $emergency['street_address'],
+                'street_address' => $emergency['street_address'],
 
-]);
+            ]);
 
             MembershipPayment::create([
 

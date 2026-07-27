@@ -8,6 +8,7 @@ use App\Models\ForumPollVote;
 use App\Models\ForumPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ForumPollController extends Controller
 {
@@ -20,40 +21,36 @@ class ForumPollController extends Controller
     public function store(Request $request, ForumPost $forumPost)
     {
         abort_if(
-
-            ! in_array(
-
-                Auth::user()->role,
-
-                ['admin', 'officer']
-
-            ),
-
+            ! in_array(Auth::user()->role, ['admin', 'officer']),
             403
-
         );
 
         abort_if(
-
             $forumPost->post_type !== 'poll',
-
             404
-
         );
 
         $validated = $request->validate([
 
-            'options' => 'required|array|min:2|max:10',
+            'options' => [
+                'required',
+                'array',
+                'min:2',
+                'max:4',
+            ],
 
-            'options.*' => 'required|string|max:255',
+            'options.*' => [
+                'required',
+                'string',
+                'max:255',
+                'distinct',
+            ],
 
         ]);
 
         foreach ($validated['options'] as $option) {
 
-            ForumPollOption::create([
-
-                'forum_post_id' => $forumPost->id,
+            $forumPost->pollOptions()->create([
 
                 'option_text' => trim($option),
 
@@ -62,11 +59,8 @@ class ForumPollController extends Controller
         }
 
         return back()->with(
-
             'success',
-
             'Poll created successfully.'
-
         );
     }
 
@@ -79,44 +73,35 @@ class ForumPollController extends Controller
     public function vote(VotePollRequest $request, ForumPost $forumPost)
     {
         abort_if(
-
             $forumPost->post_type !== 'poll',
-
             404
+        );
 
+        abort_if(
+            $forumPost->is_locked,
+            403,
+            'This poll has been locked.'
         );
 
         $validated = $request->validated();
 
         $option = ForumPollOption::where(
-
-            'id',
-
-            $validated['option_id']
-
+            'forum_post_id',
+            $forumPost->id
         )
             ->where(
-
-                'forum_post_id',
-
-                $forumPost->id
-
+                'id',
+                $validated['option_id']
             )
             ->firstOrFail();
 
         $alreadyVoted = ForumPollVote::where(
-
             'forum_post_id',
-
             $forumPost->id
-
         )
             ->where(
-
                 'user_id',
-
                 Auth::id()
-
             )
             ->exists();
 
@@ -130,15 +115,31 @@ class ForumPollController extends Controller
 
         }
 
-        ForumPollVote::create([
+        try {
 
-            'forum_post_id' => $forumPost->id,
+            DB::transaction(function () use ($forumPost, $option) {
 
-            'forum_poll_option_id' => $option->id,
+                ForumPollVote::create([
 
-            'user_id' => Auth::id(),
+                    'forum_post_id' => $forumPost->id,
 
-        ]);
+                    'forum_poll_option_id' => $option->id,
+
+                    'user_id' => Auth::id(),
+
+                ]);
+
+            });
+
+        } catch (\Throwable $e) {
+
+            return back()->withErrors([
+
+                'vote' => 'You have already voted in this poll.',
+
+            ]);
+
+        }
 
         return back()->with(
 

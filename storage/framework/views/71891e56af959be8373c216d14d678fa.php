@@ -55,7 +55,7 @@
 
                 <!-- CATEGORY -->
 
-                <div>
+                <div class="w-60">
 
                     <label class="block text-xs font-medium mb-1">
 
@@ -81,37 +81,31 @@
 
                 <!-- TYPE -->
 
-                <div>
+                <input type="hidden" id="postType" name="post_type" value="text">
 
-                    <label class="block text-xs font-medium mb-1">
+                <div class="flex rounded-xl bg-gray-100 p-1 w-48">
 
-                        Discussion Type
+                    <button type="button" id="textTab"
+                        class="flex-1 rounded-lg py-2 text-sm font-medium forum-tab-active">
 
-                    </label>
+                        Text
 
-                    <select id="postType" name="post_type" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    </button>
 
-                        <option value="text">
+                    <?php if(in_array(auth()->user()->role, ['admin', 'officer'])): ?>
+                        <button type="button" id="pollTab"
+                            class="flex-1 rounded-lg py-2 text-sm font-medium forum-tab-inactive">
 
-                            Discussion
+                            Poll
 
-                        </option>
-
-                        <?php if(in_array(auth()->user()->role, ['admin', 'officer'])): ?>
-                            <option value="poll">
-
-                                Poll
-
-                            </option>
-                        <?php endif; ?>
-
-                    </select>
+                        </button>
+                    <?php endif; ?>
 
                 </div>
 
                 <!-- CONTENT -->
 
-                <div>
+                <div id="contentContainer">
 
                     <label class="block text-xs font-medium mb-2">
 
@@ -152,13 +146,20 @@
 
                 <div id="pollOptionsContainer" class="hidden">
 
-                    <label class="block text-xs font-medium mb-2">
+                    <div class="mb-4">
 
-                        Poll Options
+                        <label class="block text-xs font-medium mb-2">
 
-                    </label>
+                            Poll Question
 
-                    <div id="pollOptions" class="space-y-2">
+                        </label>
+
+                        <textarea id="pollQuestion" name="body" rows="3" class="w-full border rounded-lg px-3 py-2 text-sm"
+                            placeholder="Ask your question here..."></textarea>
+
+                    </div>
+
+                    <div id="pollOptions" class="space-y-3">
 
                         <input type="text" name="options[]" placeholder="Option 1"
                             class="w-full border rounded-lg px-3 py-2 text-sm">
@@ -166,14 +167,13 @@
                         <input type="text" name="options[]" placeholder="Option 2"
                             class="w-full border rounded-lg px-3 py-2 text-sm">
 
+                        <input type="text" name="options[]" placeholder="Option 3 (Optional)"
+                            class="w-full border rounded-lg px-3 py-2 text-sm">
+
+                        <input type="text" name="options[]" placeholder="Option 4 (Optional)"
+                            class="w-full border rounded-lg px-3 py-2 text-sm">
+
                     </div>
-
-                    <button type="button" id="addPollOption"
-                        class="mt-3 text-sm font-medium text-[#123f5e] hover:underline">
-
-                        + Add Option
-
-                    </button>
 
                 </div>
 

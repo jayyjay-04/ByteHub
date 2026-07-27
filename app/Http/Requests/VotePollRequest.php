@@ -15,7 +15,15 @@ class VotePollRequest extends FormRequest
     {
         return [
 
-            'option_id' => 'required|exists:forum_poll_options,id',
+            'option_id' => [
+
+                'required',
+
+                'integer',
+
+                'exists:forum_poll_options,id',
+
+            ],
 
         ];
     }

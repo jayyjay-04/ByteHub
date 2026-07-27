@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\PaymentQrController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventRegistrationController;
@@ -23,8 +24,6 @@ use App\Http\Controllers\MemberEventController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\Auth\ForgotPasswordController;
-
 /*
 |--------------------------------------------------------------------------
 | Welcome Page
@@ -40,8 +39,8 @@ Route::get('/', function () {
         $user = Auth::user();
 
         if (in_array($user->role, ['admin', 'officer'])) {
-return redirect()->route('admin.members.index');      
-  }
+            return redirect()->route('admin.members.index');
+        }
 
         return redirect()->route('member.events.index');
     }

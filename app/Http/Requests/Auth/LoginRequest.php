@@ -39,29 +39,29 @@ class LoginRequest extends FormRequest
      * @throws ValidationException
      */
     public function authenticate(): void
-{
-    $this->ensureIsNotRateLimited();
+    {
+        $this->ensureIsNotRateLimited();
 
-    $login = $this->input('login');
+        $login = $this->input('login');
 
-    $field = filter_var($login, FILTER_VALIDATE_EMAIL)
-        ? 'email'
-        : 'username';
+        $field = filter_var($login, FILTER_VALIDATE_EMAIL)
+            ? 'email'
+            : 'username';
 
-    if (! Auth::attempt([
-        $field => $login,
-        'password' => $this->input('password'),
-    ], $this->boolean('remember'))) {
+        if (! Auth::attempt([
+            $field => $login,
+            'password' => $this->input('password'),
+        ], $this->boolean('remember'))) {
 
-        RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->throttleKey());
 
-        throw ValidationException::withMessages([
-            'login' => trans('auth.failed'),
-        ]);
+            throw ValidationException::withMessages([
+                'login' => trans('auth.failed'),
+            ]);
+        }
+
+        RateLimiter::clear($this->throttleKey());
     }
-
-    RateLimiter::clear($this->throttleKey());
-}
 
     /**
      * Ensure the login request is not rate limited.
@@ -92,7 +92,7 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate(
-    Str::lower($this->string('login')) . '|' . $this->ip()
-);
+            Str::lower($this->string('login')).'|'.$this->ip()
+        );
     }
 }

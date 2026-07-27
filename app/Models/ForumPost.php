@@ -67,14 +67,16 @@ class ForumPost extends Model
     public function pollOptions()
     {
         return $this->hasMany(
-            ForumPollOption::class
+            ForumPollOption::class,
+            'forum_post_id'
         );
     }
 
     public function pollVotes()
     {
         return $this->hasMany(
-            ForumPollVote::class
+            ForumPollVote::class,
+            'forum_post_id'
         );
     }
 

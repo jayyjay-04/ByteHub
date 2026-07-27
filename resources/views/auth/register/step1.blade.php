@@ -42,7 +42,7 @@
 
                 <input type="text" name="first_name"
                     value="{{ old('first_name', session('registration.personal.first_name')) }}"
-                    placeholder="Enter you first name"
+                    placeholder="Enter your first name"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
             </div>
 
@@ -94,7 +94,7 @@
 
                 <input type="text" name="mobile_number"
                     value="{{ old('mobile_number', session('registration.personal.mobile_number')) }}"
-                    placeholder="09123456789" maxlength="11"
+                    placeholder="e.g., 09*********" maxlength="11"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
             </div>
 
@@ -150,7 +150,7 @@
 
                 <select name="section" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
 
-                    <option value="">Select your ssection</option>
+                    <option value="">Select your section</option>
 
                     <option value="A"
                         {{ old('section', session('registration.personal.section')) == 'A' ? 'selected' : '' }}>

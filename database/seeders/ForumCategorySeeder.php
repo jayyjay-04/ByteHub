@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\ForumCategory;
 use Illuminate\Database\Seeder;
+use App\Models\ForumCategory;
 
 class ForumCategorySeeder extends Seeder
 {
@@ -13,22 +13,17 @@ class ForumCategorySeeder extends Seeder
 
             [
                 'name' => 'Academic',
-                'description' => 'Discussions related to coursework, assignments, examinations, and academic concerns.',
+                'description' => 'Academic discussions',
             ],
 
             [
-                'name' => 'Organization Matter',
-                'description' => 'Announcements, meetings, events, and other CS-BYTE organization discussions.',
+                'name' => 'Organization',
+                'description' => 'Organization discussions',
             ],
 
             [
                 'name' => 'Technology',
-                'description' => 'Discussions about gadgets, software, cybersecurity, artificial intelligence, and emerging technologies.',
-            ],
-
-            [
-                'name' => 'Programming',
-                'description' => 'Questions, coding help, software development, programming languages, and algorithms.',
+                'description' => 'Technology and programming discussions',
             ],
 
         ];

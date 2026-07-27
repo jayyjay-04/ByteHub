@@ -45,7 +45,8 @@
 
                 <input type="text" name="relationship"
                     value="{{ old('relationship', session('registration.emergency.relationship')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" required>
+                    placeholder="e.g., Gaurdian" class="w-full border border-gray-400 rounded px-3 py-2 text-sm"
+                    required>
 
             </div>
 
@@ -75,7 +76,8 @@
 
                 <input type="text" name="province"
                     value="{{ old('province', session('registration.emergency.province')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Bulacan" required>
+                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Bulacan"
+                    required>
 
             </div>
 
@@ -92,7 +94,8 @@
                 </label>
 
                 <input type="text" name="city" value="{{ old('city', session('registration.emergency.city')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Bulakan" required>
+                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Bulakan"
+                    required>
 
             </div>
 
@@ -104,7 +107,7 @@
 
                 <input type="text" name="barangay"
                     value="{{ old('barangay', session('registration.emergency.barangay')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Matungao"
+                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Matungao"
                     required>
 
             </div>
@@ -121,7 +124,7 @@
 
             <input type="text" name="street_address"
                 value="{{ old('street_address', session('registration.emergency.street_address')) }}"
-                class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g. Triple junction"
+                class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Triple junction"
                 required>
 
         </div>

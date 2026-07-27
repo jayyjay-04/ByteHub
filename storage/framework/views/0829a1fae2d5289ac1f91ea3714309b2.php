@@ -74,7 +74,7 @@
                             </span>
 
                             <input id="login" type="text" name="login" value="<?php echo e(old('login')); ?>"
-                                placeholder="Username or Email" required autofocus
+                                placeholder="Enter your username or email" required autofocus
                                 class="w-full pl-12 pr-4 py-3 border border-[#234f70] rounded-lg focus:outline-none">
                         </div>
 
@@ -89,7 +89,8 @@
                                 <img src="<?php echo e(asset('Images/Auth/password_icon.png')); ?>" alt="ByteHub" class="w-5" />
                             </span>
 
-                            <input id="password" type="password" name="password" placeholder="Password" required
+                            <input id="password" type="password" name="password" placeholder="Enter your p assword"
+                                required
                                 class="w-full pl-12 pr-12 py-3 border border-[#234f70] rounded-lg focus:outline-none">
 
                             <button type="button" onclick="togglePassword()"
