@@ -35,13 +35,7 @@
                 <button type="button" onclick="openReportModal({{ $post->id }})"
                     class="text-red-500 hover:text-red-600 transition">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M5 3v18m0-18h9l-1 3h6l-2 5h-8l1-3H5" />
-
-                    </svg>
+                    <<img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" class="w-5 h-5" alt="Report">
 
                 </button>
             @endif
@@ -75,7 +69,8 @@
 
                         </span>
 
-                        <span class="text-gray-400">
+                        <span
+                            class="rounded-full px-2 py-1 text-[10px] font-medium {{ $roleClasses[strtolower($post->user->role)] ?? 'bg-gray-100 text-gray-700' }}">
 
                             {{ $role }}
 
@@ -97,7 +92,20 @@
 
             </div>
 
-            <span class="px-3 py-1 rounded-full border border-[#123f5e] text-[#123f5e] text-[10px]">
+            @php
+
+                $categoryClasses = [
+                    'Academic' => 'bg-blue-100 text-blue-700',
+
+                    'Technology' => 'bg-green-100 text-green-700',
+
+                    'Organization Matter' => 'bg-purple-100 text-purple-700',
+                ];
+
+            @endphp
+
+            <span
+                class="px-3 py-1 rounded-full text-[10px] font-medium {{ $categoryClasses[$category] ?? 'bg-gray-100 text-gray-700' }}">
 
                 {{ $category }}
 
@@ -123,7 +131,7 @@
             <div class="mt-5">
 
                 <img src="{{ asset('storage/' . $post->image_path) }}" alt="Forum Image"
-                    class="w-full rounded-2xl max-h-[500px] object-cover">
+                    class="w-full rounded-2xl max-h-[500px] object-cover transition duration-300 hover:scale-[1.01]">
 
             </div>
         @endif
@@ -139,13 +147,7 @@
             <a href="{{ route('forums.show', $post) }}"
                 class="flex items-center gap-2 text-gray-500 hover:text-[#123f5e] transition">
 
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
-
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8 10h8M8 14h5m7-2a9 9 0 11-18 0a9 9 0 0118 0z" />
-
-                </svg>
+                <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" class="w-5 h-5" alt="Comments">
 
                 <span class="text-sm font-medium">
 
@@ -157,11 +159,10 @@
 
             <a href="{{ route('forums.show', $post) }}" class="text-gray-500 hover:text-[#123f5e] transition">
 
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
+                <img src="{{ asset('Images/Member-Side/Forums/expand_ic.png') }}" class="w-5 h-5" alt="Comments">
 
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M14 3h7v7m0-7L10 14m-4-7H3v14h14v-3" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M14 3h7v7m0-7L10 14m-4-7H3v14h14v-3" />
 
                 </svg>
 

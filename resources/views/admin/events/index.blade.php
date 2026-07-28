@@ -91,15 +91,26 @@
                             <input type="hidden" name="filter" value="{{ request('filter') }}">
                         @endif
 
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search events..."
-                            class="h-10 border rounded-lg px-4 text-sm w-64">
+                        <div class="relative">
+
+                            <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
+                                class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+
+                            <input type="text" name="search" value="{{ request('search') }}"
+                                placeholder="Search events..." class="h-10 w-64 rounded-lg border pl-11 pr-4 text-sm">
+
+                        </div>
 
                     </form>
 
 
-                    <button onclick="openCreateModal()" class="h-10 px-4 bg-[#123f5e] text-white rounded-lg text-sm">
+                    <button onclick="openCreateModal()"
+                        class="flex h-10 items-center gap-2 rounded-lg bg-[#123f5e] px-4 text-sm text-white">
 
-                        + Create Event
+                        <img src="{{ asset('Images/event-mngt-imgs/plus.png') }}" alt="Create"
+                            class="h-4 w-4 object-contain">
+
+                        Create Event
 
                     </button>
 

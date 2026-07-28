@@ -1,18 +1,19 @@
-<div id="createAnnouncementModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6">
+<div id="createAnnouncementModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
 
-    <div class="bg-white rounded-3xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl">
 
         <!-- Header -->
 
-        <div class="flex items-center justify-between border-b px-8 py-5">
+        <div class="flex items-center justify-between border-b px-5 py-3">
 
-            <h2 class="text-2xl font-bold">
+            <h2 class="text-lg font-bold text-gray-900">
 
                 Create Announcement
 
             </h2>
 
-            <button type="button" id="closeCreateAnnouncement" class="text-3xl text-red-500">
+            <button type="button" id="closeCreateAnnouncement"
+                class="text-2xl leading-none text-red-500 hover:text-red-600">
 
                 ×
 
@@ -25,19 +26,20 @@
 
             @csrf
 
-            <div class="p-8 space-y-6">
+            <div class="space-y-4 p-5">
 
                 <!-- Title -->
 
                 <div>
 
-                    <label class="block mb-2 text-sm font-semibold">
+                    <label class="mb-1 block text-sm font-medium text-gray-700">
 
                         Title
 
                     </label>
 
-                    <input type="text" name="title" class="w-full rounded-xl border px-4 py-3">
+                    <input type="text" name="title"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#123f5e] focus:outline-none focus:ring-2 focus:ring-[#123f5e]/20">
 
                 </div>
 
@@ -45,13 +47,14 @@
 
                 <div>
 
-                    <label class="block mb-2 text-sm font-semibold">
+                    <label class="mb-1 block text-sm font-medium text-gray-700">
 
                         Category
 
                     </label>
 
-                    <select name="category" class="w-full rounded-xl border px-4 py-3">
+                    <select name="category"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#123f5e] focus:outline-none focus:ring-2 focus:ring-[#123f5e]/20">
 
                         <option value="important">
 
@@ -62,6 +65,12 @@
                         <option value="event">
 
                             Event
+
+                        </option>
+
+                        <option value="meeting">
+
+                            Meeting
 
                         </option>
 
@@ -79,55 +88,62 @@
 
                 <div>
 
-                    <label class="block mb-2 text-sm font-semibold">
+                    <label class="mb-1 block text-sm font-medium text-gray-700">
 
                         Announcement
 
                     </label>
 
-                    <textarea name="body" rows="8" class="w-full rounded-xl border px-4 py-3 resize-none"></textarea>
+                    <textarea name="body" rows="3"
+                        class="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#123f5e] focus:outline-none focus:ring-2 focus:ring-[#123f5e]/20"></textarea>
 
                 </div>
 
-                <!-- Cover -->
+                <!-- Files -->
 
-                <div>
+                <div class="grid grid-cols-2 gap-4">
 
-                    <label class="block mb-2 text-sm font-semibold">
+                    <div>
 
-                        Cover Photo
+                        <label class="mb-1 block text-sm font-medium text-gray-700">
 
-                    </label>
+                            Cover
 
-                    <input type="file" name="cover_photo" accept=".jpg,.jpeg,.png" class="w-full">
+                        </label>
 
-                </div>
+                        <input type="file" name="cover_photo" accept=".jpg,.jpeg,.png" class="block w-full text-xs">
 
-                <!-- Attachment -->
+                    </div>
 
-                <div>
+                    <div>
 
-                    <label class="block mb-2 text-sm font-semibold">
+                        <label class="mb-1 block text-sm font-medium text-gray-700">
 
-                        Attachment
+                            Attachment
 
-                    </label>
+                        </label>
 
-                    <input type="file" name="attachment" accept=".pdf,.doc,.docx" class="w-full">
+                        <input type="file" name="attachment" accept=".pdf,.doc,.docx" class="block w-full text-xs">
+
+                    </div>
 
                 </div>
 
             </div>
 
-            <div class="border-t px-8 py-5 flex justify-end gap-3">
+            <!-- Footer -->
 
-                <button type="button" id="cancelCreateAnnouncement" class="rounded-lg border px-6 py-2">
+            <div class="flex justify-end gap-2 border-t px-5 py-3">
+
+                <button type="button" id="cancelCreateAnnouncement"
+                    class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
 
                     Cancel
 
                 </button>
 
-                <button type="submit" class="rounded-lg bg-[#123f5e] px-6 py-2 text-white">
+                <button type="submit"
+                    class="rounded-lg bg-[#123f5e] px-4 py-2 text-sm font-medium text-white hover:bg-[#0f3550]">
 
                     Publish
 

@@ -47,12 +47,18 @@
 
 
             <a href="{{ route('member.fees.index') }}"
-                class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100">
 
-                Back to Payment Center
+                <img src="{{ asset('Images/Member-Side/Fees/left_arrow_B.png') }}" alt="Back"
+                    class="h-4 w-4 object-contain">
+
+                <span>
+
+                    Back to Payment Center
+
+                </span>
 
             </a>
-
 
         </div>
 
@@ -115,14 +121,8 @@
 
                 <div class="relative w-64">
 
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                        class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
-
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z" />
-
-                    </svg>
+                    <img src="{{ asset('Images/Member-Side/Forums/search.png') }}" alt="Search"
+                        class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
 
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Payment..."
                         onchange="this.form.submit()"
@@ -177,36 +177,24 @@
 
                         <!-- DESCRIPTION -->
 
-
                         <div class="flex flex-1 items-center gap-3">
 
-
-                            <div
-                                class="h-10 w-10 rounded-full flex items-center justify-center
-
-                            @if ($payment->fee_type == 'membership') bg-blue-100 text-blue-600
-                            @elseif($payment->fee_type == 'event')
-                                bg-green-100 text-green-600
-                            @else
-                                bg-purple-100 text-purple-600 @endif
-                        ">
-
+                            <div class="flex h-10 w-10 items-center justify-center">
 
                                 @if ($payment->fee_type == 'membership')
-                                    👤
+                                    <img src="{{ asset('Images/Member-Side/Fees/membership_ic.png') }}" alt="Membership"
+                                        class="h-10 w-10 object-contain">
                                 @elseif($payment->fee_type == 'event')
-                                    ▣
+                                    <img src="{{ asset('Images/Member-Side/Fees/events_ic.png') }}" alt="Event"
+                                        class="h-10 w-10 object-contain">
                                 @else
-                                    ◇
+                                    <img src="{{ asset('Images/Member-Side/Fees/merch_ic.png') }}" alt="Merchandise"
+                                        class="h-10 w-10 object-contain">
                                 @endif
-
 
                             </div>
 
-
-
                             <div>
-
 
                                 <h3 class="text-sm font-semibold text-gray-900">
 
@@ -214,20 +202,15 @@
 
                                 </h3>
 
-
                                 <p class="text-xs text-gray-500">
 
                                     {{ $payment->payment_title }}
 
                                 </p>
 
-
                             </div>
 
-
                         </div>
-
-
 
 
                         <!-- DATE -->
@@ -287,13 +270,21 @@
 
 
                             @if ($payment->payment_status === 'approved')
-                                <span class="rounded bg-green-100 px-2 py-1 text-[10px] text-green-700">
+                                <span
+                                    class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-1 text-[10px] font-medium text-green-700">
+
+                                    <img src="{{ asset('Images/Member-Side/Fees/validated.png') }}" alt="Validated"
+                                        class="h-3.5 w-3.5 object-contain">
 
                                     Validated
 
                                 </span>
                             @elseif($payment->payment_status === 'rejected')
-                                <span class="rounded bg-red-100 px-2 py-1 text-[10px] text-red-700">
+                                <span
+                                    class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-1 text-[10px] font-medium text-red-700">
+
+                                    <img src="{{ asset('Images/Member-Side/Fees/verified.png') }}" alt="Rejected"
+                                        class="h-3.5 w-3.5 object-contain">
 
                                     Rejected
 
@@ -315,14 +306,23 @@
                         <!-- RECEIPT -->
 
 
-                        <div class="w-28 text-right">
+                        <div class="w-38 text-right">
 
 
                             <button onclick="openReceiptModal('{{ asset('storage/' . $payment->proof_of_payment) }}')"
-                                class="text-xs text-blue-700 hover:underline">
+                                class="inline-flex items-center gap-2 text-xs text-blue-700 hover:underline">
 
+                                <img src="{{ asset('Images/Member-Side/Fees/document.png') }}" alt="Document"
+                                    class="h-4 w-4 object-contain">
 
-                                View Receipt
+                                <span>
+
+                                    View Receipt
+
+                                </span>
+
+                                <img src="{{ asset('Images/Member-Side/Fees/arrow_right_B.png') }}" alt="Arrow"
+                                    class="h-4 w-4 object-contain">
 
                             </button>
 
@@ -365,7 +365,8 @@
 
                 </h2>
 
-                <button type="button" onclick="closeReceiptModal()" class="text-2xl text-gray-500 hover:text-red-500">
+                <button type="button" onclick="closeReceiptModal()"
+                    class="text-3xl leading-none text-gray-500 transition hover:text-red-500">
 
                     ×
 

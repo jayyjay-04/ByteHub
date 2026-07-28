@@ -6,11 +6,7 @@
 
         <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
 
-            <span class="text-blue-600 text-sm">
-
-                E
-
-            </span>
+            <img src="{{ asset('Images/event-mngt-imgs/calendar_.png') }}" alt="Calendar" class="w-5 h-5 object-contain">
 
         </div>
 
@@ -38,18 +34,14 @@
 
     </div>
 
-
     <!-- UPCOMING EVENTS -->
 
     <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
         <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
 
-            <span class="text-green-600 text-sm">
-
-                U
-
-            </span>
+            <img src="{{ asset('Images/event-mngt-imgs/calendar_.png') }}" alt="Calendar"
+                class="w-5 h-5 object-contain">
 
         </div>
 
@@ -77,18 +69,14 @@
 
     </div>
 
-
     <!-- PRESENT EVENTS -->
 
     <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
         <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0">
 
-            <span class="text-yellow-600 text-sm">
-
-                P
-
-            </span>
+            <img src="{{ asset('Images/event-mngt-imgs/calendar_.png') }}" alt="Calendar"
+                class="w-5 h-5 object-contain">
 
         </div>
 
@@ -116,18 +104,14 @@
 
     </div>
 
-
     <!-- FINISHED EVENTS -->
 
     <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
         <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
 
-            <span class="text-purple-600 text-sm">
-
-                F
-
-            </span>
+            <img src="{{ asset('Images/event-mngt-imgs/calendar_.png') }}" alt="Calendar"
+                class="w-5 h-5 object-contain">
 
         </div>
 

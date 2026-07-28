@@ -16,11 +16,7 @@
 
             </a>
 
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-
-            </svg>
+            <img src="{{ asset('Images/Member-Side/Fees/arrow_right_B.png') }}" alt="Arrow" class="h-3 w-3 object-contain">
 
             <span class="text-gray-600">
 
@@ -53,12 +49,8 @@
             <a href="{{ route('member.fees.index') }}"
                 class="inline-flex items-center gap-2 rounded-xl border border-[#123f5e] bg-white px-5 py-3 text-sm font-medium text-[#123f5e] shadow-sm hover:bg-gray-50 transition">
 
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
-
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-
-                </svg>
+                <img src="{{ asset('Images/Member-Side/Fees/left_arrow_B.png') }}" alt="Back"
+                    class="h-5 w-5 object-contain">
 
                 Back to Payment Center
 
@@ -84,14 +76,8 @@
 
                     <div class="relative">
 
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
-
-                        </svg>
+                        <img src="{{ asset('Images/Member-Side/Forums/search.png') }}" alt="Search"
+                            class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
 
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search payment..."
                             class="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20">
@@ -266,29 +252,14 @@
                     bg-purple-100 text-purple-600 @endif">
 
                                 @if ($fee->fee_type == 'membership')
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor">
-
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5.121 17.804A9 9 0 1118.88 17.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-
-                                    </svg>
+                                    <img src="{{ asset('Images/Member-Side/Fees/membership_ic.png') }}" alt="Membership"
+                                        class="h-12 w-12 object-contain">
                                 @elseif($fee->fee_type == 'event')
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor">
-
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-
-                                    </svg>
+                                    <img src="{{ asset('Images/Member-Side/Fees/events_ic.png') }}" alt="Event"
+                                        class="h-12 w-12 object-contain">
                                 @else
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor">
-
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M20 12V7a2 2 0 00-2-2h-3l-2-2H9L7 5H4a2 2 0 00-2 2v5" />
-
-                                    </svg>
+                                    <img src="{{ asset('Images/Member-Side/Fees/merch_ic.png') }}" alt="Merchandise"
+                                        class="h-12 w-12 object-contain">
                                 @endif
 
                             </div>
@@ -317,13 +288,8 @@
 
                             <div class="flex items-center gap-2 text-sm text-gray-500">
 
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M8 7V3m8 4V3M5 11h14" />
-
-                                </svg>
+                                <img src="{{ asset('Images/Member-Side/Fees/due_Date.png') }}" alt="Due Date"
+                                    class="h-4 w-4 object-contain">
 
                                 {{ \Carbon\Carbon::parse($fee->due_date)->format('F d, Y') }}
 

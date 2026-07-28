@@ -48,16 +48,43 @@
         ->get(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $announcement): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                         <div class="border-b px-5 py-4 hover:bg-gray-50">
 
-                            <h3 class="font-semibold text-gray-900">
+                            <div class="flex items-center justify-between">
 
-                                <?php echo e($announcement->title); ?>
+                                <h3 class="font-semibold text-gray-900">
+
+                                    <?php echo e($announcement->title); ?>
 
 
-                            </h3>
+                                </h3>
+
+                                <?php
+
+                                    $badge = match ($announcement->category) {
+                                        'important' => 'bg-red-100 text-red-700',
+
+                                        'event' => 'bg-green-100 text-green-700',
+
+                                        'meeting' => 'bg-blue-100 text-blue-700',
+
+                                        'fees' => 'bg-yellow-100 text-yellow-700',
+
+                                        default => 'bg-gray-100 text-gray-700',
+                                    };
+
+                                ?>
+
+                                <span class="rounded-full px-2 py-1 text-xs font-medium <?php echo e($badge); ?>">
+
+                                    <?php echo e(ucfirst($announcement->category)); ?>
+
+
+                                </span>
+
+                            </div>
 
                             <p class="mt-2 text-sm text-gray-500">
 
-                                <?php echo e(Str::limit($announcement->body, 80)); ?>
+                                <?php echo e(Str::limit(strip_tags($announcement->body), 80)); ?>
 
 
                             </p>
@@ -301,10 +328,10 @@
 
     <script>
         /*
-                                                        |--------------------------------------------------------------------------
-                                                        | Header Dropdown Helper
-                                                        |--------------------------------------------------------------------------
-                                                        */
+                                                                            |--------------------------------------------------------------------------
+                                                                            | Header Dropdown Helper
+                                                                            |--------------------------------------------------------------------------
+                                                                            */
 
         function closeAllHeaderDropdowns() {
 

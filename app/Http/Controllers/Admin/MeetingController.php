@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Announcement;
 use App\Models\Meeting;
 use Illuminate\Http\Request;
 
@@ -72,7 +73,27 @@ class MeetingController extends Controller
 
         $validated['meeting_time'] = now()->format('H:i:s');
 
-        Meeting::create($validated);
+        $meeting = Meeting::create($validated);
+
+        Announcement::create([
+
+        'meeting_id' => $meeting->id,
+
+            'title' => $meeting->title,
+
+            'body' => $meeting->description .
+
+    "\n\nMeeting Link: " .
+
+    $meeting->meeting_link,
+
+'category' => 'meeting',
+
+'meeting_id' => $meeting->id,
+
+'created_by' => auth()->id(),
+
+        ]);
 
         return redirect()
             ->route('admin.meetings.index')
@@ -99,6 +120,24 @@ class MeetingController extends Controller
 
         $meeting->update($validated);
 
+        if ($meeting->announcement) {
+
+    $meeting->announcement->update([
+
+        'title' => $meeting->title,
+
+        'body' => $meeting->description .
+
+            "\n\nMeeting Link: " .
+
+            $meeting->meeting_link,
+
+        'category' => 'meeting',
+
+    ]);
+
+}
+
         return redirect()
             ->route('admin.meetings.index')
             ->with('success', 'Meeting updated successfully.');
@@ -112,6 +151,13 @@ class MeetingController extends Controller
 
     public function destroy(Meeting $meeting)
     {
+
+        if ($meeting->announcement) {
+
+            $meeting->announcement->delete();
+
+        }
+
         $meeting->delete();
 
         return redirect()

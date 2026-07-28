@@ -5,23 +5,19 @@
 
             $colors = [
                 'membership' => [
-                    'icon' => 'bg-blue-100 text-blue-600',
                     'border' => 'border-blue-500',
                 ],
 
                 'event' => [
-                    'icon' => 'bg-green-100 text-green-600',
                     'border' => 'border-green-500',
                 ],
 
                 'merchandise' => [
-                    'icon' => 'bg-purple-100 text-purple-600',
                     'border' => 'border-purple-500',
                 ],
             ];
 
             $style = $colors[$fee->fee_type] ?? [
-                'icon' => 'bg-gray-100 text-gray-600',
                 'border' => 'border-gray-300',
             ];
 
@@ -41,7 +37,7 @@
 
         @endphp
 
-        <div class="bg-white rounded-2xl shadow-md border-b-4 {{ $style['border'] }} p-5 h-[320px] flex flex-col">
+        <div class="bg-white rounded-2xl shadow-lg border-b-4 {{ $style['border'] }} p-5 h-[315px] flex flex-col">
 
             <!-- Header -->
 
@@ -49,32 +45,17 @@
 
                 <div class="flex gap-3 flex-1 min-w-0">
 
-                    <div class="w-11 h-11 rounded-full {{ $style['icon'] }} flex items-center justify-center">
+                    <div class="flex h-11 w-11 items-center justify-center">
 
                         @if ($fee->fee_type == 'membership')
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M5.121 17.804A9 9 0 1118.88 17.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-
-                            </svg>
+                            <img src="{{ asset('Images/Member-Side/Fees/membership_ic.png') }}" alt="Membership"
+                                class="h-11 w-11 object-contain">
                         @elseif($fee->fee_type == 'event')
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-
-                            </svg>
+                            <img src="{{ asset('Images/Member-Side/Fees/events_ic.png') }}" alt="Event"
+                                class="h-11 w-11 object-contain">
                         @else
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M20 12V7a2 2 0 00-2-2h-3l-2-2H9L7 5H4a2 2 0 00-2 2v5" />
-
-                            </svg>
+                            <img src="{{ asset('Images/Member-Side/Fees/merch_ic.png') }}" alt="Merchandise"
+                                class="h-11 w-11 object-contain">
                         @endif
 
                     </div>
@@ -110,7 +91,7 @@
 
             <div class="mt-5 h-[72px]">
 
-                <p class="text-3xl font-bold">
+                <p class="text-[31px] font-bold leading-none">
 
                     ₱ {{ number_format($fee->amount, 2) }}
 
@@ -118,13 +99,8 @@
 
                 <div class="flex items-center gap-2 mt-2 text-xs text-gray-500">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8 7V3m8 4V3M5 11h14M5 5h14v16H5z" />
-
-                    </svg>
+                    <img src="{{ asset('Images/Member-Side/Fees/due_Date.png') }}" alt="Due Date"
+                        class="w-4 h-4 object-contain">
 
                     {{ $fee->due_date->format('F d, Y') }}
 

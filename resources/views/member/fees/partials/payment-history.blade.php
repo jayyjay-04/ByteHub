@@ -114,32 +114,17 @@
 
                 <div class="flex items-center gap-4">
 
-                    <div class="flex h-11 w-11 items-center justify-center rounded-full {{ $style['icon'] }}">
+                    <div class="flex h-11 w-11 items-center justify-center">
 
                         @if ($payment->fee_type === 'membership')
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M5.121 17.804A9 9 0 1118.88 17.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-
-                            </svg>
+                            <img src="{{ asset('Images/Member-Side/Fees/membership_ic.png') }}" alt="Membership"
+                                class="h-11 w-11 object-contain">
                         @elseif($payment->fee_type === 'event')
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-
-                            </svg>
+                            <img src="{{ asset('Images/Member-Side/Fees/events_ic.png') }}" alt="Event"
+                                class="h-11 w-11 object-contain">
                         @else
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M20 12V7a2 2 0 00-2-2h-3l-2-2H9L7 5H4a2 2 0 00-2 2v5" />
-
-                            </svg>
+                            <img src="{{ asset('Images/Member-Side/Fees/merch_ic.png') }}" alt="Merchandise"
+                                class="h-11 w-11 object-contain">
                         @endif
 
                     </div>

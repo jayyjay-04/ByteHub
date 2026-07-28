@@ -1,20 +1,20 @@
-<div id="createPostModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+<div id="createPostModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
 
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div class="flex w-full max-w-2xl max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
 
-        <!-- HEADER -->
+        <!-- Header -->
 
-        <div class="flex justify-between items-center px-5 py-4 border-b">
+        <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
 
             <div>
 
-                <h2 id="forumModalTitle" class="text-lg font-semibold text-gray-800">
+                <h2 id="forumModalTitle" class="text-2xl font-semibold text-gray-900">
 
                     Create Discussion
 
                 </h2>
 
-                <p class="text-xs text-gray-500 mt-1">
+                <p class="mt-1 text-sm text-gray-500">
 
                     Share ideas, ask questions, or start a discussion.
 
@@ -22,7 +22,8 @@
 
             </div>
 
-            <button id="closeCreatePostModal" class="text-red-500 text-3xl leading-none">
+            <button type="button" id="closeCreatePostModal"
+                class="text-3xl leading-none text-gray-500 transition hover:text-red-500">
 
                 ×
 
@@ -30,75 +31,90 @@
 
         </div>
 
-        <form id="forumForm" action="{{ route('forums.store') }}" method="POST" enctype="multipart/form-data">
+        <form id="forumForm" action="{{ route('forums.store') }}" method="POST" enctype="multipart/form-data"
+            class="flex flex-1 flex-col overflow-hidden">
 
             @csrf
 
             <input type="hidden" id="formMethod" name="_method" value="POST">
 
-            <div class="p-5 space-y-4">
+
+            <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
 
                 <!-- TITLE -->
 
                 <div>
 
-                    <label class="block text-xs font-medium mb-1">
+                    <label class="mb-2 block text-sm font-medium text-gray-700">
 
                         Title
 
                     </label>
 
                     <input id="forumTitle" type="text" name="title" maxlength="255" required
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                        placeholder="Enter a discussion title..."
+                        class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20">
 
                 </div>
 
-                <!-- CATEGORY -->
+                <!-- CATEGORY + TYPE -->
 
-                <div class="w-60">
+                <div class="flex items-end justify-between gap-6">
 
-                    <label class="block text-xs font-medium mb-1">
+                    <div class="w-64">
 
-                        Category
+                        <label class="mb-2 block text-sm font-medium text-gray-700">
 
-                    </label>
+                            Category
 
-                    <select id="forumCategory" name="forum_category_id" required
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
+                        </label>
 
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->id }}">
+                        <select id="forumCategory" name="forum_category_id" required
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20">
 
-                                {{ $category->name }}
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}">
 
-                            </option>
-                        @endforeach
+                                    {{ $category->name }}
 
-                    </select>
+                                </option>
+                            @endforeach
 
-                </div>
+                        </select>
 
-                <!-- TYPE -->
+                    </div>
 
-                <input type="hidden" id="postType" name="post_type" value="text">
+                    <div>
 
-                <div class="flex rounded-xl bg-gray-100 p-1 w-48">
+                        <label class="mb-2 block text-sm font-medium text-gray-700">
 
-                    <button type="button" id="textTab"
-                        class="flex-1 rounded-lg py-2 text-sm font-medium forum-tab-active">
+                            Post Type
 
-                        Text
+                        </label>
 
-                    </button>
+                        <input type="hidden" id="postType" name="post_type" value="text">
 
-                    @if (in_array(auth()->user()->role, ['admin', 'officer']))
-                        <button type="button" id="pollTab"
-                            class="flex-1 rounded-lg py-2 text-sm font-medium forum-tab-inactive">
+                        <div class="flex rounded-lg bg-gray-100 p-1">
 
-                            Poll
+                            <button type="button" id="textTab"
+                                class="min-w-24 rounded-md px-4 py-2 text-sm font-medium forum-tab-active">
 
-                        </button>
-                    @endif
+                                Text
+
+                            </button>
+
+                            @if (in_array(auth()->user()->role, ['admin', 'officer']))
+                                <button type="button" id="pollTab"
+                                    class="min-w-24 rounded-md px-4 py-2 text-sm font-medium forum-tab-inactive">
+
+                                    Poll
+
+                                </button>
+                            @endif
+
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -106,13 +122,17 @@
 
                 <div id="contentContainer">
 
-                    <label class="block text-xs font-medium mb-2">
+                    <label class="mb-2 block text-sm font-medium text-gray-700">
 
                         Content
 
                     </label>
 
-                    <div id="forumEditor" class="border rounded-lg min-h-[180px]">
+                    <div class="overflow-hidden rounded-xl border border-gray-300 bg-white">
+
+                        <div id="forumEditor" class="min-h-[180px] text-sm">
+
+                        </div>
 
                     </div>
 
@@ -120,57 +140,105 @@
 
                 </div>
 
+                <style>
+                    .ql-toolbar.ql-snow {
+
+                        border: none !important;
+
+                        border-bottom: 1px solid #e5e7eb !important;
+
+                        background: #f9fafb;
+
+                        padding: 10px 12px;
+
+                    }
+
+                    .ql-container.ql-snow {
+
+                        border: none !important;
+
+                        font-size: 14px;
+
+                    }
+
+                    .ql-editor {
+
+                        min-height: 140px;
+
+                        padding: 18px;
+
+                        line-height: 1.7;
+
+                    }
+
+                    .ql-editor.ql-blank::before {
+
+                        color: #9ca3af;
+
+                        font-style: normal;
+
+                    }
+                </style>
+
                 <!-- IMAGE -->
 
                 <div>
 
-                    <label class="block text-xs font-medium mb-2">
+                    <label class="mb-2 block text-sm font-medium text-gray-700">
 
                         Image (Optional)
 
                     </label>
 
                     <input id="postImage" type="file" name="image" accept=".jpg,.jpeg,.png,.webp"
-                        class="w-full border rounded-lg px-3 py-2 text-sm">
-
-                    <div id="imagePreview" class="hidden mt-3">
-
-                        <img id="previewImage" class="rounded-lg border max-h-60 object-contain">
-
-                    </div>
+                        class="block w-full text-sm text-gray-600
+               file:mr-4 file:rounded-lg file:border-0
+               file:bg-[#123f5e] file:px-4 file:py-2
+               file:text-sm file:font-medium file:text-white
+               hover:file:bg-[#0f3550]">
 
                 </div>
 
                 <!-- POLL -->
 
-                <div id="pollOptionsContainer" class="hidden">
+                <div id="pollOptionsContainer" class="hidden space-y-5">
 
-                    <div class="mb-4">
+                    <div>
 
-                        <label class="block text-xs font-medium mb-2">
+                        <label class="mb-2 block text-sm font-medium text-gray-700">
 
                             Poll Question
 
                         </label>
 
-                        <textarea id="pollQuestion" name="body" rows="3" class="w-full border rounded-lg px-3 py-2 text-sm"
-                            placeholder="Ask your question here..."></textarea>
+                        <textarea id="pollQuestion" name="body" rows="3" placeholder="Ask your question..."
+                            class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20"></textarea>
 
                     </div>
 
-                    <div id="pollOptions" class="space-y-3">
+                    <div>
 
-                        <input type="text" name="options[]" placeholder="Option 1"
-                            class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <label class="mb-3 block text-sm font-medium text-gray-700">
 
-                        <input type="text" name="options[]" placeholder="Option 2"
-                            class="w-full border rounded-lg px-3 py-2 text-sm">
+                            Poll Options
 
-                        <input type="text" name="options[]" placeholder="Option 3 (Optional)"
-                            class="w-full border rounded-lg px-3 py-2 text-sm">
+                        </label>
 
-                        <input type="text" name="options[]" placeholder="Option 4 (Optional)"
-                            class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <div class="space-y-3">
+
+                            <input type="text" name="options[]" placeholder="Option 1"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20">
+
+                            <input type="text" name="options[]" placeholder="Option 2"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20">
+
+                            <input type="text" name="options[]" placeholder="Option 3 (Optional)"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20">
+
+                            <input type="text" name="options[]" placeholder="Option 4 (Optional)"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20">
+
+                        </div>
 
                     </div>
 
@@ -180,7 +248,7 @@
 
             <!-- FOOTER -->
 
-            <div class="flex justify-end gap-3 px-5 py-4 border-t">
+            <div class="shrink-0 flex justify-end gap-3 border-t px-5 py-3">
 
                 <button type="button" id="cancelCreatePost" class="border rounded-lg px-5 py-2 text-sm">
 

@@ -77,7 +77,8 @@
 
                         <div class="flex gap-2">
 
-                            <img src="{{ asset('Images/calendar-icon.png') }}" class="w-5 h-5">
+                            <img src="{{ asset('Images/event-mngt-imgs/calendar_.png') }}"
+                                class="w-7 h-7 object-contain">
 
                             <div>
 
@@ -105,7 +106,7 @@
 
                         <div class="flex gap-2">
 
-                            <img src="{{ asset('Images/clock-icon.png') }}" class="w-5 h-5">
+                            <img src="{{ asset('Images/event-mngt-imgs/clock.png') }}" class="w-7 h-7 object-contain">
 
                             <div>
 
@@ -133,7 +134,8 @@
 
                         <div class="flex gap-2">
 
-                            <img src="{{ asset('Images/location-icon.png') }}" class="w-5 h-5">
+                            <img src="{{ asset('Images/event-mngt-imgs/location (1).png') }}"
+                                class="w-7 h-7 object-contain">
 
                             <div>
 
@@ -167,7 +169,7 @@
 
                         <div class="flex gap-2">
 
-                            <img src="{{ asset('Images/open-icon.png') }}" class="w-5 h-5">
+                            <img src="{{ asset('Images/event-mngt-imgs/ticket.png') }}" class="w-7 h-7 object-contain">
 
                             <div>
 
@@ -195,7 +197,8 @@
 
                         <div class="flex gap-2">
 
-                            <img src="{{ asset('Images/group-icon.png') }}" class="w-5 h-5">
+                            <img src="{{ asset('Images/event-mngt-imgs/group_filled.png') }}"
+                                class="w-7 h-7 object-contain">
 
                             <div>
 
@@ -223,7 +226,8 @@
 
                         <div class="flex gap-2">
 
-                            <img src="{{ asset('Images/bookmark-icon.png') }}" class="w-5 h-5">
+                            <img src="{{ asset('Images/event-mngt-imgs/save_filled.png') }}"
+                                class="w-7 h-7 object-contain">
 
                             <div>
 

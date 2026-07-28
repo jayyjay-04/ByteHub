@@ -121,7 +121,7 @@ class AnnouncementController extends Controller
 
             'body' => 'required',
 
-            'category' => 'required|in:important,event,fees',
+            'category' => 'required|in:important,event,meeting,fees',
 
             'cover_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
 
@@ -180,7 +180,7 @@ class AnnouncementController extends Controller
 
             'body' => 'required',
 
-            'category' => 'required|in:important,event,fees',
+            'category' => 'required|in:important,event,meeting,fees',
 
             'cover_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
 

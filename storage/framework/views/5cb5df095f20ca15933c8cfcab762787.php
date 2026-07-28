@@ -37,17 +37,22 @@
 
                     </h1>
 
-                    <div class="mt-3 flex items-center gap-4 text-sm text-gray-500">
+                    <div class="mt-3 flex items-center gap-3 flex-wrap">
 
-                        <span id="announcementModalAuthor">
-
-                        </span>
-
-                        <span id="announcementModalDate">
+                        <span id="announcementCategory"
+                            class="rounded-full px-3 py-1 text-xs font-semibold bg-gray-100 text-gray-700">
 
                         </span>
 
-                        <span id="announcementModalViews">
+                        <span id="announcementModalAuthor" class="text-sm text-gray-500">
+
+                        </span>
+
+                        <span id="announcementModalDate" class="text-sm text-gray-500">
+
+                        </span>
+
+                        <span id="announcementModalViews" class="text-sm text-gray-500">
 
                         </span>
 

@@ -32,9 +32,16 @@
                     class="flex-1 h-11 rounded-xl border border-gray-300 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#123f5e]">
 
                 <button
-                    class="h-11 px-5 rounded-xl bg-[#123f5e] hover:bg-[#0f3650] text-white text-sm font-medium transition">
+                    class="flex h-11 items-center gap-2 rounded-xl bg-[#123f5e] px-5 text-sm font-medium text-white transition hover:bg-[#0f3650]">
 
-                    Post Reply
+                    <img src="{{ asset('Images/Member-Side/Forums/post_comment.png') }}" alt="Post Reply"
+                        class="h-5 w-5">
+
+                    <span>
+
+                        Post Reply
+
+                    </span>
 
                 </button>
 
@@ -106,13 +113,8 @@
                         <button type="button" onclick="openReportModal({{ $comment->id }})"
                             class="text-red-500 hover:text-red-600 transition">
 
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M5 3v18m0-18h9l-1 3h6l-2 5h-8l1-3H5" />
-
-                            </svg>
+                            <img src="{{ asset('Images/Member-Side/Forums/reply.png') }}" alt="Reply"
+                                class="w-4 h-4">
 
                         </button>
 
@@ -252,13 +254,8 @@
                                 <button type="button" onclick="openReportModal({{ $reply->id }})"
                                     class="text-red-500 hover:text-red-600 transition">
 
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor">
-
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5 3v18m0-18h9l-1 3h6l-2 5h-8l1-3H5" />
-
-                                    </svg>
+                                    <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" alt="Report"
+                                        class="w-5 h-5">
 
                                 </button>
 
@@ -290,13 +287,7 @@
 
             <div class="w-16 h-16 rounded-full bg-[#eef3f7] flex items-center justify-center mb-4">
 
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-[#123f5e]" fill="none"
-                    viewBox="0 0 24 24" stroke="currentColor">
-
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8 10h8M8 14h5m7-2a9 9 0 11-18 0a9 9 0 0118 0z" />
-
-                </svg>
+                <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" alt="Comments" class="w-8 h-8">
 
             </div>
 

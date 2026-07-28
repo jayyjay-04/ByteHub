@@ -55,42 +55,42 @@
                                 'value' => 'spam',
                                 'title' => 'Spam',
                                 'description' => 'Irrelevant or promotional content',
-                                'icon' => '✉',
+                                'icon' => 'spam_ic.png',
                             ],
 
                             [
                                 'value' => 'inappropriate',
                                 'title' => 'Inappropriate Content',
                                 'description' => 'Contains offensive, harmful, or explicit content',
-                                'icon' => '⚠',
+                                'icon' => 'inappropriate_ic.png',
                             ],
 
                             [
                                 'value' => 'harassment',
                                 'title' => 'Harassment or Bullying',
                                 'description' => 'Targets someone with abusive or harmful behavior',
-                                'icon' => '◉',
+                                'icon' => 'bully_ic.png',
                             ],
 
                             [
                                 'value' => 'hate_speech',
                                 'title' => 'Hate Speech',
                                 'description' => 'Contains hate speech or attacks on identity',
-                                'icon' => '▣',
+                                'icon' => 'hate_ic.png',
                             ],
 
                             [
                                 'value' => 'false_information',
                                 'title' => 'False Information',
                                 'description' => 'Contains misleading or false information',
-                                'icon' => 'i',
+                                'icon' => 'info_ic.png',
                             ],
 
                             [
                                 'value' => 'other',
                                 'title' => 'Other',
                                 'description' => 'Something else or not listed above',
-                                'icon' => '•••',
+                                'icon' => 'others_ic.png',
                             ],
                         ];
 
@@ -105,10 +105,10 @@
                             <div class="flex items-center gap-2.5">
 
 
-                                <div class="flex h-7 w-7 items-center justify-center text-lg text-[#123f5e]">
+                                <div class="flex h-7 w-7 items-center justify-center">
 
-                                    <?php echo e($reason['icon']); ?>
-
+                                    <img src="<?php echo e(asset('Images/Member-Side/Forums/' . $reason['icon'])); ?>"
+                                        alt="<?php echo e($reason['title']); ?>" class="h-6 w-6 object-contain">
 
                                 </div>
 

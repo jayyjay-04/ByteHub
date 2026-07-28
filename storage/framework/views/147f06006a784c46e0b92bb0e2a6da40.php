@@ -19,15 +19,21 @@
 
 </head>
 
-<body class="bg-[#eef0f3]">
+<body class="bg-[#eef0f3] overflow-x-hidden">
 
     <!-- HEADER -->
 
     <?php echo $__env->make('layouts.header', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
+    <!-- Mobile Overlay -->
+
+    <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 lg:hidden">
+
+    </div>
+
     <!-- BODY -->
 
-    <div class="flex">
+    <div class="flex lg:pl-0 pl-0">
 
         <!-- SIDEBAR -->
 
@@ -35,7 +41,7 @@
 
         <!-- PAGE CONTENT -->
 
-        <main class="flex-1 p-6 overflow-x-hidden">
+        <main class="flex-1 overflow-x-hidden p-3 sm:p-4 lg:p-6">
 
             <?php if(session('success')): ?>
                 <div id="successAlert"

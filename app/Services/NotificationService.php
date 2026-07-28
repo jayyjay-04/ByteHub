@@ -16,26 +16,26 @@ class NotificationService
     */
 
     public static function send(
-    array $users,
-    string $title,
-    string $message,
-    string $type,
-    ?string $link = null
-): void {
+        array $users,
+        string $title,
+        string $message,
+        string $type,
+        ?string $link = null
+    ): void {
 
         $notification = Notification::create([
 
-    'title' => $title,
+            'title' => $title,
 
-    'message' => $message,
+            'message' => $message,
 
-    'type' => $type,
+            'type' => $type,
 
-    'link' => $link,
+            'link' => $link,
 
-    'created_by' => Auth::id(),
+            'created_by' => Auth::id(),
 
-]);
+        ]);
 
         foreach ($users as $userId) {
 

@@ -75,13 +75,21 @@
 
                                 <td class="px-4 py-3 align-top">
 
-                                    <div class="text-[11px] text-gray-700">
+                                    <div class="flex items-center gap-2 text-[11px] text-gray-700">
+
+                                        <img src="{{ asset('Images/event-mngt-imgs/calendar_.png') }}" alt="Date"
+                                            class="w-3.5 h-3.5 object-contain">
+
 
                                         {{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}
 
                                     </div>
 
-                                    <div class="text-[10px] text-gray-500 mt-1">
+                                    <div class="flex items-center gap-2 text-[10px] text-gray-500 mt-1">
+
+                                        <img src="{{ asset('Images/event-mngt-imgs/clock.png') }}" alt="Time"
+                                            class="w-3.5 h-3.5 object-contain">
+
 
                                         {{ \Carbon\Carbon::parse($event->event_time)->format('h:i A') }}
 
@@ -181,14 +189,11 @@
             '{{ $event->participantSlots() }}'
 
         )"
-                                            class="w-8 h-8 rounded-lg border border-gray-200 hover:bg-blue-50 transition flex items-center justify-center"
+                                            class="w-8 h-8 rounded-lg hover:bg-blue-50 transition flex items-center justify-center"
                                             title="View Participants">
 
-                                            <span class="text-[11px] font-medium text-[#123f5e]">
-
-                                                VP
-
-                                            </span>
+                                            <img src="{{ asset('Images/event-mngt-imgs/group.png') }}"
+                                                alt="Participants" class="w-5 h-5 object-contain">
 
                                         </button>
 
@@ -222,26 +227,20 @@
                 '{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}'
 
             )"
-                                                class="w-8 h-8 rounded-lg border border-gray-200 hover:bg-green-50 transition flex items-center justify-center"
+                                                class="w-8 h-8 rounded-lg hover:bg-green-50 transition flex items-center justify-center"
                                                 title="Edit Event">
 
-                                                <span class="text-[11px] font-medium text-[#123f5e']">
-
-                                                    ED
-
-                                                </span>
+                                                <img src="{{ asset('Images/event-mngt-imgs/pencil.png') }}"
+                                                    alt="Edit" class="w-5 h-5 object-contain">
 
                                             </button>
                                         @else
                                             <button disabled
-                                                class="w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 cursor-not-allowed flex items-center justify-center opacity-50"
+                                                class="w-8 h-8 rounded-lg bg-gray-50 cursor-not-allowed flex items-center justify-center opacity-50"
                                                 title="Finished events cannot be edited">
 
-                                                <span class="text-[11px] font-medium text-gray-400">
-
-                                                    ED
-
-                                                </span>
+                                                <img src="{{ asset('Images/event-mngt-imgs/pencil.png') }}"
+                                                    alt="Edit" class="w-5 h-5 object-contain opacity-40">
 
                                             </button>
                                         @endif
@@ -257,26 +256,20 @@
                 '{{ $event->title }}'
 
             )"
-                                                class="w-8 h-8 rounded-lg border border-gray-200 hover:bg-yellow-50 transition flex items-center justify-center"
+                                                class="w-8 h-8 rounded-lg hover:bg-yellow-50 transition flex items-center justify-center"
                                                 title="Scan Attendance">
 
-                                                <span class="text-[11px] font-medium text-[#123f5e]">
-
-                                                    QR
-
-                                                </span>
+                                                <img src="{{ asset('Images/event-mngt-imgs/scanner.png') }}"
+                                                    alt="Scanner" class="w-5 h-5 object-contain">
 
                                             </button>
                                         @else
                                             <button disabled
-                                                class="w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 cursor-not-allowed flex items-center justify-center opacity-50"
+                                                class="w-8 h-8 rounded-lg bg-gray-50 cursor-not-allowed flex items-center justify-center opacity-50"
                                                 title="Attendance only available when event is on-going">
 
-                                                <span class="text-[11px] font-medium text-gray-400">
-
-                                                    QR
-
-                                                </span>
+                                                <img src="{{ asset('Images/event-mngt-imgs/scanner.png') }}"
+                                                    alt="Scanner" class="w-5 h-5 object-contain opacity-40">
 
                                             </button>
                                         @endif
@@ -289,7 +282,8 @@
                                                 class="w-7 h-7 flex items-center justify-center text-sm"
                                                 title="More Actions">
 
-                                                ⋮
+                                                <img src="{{ asset('Images/event-mngt-imgs/dots.png') }}"
+                                                    alt="More" class="w-5 h-5 object-contain">
 
                                             </button>
 
@@ -315,13 +309,6 @@
                                                     class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
 
                                                     Archive
-
-                                                </button>
-
-                                                <button
-                                                    class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
-
-                                                    Duplicate
 
                                                 </button>
 

@@ -16,7 +16,7 @@
 
             <div class="absolute inset-0">
 
-                <img src="{{ asset('Images/events-imgs/events-banner.png') }}" class="w-full h-full object-cover opacity-20">
+                <img src="{{ asset('Images/Member-Side/Events/events_headerBG.png') }}" class="w-full h-full object-cover">
 
             </div>
 
@@ -28,13 +28,8 @@
 
                     <div class="inline-flex items-center gap-2 bg-white/20 rounded-lg px-4 py-2 mb-5">
 
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3M5 11h14" />
-
-                        </svg>
+                        <img src="{{ asset('Images/Member-Side/Events/date.png') }}" alt="Date"
+                            class="h-5 w-5 object-contain">
 
                         {{ now()->format('F d, Y') }}
 

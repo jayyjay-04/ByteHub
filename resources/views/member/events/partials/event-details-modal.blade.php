@@ -57,13 +57,8 @@
 
                     <div class="flex items-center gap-2">
 
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3M5 11h14M5 5h14v16H5z" />
-
-                        </svg>
+                        <img src="{{ asset('Images/Member-Side/Events/calendar.png') }}" alt="Date"
+                            class="h-5 w-5 object-contain">
 
                         <span id="modalDate" class="text-sm text-gray-700">
 
@@ -75,13 +70,8 @@
 
                     <div class="flex items-center gap-2">
 
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-
-                        </svg>
+                        <img src="{{ asset('Images/Member-Side/Events/time.png') }}" alt="Time"
+                            class="h-5 w-5 object-contain">
 
                         <span id="modalTime" class="text-sm text-gray-700">
 
@@ -97,16 +87,8 @@
 
                     <div class="flex items-center gap-2">
 
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-
-                        </svg>
+                        <img src="{{ asset('Images/Member-Side/Events/location.png') }}" alt="Location"
+                            class="h-5 w-5 object-contain">
 
                         <span id="modalVenue" class="text-sm text-gray-700">
 

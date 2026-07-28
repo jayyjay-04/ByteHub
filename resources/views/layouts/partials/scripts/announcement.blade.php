@@ -140,10 +140,57 @@
         button.addEventListener("click", function() {
 
             announcementTitle.textContent = this.dataset.title;
-            announcementBody.textContent = this.dataset.body;
+            announcementBody.innerHTML = this.dataset.body;
+            let body = this.dataset.body;
+
+            body = body.replace(/\n/g, "<br>");
+
+            body = body.replace(
+
+                /(https?:\/\/[^\s<]+)/g,
+
+                '<a href="$1" target="_blank" class="text-blue-600 underline hover:text-blue-800">$1</a>'
+
+            );
+
+            announcementBody.innerHTML = body;
+
+            announcementBody.innerHTML = body;
             announcementAuthor.textContent = this.dataset.author;
             announcementDate.textContent = this.dataset.date;
             announcementViews.textContent = this.dataset.views + " Views";
+
+            announcementCategory.textContent = this.dataset.category;
+
+            announcementCategory.className =
+                "rounded-full px-3 py-1 text-xs font-semibold ";
+
+            switch (this.dataset.category) {
+
+                case "important":
+                    announcementCategory.className +=
+                        "bg-red-100 text-red-700";
+                    break;
+
+                case "event":
+                    announcementCategory.className +=
+                        "bg-green-100 text-green-700";
+                    break;
+
+                case "meeting":
+                    announcementCategory.className +=
+                        "bg-blue-100 text-blue-700";
+                    break;
+
+                case "fees":
+                    announcementCategory.className +=
+                        "bg-yellow-100 text-yellow-700";
+                    break;
+
+                default:
+                    announcementCategory.className +=
+                        "bg-gray-100 text-gray-700";
+            }
 
             if (this.dataset.image) {
 

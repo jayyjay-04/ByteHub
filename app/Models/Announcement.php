@@ -14,6 +14,8 @@ class Announcement extends Model
 
         'category',
 
+        'meeting_id',
+
         'cover_photo',
 
         'attachment',
@@ -35,6 +37,13 @@ class Announcement extends Model
         return $this->belongsTo(
             User::class,
             'created_by'
+        );
+    }
+
+    public function meeting()
+    {
+        return $this->belongsTo(
+            Meeting::class
         );
     }
 }

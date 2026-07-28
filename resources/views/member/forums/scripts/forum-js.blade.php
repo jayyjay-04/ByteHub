@@ -41,10 +41,6 @@
 
         const imageInput = document.getElementById('postImage');
 
-        const imagePreview = document.getElementById('imagePreview');
-
-        const previewImage = document.getElementById('previewImage');
-
         const pollContainer = document.getElementById('pollOptionsContainer');
 
         const pollOptions = document.getElementById('pollOptions');
@@ -86,14 +82,6 @@
                 window.quill.root.innerHTML = "";
 
             }
-
-            hiddenInput.value = "";
-
-            imagePreview.classList.add('hidden');
-
-            hiddenInput.value = "";
-
-            imagePreview.classList.add("hidden");
 
             switchToText();
 
@@ -265,33 +253,6 @@
 
         switchToText();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Image Preview
-        |--------------------------------------------------------------------------
-        */
-
-        if (imageInput) {
-
-            imageInput.addEventListener('change', function() {
-
-                const file = this.files[0];
-
-                if (!file) {
-
-                    imagePreview.classList.add('hidden');
-
-                    return;
-
-                }
-
-                previewImage.src = URL.createObjectURL(file);
-
-                imagePreview.classList.remove('hidden');
-
-            });
-
-        }
 
         /*
         |--------------------------------------------------------------------------

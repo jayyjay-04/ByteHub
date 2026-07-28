@@ -14,15 +14,10 @@
 
                     <div class="flex items-center gap-3">
 
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                        <div class="flex h-10 w-10 items-center justify-center">
 
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M5.121 17.804A9 9 0 1118.88 17.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-
-                            </svg>
+                            <img src="{{ asset('Images/Member-Side/Fees/dues.png') }}" alt="Payment"
+                                class="h-10 w-10 object-contain">
 
                         </div>
 
@@ -45,7 +40,7 @@
                     </div>
 
                     <button type="button" onclick="closePaymentModal()"
-                        class="text-2xl text-gray-400 hover:text-red-500 transition">
+                        class="text-3xl leading-none text-gray-500 transition hover:text-red-500">
 
                         ×
 
@@ -173,16 +168,10 @@
                             <input id="proofInput" type="file" name="proof_of_payment" accept=".jpg,.jpeg,.png"
                                 class="hidden">
 
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                            <div class="flex h-12 w-12 items-center justify-center">
 
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-
-                                </svg>
+                                <img src="{{ asset('Images/Member-Side/Fees/upload.png') }}" alt="Upload"
+                                    class="h-12 w-12 object-contain">
 
                             </div>
 
