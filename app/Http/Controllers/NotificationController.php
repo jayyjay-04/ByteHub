@@ -65,42 +65,42 @@ class NotificationController extends Controller
         );
     }
 
-   /*
+    /*
 |--------------------------------------------------------------------------
 | Mark As Read
 |--------------------------------------------------------------------------
 */
 
-public function read(NotificationUser $notificationUser)
-{
-    abort_if(
+    public function read(NotificationUser $notificationUser)
+    {
+        abort_if(
 
-        $notificationUser->user_id !== Auth::id(),
+            $notificationUser->user_id !== Auth::id(),
 
-        403
+            403
 
-    );
+        );
 
-    if (! $notificationUser->is_read) {
+        if (! $notificationUser->is_read) {
 
-        $notificationUser->update([
+            $notificationUser->update([
 
-            'is_read' => true,
+                'is_read' => true,
 
-            'read_at' => now(),
+                'read_at' => now(),
 
-        ]);
+            ]);
 
+        }
+
+        return redirect(
+
+            $notificationUser->notification->link ??
+
+            route('notifications.index')
+
+        );
     }
-
-    return redirect(
-
-        $notificationUser->notification->link ??
-
-        route('notifications.index')
-
-    );
-}
 
     /*
     |--------------------------------------------------------------------------
