@@ -238,7 +238,6 @@
                             </div>
                         <?php endif; ?>
 
-                        <!-- STATUS -->
                         <div>
 
                             <label class="block text-[11px] mb-1">
@@ -247,34 +246,14 @@
 
                             </label>
 
-                            <select id="editStatus" name="status"
-                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+                            <button type="button" id="toggleSuspendBtn" onclick="toggleSuspendStatus()"
+                                class="w-full border rounded-md px-3 py-1 text-[12px] bg-red-50 text-red-700 border-red-300 hover:bg-red-100 transition">
 
-                                <option value="active">
+                                Suspend Account
 
-                                    Active
+                            </button>
 
-                                </option>
-
-                                <option value="pending">
-
-                                    Pending
-
-                                </option>
-
-                                <option value="suspended">
-
-                                    Suspended
-
-                                </option>
-
-                                <option value="expired">
-
-                                    Expired
-
-                                </option>
-
-                            </select>
+                            <input type="hidden" id="editStatus" name="status">
 
                         </div>
 
@@ -318,6 +297,9 @@
         });
 
 
+    let currentStatus = 'active';
+    let currentRole = 'member';
+
     function openEditMemberModal(
 
         id,
@@ -348,7 +330,6 @@
         document.getElementById('editCourse').value = course;
         document.getElementById('editYearLevel').value = yearLevel;
         document.getElementById('editSection').value = section;
-        document.getElementById('editStatus').value = status;
 
         const roleField = document.getElementById('editRole');
 
@@ -356,7 +337,23 @@
 
             roleField.value = role;
 
+            currentRole = role;
+
+            roleField.disabled = (status === 'suspended');
+
+            roleField.onchange = function() {
+
+                currentRole = this.value;
+
+            };
+
         }
+
+        currentStatus = status;
+
+        document.getElementById('editStatus').value = status;
+
+        updateSuspendButton();
 
         document
             .getElementById('editMemberModal')
@@ -364,6 +361,47 @@
 
     }
 
+    function updateSuspendButton() {
+
+        const btn = document.getElementById('toggleSuspendBtn');
+
+        if (currentStatus === 'suspended') {
+
+            btn.textContent = 'Unsuspend Account';
+
+            btn.className =
+                'w-full border rounded-md px-3 py-1 text-[12px] bg-green-50 text-green-700 border-green-300 hover:bg-green-100 transition';
+
+        } else {
+
+            btn.textContent = 'Suspend Account';
+
+            btn.className =
+                'w-full border rounded-md px-3 py-1 text-[12px] bg-red-50 text-red-700 border-red-300 hover:bg-red-100 transition';
+
+        }
+
+    }
+
+    function toggleSuspendStatus() {
+
+        if (currentStatus === 'suspended') {
+
+            currentStatus = currentRole === 'applicant' ?
+                'pending' :
+                'active';
+
+        } else {
+
+            currentStatus = 'suspended';
+
+        }
+
+        document.getElementById('editStatus').value = currentStatus;
+
+        updateSuspendButton();
+
+    }
 
     function closeEditMemberModal() {
 

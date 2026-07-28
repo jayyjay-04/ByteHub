@@ -162,7 +162,7 @@ class MemberController extends Controller
             'course' => 'required|string|max:255',
             'year_level' => 'required|string|max:255',
             'section' => 'required|string|max:255',
-            'status' => 'required|in:active,pending,suspended,expired',
+            'status' => 'nullable|in:active,pending,suspended,expired',
             'role' => 'nullable|in:admin,officer,member,applicant',
 
         ]);
@@ -224,46 +224,49 @@ class MemberController extends Controller
 
             ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | Sync Role Based On Status
-            |--------------------------------------------------------------------------
-            */
+           /*
+|--------------------------------------------------------------------------
+| Sync Role Based On Status
+|--------------------------------------------------------------------------
+*/
 
-            $newRole = $member->user->role;
-            $paymentStatus = 'pending';
+$newRole = $member->user->role;
+$newStatus = $member->user->status;
 
-            if ($request->status === 'active') {
+if ($request->filled('status')) {
 
-                if (
-                    auth()->user()->role === 'admin' &&
-                    $request->filled('role')
-                ) {
+    $newStatus = $request->status;
 
-                    $newRole = $request->role;
+    if ($newStatus === 'suspended') {
 
-                }
+    $newRole = 'applicant';
 
-                $paymentStatus = 'approved';
+}
 
-            } else {
+}
 
-                $newRole = 'applicant';
+if (
+    auth()->user()->role === 'admin' &&
+    $request->filled('role')
+) {
 
-                if (
-                    $request->status === 'pending'
-                ) {
+    $newRole = $request->role;
 
-                    $paymentStatus = 'pending';
+    if ($newRole === 'applicant') {
 
-                } else {
+        $newStatus = 'pending';
 
-                    $paymentStatus = 'rejected';
+   } elseif ($newRole === 'member') {
 
-                }
+    if ($newStatus === 'pending') {
 
-            }
+        $newStatus = 'active';
 
+    }
+
+}
+
+}
             /*
             |--------------------------------------------------------------------------
             | Update User Table
@@ -272,9 +275,9 @@ class MemberController extends Controller
 
             $member->user->update([
 
-                'status' => $request->status,
-
                 'role' => $newRole,
+
+                'status' => $newStatus,
 
             ]);
 
@@ -283,17 +286,6 @@ class MemberController extends Controller
             | Sync Payment Table
             |--------------------------------------------------------------------------
             */
-
-            if ($member->user->payment) {
-
-                $member->user->payment->update([
-
-                    'payment_status' => $paymentStatus,
-
-                ]);
-
-            }
-
         });
 
         return redirect()

@@ -72,31 +72,31 @@ class StoreForumPostRequest extends FormRequest
     }
 
     protected function prepareForValidation(): void
-{
-    if ($this->input('post_type') !== 'poll') {
+    {
+        if ($this->input('post_type') !== 'poll') {
 
-        $this->request->remove('options');
+            $this->request->remove('options');
 
-        return;
+            return;
 
+        }
+
+        $options = collect($this->input('options', []))
+
+            ->map(fn ($option) => trim((string) $option))
+
+            ->filter()
+
+            ->values()
+
+            ->all();
+
+        $this->merge([
+
+            'options' => $options,
+
+        ]);
     }
-
-    $options = collect($this->input('options', []))
-
-        ->map(fn ($option) => trim((string) $option))
-
-        ->filter()
-
-        ->values()
-
-        ->all();
-
-    $this->merge([
-
-        'options' => $options,
-
-    ]);
-}
 
     public function messages(): array
     {

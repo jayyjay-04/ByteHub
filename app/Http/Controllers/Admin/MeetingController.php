@@ -77,21 +77,21 @@ class MeetingController extends Controller
 
         Announcement::create([
 
-        'meeting_id' => $meeting->id,
+            'meeting_id' => $meeting->id,
 
             'title' => $meeting->title,
 
-            'body' => $meeting->description .
+            'body' => $meeting->description.
 
-    "\n\nMeeting Link: " .
+    "\n\nMeeting Link: ".
 
     $meeting->meeting_link,
 
-'category' => 'meeting',
+            'category' => 'meeting',
 
-'meeting_id' => $meeting->id,
+            'meeting_id' => $meeting->id,
 
-'created_by' => auth()->id(),
+            'created_by' => auth()->id(),
 
         ]);
 
@@ -122,21 +122,21 @@ class MeetingController extends Controller
 
         if ($meeting->announcement) {
 
-    $meeting->announcement->update([
+            $meeting->announcement->update([
 
-        'title' => $meeting->title,
+                'title' => $meeting->title,
 
-        'body' => $meeting->description .
+                'body' => $meeting->description.
 
-            "\n\nMeeting Link: " .
+                    "\n\nMeeting Link: ".
 
-            $meeting->meeting_link,
+                    $meeting->meeting_link,
 
-        'category' => 'meeting',
+                'category' => 'meeting',
 
-    ]);
+            ]);
 
-}
+        }
 
         return redirect()
             ->route('admin.meetings.index')
