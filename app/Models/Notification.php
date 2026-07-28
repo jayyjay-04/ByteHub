@@ -11,15 +11,17 @@ class Notification extends Model
 
     protected $fillable = [
 
-        'title',
+    'title',
 
-        'message',
+    'message',
 
-        'type',
+    'type',
 
-        'created_by',
+    'link',
 
-    ];
+    'created_by',
+
+];
 
     /*
     |--------------------------------------------------------------------------

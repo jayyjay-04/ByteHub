@@ -168,13 +168,13 @@
 
                     </h2>
 
-                    <form method="POST" action="<?php echo e(route('notifications.readAll')); ?>">
+                    <form action="<?php echo e(route('notifications.readAll')); ?>" method="POST">
 
                         <?php echo csrf_field(); ?>
 
                         <?php echo method_field('PATCH'); ?>
 
-                        <button class="text-xs text-[#123f5e] hover:underline">
+                        <button type="submit" class="text-xs text-[#123f5e] hover:underline">
 
                             Mark all as read
 
@@ -301,10 +301,10 @@
 
     <script>
         /*
-                                        |--------------------------------------------------------------------------
-                                        | Header Dropdown Helper
-                                        |--------------------------------------------------------------------------
-                                        */
+                                                        |--------------------------------------------------------------------------
+                                                        | Header Dropdown Helper
+                                                        |--------------------------------------------------------------------------
+                                                        */
 
         function closeAllHeaderDropdowns() {
 

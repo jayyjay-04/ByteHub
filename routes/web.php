@@ -85,9 +85,9 @@ Route::middleware(['auth', 'account.status'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'all'])->name('notifications.index');
     Route::get('/notifications/dropdown', [NotificationController::class, 'index'])->name('notifications.dropdown');
     Route::get(
-        '/notifications/{notification}/read',
-        [NotificationController::class, 'read']
-    )->name('notifications.read');
+    '/notifications/{notificationUser}/read',
+    [NotificationController::class, 'read']
+)->name('notifications.read');
     Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.readAll');
 
     // Announcements

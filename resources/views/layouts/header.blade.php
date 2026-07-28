@@ -165,13 +165,13 @@
 
                     </h2>
 
-                    <form method="POST" action="{{ route('notifications.readAll') }}">
+                    <form action="{{ route('notifications.readAll') }}" method="POST">
 
                         @csrf
 
                         @method('PATCH')
 
-                        <button class="text-xs text-[#123f5e] hover:underline">
+                        <button type="submit" class="text-xs text-[#123f5e] hover:underline">
 
                             Mark all as read
 
@@ -294,10 +294,10 @@
 
     <script>
         /*
-                                        |--------------------------------------------------------------------------
-                                        | Header Dropdown Helper
-                                        |--------------------------------------------------------------------------
-                                        */
+                                                        |--------------------------------------------------------------------------
+                                                        | Header Dropdown Helper
+                                                        |--------------------------------------------------------------------------
+                                                        */
 
         function closeAllHeaderDropdowns() {
 

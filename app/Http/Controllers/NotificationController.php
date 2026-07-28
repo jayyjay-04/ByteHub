@@ -72,35 +72,41 @@ class NotificationController extends Controller
 */
 
     public function read(NotificationUser $notificationUser)
-    {
-        abort_if(
+{
+    abort_if(
 
-            $notificationUser->user_id !== Auth::id(),
+        $notificationUser->user_id !== Auth::id(),
 
-            403
+        403
 
-        );
+    );
 
-        if (! $notificationUser->is_read) {
+    $notificationUser->load('notification');
 
-            $notificationUser->update([
+    if (! $notificationUser->is_read) {
 
-                'is_read' => true,
+        $notificationUser->update([
 
-                'read_at' => now(),
+            'is_read' => true,
 
-            ]);
+            'read_at' => now(),
 
-        }
+        ]);
 
-        return redirect(
-
-            $notificationUser->notification->link ??
-
-            route('notifications.index')
-
-        );
     }
+
+    if (! $notificationUser->notification) {
+
+        return redirect()->route('notifications.index');
+
+    }
+
+    return redirect()->to(
+
+        $notificationUser->notification->link
+
+    );
+}
 
     /*
     |--------------------------------------------------------------------------

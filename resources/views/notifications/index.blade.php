@@ -93,7 +93,8 @@
 
                 @endphp
 
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+                <a href="{{ route('notifications.read', $notification) }}"
+                    class="block bg-white rounded-2xl border border-gray-200 shadow-sm p-5 hover:bg-gray-50 transition">
 
                     <div class="flex justify-between items-start gap-4">
 
@@ -125,36 +126,13 @@
 
                                 </p>
 
-                                <a href="?type=announcement"
-                                    class="{{ request('type') == 'announcement' ? 'text-[#123f5e] border-b-2 border-[#123f5e] pb-2' : 'text-gray-500' }}">
-
-                                    Announcement
-
-                                </a>
-
                             </div>
 
                         </div>
 
-                        @unless ($notification->is_read)
-                            <form action="{{ route('notifications.read', $notification) }}" method="POST">
-
-                                @csrf
-
-                                @method('PATCH')
-
-                                <button class="text-xs text-[#123f5e] hover:underline">
-
-                                    Mark as read
-
-                                </button>
-
-                            </form>
-                        @endunless
-
                     </div>
 
-                </div>
+                </a>
 
             @empty
 

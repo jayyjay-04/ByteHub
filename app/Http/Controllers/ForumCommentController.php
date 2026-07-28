@@ -129,7 +129,7 @@ class ForumCommentController extends Controller
 
                 'forum',
 
-                route('forums.show', $forumComment->forum_post_id)
+                route('forums.show', $forumComment->post)
 
             );
 

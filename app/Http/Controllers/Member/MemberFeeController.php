@@ -308,10 +308,10 @@ class MemberFeeController extends Controller
 
         ]);
 
-        $proof = Storage::disk('public-bucket')->putFile(
-            'payment-proofs',
-            $request->file('proof_of_payment')
-        );
+        $proof = Storage::disk('public')->putFile(
+    'payment-proofs',
+    $request->file('proof_of_payment')
+);
 
         /*
 |--------------------------------------------------------------------------
