@@ -10,6 +10,7 @@ use App\Models\MemberProfile;
 use App\Models\MembershipPayment;
 use App\Models\PaymentQr;
 use App\Models\User;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -365,6 +366,18 @@ class RegistrationController extends Controller
 
                 'payment_status' => 'pending',
             ]);
+
+            NotificationService::notifyAdmins(
+
+                'New Membership Application',
+
+                $user->memberProfile->fullName().' submitted a membership application.',
+
+                'membership',
+
+                route('admin.members.index')
+
+            );
         });
 
         session()->forget('registration');

@@ -19,7 +19,8 @@ class NotificationService
         array $users,
         string $title,
         string $message,
-        string $type
+        string $type,
+        ?string $link = null
     ): void {
 
         $notification = Notification::create([
@@ -29,6 +30,8 @@ class NotificationService
             'message' => $message,
 
             'type' => $type,
+
+            'link' => $link,
 
             'created_by' => Auth::id(),
 
@@ -60,7 +63,8 @@ class NotificationService
         int $userId,
         string $title,
         string $message,
-        string $type
+        string $type,
+        ?string $link = null
     ): void {
 
         self::send(
@@ -71,7 +75,9 @@ class NotificationService
 
             $message,
 
-            $type
+            $type,
+
+            $link
 
         );
 
@@ -86,7 +92,8 @@ class NotificationService
     public static function notifyMembers(
         string $title,
         string $message,
-        string $type
+        string $type,
+        ?string $link = null
     ): void {
 
         $members = User::where(
@@ -105,7 +112,9 @@ class NotificationService
 
             $message,
 
-            $type
+            $type,
+
+            $link
 
         );
 
@@ -120,7 +129,8 @@ class NotificationService
     public static function notifyAdmins(
         string $title,
         string $message,
-        string $type
+        string $type,
+        ?string $link = null
     ): void {
 
         $admins = User::whereIn(
@@ -145,7 +155,9 @@ class NotificationService
 
             $message,
 
-            $type
+            $type,
+
+            $link
 
         );
 

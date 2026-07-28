@@ -8,6 +8,7 @@ use App\Models\Fee;
 use App\Models\MemberProfile;
 use App\Models\MembershipPayment;
 use App\Models\PaymentQr;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -268,6 +269,20 @@ class FeeManagementController extends Controller
 
             }
 
+            NotificationService::notifyUser(
+
+                $payment->user_id,
+
+                'Payment Approved',
+
+                'Your '.ucfirst($payment->fee_type).' payment has been approved.',
+
+                'payment',
+
+                route('member.fees.index')
+
+            );
+
         });
 
         return redirect()
@@ -277,7 +292,6 @@ class FeeManagementController extends Controller
                 'Payment approved successfully.'
             );
     }
-
     /*
     |--------------------------------------------------------------------------
     | Reject Payment
@@ -316,6 +330,20 @@ class FeeManagementController extends Controller
             ]);
 
         }
+
+        NotificationService::notifyUser(
+
+            $payment->user_id,
+
+            'Payment Rejected',
+
+            'Your '.ucfirst($payment->fee_type).' payment has been rejected.',
+
+            'payment',
+
+            route('member.fees.index')
+
+        );
 
         return redirect()
             ->route('admin.fees.index')
@@ -414,6 +442,20 @@ class FeeManagementController extends Controller
 
             }
 
+            NotificationService::notifyUser(
+
+                $payment->user_id,
+
+                'Payment Approved',
+
+                'Your '.ucfirst($payment->fee_type).' payment has been approved.',
+
+                'payment',
+
+                route('member.fees.index')
+
+            );
+
         } elseif ($request->payment_status === 'rejected') {
 
             $payment->update([
@@ -423,6 +465,20 @@ class FeeManagementController extends Controller
                 'approved_at' => null,
 
             ]);
+
+            NotificationService::notifyUser(
+
+                $payment->user_id,
+
+                'Payment Rejected',
+
+                'Your '.ucfirst($payment->fee_type).' payment has been rejected.',
+
+                'payment',
+
+                route('member.fees.index')
+
+            );
 
             if ($payment->fee_type === 'membership') {
 

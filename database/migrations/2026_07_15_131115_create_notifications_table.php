@@ -29,6 +29,8 @@ return new class extends Migration
 
                 'forum',
 
+                'announcement',
+
             ]);
 
             $table->foreignId('created_by')

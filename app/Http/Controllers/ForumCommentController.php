@@ -48,14 +48,16 @@ class ForumCommentController extends Controller
 
                 $forumPost->user_id,
 
-                'New Reply on Your Post',
+                'New Comment',
 
                 auth()->user()->memberProfile->fullName().
-                ' commented on your post "'.
+                ' commented on your discussion "'.
                 $forumPost->title.
                 '".',
 
-                'forum'
+                'forum',
+
+                route('forums.show', $forumPost)
 
             );
 
@@ -120,12 +122,14 @@ class ForumCommentController extends Controller
 
                 $forumComment->user_id,
 
-                'New Reply to Your Comment',
+                'New Reply',
 
                 auth()->user()->memberProfile->fullName().
                 ' replied to your comment.',
 
-                'forum'
+                'forum',
+
+                route('forums.show', $forumComment->forum_post_id)
 
             );
 

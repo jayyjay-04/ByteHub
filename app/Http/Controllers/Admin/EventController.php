@@ -185,7 +185,9 @@ class EventController extends Controller
 
                 '"'.$event->title.'" has been posted. Check the Events page for more information.',
 
-                'event'
+                'event',
+
+                route('member.events.index')
 
             );
 

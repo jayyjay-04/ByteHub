@@ -358,7 +358,9 @@ class MemberFeeController extends Controller
                 $event->title.
                 '".',
 
-                'payment'
+                'payment',
+
+                route('admin.fees.index')
 
             );
 
@@ -405,7 +407,9 @@ class MemberFeeController extends Controller
                 $fee->title.
                 '".',
 
-                'payment'
+                'payment',
+
+                route('admin.fees.index')
 
             );
 

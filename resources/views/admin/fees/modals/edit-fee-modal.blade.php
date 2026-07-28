@@ -79,12 +79,6 @@
 
                             </option>
 
-                            <option value="event">
-
-                                Event Fee
-
-                            </option>
-
                             <option value="merchandise">
 
                                 Merchandise Fee

@@ -20,7 +20,7 @@ class FeeController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'fee_type' => 'required|in:membership,event,merchandise',
+            'fee_type' => 'required|in:membership,merchandise',
             'amount' => 'required|numeric|min:0',
             'due_date' => 'required|date',
             'status' => 'required|in:open,closed,archived',
@@ -38,7 +38,9 @@ class FeeController extends Controller
 
             '"'.$fee->title.'" is now available for payment.',
 
-            'payment'
+            'payment',
+
+            route('member.fees.index')
 
         );
 
@@ -69,7 +71,7 @@ class FeeController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'fee_type' => 'required|in:membership,event,merchandise',
+            'fee_type' => 'required|in:membership,merchandise',
             'amount' => 'required|numeric|min:0',
             'due_date' => 'required|date',
             'status' => 'required|in:open,closed,archived',

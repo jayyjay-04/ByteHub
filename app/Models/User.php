@@ -120,7 +120,7 @@ class User extends Authenticatable
 
     /*
 |--------------------------------------------------------------------------
-| Notifications
+| Notification Relationships
 |--------------------------------------------------------------------------
 */
 
@@ -129,5 +129,13 @@ class User extends Authenticatable
         return $this->hasMany(
             NotificationUser::class
         );
+    }
+
+    public function unreadNotifications()
+    {
+        return $this->hasMany(
+            NotificationUser::class
+        )
+            ->where('is_read', false);
     }
 }

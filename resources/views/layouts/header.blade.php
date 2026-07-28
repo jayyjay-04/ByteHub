@@ -190,7 +190,8 @@
 
                         @endphp
 
-                        <a href="{{ route('notifications.index') }}" class="block border-b px-5 py-4 hover:bg-gray-50">
+                        <a href="{{ route('notifications.read', $notification) }}"
+                            class="block border-b px-5 py-4 hover:bg-gray-50">
 
                             <div class="flex gap-3">
 
@@ -293,10 +294,10 @@
 
     <script>
         /*
-                                |--------------------------------------------------------------------------
-                                | Header Dropdown Helper
-                                |--------------------------------------------------------------------------
-                                */
+                                        |--------------------------------------------------------------------------
+                                        | Header Dropdown Helper
+                                        |--------------------------------------------------------------------------
+                                        */
 
         function closeAllHeaderDropdowns() {
 
