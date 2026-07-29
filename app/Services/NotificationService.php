@@ -33,7 +33,7 @@ class NotificationService
 
             'link' => $link,
 
-            'created_by' => Auth::id(),
+            'created_by' => Auth::check() ? Auth::id() : null,
 
         ]);
 

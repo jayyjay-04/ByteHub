@@ -109,7 +109,7 @@
 
                         </label>
 
-                        <input type="number" step="0.01" min="0" name="amount" required
+                        <input type="number" id="amount" step="0.01" min="0" name="amount" required
                             class="w-full h-11 border rounded-lg px-4 text-sm" placeholder="150.00">
 
                     </div>
@@ -120,7 +120,8 @@
                             Membership Duration
                         </label>
 
-                        <select name="duration_months" class="w-full h-11 border rounded-lg px-3 text-sm">
+                        <select id="durationMonths" name="duration_months"
+                            class="w-full h-11 border rounded-lg px-3 text-sm">
 
                             <option value="">
                                 Select Duration
@@ -243,7 +244,8 @@
 
     const feeType = document.getElementById('feeType');
     const durationContainer = document.getElementById('durationContainer');
-    const durationSelect = durationContainer.querySelector('select');
+    const durationSelect = document.getElementById('durationMonths');
+    const amountInput = document.getElementById('amount');
 
     function toggleMembershipDuration() {
 
@@ -257,14 +259,43 @@
             durationContainer.classList.add('hidden');
             durationSelect.required = false;
             durationSelect.value = '';
+            amountInput.value = '';
 
         }
 
     }
 
-    feeType.addEventListener('change', toggleMembershipDuration);
+    function updateMembershipPrice() {
+
+        if (feeType.value !== 'membership') {
+            return;
+        }
+
+        switch (durationSelect.value) {
+
+            case '5':
+                amountInput.value = 50;
+                break;
+
+            case '10':
+                amountInput.value = 100;
+                break;
+
+            default:
+                amountInput.value = '';
+        }
+
+    }
+
+    feeType.addEventListener('change', function() {
+        toggleMembershipDuration();
+        updateMembershipPrice();
+    });
+
+    durationSelect.addEventListener('change', updateMembershipPrice);
 
     toggleMembershipDuration();
+    updateMembershipPrice();
 
     document.addEventListener('keydown', function(e) {
 
