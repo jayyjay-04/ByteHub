@@ -8,17 +8,29 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('fees', function (Blueprint $table) {
-            $table->unsignedTinyInteger('duration_months')
-                ->nullable()
-                ->after('amount');
-        });
+        if (! Schema::hasColumn('fees', 'duration_months')) {
+
+            Schema::table('fees', function (Blueprint $table) {
+
+                $table->unsignedTinyInteger('duration_months')
+                    ->nullable()
+                    ->after('amount');
+
+            });
+
+        }
     }
 
     public function down(): void
     {
-        Schema::table('fees', function (Blueprint $table) {
-            $table->dropColumn('duration_months');
-        });
+        if (Schema::hasColumn('fees', 'duration_months')) {
+
+            Schema::table('fees', function (Blueprint $table) {
+
+                $table->dropColumn('duration_months');
+
+            });
+
+        }
     }
 };
