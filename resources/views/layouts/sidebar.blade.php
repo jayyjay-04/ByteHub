@@ -2,7 +2,8 @@
 
     <!-- SIDEBAR -->
     <aside id="sidebar"
-        class="w-60 h-[calc(90vh-1rem)]
+        class="w-60 lg:h-[calc(90vh-1rem)]
+h-screen
         bg-white
         border
         border-[#cfd9e5]
@@ -245,6 +246,9 @@
 
         const sidebar = document.getElementById('sidebar');
         const toggle = document.getElementById('sidebarToggle');
+
+        if (!sidebar || !toggle) return;
+
         const contents = document.querySelectorAll('.sidebar-content');
 
         let collapsed = false;
@@ -256,24 +260,16 @@
             if (collapsed) {
 
                 sidebar.classList.remove('w-60');
-                sidebar.classList.add('w-8');
+                sidebar.classList.add('w-3');
 
-                contents.forEach(item => {
-
-                    item.classList.add('hidden');
-
-                });
+                contents.forEach(item => item.classList.add('hidden'));
 
             } else {
 
                 sidebar.classList.remove('w-8');
                 sidebar.classList.add('w-60');
 
-                contents.forEach(item => {
-
-                    item.classList.remove('hidden');
-
-                });
+                contents.forEach(item => item.classList.remove('hidden'));
 
             }
 

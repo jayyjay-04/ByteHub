@@ -10,38 +10,31 @@
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
 
     <title>
-
         <?php echo $__env->yieldContent('title', 'ByteHub'); ?>
-
     </title>
 
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
 
 </head>
 
-<body class="bg-[#eef0f3] overflow-x-hidden">
+<body class="bg-[#eef0f3] overflow-x-hidden min-h-screen">
 
     <!-- HEADER -->
-
     <?php echo $__env->make('layouts.header', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     <!-- Mobile Overlay -->
-
     <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 lg:hidden">
-
     </div>
 
     <!-- BODY -->
-
-    <div class="flex lg:pl-0 pl-0">
+    <div class="flex overflow-x-hidden">
 
         <!-- SIDEBAR -->
-
         <?php echo $__env->make('layouts.sidebar', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
         <!-- PAGE CONTENT -->
-
-        <main class="flex-1 overflow-x-hidden p-3 sm:p-4 lg:p-6">
+        <main id="mainContent" class="flex-1 min-w-0 p-3 sm:p-4 lg:p-6
+    transition-transform duration-300">
 
             <?php if(session('success')): ?>
                 <div id="successAlert"
@@ -71,12 +64,7 @@
                     <ul class="list-disc pl-5">
 
                         <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <li>
-
-                                <?php echo e($error); ?>
-
-
-                            </li>
+                            <li><?php echo e($error); ?></li>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 
                     </ul>
@@ -95,9 +83,7 @@
         setTimeout(() => {
 
             document.getElementById('successAlert')?.remove();
-
             document.getElementById('errorAlert')?.remove();
-
             document.getElementById('validationAlert')?.remove();
 
         }, 3000);

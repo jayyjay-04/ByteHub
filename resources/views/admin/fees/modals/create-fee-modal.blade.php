@@ -80,7 +80,8 @@
 
                         </label>
 
-                        <select name="fee_type" required class="w-full h-11 border rounded-lg px-3 text-sm">
+                        <select id="feeType" name="fee_type" required
+                            class="w-full h-11 border rounded-lg px-3 text-sm">
 
                             <option value="membership">
 
@@ -111,6 +112,29 @@
                         <input type="number" step="0.01" min="0" name="amount" required
                             class="w-full h-11 border rounded-lg px-4 text-sm" placeholder="150.00">
 
+                    </div>
+
+                    <!-- Membership Duration -->
+                    <div id="durationContainer" class="hidden">
+                        <label class="block text-sm font-medium mb-2">
+                            Membership Duration
+                        </label>
+
+                        <select name="duration_months" class="w-full h-11 border rounded-lg px-3 text-sm">
+
+                            <option value="">
+                                Select Duration
+                            </option>
+
+                            <option value="5">
+                                1 Semester (5 Months)
+                            </option>
+
+                            <option value="10">
+                                2 Semesters (10 Months)
+                            </option>
+
+                        </select>
                     </div>
 
                     <!-- Due Date -->
@@ -216,6 +240,31 @@
         }
 
     });
+
+    const feeType = document.getElementById('feeType');
+    const durationContainer = document.getElementById('durationContainer');
+    const durationSelect = durationContainer.querySelector('select');
+
+    function toggleMembershipDuration() {
+
+        if (feeType.value === 'membership') {
+
+            durationContainer.classList.remove('hidden');
+            durationSelect.required = true;
+
+        } else {
+
+            durationContainer.classList.add('hidden');
+            durationSelect.required = false;
+            durationSelect.value = '';
+
+        }
+
+    }
+
+    feeType.addEventListener('change', toggleMembershipDuration);
+
+    toggleMembershipDuration();
 
     document.addEventListener('keydown', function(e) {
 

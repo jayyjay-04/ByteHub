@@ -1,254 +1,390 @@
-@extends('layouts.registration')
+    @extends('layouts.registration')
 
-@section('page-title', 'Complete Payment')
+    @section('page-title', 'Complete Payment')
 
-@section('page-subtitle')
-    Please scan the QR code below to make a payment and upload your proof of payment.
-@endsection
+    @section('page-subtitle')
+        Please scan the QR code below to make a payment and upload your proof of payment.
+    @endsection
 
-@section('progress')
-    <x-progress-bar :step="4" />
-@endsection
+    @section('progress')
+        <x-progress-bar :step="4" />
+    @endsection
 
-@section('content')
+    @section('content')
 
-    <form method="POST" action="{{ route('register.complete') }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('register.complete') }}" enctype="multipart/form-data">
 
-        @csrf
+            @csrf
 
-        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="flex flex-col lg:flex-row gap-8">
 
-            <!-- LEFT SECTION -->
+                <!-- LEFT SECTION -->
 
-            <div class="w-full lg:w-[280px]">
+                <div class="w-full lg:w-[280px]">
 
-                <h3 class="font-bold text-xl lg:text-2xl mb-4 text-center lg:text-left">
-                    Scan to Pay
-                </h3>
+                    <h3 class="font-bold text-xl lg:text-2xl mb-4 text-center lg:text-left">
+                        Scan to Pay
+                    </h3>
 
-                @if ($paymentQr && $paymentQr->qr_code)
-                    <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR" onclick="openQrModal()"
-                        class="w-80 h-80 lg:w-96 lg:h-96 object-contain mx-auto cursor-zoom-in transition hover:scale-105">
-                @else
-                    <div
-                        class="w-64 h-64 mx-auto border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-500">
-                        QR Code Not Available
-                    </div>
-                @endif
-
-            </div>
-
-            <!-- DIVIDER DESKTOP ONLY -->
-
-            <div class="hidden lg:block border-r border-gray-300"></div>
-
-            <!-- RIGHT SECTION -->
-
-            <div class="flex-1">
-
-                <!-- CONTACT -->
-
-                <h3 class="font-bold text-lg lg:text-xl">
-                    Need Help?
-                </h3>
-
-                <p class="text-xs text-gray-400 mb-3">
-                    If you have any concerns regarding your registration or payment, you may contact us through:
-                </p>
-
-                <div class="space-y-3 mb-6">
-
-                    <!-- Contact Number -->
-
-                    <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
-
-                        <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="Phone" class="w-5 h-5">
-
-                        <span class="text-sm font-medium">
-                            {{ $paymentQr->contact_number ?? 'No contact number available' }}
-                        </span>
-
-                    </div>
-
-                    <!-- Email -->
-
-                    <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
-
-                        <img src="{{ asset('Images/Auth/email.png') }}" alt="Email" class="w-5 h-5">
-
-                        <a href="mailto:csbyte.bulsu.mc@gmail.com"
-                            class="text-sm font-medium text-blue-600 hover:underline">
-
-                            csbyte.bulsu.mc@gmail.com
-
-                        </a>
-
-                    </div>
-
-                    <!-- Facebook -->
-
-                    <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
-
-                        <img src="{{ asset('Images/Auth/facebook.png') }}" alt="Facebook" class="w-5 h-5">
-
-                        <a href="https://www.facebook.com/CSBYTEofficial" target="_blank"
-                            class="text-sm font-medium text-blue-600 hover:underline">
-
-                            facebook.com/CSBYTEofficial
-
-                        </a>
-
-                    </div>
+                    @if ($paymentQr && $paymentQr->qr_code)
+                        <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR" onclick="openQrModal()"
+                            class="w-80 h-80 lg:w-96 lg:h-96 object-contain mx-auto cursor-zoom-in transition hover:scale-105">
+                    @else
+                        <div
+                            class="w-64 h-64 mx-auto border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-500">
+                            QR Code Not Available
+                        </div>
+                    @endif
 
                 </div>
 
-                <!-- PAYMENT MODE -->
+                <!-- DIVIDER DESKTOP ONLY -->
 
-                <div class="mb-6">
+                <div class="hidden lg:block border-r border-gray-300"></div>
 
-                    <label class="block font-bold text-lg lg:text-xl mb-2">
+                <!-- RIGHT SECTION -->
 
-                        Payment Method
+                <div class="flex-1">
 
-                    </label>
+                    <!-- CONTACT -->
+
+                    <h3 class="font-bold text-lg lg:text-xl">
+                        Need Help?
+                    </h3>
 
                     <p class="text-xs text-gray-400 mb-3">
-
-                        Select how you completed your payment.
-
+                        If you have any concerns regarding your registration or payment, you may contact us through:
                     </p>
 
-                    <select id="paymentMethod" name="payment_method"
-                        class="w-full max-w-[340px] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5c]"
-                        required>
+                    <div class="space-y-3 mb-6">
 
-                        <option value="online">
+                        <!-- Contact Number -->
 
-                            Online Payment
+                        <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
 
-                        </option>
+                            <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="Phone" class="w-5 h-5">
 
-                        <option value="cash">
-
-                            Cash Payment
-
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <!-- UPLOAD -->
-
-                <label id="uploadBox" for="proof_of_payment"
-                    class="w-full max-w-[340px] h-[120px] bg-[#d8e1ea] border-2 border-dashed border-gray-400 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:bg-[#cfd9e3] transition">
-
-                    <div id="uploadPlaceholder" class="flex flex-col items-center">
-
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#163f5c] mb-2" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M7 16a4 4 0 01.88-7.903A5 5 0 0117.9 9A3.5 3.5 0 0118 16h-2m-4 0v-6m0 0l-3 3m3-3l3 3" />
-
-                        </svg>
-
-                        <div class="text-center">
-
-                            <span class="block text-sm font-medium text-gray-700">
-                                Click to upload or drag and drop
+                            <span class="text-sm font-medium">
+                                {{ $paymentQr->contact_number ?? 'No contact number available' }}
                             </span>
 
-                            <span class="block mt-1 text-xs text-gray-500">
-                                Accepted formats: JPG, JPEG, PNG, PDF
-                            </span>
+                        </div>
 
-                            <span class="block text-xs text-gray-500">
-                                Maximum file size: 2 MB
-                            </span>
+                        <!-- Email -->
+
+                        <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
+
+                            <img src="{{ asset('Images/Auth/email.png') }}" alt="Email" class="w-5 h-5">
+
+                            <a href="mailto:csbyte.bulsu.mc@gmail.com"
+                                class="text-sm font-medium text-blue-600 hover:underline">
+
+                                csbyte.bulsu.mc@gmail.com
+
+                            </a>
+
+                        </div>
+
+                        <!-- Facebook -->
+
+                        <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
+
+                            <img src="{{ asset('Images/Auth/facebook.png') }}" alt="Facebook" class="w-5 h-5">
+
+                            <a href="https://www.facebook.com/CSBYTEofficial" target="_blank"
+                                class="text-sm font-medium text-blue-600 hover:underline">
+
+                                facebook.com/CSBYTEofficial
+
+                            </a>
 
                         </div>
 
                     </div>
 
+                    <!-- PAYMENT MODE -->
 
-                    <div id="uploadedFile" class="hidden flex flex-col items-center text-center px-3">
+                    <div class="mb-6">
 
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#163f5c] mb-2" fill="currentColor"
-                            viewBox="0 0 24 24">
+                        <label class="block font-bold text-lg lg:text-xl mb-2">
 
-                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zm0 2.5L18.5 9H14z" />
+                            Payment Method
 
-                        </svg>
+                        </label>
 
-                        <span id="file-name" class="text-sm font-medium text-[#163f5c] break-all">
+                        <p class="text-xs text-gray-400 mb-3">
 
-                        </span>
+                            Select how you completed your payment.
+
+                        </p>
+
+                        <select id="paymentMethod" name="payment_method"
+                            class="w-full max-w-[340px] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5c]"
+                            required>
+
+                            <option value="online">
+
+                                Online Payment
+
+                            </option>
+
+                            <option value="cash">
+
+                                Cash Payment
+
+                            </option>
+
+                        </select>
 
                     </div>
 
-                </label>
+                    <!-- MEMBERSHIP PLAN -->
+                    <div class="mb-6">
+
+                        <label class="block font-bold text-lg lg:text-xl mb-2">
+                            Membership Plan
+                        </label>
+
+                        <p class="text-xs text-gray-400 mb-3">
+                            Select the membership plan you want to apply for.
+                        </p>
+
+                        <div class="space-y-3">
+
+                            @forelse($membershipFees as $fee)
+                                <label
+                                    class="flex items-center gap-3 border rounded-lg px-4 py-3 cursor-pointer hover:border-[#163f5c]">
+
+                                    <input type="radio" name="fee_id" value="{{ $fee->id }}" class="text-[#163f5c]"
+                                        required>
+
+                                    <div>
+
+                                        <div class="font-medium">
+                                            {{ $fee->title }}
+                                        </div>
+
+                                        <div class="text-xs text-gray-500">
+                                            ₱{{ number_format($fee->amount, 2) }}
+                                            •
+                                            Valid for {{ $fee->duration_months }} months
+                                        </div>
+
+                                    </div>
+
+                                </label>
+
+                            @empty
+
+                                <div class="border rounded-lg p-4 text-sm text-red-600">
+                                    No membership plans are currently available.
+                                </div>
+                            @endforelse
+
+                        </div>
+
+                    </div>
+
+                    <!-- UPLOAD -->
+
+                    <label id="uploadBox" for="proof_of_payment"
+                        class="w-full max-w-[340px] h-[120px] bg-[#d8e1ea] border-2 border-dashed border-gray-400 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:bg-[#cfd9e3] transition">
+
+                        <div id="uploadPlaceholder" class="flex flex-col items-center">
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#163f5c] mb-2" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M7 16a4 4 0 01.88-7.903A5 5 0 0117.9 9A3.5 3.5 0 0118 16h-2m-4 0v-6m0 0l-3 3m3-3l3 3" />
+
+                            </svg>
+
+                            <div class="text-center">
+
+                                <span class="block text-sm font-medium text-gray-700">
+                                    Click to upload or drag and drop
+                                </span>
+
+                                <span class="block mt-1 text-xs text-gray-500">
+                                    Accepted formats: JPG, JPEG, PNG, PDF
+                                </span>
+
+                                <span class="block text-xs text-gray-500">
+                                    Maximum file size: 2 MB
+                                </span>
+
+                            </div>
+
+                        </div>
 
 
-                <input id="proof_of_payment" type="file" name="proof_of_payment" accept=".jpg,.jpeg,.png,.pdf"
-                    class="hidden" required>
+                        <div id="uploadedFile" class="hidden flex flex-col items-center text-center px-3">
 
-                <!-- BUTTONS -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#163f5c] mb-2"
+                                fill="currentColor" viewBox="0 0 24 24">
 
-                <div class="flex gap-3 mt-8">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zm0 2.5L18.5 9H14z" />
 
-                    <a href="{{ route('register.step3') }}"
-                        class="w-[120px] text-center border border-[#163f5c] text-[#163f5c] py-2 rounded-md font-medium">
-                        Back
-                    </a>
+                            </svg>
 
-                    <button type="submit" id="registerBtn" disabled
-                        class="w-[160px] py-2 rounded-md text-white bg-gray-400 cursor-not-allowed font-medium">
-                        Register
+                            <span id="file-name" class="text-sm font-medium text-[#163f5c] break-all">
+
+                            </span>
+
+                        </div>
+
+                    </label>
+
+
+                    <input id="proof_of_payment" type="file" name="proof_of_payment" accept=".jpg,.jpeg,.png,.pdf"
+                        class="hidden" required>
+
+                    <!-- BUTTONS -->
+
+                    <div class="flex gap-3 mt-8">
+
+                        <a href="{{ route('register.step3') }}"
+                            class="w-[120px] text-center border border-[#163f5c] text-[#163f5c] py-2 rounded-md font-medium">
+                            Back
+                        </a>
+
+                        <button type="submit" id="registerBtn" disabled
+                            class="w-[160px] py-2 rounded-md text-white bg-gray-400 cursor-not-allowed font-medium">
+                            Register
+                        </button>
+
+                    </div>
+
+                    <!-- TERMS -->
+
+                    <div class="flex items-start gap-2 mt-4">
+
+                        <input type="checkbox" id="agreeTerms" name="agreement" value="1" class="hidden">
+
+                        <label for="agreeTerms" class="cursor-pointer flex-shrink-0">
+
+                            <img id="checkboxIcon" src="{{ asset('Images/Auth/unchecked.png') }}" alt="Checkbox"
+                                class="w-5 h-5">
+
+                        </label>
+
+                        <label for="agreeTerms" class="text-xs cursor-pointer">
+
+                            I agree to the
+
+                            <button type="button" onclick="openTermsModal()" class="font-semibold">
+                                Terms of Service
+                            </button>
+
+                            and
+
+                            <button type="button" onclick="openPrivacyModal()" class="font-semibold">
+                                Privacy Policy
+                            </button>
+
+                        </label>
+
+                    </div>
+
+                    <!-- LOGIN -->
+
+                    <div class="mt-4 text-sm">
+
+                        Already have an account?
+
+                        <a href="{{ route('login') }}" class="font-semibold italic">
+                            Sign In
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+        <!-- TERMS MODAL -->
+
+        <div id="termsModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+
+            <div class="bg-white rounded-[30px] w-full max-w-[420px] max-h-[90vh] overflow-y-auto p-7 shadow-xl">
+
+                <div class="flex justify-end mb-4">
+
+                    <button type="button" onclick="closeTermsModal()" class="text-[#163f5c] text-2xl font-light">
+                        ✕
                     </button>
 
                 </div>
 
-                <!-- TERMS -->
+                <h2 class="text-[16px] font-bold text-gray-800 mb-2">
+                    Terms of Service
+                </h2>
 
-                <div class="flex items-start gap-2 mt-4">
+                <p class="text-[11px] text-gray-500 leading-4 mb-8">
+                    By creating an account and using this system, you agree to the following terms:
+                </p>
 
-                    <input type="checkbox" id="agreeTerms" name="agreement" value="1" class="hidden">
+                <div class="space-y-5 text-[11px] text-gray-600 leading-4">
 
-                    <label for="agreeTerms" class="cursor-pointer flex-shrink-0">
+                    <div>
+                        <strong>1. Account Responsibility</strong>
+                        <p>
+                            You are responsible for maintaining the confidentiality of your account credentials.
+                            Any activity under your account is your responsibility.
+                        </p>
+                    </div>
 
-                        <img id="checkboxIcon" src="{{ asset('Images/Auth/unchecked.png') }}" alt="Checkbox"
-                            class="w-5 h-5">
+                    <div>
+                        <strong>2. Accurate Information</strong>
+                        <p>
+                            All information provided during registration must be true and updated.
+                            Providing false information may result in account suspension.
+                        </p>
+                    </div>
 
-                    </label>
+                    <div>
+                        <strong>3. Proper Use</strong>
+                        <p>
+                            This platform is intended for academic and organizational purposes only.
+                            Any misuse, including harassment, spamming, or unauthorized access,
+                            is strictly prohibited.
+                        </p>
+                    </div>
 
-                    <label for="agreeTerms" class="text-xs cursor-pointer">
+                    <div>
+                        <strong>4. Privacy</strong>
+                        <p>
+                            Your personal data will be handled securely and will only be used
+                            for system-related purposes in accordance with data privacy policies.
+                        </p>
+                    </div>
 
-                        I agree to the
+                    <div>
+                        <strong>5. Content and Conduct</strong>
+                        <p>
+                            Users must respect other members. Any inappropriate, offensive,
+                            or harmful content may be removed and may lead to account restrictions.
+                        </p>
+                    </div>
 
-                        <button type="button" onclick="openTermsModal()" class="font-semibold">
-                            Terms of Service
-                        </button>
+                    <div>
+                        <strong>6. System Access</strong>
+                        <p>
+                            The organization reserves the right to modify, suspend,
+                            or terminate access to the system at any time.
+                        </p>
+                    </div>
 
-                        and
-
-                        <button type="button" onclick="openPrivacyModal()" class="font-semibold">
-                            Privacy Policy
-                        </button>
-
-                    </label>
-
-                </div>
-
-                <!-- LOGIN -->
-
-                <div class="mt-4 text-sm">
-
-                    Already have an account?
-
-                    <a href="{{ route('login') }}" class="font-semibold italic">
-                        Sign In
-                    </a>
+                    <div>
+                        <strong>7. Agreement</strong>
+                        <p>
+                            By clicking "I Agree", you confirm that you have read and accepted
+                            these Terms of Service.
+                        </p>
+                    </div>
 
                 </div>
 
@@ -256,422 +392,333 @@
 
         </div>
 
-    </form>
+        <!-- PRIVACY MODAL -->
 
-    <!-- TERMS MODAL -->
+        <div id="privacyModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
 
-    <div id="termsModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-[30px] w-full max-w-[420px] max-h-[90vh] overflow-y-auto p-7 shadow-xl">
 
-        <div class="bg-white rounded-[30px] w-full max-w-[420px] max-h-[90vh] overflow-y-auto p-7 shadow-xl">
+                <div class="flex justify-end mb-4">
 
-            <div class="flex justify-end mb-4">
+                    <button type="button" onclick="closePrivacyModal()" class="text-[#163f5c] text-2xl font-light">
+                        ✕
+                    </button>
 
-                <button type="button" onclick="closeTermsModal()" class="text-[#163f5c] text-2xl font-light">
-                    ✕
+                </div>
+
+                <h2 class="text-[16px] font-bold text-gray-800 mb-2">
+                    Privacy Policy
+                </h2>
+
+                <p class="text-[11px] text-gray-500 leading-4 mb-8">
+                    Your privacy is important to us.
+                </p>
+
+                <div class="space-y-5 text-[11px] text-gray-600 leading-4">
+
+                    <div>
+                        <strong>1. Information We Collect</strong>
+                        <p>
+                            We collect personal information that you provide during registration,
+                            such as your name, email address, student details, and other necessary information.
+                        </p>
+                    </div>
+
+                    <div>
+                        <strong>2. How We Use Your Information</strong>
+                        <p>
+                            Your information is used solely for system access, academic purposes,
+                            and organizational activities within CS-BYTE.
+                        </p>
+                    </div>
+
+                    <div>
+                        <strong>3. Data Protection</strong>
+                        <p>
+                            We implement appropriate security measures to protect your personal data.
+                        </p>
+                    </div>
+
+                    <div>
+                        <strong>4. Data Sharing</strong>
+                        <p>
+                            We do not sell or share your personal information with third parties.
+                        </p>
+                    </div>
+
+                    <div>
+                        <strong>5. Your Rights</strong>
+                        <p>
+                            You have the right to access, update, or request deletion of your personal data.
+                        </p>
+                    </div>
+
+                    <div>
+                        <strong>6. Cookies and Tracking</strong>
+                        <p>
+                            We may use cookies to improve system performance and user experience.
+                        </p>
+                    </div>
+
+                    <div>
+                        <strong>7. Changes to This Policy</strong>
+                        <p>
+                            We may update this Privacy Policy from time to time.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @if ($paymentQr && $paymentQr->qr_code)
+            <div id="qrModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+
+                <button onclick="closeQrModal()" class="absolute top-6 right-8 text-white text-4xl hover:text-gray-300">
+                    &times;
                 </button>
 
-            </div>
-
-            <h2 class="text-[16px] font-bold text-gray-800 mb-2">
-                Terms of Service
-            </h2>
-
-            <p class="text-[11px] text-gray-500 leading-4 mb-8">
-                By creating an account and using this system, you agree to the following terms:
-            </p>
-
-            <div class="space-y-5 text-[11px] text-gray-600 leading-4">
-
-                <div>
-                    <strong>1. Account Responsibility</strong>
-                    <p>
-                        You are responsible for maintaining the confidentiality of your account credentials.
-                        Any activity under your account is your responsibility.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>2. Accurate Information</strong>
-                    <p>
-                        All information provided during registration must be true and updated.
-                        Providing false information may result in account suspension.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>3. Proper Use</strong>
-                    <p>
-                        This platform is intended for academic and organizational purposes only.
-                        Any misuse, including harassment, spamming, or unauthorized access,
-                        is strictly prohibited.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>4. Privacy</strong>
-                    <p>
-                        Your personal data will be handled securely and will only be used
-                        for system-related purposes in accordance with data privacy policies.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>5. Content and Conduct</strong>
-                    <p>
-                        Users must respect other members. Any inappropriate, offensive,
-                        or harmful content may be removed and may lead to account restrictions.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>6. System Access</strong>
-                    <p>
-                        The organization reserves the right to modify, suspend,
-                        or terminate access to the system at any time.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>7. Agreement</strong>
-                    <p>
-                        By clicking "I Agree", you confirm that you have read and accepted
-                        these Terms of Service.
-                    </p>
-                </div>
+                <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR"
+                    class="max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl">
 
             </div>
+        @endif
 
-        </div>
+        <script>
+            const fileInput =
+                document.getElementById('proof_of_payment');
 
-    </div>
+            const checkbox =
+                document.getElementById('agreeTerms');
 
-    <!-- PRIVACY MODAL -->
+            const registerBtn =
+                document.getElementById('registerBtn');
 
-    <div id="privacyModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            const checkboxIcon =
+                document.getElementById('checkboxIcon');
 
-        <div class="bg-white rounded-[30px] w-full max-w-[420px] max-h-[90vh] overflow-y-auto p-7 shadow-xl">
+            const placeholder =
+                document.getElementById('uploadPlaceholder');
 
-            <div class="flex justify-end mb-4">
+            const uploadedFile =
+                document.getElementById('uploadedFile');
 
-                <button type="button" onclick="closePrivacyModal()" class="text-[#163f5c] text-2xl font-light">
-                    ✕
-                </button>
+            const fileName =
+                document.getElementById('file-name');
 
-            </div>
+            const paymentMethod =
+                document.getElementById('paymentMethod');
 
-            <h2 class="text-[16px] font-bold text-gray-800 mb-2">
-                Privacy Policy
-            </h2>
-
-            <p class="text-[11px] text-gray-500 leading-4 mb-8">
-                Your privacy is important to us.
-            </p>
-
-            <div class="space-y-5 text-[11px] text-gray-600 leading-4">
-
-                <div>
-                    <strong>1. Information We Collect</strong>
-                    <p>
-                        We collect personal information that you provide during registration,
-                        such as your name, email address, student details, and other necessary information.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>2. How We Use Your Information</strong>
-                    <p>
-                        Your information is used solely for system access, academic purposes,
-                        and organizational activities within CS-BYTE.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>3. Data Protection</strong>
-                    <p>
-                        We implement appropriate security measures to protect your personal data.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>4. Data Sharing</strong>
-                    <p>
-                        We do not sell or share your personal information with third parties.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>5. Your Rights</strong>
-                    <p>
-                        You have the right to access, update, or request deletion of your personal data.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>6. Cookies and Tracking</strong>
-                    <p>
-                        We may use cookies to improve system performance and user experience.
-                    </p>
-                </div>
-
-                <div>
-                    <strong>7. Changes to This Policy</strong>
-                    <p>
-                        We may update this Privacy Policy from time to time.
-                    </p>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    @if ($paymentQr && $paymentQr->qr_code)
-        <div id="qrModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-
-            <button onclick="closeQrModal()" class="absolute top-6 right-8 text-white text-4xl hover:text-gray-300">
-                &times;
-            </button>
-
-            <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR"
-                class="max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl">
-
-        </div>
-    @endif
-
-    <script>
-        const fileInput =
-            document.getElementById('proof_of_payment');
-
-        const checkbox =
-            document.getElementById('agreeTerms');
-
-        const registerBtn =
-            document.getElementById('registerBtn');
-
-        const checkboxIcon =
-            document.getElementById('checkboxIcon');
-
-        const placeholder =
-            document.getElementById('uploadPlaceholder');
-
-        const uploadedFile =
-            document.getElementById('uploadedFile');
-
-        const fileName =
-            document.getElementById('file-name');
-
-        const paymentMethod =
-            document.getElementById('paymentMethod');
-
-        const uploadBox =
-            document.getElementById('uploadBox');
+            const uploadBox =
+                document.getElementById('uploadBox');
 
 
-        function validateForm() {
+            function validateForm() {
 
-            const method =
-                paymentMethod.value;
+                const method =
+                    paymentMethod.value;
 
-            const hasAgreement =
-                checkbox.checked;
+                const hasAgreement =
+                    checkbox.checked;
 
-            let canRegister = false;
-
-
-            const hasFile = fileInput.files.length > 0;
-
-            canRegister = hasFile && hasAgreement;
+                let canRegister = false;
 
 
-            if (canRegister) {
+                const hasFile = fileInput.files.length > 0;
 
-                registerBtn.disabled = false;
-
-                registerBtn.classList.remove(
-                    'bg-gray-400',
-                    'cursor-not-allowed'
-                );
-
-                registerBtn.classList.add(
-                    'bg-[#163f5c]'
-                );
-
-            } else {
-
-                registerBtn.disabled = true;
-
-                registerBtn.classList.add(
-                    'bg-gray-400',
-                    'cursor-not-allowed'
-                );
-
-                registerBtn.classList.remove(
-                    'bg-[#163f5c]'
-                );
-            }
-        }
+                canRegister = hasFile && hasAgreement;
 
 
-        paymentMethod.addEventListener(
-            'change',
-            function() {
+                if (canRegister) {
 
-                paymentMethod.addEventListener('change', function() {
+                    registerBtn.disabled = false;
 
-                    fileInput.disabled = false;
-
-                    fileInput.setAttribute('required', true);
-
-                    uploadBox.classList.remove(
-                        'opacity-50',
-                        'cursor-not-allowed',
-                        'pointer-events-none'
+                    registerBtn.classList.remove(
+                        'bg-gray-400',
+                        'cursor-not-allowed'
                     );
+
+                    registerBtn.classList.add(
+                        'bg-[#163f5c]'
+                    );
+
+                } else {
+
+                    registerBtn.disabled = true;
+
+                    registerBtn.classList.add(
+                        'bg-gray-400',
+                        'cursor-not-allowed'
+                    );
+
+                    registerBtn.classList.remove(
+                        'bg-[#163f5c]'
+                    );
+                }
+            }
+
+
+            paymentMethod.addEventListener(
+                'change',
+                function() {
+
+                    paymentMethod.addEventListener('change', function() {
+
+                        fileInput.disabled = false;
+
+                        fileInput.setAttribute('required', true);
+
+                        uploadBox.classList.remove(
+                            'opacity-50',
+                            'cursor-not-allowed',
+                            'pointer-events-none'
+                        );
+
+                        validateForm();
+
+                    });
 
                     validateForm();
+                }
+            );
+
+
+            fileInput.addEventListener(
+                'change',
+                function() {
+
+                    if (this.files.length > 0) {
+
+                        fileName.textContent =
+                            this.files[0].name;
+
+                        placeholder.classList.add(
+                            'hidden'
+                        );
+
+                        uploadedFile.classList.remove(
+                            'hidden'
+                        );
+
+                    } else {
+
+                        placeholder.classList.remove(
+                            'hidden'
+                        );
+
+                        uploadedFile.classList.add(
+                            'hidden'
+                        );
+                    }
+
+                    validateForm();
+                }
+            );
+
+
+            checkbox.addEventListener(
+                'change',
+                function() {
+
+                    if (this.checked) {
+
+                        checkboxIcon.src =
+                            "{{ asset('Images/Auth/checkbox.png') }}";
+
+                    } else {
+
+                        checkboxIcon.src =
+                            "{{ asset('Images/Auth/unchecked.png') }}";
+                    }
+
+                    validateForm();
+                }
+            );
+
+
+            function openTermsModal() {
+
+                document
+                    .getElementById(
+                        'termsModal'
+                    )
+                    .classList.remove(
+                        'hidden'
+                    );
+            }
+
+
+            function closeTermsModal() {
+
+                document
+                    .getElementById(
+                        'termsModal'
+                    )
+                    .classList.add(
+                        'hidden'
+                    );
+            }
+
+
+            function openPrivacyModal() {
+
+                document
+                    .getElementById(
+                        'privacyModal'
+                    )
+                    .classList.remove(
+                        'hidden'
+                    );
+            }
+
+
+            function closePrivacyModal() {
+
+                document
+                    .getElementById(
+                        'privacyModal'
+                    )
+                    .classList.add(
+                        'hidden'
+                    );
+            }
+
+
+            paymentMethod.dispatchEvent(
+                new Event('change')
+            );
+
+            function openQrModal() {
+
+                document
+                    .getElementById('qrModal')
+                    .classList
+                    .remove('hidden');
+
+            }
+
+            function closeQrModal() {
+
+                document
+                    .getElementById('qrModal')
+                    .classList
+                    .add('hidden');
+
+            }
+
+            document
+                .getElementById('qrModal')
+                .addEventListener('click', function(e) {
+
+                    if (e.target === this) {
+
+                        closeQrModal();
+
+                    }
 
                 });
+        </script>
 
-                validateForm();
-            }
-        );
-
-
-        fileInput.addEventListener(
-            'change',
-            function() {
-
-                if (this.files.length > 0) {
-
-                    fileName.textContent =
-                        this.files[0].name;
-
-                    placeholder.classList.add(
-                        'hidden'
-                    );
-
-                    uploadedFile.classList.remove(
-                        'hidden'
-                    );
-
-                } else {
-
-                    placeholder.classList.remove(
-                        'hidden'
-                    );
-
-                    uploadedFile.classList.add(
-                        'hidden'
-                    );
-                }
-
-                validateForm();
-            }
-        );
-
-
-        checkbox.addEventListener(
-            'change',
-            function() {
-
-                if (this.checked) {
-
-                    checkboxIcon.src =
-                        "{{ asset('Images/Auth/checkbox.png') }}";
-
-                } else {
-
-                    checkboxIcon.src =
-                        "{{ asset('Images/Auth/unchecked.png') }}";
-                }
-
-                validateForm();
-            }
-        );
-
-
-        function openTermsModal() {
-
-            document
-                .getElementById(
-                    'termsModal'
-                )
-                .classList.remove(
-                    'hidden'
-                );
-        }
-
-
-        function closeTermsModal() {
-
-            document
-                .getElementById(
-                    'termsModal'
-                )
-                .classList.add(
-                    'hidden'
-                );
-        }
-
-
-        function openPrivacyModal() {
-
-            document
-                .getElementById(
-                    'privacyModal'
-                )
-                .classList.remove(
-                    'hidden'
-                );
-        }
-
-
-        function closePrivacyModal() {
-
-            document
-                .getElementById(
-                    'privacyModal'
-                )
-                .classList.add(
-                    'hidden'
-                );
-        }
-
-
-        paymentMethod.dispatchEvent(
-            new Event('change')
-        );
-
-        function openQrModal() {
-
-            document
-                .getElementById('qrModal')
-                .classList
-                .remove('hidden');
-
-        }
-
-        function closeQrModal() {
-
-            document
-                .getElementById('qrModal')
-                .classList
-                .add('hidden');
-
-        }
-
-        document
-            .getElementById('qrModal')
-            .addEventListener('click', function(e) {
-
-                if (e.target === this) {
-
-                    closeQrModal();
-
-                }
-
-            });
-    </script>
-
-@endsection
+    @endsection

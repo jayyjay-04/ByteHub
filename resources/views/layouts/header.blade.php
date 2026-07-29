@@ -20,11 +20,12 @@
             </button>
 
             <div id="announcementDropdown"
-                class="hidden absolute right-0 mt-3 w-[420px] rounded-2xl bg-white border shadow-xl z-50">
+                class="hidden absolute right-0 mt-3 w-[420px] rounded-xl bg-white border shadow-xl z-50">
 
-                <div class="border-b px-5 py-4 flex items-center justify-between">
+                <!-- Header -->
+                <div class="border-b px-4 py-3 flex items-center justify-between">
 
-                    <h2 class="font-semibold text-lg">
+                    <h2 class="font-semibold text-base">
 
                         Announcements
 
@@ -32,7 +33,7 @@
 
                     @if (in_array(auth()->user()->role, ['admin', 'officer']))
                         <button id="openCreateAnnouncement" type="button"
-                            class="w-8 h-8 rounded-full bg-[#123f5e] text-white text-xl flex items-center justify-center hover:bg-[#0f3650]">
+                            class="w-7 h-7 rounded-full bg-[#123f5e] text-white text-lg flex items-center justify-center hover:bg-[#0f3650]">
 
                             +
 
@@ -41,39 +42,32 @@
 
                 </div>
 
-                <div id="announcementList" class="max-h-[450px] overflow-y-auto">
+                <!-- List -->
+                <div id="announcementList" class="max-h-[380px] overflow-y-auto">
 
-                    @forelse(\App\Models\Announcement::orderByDesc('id')
-        ->take(5)
-        ->get()
-    as $announcement)
-                        <div class="border-b px-5 py-4 hover:bg-gray-50">
+                    @forelse(\App\Models\Announcement::orderByDesc('id')->take(5)->get() as $announcement)
+                        <div class="border-b px-4 py-3 hover:bg-gray-50">
 
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2">
 
-                                <h3 class="font-semibold text-gray-900">
+                                <h3 class="font-semibold text-sm text-gray-900 truncate">
 
                                     {{ $announcement->title }}
 
                                 </h3>
 
                                 @php
-
                                     $badge = match ($announcement->category) {
                                         'important' => 'bg-red-100 text-red-700',
-
                                         'event' => 'bg-green-100 text-green-700',
-
                                         'meeting' => 'bg-blue-100 text-blue-700',
-
                                         'fees' => 'bg-yellow-100 text-yellow-700',
-
                                         default => 'bg-gray-100 text-gray-700',
                                     };
-
                                 @endphp
 
-                                <span class="rounded-full px-2 py-1 text-xs font-medium {{ $badge }}">
+                                <span
+                                    class="rounded-full px-2 py-0.5 text-[10px] font-medium whitespace-nowrap {{ $badge }}">
 
                                     {{ ucfirst($announcement->category) }}
 
@@ -81,7 +75,7 @@
 
                             </div>
 
-                            <p class="mt-2 text-sm text-gray-500">
+                            <p class="mt-2 text-xs text-gray-500 leading-5">
 
                                 {{ Str::limit(strip_tags($announcement->body), 80) }}
 
@@ -89,13 +83,14 @@
 
                             <div class="mt-3 flex items-center justify-between">
 
-                                <span class="text-xs text-gray-400">
+                                <span class="text-[11px] text-gray-400">
 
                                     {{ $announcement->created_at->diffForHumans() }}
 
                                 </span>
 
-                                <button type="button" class="readAnnouncementBtn text-[#123f5e] text-sm"
+                                <button type="button"
+                                    class="readAnnouncementBtn text-[#123f5e] text-xs font-medium hover:underline"
                                     data-title="{{ $announcement->title }}" data-body="{{ $announcement->body }}"
                                     data-author="{{ $announcement->creator->memberProfile->first_name }} {{ $announcement->creator->memberProfile->last_name }}"
                                     data-date="{{ $announcement->created_at->format('F d, Y') }}"
@@ -110,21 +105,25 @@
                             </div>
 
                             @if (in_array(auth()->user()->role, ['admin', 'officer']))
-                                <button type="button" class="editAnnouncementBtn text-[#123f5e] text-sm"
-                                    data-id="{{ $announcement->id }}" data-title="{{ $announcement->title }}"
-                                    data-body="{{ $announcement->body }}"
-                                    data-category="{{ $announcement->category }}">
+                                <div class="mt-2">
 
-                                    Edit
+                                    <button type="button"
+                                        class="editAnnouncementBtn text-[#123f5e] text-xs font-medium hover:underline"
+                                        data-id="{{ $announcement->id }}" data-title="{{ $announcement->title }}"
+                                        data-body="{{ $announcement->body }}"
+                                        data-category="{{ $announcement->category }}">
 
-                                </button>
+                                        Edit
+
+                                    </button>
+                                </div>
                             @endif
 
                         </div>
 
                     @empty
 
-                        <div class="p-6 text-center text-gray-500">
+                        <div class="p-5 text-center text-sm text-gray-500">
 
                             No announcements found.
 
@@ -320,10 +319,10 @@
 
     <script>
         /*
-                                                                            |--------------------------------------------------------------------------
-                                                                            | Header Dropdown Helper
-                                                                            |--------------------------------------------------------------------------
-                                                                            */
+                                                                                                            |--------------------------------------------------------------------------
+                                                                                                            | Header Dropdown Helper
+                                                                                                            |--------------------------------------------------------------------------
+                                                                                                            */
 
         function closeAllHeaderDropdowns() {
 

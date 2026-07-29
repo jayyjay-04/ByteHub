@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Fee;
 
 class RegistrationController extends Controller
 {
@@ -250,10 +251,18 @@ class RegistrationController extends Controller
 
         $paymentQr = PaymentQr::first();
 
-        return view(
-            'auth.register.step4',
-            compact('paymentQr')
-        );
+$membershipFees = Fee::where('fee_type', 'membership')
+    ->where('status', 'open')
+    ->orderBy('amount')
+    ->get();
+
+return view(
+    'auth.register.step4',
+    compact(
+        'paymentQr',
+        'membershipFees'
+    )
+);
     }
 
     /*
@@ -266,13 +275,15 @@ class RegistrationController extends Controller
     {
         $request->validate([
 
-            'payment_method' => 'required|in:online,cash',
+    'fee_id' => 'required|exists:fees,id',
 
-            'proof_of_payment' => 'required|mimes:jpg,jpeg,png,pdf|max:2048',
+    'payment_method' => 'required|in:online,cash',
 
-            'agreement' => 'accepted',
+    'proof_of_payment' => 'required|mimes:jpg,jpeg,png,pdf|max:2048',
 
-        ]);
+    'agreement' => 'accepted',
+
+]);
 
         DB::transaction(function () use ($request) {
 
@@ -291,6 +302,7 @@ class RegistrationController extends Controller
             $personal = session('registration.personal');
             $emergency = session('registration.emergency');
             $account = session('registration.account');
+            $fee = Fee::findOrFail($request->fee_id);
 
             $user = User::create([
 
@@ -350,22 +362,25 @@ class RegistrationController extends Controller
 
             MembershipPayment::create([
 
-                'user_id' => $user->id,
+    'user_id' => $user->id,
 
-                'amount' => 100,
+    'fee_id' => $fee->id,
 
-                'fee_type' => 'membership',
+    'amount' => $fee->amount,
 
-                'payment_title' => 'Membership Fee',
+    'fee_type' => $fee->fee_type,
 
-                'payment_method' => $request->payment_method,
+    'payment_title' => $fee->title,
 
-                'reference_number' => $request->reference_number,
+    'payment_method' => $request->payment_method,
 
-                'proof_of_payment' => $proofPath,
+    'reference_number' => $request->reference_number,
 
-                'payment_status' => 'pending',
-            ]);
+    'proof_of_payment' => $proofPath,
+
+    'payment_status' => 'pending',
+
+]);
 
             NotificationService::notifyAdmins(
 

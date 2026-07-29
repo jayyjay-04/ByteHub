@@ -16,6 +16,7 @@ class Fee extends Model
         'amount',
         'due_date',
         'status',
+        'duration_months',
         'created_by',
     ];
 

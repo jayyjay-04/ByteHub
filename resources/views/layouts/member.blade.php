@@ -10,38 +10,31 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>
-
         @yield('title', 'ByteHub')
-
     </title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
 </head>
 
-<body class="bg-[#eef0f3] overflow-x-hidden">
+<body class="bg-[#eef0f3] overflow-x-hidden min-h-screen">
 
     <!-- HEADER -->
-
     @include('layouts.header')
 
     <!-- Mobile Overlay -->
-
     <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 lg:hidden">
-
     </div>
 
     <!-- BODY -->
-
-    <div class="flex lg:pl-0 pl-0">
+    <div class="flex overflow-x-hidden">
 
         <!-- SIDEBAR -->
-
         @include('layouts.sidebar')
 
         <!-- PAGE CONTENT -->
-
-        <main class="flex-1 overflow-x-hidden p-3 sm:p-4 lg:p-6">
+        <main id="mainContent" class="flex-1 min-w-0 p-3 sm:p-4 lg:p-6
+    transition-transform duration-300">
 
             @if (session('success'))
                 <div id="successAlert"
@@ -69,11 +62,7 @@
                     <ul class="list-disc pl-5">
 
                         @foreach ($errors->all() as $error)
-                            <li>
-
-                                {{ $error }}
-
-                            </li>
+                            <li>{{ $error }}</li>
                         @endforeach
 
                     </ul>
@@ -92,9 +81,7 @@
         setTimeout(() => {
 
             document.getElementById('successAlert')?.remove();
-
             document.getElementById('errorAlert')?.remove();
-
             document.getElementById('validationAlert')?.remove();
 
         }, 3000);
