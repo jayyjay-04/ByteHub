@@ -12,8 +12,6 @@ return new class extends Migration
             $table->unsignedTinyInteger('duration_months')
                 ->nullable()
                 ->after('amount');
-
-                $table->unsignedTinyInteger('duration_months')->nullable()->after('amount');
         });
     }
 
