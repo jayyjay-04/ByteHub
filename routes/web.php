@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\FeeManagementController;
 use App\Http\Controllers\Admin\ForumModerationController;
 use App\Http\Controllers\Admin\MeetingController;
 use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\MemberReportController;
 use App\Http\Controllers\Admin\PaymentQrController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
@@ -116,6 +117,14 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     });
 
     // Member Management
+    Route::get('/members/archived', [MemberController::class, 'archived'])
+        ->name('members.archived');
+
+    Route::patch('/members/{id}/restore', [MemberController::class, 'restore'])
+        ->name('members.restore');
+
+    Route::delete('/members/{id}/force-delete', [MemberController::class, 'forceDelete'])
+        ->name('members.forceDelete');
     Route::resource('members', MemberController::class);
     Route::patch('/members/{id}/suspend', [MemberController::class, 'suspend'])->name('members.suspend');
     Route::patch('/members/{id}/activate', [MemberController::class, 'activate'])->name('members.activate');
@@ -160,6 +169,10 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     Route::post('/meetings', [MeetingController::class, 'store'])->name('meetings.store');
     Route::put('/meetings/{meeting}', [MeetingController::class, 'update'])->name('meetings.update');
     Route::delete('/meetings/{meeting}', [MeetingController::class, 'destroy'])->name('meetings.destroy');
+
+    // Report Routes
+    Route::get('/members/reports/generate', [MemberReportController::class, 'generate'])
+        ->name('members.reports.generate');
 });
 
 /*

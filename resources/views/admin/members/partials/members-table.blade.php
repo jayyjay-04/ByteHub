@@ -317,7 +317,7 @@
 
                                             <form action="{{ route('admin.members.destroy', $member->id) }}"
                                                 method="POST"
-                                                onsubmit="return confirm('Delete this user permanently?')">
+                                                onsubmit="return confirm('Archive this user? The account can still be restored or permanently deleted later.')">
 
                                                 @csrf
                                                 @method('DELETE')
@@ -325,7 +325,7 @@
                                                 <button type="submit"
                                                     class="block w-full text-left px-3 py-2 text-xs text-red-600 hover:bg-gray-100">
 
-                                                    Delete User
+                                                    Archive User
 
                                                 </button>
 

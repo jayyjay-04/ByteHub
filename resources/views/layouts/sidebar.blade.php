@@ -2,9 +2,9 @@
 
     <!-- SIDEBAR -->
     <aside id="sidebar"
-        class="w-60 lg:h-[calc(90vh-1rem)]
-h-screen
-        bg-white
+        class="w-60
+   h-[calc(90dvh-1rem)]
+    bg-white
         border
         border-[#cfd9e5]
         rounded-r-3xl
@@ -260,14 +260,19 @@ h-screen
             if (collapsed) {
 
                 sidebar.classList.remove('w-60');
-                sidebar.classList.add('w-3');
+                sidebar.classList.add('w-5');
+
+                sidebar.classList.remove('bg-white', 'border', 'shadow-sm', 'm-2');
+                sidebar.classList.add('overflow-visible');
 
                 contents.forEach(item => item.classList.add('hidden'));
 
             } else {
 
-                sidebar.classList.remove('w-8');
+                sidebar.classList.remove('w-0', 'overflow-visible');
                 sidebar.classList.add('w-60');
+
+                sidebar.classList.add('bg-white', 'border', 'shadow-sm', 'm-2');
 
                 contents.forEach(item => item.classList.remove('hidden'));
 

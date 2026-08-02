@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\OtpMail;
 use App\Models\EmailOtp;
 use App\Models\EmergencyContact;
+use App\Models\Fee;
 use App\Models\MemberProfile;
 use App\Models\MembershipPayment;
 use App\Models\PaymentQr;
@@ -16,7 +17,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use App\Models\Fee;
 
 class RegistrationController extends Controller
 {
@@ -251,18 +251,18 @@ class RegistrationController extends Controller
 
         $paymentQr = PaymentQr::first();
 
-$membershipFees = Fee::where('fee_type', 'membership')
-    ->where('status', 'open')
-    ->orderBy('amount')
-    ->get();
+        $membershipFees = Fee::where('fee_type', 'membership')
+            ->where('status', 'open')
+            ->orderBy('amount')
+            ->get();
 
-return view(
-    'auth.register.step4',
-    compact(
-        'paymentQr',
-        'membershipFees'
-    )
-);
+        return view(
+            'auth.register.step4',
+            compact(
+                'paymentQr',
+                'membershipFees'
+            )
+        );
     }
 
     /*
@@ -275,15 +275,15 @@ return view(
     {
         $request->validate([
 
-    'fee_id' => 'required|exists:fees,id',
+            'fee_id' => 'required|exists:fees,id',
 
-    'payment_method' => 'required|in:online,cash',
+            'payment_method' => 'required|in:online,cash',
 
-    'proof_of_payment' => 'required|mimes:jpg,jpeg,png,pdf|max:2048',
+            'proof_of_payment' => 'required|mimes:jpg,jpeg,png,pdf|max:2048',
 
-    'agreement' => 'accepted',
+            'agreement' => 'accepted',
 
-]);
+        ]);
 
         DB::transaction(function () use ($request) {
 
@@ -362,25 +362,25 @@ return view(
 
             MembershipPayment::create([
 
-    'user_id' => $user->id,
+                'user_id' => $user->id,
 
-    'fee_id' => $fee->id,
+                'fee_id' => $fee->id,
 
-    'amount' => $fee->amount,
+                'amount' => $fee->amount,
 
-    'fee_type' => $fee->fee_type,
+                'fee_type' => $fee->fee_type,
 
-    'payment_title' => $fee->title,
+                'payment_title' => $fee->title,
 
-    'payment_method' => $request->payment_method,
+                'payment_method' => $request->payment_method,
 
-    'reference_number' => $request->reference_number,
+                'reference_number' => $request->reference_number,
 
-    'proof_of_payment' => $proofPath,
+                'proof_of_payment' => $proofPath,
 
-    'payment_status' => 'pending',
+                'payment_status' => 'pending',
 
-]);
+            ]);
 
             NotificationService::notifyAdmins(
 

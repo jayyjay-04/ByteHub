@@ -146,6 +146,78 @@ class MemberController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+    | Archive Member
+    |--------------------------------------------------------------------------
+    */
+
+    public function archived()
+    {
+        $members = MemberProfile::onlyTrashed()
+            ->with('user')
+            ->latest()
+            ->get();
+
+        return view(
+            'admin.members.partials.archived-members-table',
+            compact('members')
+        );
+    }
+
+    public function restore($id)
+    {
+        $member = MemberProfile::onlyTrashed()
+            ->withTrashed()
+            ->with('user')
+            ->findOrFail($id);
+
+        DB::transaction(function () use ($member) {
+
+            $member->restore();
+
+            $member->user->restore();
+
+        });
+
+        return back()->with(
+            'success',
+            'Member restored successfully.'
+        );
+    }
+
+    public function forceDelete($id)
+    {
+        $member = MemberProfile::onlyTrashed()
+            ->with('user')
+            ->findOrFail($id);
+
+        DB::transaction(function () use ($member) {
+
+            if ($member->emergencyContact) {
+
+                $member->emergencyContact->delete();
+
+            }
+
+            if ($member->user->payment) {
+
+                $member->user->payment->delete();
+
+            }
+
+            $member->forceDelete();
+
+            $member->user->forceDelete();
+
+        });
+
+        return back()->with(
+            'success',
+            'Member permanently deleted.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Update Member
     |--------------------------------------------------------------------------
     */
@@ -154,18 +226,10 @@ class MemberController extends Controller
     {
         $request->validate([
 
-            'first_name' => 'required|string|max:255',
-            'middle_name' => 'nullable|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'mobile_number' => 'required|regex:/^09[0-9]{9}$/',
-            'facebook_link' => 'nullable|url',
-            'course' => 'required|string|max:255',
-            'year_level' => 'required|string|max:255',
-            'section' => 'required|string|max:255',
-            'status' => 'nullable|in:active,pending,suspended,expired',
-            'role' => 'nullable|in:admin,officer,member,applicant',
+    'status' => 'nullable|in:active,pending,suspended,expired',
+    'role' => 'nullable|in:admin,officer,member,applicant',
 
-        ]);
+]);
 
         $member = MemberProfile::with([
             'user',
@@ -206,67 +270,48 @@ class MemberController extends Controller
         DB::transaction(function () use ($request, $member) {
 
             /*
-            |--------------------------------------------------------------------------
-            | Update Profile
-            |--------------------------------------------------------------------------
-            */
-
-            $member->update([
-
-                'first_name' => $request->first_name,
-                'middle_name' => $request->middle_name,
-                'last_name' => $request->last_name,
-                'mobile_number' => $request->mobile_number,
-                'facebook_link' => $request->facebook_link,
-                'course' => $request->course,
-                'year_level' => $request->year_level,
-                'section' => $request->section,
-
-            ]);
-
-           /*
 |--------------------------------------------------------------------------
 | Sync Role Based On Status
 |--------------------------------------------------------------------------
 */
 
-$newRole = $member->user->role;
-$newStatus = $member->user->status;
+            $newRole = $member->user->role;
+            $newStatus = $member->user->status;
 
-if ($request->filled('status')) {
+            if ($request->filled('status')) {
 
-    $newStatus = $request->status;
+                $newStatus = $request->status;
 
-    if ($newStatus === 'suspended') {
+                if ($newStatus === 'suspended') {
 
-    $newRole = 'applicant';
+                    $newRole = 'applicant';
 
-}
+                }
 
-}
+            }
 
-if (
-    auth()->user()->role === 'admin' &&
-    $request->filled('role')
-) {
+            if (
+                auth()->user()->role === 'admin' &&
+                $request->filled('role')
+            ) {
 
-    $newRole = $request->role;
+                $newRole = $request->role;
 
-    if ($newRole === 'applicant') {
+                if ($newRole === 'applicant') {
 
-        $newStatus = 'pending';
+                    $newStatus = 'pending';
 
-   } elseif ($newRole === 'member') {
+                } elseif ($newRole === 'member') {
 
-    if ($newStatus === 'pending') {
+                    if ($newStatus === 'pending') {
 
-        $newStatus = 'active';
+                        $newStatus = 'active';
 
-    }
+                    }
 
-}
+                }
 
-}
+            }
             /*
             |--------------------------------------------------------------------------
             | Update User Table
@@ -304,17 +349,13 @@ if (
 
     public function destroy($id)
     {
-        $member = MemberProfile::with([
-            'user',
-            'emergencyContact',
-            'user.payment',
-        ])->findOrFail($id);
+        $member = MemberProfile::with('user')->findOrFail($id);
 
         if ($this->officerRestricted($member)) {
 
             return back()->with(
                 'error',
-                'You cannot delete this account.'
+                'You cannot archive this account.'
             );
 
         }
@@ -323,7 +364,7 @@ if (
 
             return back()->with(
                 'error',
-                'You cannot delete your own account.'
+                'You cannot archive your own account.'
             );
 
         }
@@ -332,26 +373,15 @@ if (
 
             return back()->with(
                 'error',
-                'Admin accounts cannot be deleted.'
+                'Admin accounts cannot be archived.'
             );
 
         }
 
         DB::transaction(function () use ($member) {
 
-            if ($member->emergencyContact) {
-
-                $member->emergencyContact->delete();
-
-            }
-
-            if ($member->user->payment) {
-
-                $member->user->payment->delete();
-
-            }
-
             $member->delete();
+
             $member->user->delete();
 
         });
@@ -360,7 +390,7 @@ if (
             ->route('admin.members.index')
             ->with(
                 'success',
-                'User deleted successfully.'
+                'Member archived successfully.'
             );
     }
 

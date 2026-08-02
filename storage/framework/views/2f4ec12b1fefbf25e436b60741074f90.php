@@ -75,6 +75,13 @@
 
                 <div class="flex flex-wrap items-center gap-3">
 
+                    <button type="button" onclick="openArchivedModal()"
+                        class="h-10 px-5 bg-gray-700 hover:bg-gray-800 text-white rounded-lg text-sm">
+
+                        Archived
+
+                    </button>
+
                     <!-- SEARCH -->
 
                     <div class="flex-1 min-w-[260px]">
@@ -237,6 +244,13 @@
 
                     </button>
 
+                    <button type="button" onclick="openReportModal()"
+                        class="h-10 px-5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm">
+
+                        Create Report
+
+                    </button>
+
                 </div>
 
             </form>
@@ -271,7 +285,84 @@
 
         <?php echo $__env->make('admin.members.partials.view-member-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
+        <!-- Report Modal -->
+
+        <?php echo $__env->make('admin.members.partials.report-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
+        <!-- Archived Modal -->
+
+        <?php echo $__env->make('admin.members.partials.archived-members-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
     </div>
+
+    <script>
+        function openReportModal() {
+
+            document.getElementById('reportModal').classList.remove('hidden');
+
+        }
+
+        function closeReportModal() {
+
+            document.getElementById('reportModal').classList.add('hidden');
+
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const reportType = document.getElementById('reportType');
+            const registrationFilter = document.getElementById('registrationFilter');
+
+            if (!reportType) return;
+
+            function toggleFilter() {
+
+                if (reportType.value === 'registration') {
+
+                    registrationFilter.classList.remove('hidden');
+
+                } else {
+
+                    registrationFilter.classList.add('hidden');
+
+                }
+
+            }
+
+            toggleFilter();
+
+            reportType.addEventListener('change', toggleFilter);
+
+        });
+    </script>
+
+    <script>
+        function openArchivedModal() {
+
+            fetch("<?php echo e(route('admin.members.archived')); ?>")
+                .then(response => response.text())
+                .then(html => {
+
+                    document.getElementById('archivedMembersContent').innerHTML = html;
+
+                    document
+                        .getElementById('archivedMembersModal')
+                        .classList
+                        .remove('hidden');
+
+                });
+
+        }
+
+        function closeArchivedModal() {
+
+            document
+                .getElementById('archivedMembersModal')
+                .classList
+                .add('hidden');
+
+        }
+    </script>
 
 <?php $__env->stopSection(); ?>
 

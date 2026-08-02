@@ -15,7 +15,7 @@
 
                 <p class="text-[11px] text-gray-500 mt-0.5">
 
-                    Update and manage user role and information.
+                    View member information and manage account settings.
 
                 </p>
 
@@ -57,8 +57,8 @@
 
                             </label>
 
-                            <input id="editFirstName" name="first_name"
-                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+                            <input id="editFirstName" name="first_name" readonly
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
 
                         </div>
 
@@ -72,7 +72,7 @@
                             </label>
 
                             <input id="editMiddleName" name="middle_name"
-                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
 
                         </div>
 
@@ -86,7 +86,7 @@
                             </label>
 
                             <input id="editLastName" name="last_name"
-                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
 
                         </div>
 
@@ -100,7 +100,7 @@
                             </label>
 
                             <input id="editStudentNumber" name="student_number" readonly
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px]">
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
 
                         </div>
 
@@ -114,7 +114,7 @@
                             </label>
 
                             <input id="editMobileNumber" name="mobile_number" maxlength="11"
-                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
 
                         </div>
 
@@ -128,7 +128,7 @@
                             </label>
 
                             <input id="editFacebookLink" name="facebook_link"
-                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
 
                         </div>
 
@@ -142,7 +142,7 @@
                             </label>
 
                             <input id="editCourse" name="course"
-                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
 
                         </div>
 
@@ -155,8 +155,8 @@
 
                             </label>
 
-                            <select id="editYearLevel" name="year_level"
-                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+                            <select id="editYearLevel" name="year_level" disabled
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
 
                                 <option>1st Year</option>
                                 <option>2nd Year</option>
@@ -177,7 +177,7 @@
                             </label>
 
                             <input id="editSection" name="section"
-                                class="w-full border rounded-md px-3 py-1 text-[12px]">
+                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
 
                         </div>
 

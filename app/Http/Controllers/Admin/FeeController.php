@@ -18,20 +18,20 @@ class FeeController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-    'title' => 'required|string|max:255',
-    'description' => 'required|string',
-    'fee_type' => 'required|in:membership,merchandise',
-    'amount' => 'required|numeric|min:0',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'fee_type' => 'required|in:membership,merchandise',
+            'amount' => 'required|numeric|min:0',
 
-    'duration_months' => [
-        'nullable',
-        'required_if:fee_type,membership',
-        'in:5,10',
-    ],
+            'duration_months' => [
+                'nullable',
+                'required_if:fee_type,membership',
+                'in:5,10',
+            ],
 
-    'due_date' => 'required|date',
-    'status' => 'required|in:open,closed,archived',
-]);
+            'due_date' => 'required|date',
+            'status' => 'required|in:open,closed,archived',
+        ]);
 
         $validated['created_by'] = auth()->id();
 
@@ -76,20 +76,20 @@ class FeeController extends Controller
     public function update(Request $request, Fee $fee)
     {
         $validated = $request->validate([
-    'title' => 'required|string|max:255',
-    'description' => 'required|string',
-    'fee_type' => 'required|in:membership,merchandise',
-    'amount' => 'required|numeric|min:0',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'fee_type' => 'required|in:membership,merchandise',
+            'amount' => 'required|numeric|min:0',
 
-    'duration_months' => [
-        'nullable',
-        'required_if:fee_type,membership',
-        'in:5,10',
-    ],
+            'duration_months' => [
+                'nullable',
+                'required_if:fee_type,membership',
+                'in:5,10',
+            ],
 
-    'due_date' => 'required|date',
-    'status' => 'required|in:open,closed,archived',
-]);
+            'due_date' => 'required|date',
+            'status' => 'required|in:open,closed,archived',
+        ]);
 
         $fee->update($validated);
 
