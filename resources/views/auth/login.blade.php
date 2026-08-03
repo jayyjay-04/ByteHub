@@ -70,7 +70,7 @@
                                 <img src="{{ asset('Images/Auth/password_icon.png') }}" alt="ByteHub" class="w-5" />
                             </span>
 
-                            <input id="password" type="password" name="password" placeholder="Enter your p assword"
+                            <input id="password" type="password" name="password" placeholder="Enter your password"
                                 required
                                 class="w-full pl-12 pr-12 py-3 border border-[#234f70] rounded-lg focus:outline-none">
 

@@ -257,6 +257,18 @@ class FeeManagementController extends Controller
 
             if ($payment->fee_type === 'membership') {
 
+                $startDate = now();
+
+                $endDate = now()->copy()->addMonths($payment->fee->duration_months);
+
+                $payment->update([
+
+                    'membership_started_at' => $startDate,
+
+                    'membership_expires_at' => $endDate,
+
+                ]);
+
                 $payment->user->update([
 
                     'role' => 'member',
@@ -429,6 +441,18 @@ class FeeManagementController extends Controller
             ]);
 
             if ($payment->fee_type === 'membership') {
+
+                $startDate = now();
+
+                $endDate = now()->copy()->addMonths($payment->fee->duration_months);
+
+                $payment->update([
+
+                    'membership_started_at' => $startDate,
+
+                    'membership_expires_at' => $endDate,
+
+                ]);
 
                 $payment->user->update([
 

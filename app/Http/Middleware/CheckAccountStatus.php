@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\MembershipPayment;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -47,20 +48,48 @@ class CheckAccountStatus
         }
 
         /*
-        |--------------------------------------------------------------------------
-        | Block Expired Accounts
-        |--------------------------------------------------------------------------
-        */
+|--------------------------------------------------------------------------
+| Redirect Expired Members to Renewal
+|--------------------------------------------------------------------------
+*/
 
         if ($user->status === 'expired') {
 
-            auth()->logout();
+            $hasPendingRenewal = MembershipPayment::where('user_id', $user->id)
+                ->where('fee_type', 'membership')
+                ->where('payment_status', 'pending')
+                ->exists();
 
-            return redirect('/')
-                ->with(
-                    'error',
-                    'Your membership has expired.'
-                );
+            if ($hasPendingRenewal) {
+
+                if (
+                    ! $request->routeIs('member.renew.pending') &&
+                    ! $request->routeIs('logout')
+                ) {
+
+                    return redirect()
+                        ->route('member.renew.pending');
+
+                }
+
+            } else {
+
+                if (
+                    ! $request->routeIs('member.renew.*') &&
+                    ! $request->routeIs('logout')
+                ) {
+
+                    return redirect()
+                        ->route('member.renew.index')
+                        ->with(
+                            'error',
+                            'Your membership has expired. Please renew your membership to continue.'
+                        );
+
+                }
+
+            }
+
         }
 
         return $next($request);

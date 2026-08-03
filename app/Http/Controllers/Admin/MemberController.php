@@ -226,10 +226,10 @@ class MemberController extends Controller
     {
         $request->validate([
 
-    'status' => 'nullable|in:active,pending,suspended,expired',
-    'role' => 'nullable|in:admin,officer,member,applicant',
+            'status' => 'nullable|in:active,pending,suspended,expired',
+            'role' => 'nullable|in:admin,officer,member,applicant',
 
-]);
+        ]);
 
         $member = MemberProfile::with([
             'user',

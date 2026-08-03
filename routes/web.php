@@ -21,6 +21,7 @@ use App\Http\Controllers\ForumPollController;
 use App\Http\Controllers\ForumReportController;
 use App\Http\Controllers\Member\MemberFeeController;
 use App\Http\Controllers\Member\ProfileController as MemberProfileController;
+use App\Http\Controllers\Member\RenewalController;
 use App\Http\Controllers\MemberEventController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -201,6 +202,22 @@ Route::middleware(['auth', 'account.status', 'role:member,officer'])->group(func
     Route::get('/member/fees/due-payments', [MemberFeeController::class, 'duePayments'])->name('member.fees.due');
     Route::get('/member/fees/history', [MemberFeeController::class, 'history'])->name('member.fees.history');
     Route::post('/member/fees/{fee}/submit', [MemberFeeController::class, 'submit'])->name('member.fees.submit');
+
+    // Member Renewal
+    Route::get(
+        '/renew-membership',
+        [RenewalController::class, 'index']
+    )->name('member.renew.index');
+
+    Route::post(
+        '/renew-membership',
+        [RenewalController::class, 'store']
+    )->name('member.renew.store');
+
+    Route::get(
+        '/renew-membership/pending',
+        [RenewalController::class, 'pending']
+    )->name('member.renew.pending');
 });
 
 /*

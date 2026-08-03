@@ -18,6 +18,9 @@ class MembershipPayment extends Model
         'payment_method',
         'reference_number',
         'amount',
+        'membership_duration',
+        'membership_started_at',
+        'membership_expires_at',
         'proof_of_payment',
         'payment_status',
         'approved_by',
@@ -26,6 +29,8 @@ class MembershipPayment extends Model
     ];
 
     protected $casts = [
+        'membership_started_at' => 'datetime',
+        'membership_expires_at' => 'datetime',
         'approved_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
