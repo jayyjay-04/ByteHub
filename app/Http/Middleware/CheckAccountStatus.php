@@ -47,50 +47,50 @@ class CheckAccountStatus
                 );
         }
 
-     /*
+        /*
 |--------------------------------------------------------------------------
 | Redirect Expired Members to Renewal
 |--------------------------------------------------------------------------
 */
 
-if ($user->status === 'expired') {
+        if ($user->status === 'expired') {
 
-    $hasPendingRenewal = MembershipPayment::where('user_id', $user->id)
-        ->where('fee_type', 'membership')
-        ->where('payment_status', 'pending')
-        ->exists();
+            $hasPendingRenewal = MembershipPayment::where('user_id', $user->id)
+                ->where('fee_type', 'membership')
+                ->where('payment_status', 'pending')
+                ->exists();
 
-    $allowedRoutes = [
+            $allowedRoutes = [
 
-        'member.renew.index',
+                'member.renew.index',
 
-        'member.renew.store',
+                'member.renew.store',
 
-        'member.renew.pending',
+                'member.renew.pending',
 
-        'logout',
+                'logout',
 
-    ];
+            ];
 
-    if (! $request->routeIs(...$allowedRoutes)) {
+            if (! $request->routeIs(...$allowedRoutes)) {
 
-        if ($hasPendingRenewal) {
+                if ($hasPendingRenewal) {
 
-            return redirect()
-                ->route('member.renew.pending');
+                    return redirect()
+                        ->route('member.renew.pending');
+
+                }
+
+                return redirect()
+                    ->route('member.renew.index')
+                    ->with(
+                        'error',
+                        'Your membership has expired. Please renew your membership to continue.'
+                    );
+
+            }
 
         }
-
-        return redirect()
-            ->route('member.renew.index')
-            ->with(
-                'error',
-                'Your membership has expired. Please renew your membership to continue.'
-            );
-
-    }
-
-}
 
         return $next($request);
     }

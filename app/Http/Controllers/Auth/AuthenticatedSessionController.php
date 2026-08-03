@@ -53,9 +53,9 @@ class AuthenticatedSessionController extends Controller
 
         if ($user->status === 'expired') {
 
-    return redirect()->route('member.renew.index');
+            return redirect()->route('member.renew.index');
 
-}
+        }
 
         /*
         |--------------------------------------------------------------------------

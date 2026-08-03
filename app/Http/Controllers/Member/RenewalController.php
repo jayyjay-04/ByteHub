@@ -98,28 +98,28 @@ class RenewalController extends Controller
     }
 
     public function pending()
-{
-    $pendingPayment = MembershipPayment::where('user_id', auth()->id())
-        ->where('fee_type', 'membership')
-        ->where('payment_status', 'pending')
-        ->latest()
-        ->first();
+    {
+        $pendingPayment = MembershipPayment::where('user_id', auth()->id())
+            ->where('fee_type', 'membership')
+            ->where('payment_status', 'pending')
+            ->latest()
+            ->first();
 
-    if (! $pendingPayment) {
+        if (! $pendingPayment) {
 
-        if (auth()->user()->status === 'active') {
+            if (auth()->user()->status === 'active') {
 
-            return redirect()->route('forums.index');
+                return redirect()->route('forums.index');
+
+            }
+
+            return redirect()->route('member.renew.index');
 
         }
 
-        return redirect()->route('member.renew.index');
-
+        return view(
+            'member.renew.pending',
+            compact('pendingPayment')
+        );
     }
-
-    return view(
-        'member.renew.pending',
-        compact('pendingPayment')
-    );
-}
 }
