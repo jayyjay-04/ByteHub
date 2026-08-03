@@ -49,21 +49,13 @@ class AuthenticatedSessionController extends Controller
 
         }
 
-        // Expired membership cannot enter system
+        $request->session()->regenerate();
 
         if ($user->status === 'expired') {
 
-            Auth::logout();
+    return redirect()->route('member.renew.index');
 
-            return back()->withErrors([
-
-                'login' => 'Your membership has expired.',
-
-            ]);
-
-        }
-
-        $request->session()->regenerate();
+}
 
         /*
         |--------------------------------------------------------------------------

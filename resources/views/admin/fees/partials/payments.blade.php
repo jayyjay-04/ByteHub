@@ -331,7 +331,7 @@
                                             <button
                                                 onclick="openPaymentModal(
 '{{ $payment->id }}',
-'{{ $payment->user->memberProfile->first_name }} {{ $payment->user->memberProfile->last_name }}',
+'{{ $payment->user?->memberProfile?->first_name ?? 'Unknown' }} {{ $payment->user?->memberProfile?->last_name ?? '' }}',
 '{{ $payment->fee_type }}',
 '{{ $payment->payment_title }}',
 '{{ $payment->amount }}',
@@ -367,10 +367,10 @@
     '{{ $payment->id }}',
     '{{ $payment->amount }}',
     '{{ $payment->fee_type }}',
-    '{{ $payment->user->memberProfile->first_name }} {{ $payment->user->memberProfile->last_name }}',
-    '{{ $payment->user->memberProfile->student_number }}',
-    '{{ $payment->user->memberProfile->membership_id ?? 'Not Assigned' }}',
-    '{{ $payment->created_at->format('F d, Y') }}',
+    '{{ $payment->user?->memberProfile?->first_name ?? 'Unknown' }} {{ $payment->user?->memberProfile?->last_name ?? '' }}',
+'{{ $payment->user?->memberProfile?->student_number ?? 'N/A' }}',
+'{{ $payment->user?->memberProfile?->membership_id ?? 'Not Assigned' }}',
+'{{ $payment->approver?->memberProfile?->first_name ?? 'N/A' }} {{ $payment->approver?->memberProfile?->last_name ?? '' }}',
     '{{ $payment->approver->memberProfile->first_name ?? 'N/A' }} {{ $payment->approver->memberProfile->last_name ?? '' }}',
     '{{ $payment->approved_at ? \Carbon\Carbon::parse($payment->approved_at)->format('F d, Y') : 'N/A' }}',
     '{{ $payment->updated_at->format('F d, Y h:i A') }}'

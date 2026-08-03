@@ -47,50 +47,50 @@ class CheckAccountStatus
                 );
         }
 
-        /*
+     /*
 |--------------------------------------------------------------------------
 | Redirect Expired Members to Renewal
 |--------------------------------------------------------------------------
 */
 
-        if ($user->status === 'expired') {
+if ($user->status === 'expired') {
 
-            $hasPendingRenewal = MembershipPayment::where('user_id', $user->id)
-                ->where('fee_type', 'membership')
-                ->where('payment_status', 'pending')
-                ->exists();
+    $hasPendingRenewal = MembershipPayment::where('user_id', $user->id)
+        ->where('fee_type', 'membership')
+        ->where('payment_status', 'pending')
+        ->exists();
 
-            if ($hasPendingRenewal) {
+    $allowedRoutes = [
 
-                if (
-                    ! $request->routeIs('member.renew.pending') &&
-                    ! $request->routeIs('logout')
-                ) {
+        'member.renew.index',
 
-                    return redirect()
-                        ->route('member.renew.pending');
+        'member.renew.store',
 
-                }
+        'member.renew.pending',
 
-            } else {
+        'logout',
 
-                if (
-                    ! $request->routeIs('member.renew.*') &&
-                    ! $request->routeIs('logout')
-                ) {
+    ];
 
-                    return redirect()
-                        ->route('member.renew.index')
-                        ->with(
-                            'error',
-                            'Your membership has expired. Please renew your membership to continue.'
-                        );
+    if (! $request->routeIs(...$allowedRoutes)) {
 
-                }
+        if ($hasPendingRenewal) {
 
-            }
+            return redirect()
+                ->route('member.renew.pending');
 
         }
+
+        return redirect()
+            ->route('member.renew.index')
+            ->with(
+                'error',
+                'Your membership has expired. Please renew your membership to continue.'
+            );
+
+    }
+
+}
 
         return $next($request);
     }

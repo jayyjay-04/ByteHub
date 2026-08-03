@@ -184,37 +184,43 @@ class MemberController extends Controller
         );
     }
 
-    public function forceDelete($id)
-    {
-        $member = MemberProfile::onlyTrashed()
-            ->with('user')
-            ->findOrFail($id);
+   public function forceDelete($id)
+{
+    $member = MemberProfile::onlyTrashed()
+        ->with([
+            'user',
+            'user.payments',
+        ])
+        ->findOrFail($id);
 
-        DB::transaction(function () use ($member) {
-
-            if ($member->emergencyContact) {
-
-                $member->emergencyContact->delete();
-
-            }
-
-            if ($member->user->payment) {
-
-                $member->user->payment->delete();
-
-            }
-
-            $member->forceDelete();
-
-            $member->user->forceDelete();
-
-        });
+    if ($member->user->payments()->exists()) {
 
         return back()->with(
-            'success',
-            'Member permanently deleted.'
+            'error',
+            'This member cannot be permanently deleted because payment records exist.'
         );
+
     }
+
+    DB::transaction(function () use ($member) {
+
+        if ($member->emergencyContact) {
+
+            $member->emergencyContact->forceDelete();
+
+        }
+
+        $member->user->forceDelete();
+
+        $member->forceDelete();
+
+    });
+
+    return back()->with(
+        'success',
+        'Member permanently deleted.'
+    );
+}
 
     /*
     |--------------------------------------------------------------------------

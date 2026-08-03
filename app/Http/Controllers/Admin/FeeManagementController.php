@@ -257,29 +257,29 @@ class FeeManagementController extends Controller
 
             if ($payment->fee_type === 'membership') {
 
-                $startDate = now();
+    $startDate = now();
 
-                $endDate = now()->copy()->addMonths($payment->fee->duration_months);
+    $endDate = now()->copy()->addMonths($payment->fee->duration_months);
 
-                $payment->update([
+    $payment->update([
 
-                    'membership_started_at' => $startDate,
+        'membership_started_at' => $startDate,
 
-                    'membership_expires_at' => $endDate,
+        'membership_expires_at' => $endDate,
 
-                ]);
+    ]);
 
-                $payment->user->update([
+    $payment->user->update([
 
-                    'role' => 'member',
+        'role' => 'member',
 
-                    'status' => 'active',
+        'status' => 'active',
 
-                ]);
+    ]);
 
-                $this->generateMembershipAssets($payment);
+    $this->generateMembershipAssets($payment);
 
-            }
+}
 
             NotificationService::notifyUser(
 
@@ -442,29 +442,29 @@ class FeeManagementController extends Controller
 
             if ($payment->fee_type === 'membership') {
 
-                $startDate = now();
+    $startDate = now();
 
-                $endDate = now()->copy()->addMonths($payment->fee->duration_months);
+    $endDate = now()->copy()->addMonths($payment->fee->duration_months);
 
-                $payment->update([
+    $payment->update([
 
-                    'membership_started_at' => $startDate,
+        'membership_started_at' => $startDate,
 
-                    'membership_expires_at' => $endDate,
+        'membership_expires_at' => $endDate,
 
-                ]);
+    ]);
 
-                $payment->user->update([
+    $payment->user->update([
 
-                    'role' => 'member',
+        'role' => 'member',
 
-                    'status' => 'active',
+        'status' => 'active',
 
-                ]);
+    ]);
 
-                $this->generateMembershipAssets($payment);
+    $this->generateMembershipAssets($payment);
 
-            }
+}
 
             NotificationService::notifyUser(
 

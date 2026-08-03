@@ -48,10 +48,10 @@ class User extends Authenticatable
         return $this->hasOne(EmergencyContact::class);
     }
 
-    public function payment()
-    {
-        return $this->hasOne(MembershipPayment::class);
-    }
+    public function payments()
+{
+    return $this->hasMany(MembershipPayment::class);
+}
 
     /*
     |--------------------------------------------------------------------------
