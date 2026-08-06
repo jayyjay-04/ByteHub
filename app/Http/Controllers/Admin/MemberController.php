@@ -193,15 +193,6 @@ class MemberController extends Controller
             ])
             ->findOrFail($id);
 
-        if ($member->user->payments()->exists()) {
-
-            return back()->with(
-                'error',
-                'This member cannot be permanently deleted because payment records exist.'
-            );
-
-        }
-
         DB::transaction(function () use ($member) {
 
             if ($member->emergencyContact) {

@@ -135,8 +135,8 @@ class ProfileController extends Controller
     );
 
     return Storage::disk(config('filesystems.default'))->download(
-        $profile->qr_code_path,
-        'Member_QR_Code_' . $profile->student_number . '.png'
-    );
+    $profile->qr_code_path,
+    'Member_QR_Code_' . $profile->student_number . '.png'
+);
 }
 }
