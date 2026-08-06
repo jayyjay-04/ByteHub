@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Event extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
 
@@ -190,25 +192,29 @@ class Event extends Model
 
     public function updateEventStatus()
     {
-        $today = now()->toDateString();
+        $now = now();
 
-        $newStatus = 'finished';
+        $eventStart = Carbon::parse(
+            $this->event_date.' '.$this->event_time
+        );
 
-        if (
+        /*
+        |--------------------------------------------------------------------------
+        | Determine Event Status
+        |--------------------------------------------------------------------------
+        */
 
-            $today < $this->event_date
-
-        ) {
+        if ($now->lt($eventStart)) {
 
             $newStatus = 'upcoming';
 
-        } elseif (
-
-            $today == $this->event_date
-
-        ) {
+        } elseif ($now->isSameDay($eventStart)) {
 
             $newStatus = 'present';
+
+        } else {
+
+            $newStatus = 'finished';
 
         }
 
@@ -218,17 +224,12 @@ class Event extends Model
         |--------------------------------------------------------------------------
         */
 
-        if (
-
-            $this->event_status !== $newStatus
-
-        ) {
+        if ($this->event_status !== $newStatus) {
 
             $this->update([
-
                 'event_status' => $newStatus,
-
             ]);
+
         }
     }
 
@@ -255,67 +256,35 @@ class Event extends Model
             ]);
 
             return;
-        }
-
-        $newStatus = 'open';
-
-        /*
-        |--------------------------------------------------------------------------
-        | Close If Deadline Passed
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-
-            now()->greaterThan(
-
-                $this->registration_deadline
-
-            )
-
-        ) {
-
-            $newStatus = 'closed';
 
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Close If Participant Limit Reached
+        | Only Automatically Close Registration
         |--------------------------------------------------------------------------
         */
 
         if (
 
-            $this->registeredCount()
+            now()->greaterThan($this->registration_deadline)
 
-            >=
+            ||
 
-            $this->max_participants
-
-        ) {
-
-            $newStatus = 'closed';
-
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Update Only If Changed
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-
-            $this->registration_status !== $newStatus
+            $this->registeredCount() >= $this->max_participants
 
         ) {
 
-            $this->update([
+            if ($this->registration_status !== 'closed') {
 
-                'registration_status' => $newStatus,
+                $this->update([
 
-            ]);
+                    'registration_status' => 'closed',
+
+                ]);
+
+            }
+
         }
     }
 }

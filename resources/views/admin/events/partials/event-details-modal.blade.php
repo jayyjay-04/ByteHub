@@ -28,10 +28,16 @@
 
             <!-- LEFT POSTER -->
 
-            <div>
+            <div id="detailsPosterContainer"
+                class="w-full h-[300px] border rounded-lg flex items-center justify-center bg-gray-50 overflow-hidden">
 
-                <img id="detailsPoster" src="{{ asset('Images/placeholder-image.png') }}"
-                    class="w-full h-[300px] object-cover rounded-lg border">
+                <img id="detailsPoster" class="hidden w-full h-full object-cover">
+
+                <span id="detailsNoPoster" class="text-gray-400 text-sm font-medium">
+
+                    No Poster
+
+                </span>
 
             </div>
 
@@ -306,8 +312,29 @@
 
         document.getElementById('detailsParticipants').innerText = participants;
 
-        document.getElementById('detailsRegistrationStatus').innerText =
-            registrationStatus;
+        let registrationBadge = '';
+
+        if (registrationStatus === 'Open') {
+
+            registrationBadge =
+                '<span class="px-2 py-1 rounded bg-green-100 text-green-700 text-[11px]">Open</span>';
+
+        } else if (registrationStatus === 'Closed') {
+
+            registrationBadge =
+                '<span class="px-2 py-1 rounded bg-red-100 text-red-700 text-[11px]">Closed</span>';
+
+        } else {
+
+            registrationBadge =
+                '<span class="px-2 py-1 rounded bg-blue-100 text-blue-700 text-[11px]">' +
+                registrationStatus +
+                '</span>';
+
+        }
+
+        document.getElementById('detailsRegistrationStatus').innerHTML =
+            registrationBadge;
 
         document.getElementById('detailsStatus').innerText =
             eventStatus;
@@ -315,15 +342,25 @@
         document.getElementById('detailsDescription').innerText =
             description;
 
-        if (poster) {
+        const posterImage = document.getElementById('detailsPoster');
 
-            document.getElementById('detailsPoster')
-                .src = '/storage/' + poster;
+        const noPoster = document.getElementById('detailsNoPoster');
+
+        if (poster && poster !== '') {
+
+            posterImage.src = poster;
+
+            posterImage.classList.remove('hidden');
+
+            noPoster.classList.add('hidden');
 
         } else {
 
-            document.getElementById('detailsPoster')
-                .src = '/Images/placeholder-image.png';
+            posterImage.removeAttribute('src');
+
+            posterImage.classList.add('hidden');
+
+            noPoster.classList.remove('hidden');
 
         }
 

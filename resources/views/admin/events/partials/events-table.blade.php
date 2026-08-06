@@ -290,27 +290,61 @@
                                             <div id="dropdown-{{ $event->id }}"
                                                 class="hidden absolute right-0 mt-2 w-36 bg-white border rounded-lg shadow-lg z-50">
 
-                                                <form method="POST"
-                                                    action="{{ route('admin.events.destroy', $event->id) }}">
+
+                                                <form action="{{ route('admin.events.destroy', $event->id) }}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Archive this event? It can still be restored or permanently deleted later.')">
 
                                                     @csrf
+
                                                     @method('DELETE')
 
-                                                    <button type="submit"
-                                                        class="block w-full text-left px-4 py-2 text-xs hover:bg-red-50">
+                                                    @if ($event->registration_required && $event->registration_status === 'closed')
+                                                        <form
+                                                            action="{{ route('admin.events.open-registration', $event->id) }}"
+                                                            method="POST">
 
-                                                        Delete Event
+                                                            @csrf
+
+                                                            @method('PATCH')
+
+                                                            <button
+                                                                class="block w-full text-left px-4 py-2 text-xs text-green-600 hover:bg-gray-100">
+
+                                                                Open Registration
+
+                                                            </button>
+
+                                                        </form>
+                                                    @endif
+
+                                                    @if ($event->registration_required && $event->registration_status === 'open')
+                                                        <form
+                                                            action="{{ route('admin.events.close-registration', $event->id) }}"
+                                                            method="POST">
+
+                                                            @csrf
+
+                                                            @method('PATCH')
+
+                                                            <button
+                                                                class="block w-full text-left px-4 py-2 text-xs text-orange-600 hover:bg-gray-100">
+
+                                                                Close Registration
+
+                                                            </button>
+
+                                                        </form>
+                                                    @endif
+
+                                                    <button type="submit"
+                                                        class="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100 w-full">
+
+                                                        Archive
 
                                                     </button>
 
                                                 </form>
-
-                                                <button
-                                                    class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
-
-                                                    Archive
-
-                                                </button>
 
                                                 <button
                                                     onclick="openEventDetailsModal(

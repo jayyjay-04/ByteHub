@@ -764,21 +764,21 @@ class FeeManagementController extends Controller
         | Generate QR Image
         |--------------------------------------------------------------------------
         */
-$qrImage = QrCode::format('svg')
-    ->size(500)
-    ->generate($qrToken);
+        $qrImage = QrCode::format('svg')
+            ->size(500)
+            ->generate($qrToken);
 
-$fileName = $membershipId . '.svg';
+        $fileName = $membershipId.'.svg';
 
-$filePath = 'member-qr/' . $fileName;
+        $filePath = 'member-qr/'.$fileName;
 
-Storage::disk(config('filesystems.default'))->put(
+        Storage::disk(config('filesystems.default'))->put(
 
-    $filePath,
+            $filePath,
 
-    $qrImage
+            $qrImage
 
-);
+        );
 
         /*
         |--------------------------------------------------------------------------

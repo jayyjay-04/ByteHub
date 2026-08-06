@@ -86,8 +86,16 @@
 
                             </label>
 
-                            <input type="date" name="event_date" required
+                            <input type="date" name="event_date" value="{{ old('event_date') }}" required
                                 class="w-full border border-gray-400 rounded px-3 py-2">
+
+                            @error('event_date')
+                                <p class="mt-1 text-sm text-red-600">
+
+                                    {{ $message }}
+
+                                </p>
+                            @enderror
 
                         </div>
 
@@ -164,7 +172,7 @@
 
                             </label>
 
-                            <input type="number" name="max_participants" min="1"
+                            <input id="maxParticipants" type="number" name="max_participants" min="1"
                                 class="w-full border border-gray-400 rounded px-3 py-2">
 
                         </div>
@@ -177,7 +185,7 @@
 
                             </label>
 
-                            <input type="date" name="registration_deadline"
+                            <input id="registrationDeadline" type="date" name="registration_deadline"
                                 class="w-full border border-gray-400 rounded px-3 py-2">
 
                         </div>
@@ -302,22 +310,59 @@
     |--------------------------------------------------------------------------
     */
 
-    document
-        .getElementById('registrationRequired')
-        .addEventListener('change', function() {
+    const registrationRequired = document.getElementById('registrationRequired');
 
-            const fields = document
-                .getElementById('registrationFields');
+    const registrationFields = document.getElementById('registrationFields');
 
-            if (this.value === '0') {
+    const maxParticipants = document.getElementById('maxParticipants');
 
-                fields.classList.add('hidden');
+    const registrationDeadline = document.getElementById('registrationDeadline');
 
-            } else {
+    function toggleRegistrationFields() {
 
-                fields.classList.remove('hidden');
+        if (registrationRequired.value === '0') {
 
-            }
+            registrationFields.classList.add('hidden');
+
+            maxParticipants.value = '';
+
+            registrationDeadline.value = '';
+
+            maxParticipants.removeAttribute('required');
+
+            registrationDeadline.removeAttribute('required');
+
+            maxParticipants.disabled = true;
+
+            registrationDeadline.disabled = true;
+
+        } else {
+
+            registrationFields.classList.remove('hidden');
+
+            maxParticipants.disabled = false;
+
+            registrationDeadline.disabled = false;
+
+            maxParticipants.setAttribute('required', 'required');
+
+            registrationDeadline.setAttribute('required', 'required');
+
+        }
+
+    }
+
+    registrationRequired.addEventListener('change', toggleRegistrationFields);
+
+    toggleRegistrationFields();
+</script>
+
+@if ($errors->any())
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            openCreateModal();
 
         });
-</script>
+    </script>
+@endif

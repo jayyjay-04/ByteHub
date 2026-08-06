@@ -209,37 +209,81 @@
 
         }
 
-        html5QrCode = new Html5Qrcode(
+        html5QrCode = new Html5Qrcode("qr-reader");
 
-            "qr-reader"
+        Html5Qrcode.getCameras()
 
-        );
+            .then(cameras => {
 
-        html5QrCode.start(
+                if (!cameras || cameras.length === 0) {
 
-                {
+                    document.getElementById(
+                        "scanStatus"
+                    ).innerText = "No camera found.";
 
-                    facingMode: "environment"
+                    return;
 
-                },
+                }
 
-                {
+                let cameraId = cameras[0].id;
 
-                    fps: 10,
+                const rearCamera = cameras.find(camera =>
 
-                    qrbox: 250
+                    camera.label.toLowerCase().includes("back") ||
+                    camera.label.toLowerCase().includes("rear") ||
+                    camera.label.toLowerCase().includes("environment")
 
-                },
+                );
 
-                onScanSuccess
+                if (rearCamera) {
 
-            )
+                    cameraId = rearCamera.id;
 
-            .catch(
+                }
 
-                err => console.log(err)
+                html5QrCode.start(
 
-            );
+                    cameraId,
+
+                    {
+
+                        fps: 15,
+
+                        qrbox: {
+
+                            width: 280,
+
+                            height: 280
+
+                        },
+
+                        aspectRatio: 1,
+
+                        disableFlip: false,
+
+                        experimentalFeatures: {
+
+                            useBarCodeDetectorIfSupported: true
+
+                        }
+
+                    },
+
+                    onScanSuccess
+
+                );
+
+            })
+
+            .catch(error => {
+
+                console.log(error);
+
+                document.getElementById(
+                    "scanStatus"
+                ).innerText = "Unable to access camera.";
+
+            });
 
     }
 

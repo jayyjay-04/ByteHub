@@ -23,7 +23,25 @@
 
                 const modalPoster = document.getElementById('modalPoster');
 
-                modalPoster.src = this.dataset.poster || "";
+                const modalNoPoster = document.getElementById('modalNoPoster');
+
+                if (this.dataset.poster && this.dataset.poster !== "") {
+
+                    modalPoster.src = this.dataset.poster;
+
+                    modalPoster.classList.remove('hidden');
+
+                    modalNoPoster.classList.add('hidden');
+
+                } else {
+
+                    modalPoster.removeAttribute('src');
+
+                    modalPoster.classList.add('hidden');
+
+                    modalNoPoster.classList.remove('hidden');
+
+                }
 
                 document.getElementById('modalEventTitle').textContent =
                     this.dataset.title;

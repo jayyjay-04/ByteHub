@@ -122,7 +122,12 @@ class EventController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'venue' => 'required|string|max:255',
-            'event_date' => 'required|date|after_or_equal:today',
+            'event_date' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+                'before_or_equal:'.now()->addYears(4)->toDateString(),
+            ],
             'event_time' => 'required',
             'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'registration_required' => 'required',
@@ -305,33 +310,77 @@ class EventController extends Controller
     {
         $event = Event::findOrFail($id);
 
-        if (
-
-            $event->registrations()->count() > 0 ||
-            $event->attendances()->count() > 0
-
-        ) {
-
-            return back()->with(
-                'error',
-                'Cannot delete event with records.'
-            );
-        }
-
-        if ($event->poster) {
-
-            Storage::disk(config('filesystems.default'))
-                ->delete($event->poster);
-        }
-
         $event->delete();
 
         return redirect()
             ->route('admin.events.index')
             ->with(
                 'success',
-                'Event deleted successfully.'
+                'Event archived successfully.'
             );
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| Archived Events
+|--------------------------------------------------------------------------
+*/
+
+    public function archived()
+    {
+        $events = Event::onlyTrashed()
+            ->latest('deleted_at')
+            ->get();
+
+        return view(
+            'admin.events.partials.archived-events-table',
+            compact('events')
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Restore Event
+    |--------------------------------------------------------------------------
+    */
+
+    public function restore($id)
+    {
+        $event = Event::onlyTrashed()
+            ->findOrFail($id);
+
+        $event->restore();
+
+        return back()->with(
+            'success',
+            'Event restored successfully.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Permanently Delete Event
+    |--------------------------------------------------------------------------
+    */
+
+    public function forceDelete($id)
+    {
+        $event = Event::onlyTrashed()
+            ->findOrFail($id);
+
+        if ($event->poster) {
+
+            Storage::disk(config('filesystems.default'))
+                ->delete($event->poster);
+
+        }
+
+        $event->forceDelete();
+
+        return back()->with(
+            'success',
+            'Event permanently deleted.'
+        );
     }
 
     public function participantsData($id)
@@ -542,6 +591,50 @@ class EventController extends Controller
 
                 : 'event-participant-list.pdf'
 
+        );
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| Open Registration
+|--------------------------------------------------------------------------
+*/
+
+    public function openRegistration($id)
+    {
+        $event = Event::findOrFail($id);
+
+        $event->update([
+
+            'registration_status' => 'open',
+
+        ]);
+
+        return back()->with(
+            'success',
+            'Event registration opened successfully.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Close Registration
+    |--------------------------------------------------------------------------
+    */
+
+    public function closeRegistration($id)
+    {
+        $event = Event::findOrFail($id);
+
+        $event->update([
+
+            'registration_status' => 'closed',
+
+        ]);
+
+        return back()->with(
+            'success',
+            'Event registration closed successfully.'
         );
     }
 }

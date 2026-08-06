@@ -104,6 +104,13 @@
                     </form>
 
 
+                    <button type="button" onclick="openArchivedEventsModal()"
+                        class="h-10 px-5 bg-gray-700 hover:bg-gray-800 text-white rounded-lg text-sm">
+
+                        Archived
+
+                    </button>
+
                     <button onclick="openCreateModal()"
                         class="flex h-10 items-center gap-2 rounded-lg bg-[#123f5e] px-4 text-sm text-white">
 
@@ -153,6 +160,8 @@
 
         @include('admin.events.partials.report-modal')
 
+        @include('admin.events.partials.archived-events-modal')
+
 
         <!-- SUCCESS ALERT -->
 
@@ -185,5 +194,35 @@
         </script>
 
     </div>
+
+    <script>
+        function openArchivedEventsModal() {
+
+            fetch("{{ route('admin.events.archived') }}")
+                .then(response => response.text())
+                .then(html => {
+
+                    document
+                        .getElementById("archivedEventsContent")
+                        .innerHTML = html;
+
+                    document
+                        .getElementById("archivedEventsModal")
+                        .classList
+                        .remove("hidden");
+
+                });
+
+        }
+
+        function closeArchivedEventsModal() {
+
+            document
+                .getElementById("archivedEventsModal")
+                .classList
+                .add("hidden");
+
+        }
+    </script>
 
 @endsection

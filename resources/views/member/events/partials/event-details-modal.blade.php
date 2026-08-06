@@ -19,9 +19,16 @@
 
                 <!-- Poster -->
 
-                <div class="shrink-0">
+                <div
+                    class="shrink-0 w-[280px] h-[280px] rounded-lg shadow bg-gray-100 flex items-center justify-center overflow-hidden">
 
-                    <img id="modalPoster" src="" class="w-[280px] h-[280px] rounded-lg object-cover shadow">
+                    <img id="modalPoster" class="hidden w-full h-full object-cover">
+
+                    <span id="modalNoPoster" class="text-gray-400 text-sm font-medium">
+
+                        No Poster
+
+                    </span>
 
                 </div>
 

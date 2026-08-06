@@ -10,17 +10,19 @@
 
     <!-- Poster -->
 
-    <div class="h-44 bg-gray-100 overflow-hidden">
+    <!-- Poster -->
+
+    <div class="h-44 bg-gray-100 overflow-hidden flex items-center justify-center">
 
         @if ($event->poster)
             <img src="{{ Storage::disk(config('filesystems.default'))->url($event->poster) }}"
                 class="w-full h-full object-cover transition duration-300 hover:scale-105">
         @else
-            <div class="w-full h-full flex items-center justify-center text-gray-400 text-sm">
+            <span class="text-gray-400 text-sm font-medium">
 
                 No Poster
 
-            </div>
+            </span>
         @endif
 
     </div>

@@ -125,18 +125,18 @@ class ProfileController extends Controller
     }
 
     public function downloadQr(): StreamedResponse
-{
-    $profile = auth()->user()->memberProfile;
+    {
+        $profile = auth()->user()->memberProfile;
 
-    abort_unless(
-        $profile &&
-        $profile->qr_code_path,
-        404
-    );
+        abort_unless(
+            $profile &&
+            $profile->qr_code_path,
+            404
+        );
 
-    return Storage::disk(config('filesystems.default'))->download(
-    $profile->qr_code_path,
-    'Member_QR_Code_' . $profile->student_number . '.png'
-);
-}
+        return Storage::disk(config('filesystems.default'))->download(
+            $profile->qr_code_path,
+            'Member_QR_Code_'.$profile->student_number.'.png'
+        );
+    }
 }

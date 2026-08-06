@@ -157,6 +157,31 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     Route::post('/payment-qr/update', [PaymentQrController::class, 'update'])->name('payment-qr.update');
 
     // Event Management
+    Route::get(
+        '/events/archived',
+        [EventController::class, 'archived']
+    )->name('events.archived');
+
+    Route::patch(
+        '/events/{id}/restore',
+        [EventController::class, 'restore']
+    )->name('events.restore');
+
+    Route::delete(
+        '/events/{id}/force-delete',
+        [EventController::class, 'forceDelete']
+    )->name('events.forceDelete');
+
+    Route::patch(
+        '/events/{id}/open-registration',
+        [EventController::class, 'openRegistration']
+    )->name('events.open-registration');
+
+    Route::patch(
+        '/events/{id}/close-registration',
+        [EventController::class, 'closeRegistration']
+    )->name('events.close-registration');
+
     Route::resource('events', EventController::class);
     Route::get('/events/{id}/participants', [EventController::class, 'participants'])->name('events.participants');
     Route::get('/events/{id}/participants-data', [EventController::class, 'participantsData'])->name('events.participants.data');
@@ -201,7 +226,7 @@ Route::middleware(['auth', 'account.status', 'role:member,officer'])->group(func
     Route::patch('/member/account-settings/emergency', [MemberProfileController::class, 'updateEmergency'])->name('member.account-settings.emergency');
     Route::patch('/member/account-settings/password', [MemberProfileController::class, 'updatePassword'])->name('member.account-settings.password');
     Route::get('/member/download-qr', [MemberProfileController::class, 'downloadQr'])
-    ->name('member.download-qr');
+        ->name('member.download-qr');
 
     // Member Fees
     Route::get('/member/fees', [MemberFeeController::class, 'index'])->name('member.fees.index');
