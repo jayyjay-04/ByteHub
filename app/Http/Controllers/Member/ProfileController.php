@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
@@ -121,4 +123,20 @@ class ProfileController extends Controller
 
         return back()->with('success', 'Password updated');
     }
+
+    public function downloadQr(): StreamedResponse
+{
+    $profile = auth()->user()->memberProfile;
+
+    abort_unless(
+        $profile &&
+        $profile->qr_code_path,
+        404
+    );
+
+    return Storage::disk(config('filesystems.default'))->download(
+        $profile->qr_code_path,
+        'Member_QR_Code_' . $profile->student_number . '.png'
+    );
+}
 }

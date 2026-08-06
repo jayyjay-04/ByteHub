@@ -200,6 +200,8 @@ Route::middleware(['auth', 'account.status', 'role:member,officer'])->group(func
     Route::patch('/member/account-settings/personal', [MemberProfileController::class, 'updatePersonal'])->name('member.account-settings.personal');
     Route::patch('/member/account-settings/emergency', [MemberProfileController::class, 'updateEmergency'])->name('member.account-settings.emergency');
     Route::patch('/member/account-settings/password', [MemberProfileController::class, 'updatePassword'])->name('member.account-settings.password');
+    Route::get('/member/download-qr', [MemberProfileController::class, 'downloadQr'])
+    ->name('member.download-qr');
 
     // Member Fees
     Route::get('/member/fees', [MemberFeeController::class, 'index'])->name('member.fees.index');
