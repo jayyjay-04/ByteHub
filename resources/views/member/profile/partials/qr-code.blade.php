@@ -22,7 +22,8 @@
             <img src="{{ Storage::disk(config('filesystems.default'))->url($profile->qr_code_path) }}"
                 class="w-56 h-56 object-contain border border-gray-200 rounded-xl">
 
-            <a href="{{ Storage::disk(config('filesystems.default'))->url($profile->qr_code_path) }}" target="_blank"
+            <a href="{{ Storage::disk(config('filesystems.default'))->url($profile->qr_code_path) }}"
+                download="Member_QR_Code_{{ $profile->student_number }}.png"
                 class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 transition">
 
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
@@ -33,7 +34,7 @@
 
                 </svg>
 
-                View QR Code
+                Download QR Code
 
             </a>
         @else

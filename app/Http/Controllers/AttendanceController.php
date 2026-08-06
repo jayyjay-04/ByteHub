@@ -52,7 +52,31 @@ class AttendanceController extends Controller
             ], 404);
         }
 
-        $userId = $member->user_id;
+        $user = $member->user;
+
+        if (in_array($user->status, ['expired', 'suspended', 'pending'])) {
+
+            $messages = [
+
+                'expired' => 'This member has an expired membership and cannot record attendance.',
+
+                'suspended' => 'This member account is suspended and cannot record attendance.',
+
+                'pending' => 'This member account is still pending approval and cannot record attendance.',
+
+            ];
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => $messages[$user->status],
+
+            ], 403);
+
+        }
+
+        $userId = $user->id;
 
         /*
         |--------------------------------------------------------------------------

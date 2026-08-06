@@ -151,6 +151,8 @@
 
         @include('admin.events.partials.event-details-modal')
 
+        @include('admin.events.partials.report-modal')
+
 
         <!-- SUCCESS ALERT -->
 

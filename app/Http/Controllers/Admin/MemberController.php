@@ -238,9 +238,9 @@ class MemberController extends Controller
         ]);
 
         $member = MemberProfile::with([
-            'user',
-            'user.payment',
-        ])->findOrFail($id);
+    'user',
+    'user.payments',
+])->findOrFail($id);
 
         /*
         |--------------------------------------------------------------------------

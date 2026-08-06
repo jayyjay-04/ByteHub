@@ -76,9 +76,9 @@
 
             <input type="text" placeholder="Search members..." class="border rounded-lg px-4 py-2 w-72">
 
-            <button class="border px-4 py-2 rounded-lg">
+            <button type="button" onclick="openReportModal()" class="border px-4 py-2 rounded-lg hover:bg-gray-50">
 
-                Export
+                Create Report
 
             </button>
 
@@ -126,6 +126,12 @@
 
                         <th class="p-3">
 
+                            Recorded Time
+
+                        </th>
+
+                        <th class="p-3">
+
                             Status
 
                         </th>
@@ -138,7 +144,7 @@
 
                     <tr>
 
-                        <td colspan="6" class="text-center py-6 text-gray-400">
+                        <td colspan="7" class="text-center py-6 text-gray-400">
 
                             Loading...
 
@@ -170,6 +176,8 @@
 
 
 <script>
+    let currentEventId = null;
+
     function openParticipantsModal(
 
         eventId,
@@ -183,6 +191,8 @@
         registered
 
     ) {
+
+        currentEventId = eventId;
 
         document
             .getElementById("modalEventTitle")
@@ -274,11 +284,25 @@
                             let statusColor = "text-blue-600";
 
                             if (participant.status === "attended") {
+
                                 statusColor = "text-green-600";
-                            } else if (participant.status === "present") {
-                                statusColor = "text-purple-600";
-                            } else if (participant.status === "cancelled") {
+
+                            } else if (participant.status === "absent") {
+
                                 statusColor = "text-red-600";
+
+                            } else if (participant.status === "registered") {
+
+                                statusColor = "text-blue-600";
+
+                            } else if (participant.status === "present") {
+
+                                statusColor = "text-purple-600";
+
+                            } else if (participant.status === "cancelled") {
+
+                                statusColor = "text-gray-600";
+
                             }
 
                             tbody.innerHTML += `
@@ -311,15 +335,21 @@
 
                                 <td class="p-3">
 
-                                    ${participant.date}
+    ${participant.date}
 
-                                </td>
+</td>
 
-                                <td class="p-3 ${statusColor}">
+<td class="p-3">
 
-                                    ${participant.status}
+    ${participant.recorded_time ?? "-"}
 
-                                </td>
+</td>
+
+<td class="p-3 ${statusColor}">
+
+    ${participant.status}
+
+</td>
 
                             </tr>
 
@@ -338,6 +368,30 @@
 
         document
             .getElementById("participantsModal")
+            .classList.add("hidden");
+
+    }
+
+    function openReportModal() {
+
+        document
+            .getElementById("reportEventId")
+            .value = currentEventId;
+
+        document
+            .getElementById("reportForm")
+            .action = "/admin/events/" + currentEventId + "/report";
+
+        document
+            .getElementById("reportModal")
+            .classList.remove("hidden");
+
+    }
+
+    function closeReportModal() {
+
+        document
+            .getElementById("reportModal")
             .classList.add("hidden");
 
     }

@@ -251,69 +251,8 @@
                                         </button>
 
                                         <div id="member-menu-{{ $member->id }}"
-                                            class="hidden absolute right-0 mt-2 w-40 bg-white border rounded-lg shadow-lg z-50">
-
-                                            {{-- APPROVE APPLICANT --}}
-
-                                            @if ($member->user->role === 'applicant' && $member->user->status === 'pending')
-                                                <form action="{{ route('admin.members.approve', $member->id) }}"
-                                                    method="POST">
-
-                                                    @csrf
-                                                    @method('PATCH')
-
-                                                    <button type="submit"
-                                                        class="block w-full text-left px-3 py-2 text-xs text-green-600 hover:bg-gray-100">
-
-                                                        Approve Applicant
-
-                                                    </button>
-
-                                                </form>
-                                            @endif
-
-
-                                            {{-- SUSPEND ACCOUNT --}}
-
-                                            @if ($member->user->status === 'active')
-                                                <form action="{{ route('admin.members.suspend', $member->id) }}"
-                                                    method="POST">
-
-                                                    @csrf
-                                                    @method('PATCH')
-
-                                                    <button type="submit"
-                                                        class="block w-full text-left px-3 py-2 text-xs text-yellow-600 hover:bg-gray-100">
-
-                                                        Suspend Account
-
-                                                    </button>
-
-                                                </form>
-                                            @endif
-
-
-                                            {{-- ACTIVATE ACCOUNT --}}
-
-                                            @if ($member->user->status === 'suspended')
-                                                <form action="{{ route('admin.members.activate', $member->id) }}"
-                                                    method="POST">
-
-                                                    @csrf
-                                                    @method('PATCH')
-
-                                                    <button type="submit"
-                                                        class="block w-full text-left px-3 py-2 text-xs text-blue-600 hover:bg-gray-100">
-
-                                                        Activate Account
-
-                                                    </button>
-
-                                                </form>
-                                            @endif
-
-
-                                            {{-- DELETE USER --}}
+                                            class="hidden absolute right-0 top-full mt-2 w-40 bg-white border rounded-lg shadow-lg z-50"
+                                            data-menu>
 
                                             <form action="{{ route('admin.members.destroy', $member->id) }}"
                                                 method="POST"
@@ -364,36 +303,43 @@
 <script>
     function toggleMemberMenu(memberId) {
 
-        document
-            .querySelectorAll('[id^="member-menu-"]')
-            .forEach(menu => {
+        document.querySelectorAll('[data-menu]').forEach(menu => {
 
-                if (menu.id !== 'member-menu-' + memberId) {
+            menu.classList.add('hidden');
+            menu.classList.remove('top-full', 'mt-2', 'bottom-full', 'mb-2');
 
-                    menu.classList.add('hidden');
+        });
 
-                }
+        const menu = document.getElementById('member-menu-' + memberId);
 
-            });
+        menu.classList.remove('hidden');
 
-        document
-            .getElementById('member-menu-' + memberId)
-            .classList.toggle('hidden');
+        const rect = menu.parentElement.getBoundingClientRect();
+
+        const menuHeight = 60; // Archive button + padding
+
+        if (window.innerHeight - rect.bottom < menuHeight) {
+
+            menu.classList.add('bottom-full', 'mb-2');
+
+        } else {
+
+            menu.classList.add('top-full', 'mt-2');
+
+        }
 
     }
-
 
     document.addEventListener('click', function(event) {
 
         if (!event.target.closest('.relative')) {
 
-            document
-                .querySelectorAll('[id^="member-menu-"]')
-                .forEach(menu => {
+            document.querySelectorAll('[data-menu]').forEach(menu => {
 
-                    menu.classList.add('hidden');
+                menu.classList.add('hidden');
+                menu.classList.remove('top-full', 'mt-2', 'bottom-full', 'mb-2');
 
-                });
+            });
 
         }
 

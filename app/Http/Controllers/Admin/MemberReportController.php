@@ -22,7 +22,7 @@ class MemberReportController extends Controller
                 'members' => $members,
             ])->setPaper('a4', 'landscape');
 
-            return $pdf->download('Complete_Member_List.pdf');
+            return $pdf->stream('Complete_Member_List.pdf');
         }
 
         if ($request->report_type === 'registration') {
@@ -48,7 +48,7 @@ class MemberReportController extends Controller
                 'registrationStatus' => ucfirst($request->registration_status),
             ])->setPaper('a4', 'landscape');
 
-            return $pdf->download('Member_Registration_Status_Report.pdf');
+            return $pdf->stream('Member_Registration_Status_Report.pdf');
         }
 
         return back();

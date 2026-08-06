@@ -160,6 +160,10 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     Route::resource('events', EventController::class);
     Route::get('/events/{id}/participants', [EventController::class, 'participants'])->name('events.participants');
     Route::get('/events/{id}/participants-data', [EventController::class, 'participantsData'])->name('events.participants.data');
+    Route::get(
+        '/events/{event}/report',
+        [EventController::class, 'report']
+    )->name('admin.events.report');
 
     // Attendance Management
     Route::post('/attendance/mark', [AttendanceController::class, 'markAttendance'])->name('attendance.mark');

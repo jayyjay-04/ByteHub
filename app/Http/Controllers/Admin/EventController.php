@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Services\NotificationService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -340,10 +341,10 @@ class EventController extends Controller
         $participants = [];
 
         /*
-        |--------------------------------------------------------------------------
-        | Pre Registration Event
-        |--------------------------------------------------------------------------
-        */
+|--------------------------------------------------------------------------
+| Pre Registration Event
+|--------------------------------------------------------------------------
+*/
 
         if ($event->registration_required) {
 
@@ -351,11 +352,36 @@ class EventController extends Controller
 
                 'registrations.user.memberProfile',
 
+                'attendances',
+
             ]);
+
+            $attendanceUserIds = $event->attendances
+                ->pluck('user_id')
+                ->toArray();
+
+            $attendanceMap = $event->attendances
+                ->keyBy('user_id');
 
             $participants = $event->registrations->map(
 
-                function ($registration) {
+                function ($registration) use ($attendanceUserIds) {
+
+                    $status = 'registered';
+
+                    if ($registration->status === 'cancelled') {
+
+                        $status = 'cancelled';
+
+                    } elseif (in_array($registration->user_id, $attendanceUserIds)) {
+
+                        $status = 'attended';
+
+                    } elseif ($event->event_status === 'finished') {
+
+                        $status = 'absent';
+
+                    }
 
                     return [
 
@@ -378,8 +404,14 @@ class EventController extends Controller
                             ->created_at
                             ->format('M d, Y'),
 
-                        'status' => $registration->status,
+                        'recorded_time' => isset($attendanceMap[$registration->user_id])
+                            ? optional($attendanceMap[$registration->user_id]->time_in)->format('h:i A')
+                            : '-',
+
+                        'status' => $status,
+
                     ];
+
                 }
 
             );
@@ -438,5 +470,78 @@ class EventController extends Controller
             'participants' => $participants,
 
         ]);
+    }
+
+    public function report(Request $request, Event $event)
+    {
+        $type = $request->type;
+
+        $event->load([
+            'registrations.user.memberProfile',
+            'attendances.user.memberProfile',
+        ]);
+
+        $attendanceUserIds = $event->attendances
+            ->pluck('user_id')
+            ->toArray();
+
+        $participants = $event->registrations->map(function ($registration) use ($attendanceUserIds, $event) {
+
+            $status = 'registered';
+
+            if ($registration->status === 'cancelled') {
+
+                $status = 'cancelled';
+
+            } elseif (in_array($registration->user_id, $attendanceUserIds)) {
+
+                $status = 'attended';
+
+            } elseif ($event->event_status === 'finished') {
+
+                $status = 'absent';
+
+            }
+
+            return [
+
+                'name' => $registration->user->memberProfile->fullName(),
+
+                'student_number' => $registration->user->memberProfile->student_number,
+
+                'membership_id' => $registration->user->memberProfile->membership_id,
+
+                'date' => $registration->created_at,
+
+                'status' => $status,
+
+            ];
+
+        });
+
+        $pdf = Pdf::loadView(
+            'admin.events.reports.event-report',
+            [
+
+                'event' => $event,
+
+                'participants' => $participants,
+
+                'type' => $type,
+
+            ]
+        );
+
+        $pdf->setPaper('a4', 'landscape');
+
+        return $pdf->stream(
+
+            $type === 'attendance'
+
+                ? 'event-attendance-report.pdf'
+
+                : 'event-participant-list.pdf'
+
+        );
     }
 }

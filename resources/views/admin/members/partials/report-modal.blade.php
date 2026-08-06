@@ -14,9 +14,7 @@
 
         </p>
 
-        <form method="GET" action="{{ route('admin.members.reports.generate') }}">
-
-            @csrf
+        <form method="GET" action="{{ route('admin.members.reports.generate') }}" target="_blank">
 
             <div class="space-y-5">
 
