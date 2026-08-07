@@ -214,8 +214,8 @@
 
                                 <td class="px-4 py-3">
 
-                                    {{ $expense->creator->profile->first_name ?? '' }}
-                                    {{ $expense->creator->profile->last_name ?? '' }}
+                                    {{ $expense->creator?->memberProfile?->first_name ?? '' }}
+                                    {{ $expense->creator?->memberProfile?->last_name ?? '' }}
 
                                 </td>
 
@@ -339,12 +339,12 @@
 
         <div class="p-4 flex justify-end flex-shrink-0 border-t">
 
-            <a href="{{ route('admin.expenses.export') }}"
+            <button type="button" onclick="openExpenseReportModal()"
                 class="px-4 py-2 border border-[#123f5e] rounded-lg text-[#123f5e] text-sm font-medium hover:bg-gray-50">
 
-                Export Report
+                Generate Report
 
-            </a>
+            </button>
 
         </div>
 

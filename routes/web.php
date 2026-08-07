@@ -26,6 +26,7 @@ use App\Http\Controllers\MemberEventController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Admin\ExpenseReportController;
 /*
 |--------------------------------------------------------------------------
 | Welcome Page
@@ -139,6 +140,10 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     Route::patch('/fees/record/{fee}/archive', [FeeController::class, 'archive'])->name('fees.record.archive');
 
     // Payment Records
+    Route::get(
+    '/fees/reports/generate',
+    [App\Http\Controllers\Admin\FeeReportController::class, 'generate']
+)->name('fees.reports.generate');
     Route::get('/fees/export', [FeeManagementController::class, 'exportPayments'])->name('fees.export');
     Route::get('/fees/{payment}', [FeeManagementController::class, 'show'])->name('fees.show');
     Route::get('/fees/{payment}/edit', [FeeManagementController::class, 'edit'])->name('fees.edit');
@@ -148,10 +153,15 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     Route::delete('/fees/{payment}', [FeeManagementController::class, 'destroy'])->name('fees.destroy');
 
     // Expense Management
+    Route::get(
+    '/expenses/reports/generate',
+    [ExpenseReportController::class, 'generate']
+)->name('expenses.reports.generate');
     Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
     Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
     Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
     Route::get('/expenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
+    
 
     // Payment QR Management
     Route::post('/payment-qr/update', [PaymentQrController::class, 'update'])->name('payment-qr.update');

@@ -158,12 +158,12 @@
 
                 <!-- EXPORT -->
 
-                <a href="{{ route('admin.fees.export', request()->query()) }}"
-                    class="h-10 px-4 ml-auto border border-[#123f5e] rounded-lg text-[#123f5e] text-sm flex items-center">
+                <button type="button" onclick="openFeeReportModal()"
+                    class="h-10 px-4 ml-auto border border-[#123f5e] rounded-lg text-[#123f5e] text-sm">
 
-                    Export Report
+                    Generate Report
 
-                </a>
+                </button>
 
             </div>
 
@@ -484,4 +484,22 @@
             }
 
         });
+    </script>
+
+    <script>
+        function openFeeReportModal() {
+
+            document
+                .getElementById('feeReportModal')
+                .classList.remove('hidden');
+
+        }
+
+        function closeFeeReportModal() {
+
+            document
+                .getElementById('feeReportModal')
+                .classList.add('hidden');
+
+        }
     </script>

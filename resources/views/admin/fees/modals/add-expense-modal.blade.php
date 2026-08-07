@@ -86,7 +86,7 @@
 
                     </h3>
 
-                    <div class="grid grid-cols-3 gap-3">
+                    <div class="grid grid-cols-2 gap-3">
 
                         <div>
 
@@ -111,24 +111,6 @@
 
                             <input type="date" name="expense_date" required
                                 class="w-full border rounded px-3 py-1 text-[12px]">
-
-                        </div>
-
-                        <div>
-
-                            <label class="text-[11px] text-gray-600">
-
-                                Status <span class="text-red-500">*</span>
-
-                            </label>
-
-                            <select name="status" required class="w-full border rounded px-3 py-1 text-[12px]">
-
-                                <option value="approved">Approved</option>
-                                <option value="pending">Pending</option>
-                                <option value="rejected">Rejected</option>
-
-                            </select>
 
                         </div>
 

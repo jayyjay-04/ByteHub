@@ -40,7 +40,7 @@ class ExpenseController extends Controller
             'amount' => $request->amount,
             'expense_date' => $request->expense_date,
             'description' => $request->description,
-            'status' => $request->status,
+            'status' => 'pending',
             'attachment' => $attachment,
             'created_by' => auth()->id(),
         ]);

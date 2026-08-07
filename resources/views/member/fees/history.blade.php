@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 @extends('layouts.member')
 
 @section('title', 'Payment History')
@@ -309,7 +313,8 @@
                         <div class="w-38 text-right">
 
 
-                            <button onclick="openReceiptModal('{{ asset('storage/' . $payment->proof_of_payment) }}')"
+                            <button
+                                onclick="openReceiptModal('{{ Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) }}')"
                                 class="inline-flex items-center gap-2 text-xs text-blue-700 hover:underline">
 
                                 <img src="{{ asset('Images/Member-Side/Fees/document.png') }}" alt="Document"
