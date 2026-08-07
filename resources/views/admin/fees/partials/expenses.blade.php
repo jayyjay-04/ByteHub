@@ -1,4 +1,9 @@
 @php
+    use Illuminate\Support\Facades\Storage;
+    use Illuminate\Support\Str;
+@endphp
+
+@php
     $tab = request('tab', 'payments');
 @endphp
 
@@ -140,6 +145,12 @@
 
                             <th class="px-4 py-3 text-left font-medium">
 
+                                Title
+
+                            </th>
+
+                            <th class="px-4 py-3 text-left font-medium">
+
                                 Description
 
                             </th>
@@ -190,10 +201,15 @@
 
                                 </td>
 
+                                <td class="px-4 py-3">
+
+                                    {{ $expense->title }}
+
+                                </td>
 
                                 <td class="px-4 py-3">
 
-                                    {{ $expense->description }}
+                                    {{ Str::limit($expense->description, 40) }}
 
                                 </td>
 
@@ -318,7 +334,7 @@
 
                             <tr>
 
-                                <td colspan="7" class="py-10 text-center text-gray-500">
+                                <td colspan="8" class="py-10 text-center text-gray-500">
 
                                     No expenses found.
 

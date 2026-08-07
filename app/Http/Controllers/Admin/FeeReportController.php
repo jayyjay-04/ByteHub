@@ -51,11 +51,11 @@ class FeeReportController extends Controller
 
                 return $pdf->stream('Member_Payment_Status_Report.pdf');
 
-            /*
-            |--------------------------------------------------------------------------
-            | Categorized Fee Transaction Report
-            |--------------------------------------------------------------------------
-            */
+                /*
+                |--------------------------------------------------------------------------
+                | Categorized Fee Transaction Report
+                |--------------------------------------------------------------------------
+                */
 
             case 'categorized-transactions':
 
@@ -76,11 +76,11 @@ class FeeReportController extends Controller
 
                 return $pdf->stream('Categorized_Fee_Transaction_Report.pdf');
 
-            /*
-            |--------------------------------------------------------------------------
-            | Financial Summary Report
-            |--------------------------------------------------------------------------
-            */
+                /*
+                |--------------------------------------------------------------------------
+                | Financial Summary Report
+                |--------------------------------------------------------------------------
+                */
 
             case 'financial-summary':
 
@@ -109,13 +109,11 @@ class FeeReportController extends Controller
                         'membershipTotal' => $membershipTotal,
                         'eventTotal' => $eventTotal,
                         'merchandiseTotal' => $merchandiseTotal,
-                        'totalCollected' =>
-                            $membershipTotal +
+                        'totalCollected' => $membershipTotal +
                             $eventTotal +
                             $merchandiseTotal,
                         'expensesTotal' => $expensesTotal,
-                        'remainingBalance' =>
-                            ($membershipTotal +
+                        'remainingBalance' => ($membershipTotal +
                                 $eventTotal +
                                 $merchandiseTotal) -
                             $expensesTotal,

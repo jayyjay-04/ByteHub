@@ -135,7 +135,7 @@
 
                     <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>
 
-                        Approved
+                        Verified
 
                     </option>
 

@@ -50,11 +50,11 @@ class ExpenseReportController extends Controller
                     'Expense_Records_Report.pdf'
                 );
 
-            /*
-            |--------------------------------------------------------------------------
-            | Expense Summary Report
-            |--------------------------------------------------------------------------
-            */
+                /*
+                |--------------------------------------------------------------------------
+                | Expense Summary Report
+                |--------------------------------------------------------------------------
+                */
 
             case 'expense-summary':
 
@@ -81,39 +81,39 @@ class ExpenseReportController extends Controller
                 }
 
                 $pdf = Pdf::loadView(
-    'admin.reports.expense-summary',
-    [
-        'totalExpenses' => $expenses->sum('amount'),
+                    'admin.reports.expense-summary',
+                    [
+                        'totalExpenses' => $expenses->sum('amount'),
 
-        'approvedTotal' => $expenses
-            ->where('status', 'approved')
-            ->sum('amount'),
+                        'approvedTotal' => $expenses
+                            ->where('status', 'approved')
+                            ->sum('amount'),
 
-        'pendingTotal' => $expenses
-            ->where('status', 'pending')
-            ->sum('amount'),
+                        'pendingTotal' => $expenses
+                            ->where('status', 'pending')
+                            ->sum('amount'),
 
-        'rejectedTotal' => $expenses
-            ->where('status', 'rejected')
-            ->sum('amount'),
+                        'rejectedTotal' => $expenses
+                            ->where('status', 'rejected')
+                            ->sum('amount'),
 
-        'categoryTotals' => $categoryTotals,
+                        'categoryTotals' => $categoryTotals,
 
-        'expenseCount' => $expenses->count(),
+                        'expenseCount' => $expenses->count(),
 
-        'approvedCount' => $expenses
-            ->where('status', 'approved')
-            ->count(),
+                        'approvedCount' => $expenses
+                            ->where('status', 'approved')
+                            ->count(),
 
-        'pendingCount' => $expenses
-            ->where('status', 'pending')
-            ->count(),
+                        'pendingCount' => $expenses
+                            ->where('status', 'pending')
+                            ->count(),
 
-        'rejectedCount' => $expenses
-            ->where('status', 'rejected')
-            ->count(),
-    ]
-)->setPaper('a4', 'landscape');
+                        'rejectedCount' => $expenses
+                            ->where('status', 'rejected')
+                            ->count(),
+                    ]
+                )->setPaper('a4', 'landscape');
 
                 return $pdf->stream(
                     'Expense_Summary_Report.pdf'

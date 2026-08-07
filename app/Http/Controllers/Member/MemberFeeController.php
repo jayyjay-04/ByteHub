@@ -308,6 +308,38 @@ class MemberFeeController extends Controller
 
         ]);
 
+        /*
+|--------------------------------------------------------------------------
+| Prevent Multiple Pending Replacement Payments
+|--------------------------------------------------------------------------
+*/
+
+        $query = MembershipPayment::where('user_id', Auth::id());
+
+        if (str_starts_with($fee, 'event_')) {
+
+            $query->where(
+                'event_id',
+                str_replace('event_', '', $fee)
+            );
+
+        } else {
+
+            $query->where(
+                'fee_id',
+                $fee
+            );
+
+        }
+
+        if ($query->where('payment_status', 'pending')->exists()) {
+
+            return back()->withErrors([
+                'payment' => 'You already have a pending payment for this transaction.',
+            ]);
+
+        }
+
         $proof = Storage::disk('public')->putFile(
             'payment-proofs',
             $request->file('proof_of_payment')
@@ -329,25 +361,47 @@ class MemberFeeController extends Controller
 
             $event = Event::findOrFail($eventId);
 
-            MembershipPayment::create([
+            $payment = MembershipPayment::where('user_id', Auth::id())
+                ->where('event_id', $event->id)
+                ->where('payment_status', 'rejected')
+                ->latest()
+                ->first();
 
-                'user_id' => Auth::id(),
+            if ($payment) {
 
-                'event_id' => $event->id,
+                $payment->update([
 
-                'fee_type' => 'event',
+                    'proof_of_payment' => $proof,
 
-                'payment_title' => $event->title,
+                    'payment_status' => 'pending',
 
-                'amount' => $event->event_fee,
+                    'remarks' => $request->remarks,
 
-                'proof_of_payment' => $proof,
+                ]);
 
-                'payment_status' => 'pending',
+            } else {
 
-                'remarks' => $request->remarks,
+                MembershipPayment::create([
 
-            ]);
+                    'user_id' => Auth::id(),
+
+                    'event_id' => $event->id,
+
+                    'fee_type' => 'event',
+
+                    'payment_title' => $event->title,
+
+                    'amount' => $event->event_fee,
+
+                    'proof_of_payment' => $proof,
+
+                    'payment_status' => 'pending',
+
+                    'remarks' => $request->remarks,
+
+                ]);
+
+            }
 
             NotificationService::notifyAdmins(
 
@@ -376,25 +430,47 @@ class MemberFeeController extends Controller
 
             $fee = Fee::findOrFail($fee);
 
-            MembershipPayment::create([
+            $payment = MembershipPayment::where('user_id', Auth::id())
+                ->where('fee_id', $fee->id)
+                ->where('payment_status', 'rejected')
+                ->latest()
+                ->first();
 
-                'user_id' => Auth::id(),
+            if ($payment) {
 
-                'fee_id' => $fee->id,
+                $payment->update([
 
-                'fee_type' => $fee->fee_type,
+                    'proof_of_payment' => $proof,
 
-                'payment_title' => $fee->title,
+                    'payment_status' => 'pending',
 
-                'amount' => $fee->amount,
+                    'remarks' => $request->remarks,
 
-                'proof_of_payment' => $proof,
+                ]);
 
-                'payment_status' => 'pending',
+            } else {
 
-                'remarks' => $request->remarks,
+                MembershipPayment::create([
 
-            ]);
+                    'user_id' => Auth::id(),
+
+                    'fee_id' => $fee->id,
+
+                    'fee_type' => $fee->fee_type,
+
+                    'payment_title' => $fee->title,
+
+                    'amount' => $fee->amount,
+
+                    'proof_of_payment' => $proof,
+
+                    'payment_status' => 'pending',
+
+                    'remarks' => $request->remarks,
+
+                ]);
+
+            }
 
             $type = ucfirst($fee->fee_type);
 

@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\ExpenseController;
+use App\Http\Controllers\Admin\ExpenseReportController;
 use App\Http\Controllers\Admin\FeeController;
 use App\Http\Controllers\Admin\FeeManagementController;
+use App\Http\Controllers\Admin\FeeReportController;
 use App\Http\Controllers\Admin\ForumModerationController;
 use App\Http\Controllers\Admin\MeetingController;
 use App\Http\Controllers\Admin\MemberController;
@@ -25,14 +27,13 @@ use App\Http\Controllers\Member\RenewalController;
 use App\Http\Controllers\MemberEventController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\Admin\ExpenseReportController;
 /*
 |--------------------------------------------------------------------------
 | Welcome Page
 |--------------------------------------------------------------------------
 */
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -141,9 +142,9 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
 
     // Payment Records
     Route::get(
-    '/fees/reports/generate',
-    [App\Http\Controllers\Admin\FeeReportController::class, 'generate']
-)->name('fees.reports.generate');
+        '/fees/reports/generate',
+        [FeeReportController::class, 'generate']
+    )->name('fees.reports.generate');
     Route::get('/fees/export', [FeeManagementController::class, 'exportPayments'])->name('fees.export');
     Route::get('/fees/{payment}', [FeeManagementController::class, 'show'])->name('fees.show');
     Route::get('/fees/{payment}/edit', [FeeManagementController::class, 'edit'])->name('fees.edit');
@@ -154,14 +155,13 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
 
     // Expense Management
     Route::get(
-    '/expenses/reports/generate',
-    [ExpenseReportController::class, 'generate']
-)->name('expenses.reports.generate');
+        '/expenses/reports/generate',
+        [ExpenseReportController::class, 'generate']
+    )->name('expenses.reports.generate');
     Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
     Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
     Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
     Route::get('/expenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
-    
 
     // Payment QR Management
     Route::post('/payment-qr/update', [PaymentQrController::class, 'update'])->name('payment-qr.update');
