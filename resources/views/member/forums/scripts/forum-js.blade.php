@@ -320,54 +320,6 @@
 
     /*
 |--------------------------------------------------------------------------
-| Edit Comment Modal
-|--------------------------------------------------------------------------
-*/
-
-    const editCommentModal = document.getElementById('editCommentModal');
-
-    const editCommentForm = document.getElementById('editCommentForm');
-
-    const editCommentContent = document.getElementById('editCommentContent');
-
-    document.querySelectorAll('.editCommentBtn').forEach(button => {
-
-        button.addEventListener('click', function() {
-
-            editCommentForm.action = "/forums/comments/" + this.dataset.id;
-
-            editCommentContent.value = this.dataset.content;
-
-            editCommentModal.classList.remove('hidden');
-
-        });
-
-    });
-
-    document.getElementById('closeCommentModal')?.addEventListener('click', function() {
-
-        editCommentModal.classList.add('hidden');
-
-    });
-
-    document.getElementById('cancelCommentEdit')?.addEventListener('click', function() {
-
-        editCommentModal.classList.add('hidden');
-
-    });
-
-    editCommentModal?.addEventListener('click', function(e) {
-
-        if (e.target === editCommentModal) {
-
-            editCommentModal.classList.add('hidden');
-
-        }
-
-    });
-
-    /*
-|--------------------------------------------------------------------------
 | Report Post Modal
 |--------------------------------------------------------------------------
 */
@@ -413,6 +365,202 @@
         });
 
     }
+
+    /*
+|--------------------------------------------------------------------------
+| Inline Edit Comment
+|--------------------------------------------------------------------------
+*/
+
+    document.querySelectorAll('.editCommentBtn').forEach(button => {
+
+        button.addEventListener('click', function() {
+
+            const commentId = this.dataset.id;
+            const currentContent = this.dataset.content;
+
+            const commentContainer =
+                document.querySelector(
+                    `[data-comment-id="${commentId}"]`
+                );
+
+            if (!commentContainer) {
+
+                console.error(
+                    'Edit Comment: comment container not found.',
+                    commentId
+                );
+
+                return;
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Find content
+            |--------------------------------------------------------------------------
+            */
+
+            let contentContainer =
+                commentContainer.querySelector('.commentContent');
+
+
+            if (!contentContainer) {
+
+                contentContainer =
+                    commentContainer.querySelector('.replyContent');
+
+            }
+
+
+            if (!contentContainer) {
+
+                console.error(
+                    'Edit Comment: content container not found.'
+                );
+
+                return;
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Prevent duplicate edit fields
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                contentContainer.querySelector('.editCommentForm')
+            ) {
+
+                return;
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Save original content
+            |--------------------------------------------------------------------------
+            */
+
+            const originalHTML =
+                contentContainer.innerHTML;
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create edit field
+            |--------------------------------------------------------------------------
+            */
+
+            contentContainer.innerHTML = `
+
+            <form
+                method="POST"
+                action="/forums/comments/${commentId}"
+                class="editCommentForm w-full">
+
+                <input
+                    type="hidden"
+                    name="_token"
+                    value="{{ csrf_token() }}">
+
+                <input
+                    type="hidden"
+                    name="_method"
+                    value="PUT">
+
+
+                <textarea
+                    name="content"
+                    rows="3"
+                    required
+                    class="block w-full resize-none rounded-xl border border-gray-300 px-3 py-2.5 text-xs text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-2 focus:ring-[#123f5e]/20 sm:px-4 sm:py-3 sm:text-sm"
+                ></textarea>
+
+
+                <div class="mt-2 flex justify-end gap-2">
+
+                    <button
+                        type="button"
+                        class="cancelEditComment rounded-lg border border-gray-300 px-4 py-2 text-xs text-gray-600 transition hover:bg-gray-50 sm:text-sm">
+
+                        Cancel
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-[#123f5e] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#0f3650] sm:px-5 sm:text-sm">
+
+                        Save
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        `;
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Load existing text
+            |--------------------------------------------------------------------------
+            */
+
+            const textarea =
+                contentContainer.querySelector('textarea');
+
+
+            if (textarea) {
+
+                textarea.value = currentContent;
+
+                textarea.focus();
+
+                textarea.setSelectionRange(
+                    textarea.value.length,
+                    textarea.value.length
+                );
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Cancel
+            |--------------------------------------------------------------------------
+            */
+
+            const cancelButton =
+                contentContainer.querySelector(
+                    '.cancelEditComment'
+                );
+
+
+            if (cancelButton) {
+
+                cancelButton.addEventListener(
+                    'click',
+                    function() {
+
+                        contentContainer.innerHTML =
+                            originalHTML;
+
+                    }
+                );
+
+            }
+
+        });
+
+    });
 </script>
 
 <style>

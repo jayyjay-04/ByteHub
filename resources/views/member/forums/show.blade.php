@@ -4,6 +4,10 @@
 
 @section('content')
 
+    <x-alert-error />
+
+    <x-alert-success />
+
     <div class="mx-auto flex h-[calc(100vh-120px)] w-full max-w-5xl flex-col overflow-hidden px-1 sm:px-2">
 
         <!-- BACK BUTTON -->
@@ -31,8 +35,6 @@
             <div class="mt-5 sm:mt-8">
 
                 @include('member.forums.partials.comments-section')
-
-                @include('member.forums.partials.edit-comment')
 
             </div>
 

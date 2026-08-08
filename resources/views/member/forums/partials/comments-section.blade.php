@@ -1,10 +1,10 @@
 <!-- COMMENTS SECTION -->
 
-<div class="mt-6 min-w-0 sm:mt-8">
+<div class="mt-8">
 
     <!-- HEADER -->
 
-    <h3 class="mb-3 text-base font-semibold text-gray-800 sm:mb-4 sm:text-[18px]">
+    <h3 class="text-[18px] font-semibold text-gray-800 mb-4">
 
         Comments ({{ $forumPost->comments->whereNull('parent_comment_id')->count() }})
 
@@ -14,12 +14,12 @@
     <!-- CREATE COMMENT -->
 
     @if (!$forumPost->is_locked)
-        <div class="mb-6 flex min-w-0 items-start gap-2.5 sm:mb-8 sm:items-center sm:gap-3">
+        <div class="flex items-center gap-3 mb-8">
 
-            <!-- AVATAR -->
+            <!-- CURRENT USER AVATAR -->
 
             <div
-                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-xs font-semibold text-white sm:h-10 sm:w-10 sm:text-sm">
+                class="w-10 h-10 rounded-full bg-[#123f5e] text-white flex items-center justify-center font-semibold text-sm shrink-0">
 
                 {{ strtoupper(substr(auth()->user()->memberProfile->first_name ?? 'U', 0, 1)) }}
                 {{ strtoupper(substr(auth()->user()->memberProfile->last_name ?? 'N', 0, 1)) }}
@@ -30,19 +30,18 @@
             <!-- COMMENT FORM -->
 
             <form action="{{ route('forums.comments.store', $forumPost) }}" method="POST"
-                class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+                class="flex-1 flex items-center gap-2">
 
                 @csrf
 
                 <input type="text" name="content" required autocomplete="off" placeholder="Join the discussion"
-                    class="h-10 min-w-0 w-full flex-1 rounded-xl border border-gray-300 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#123f5e] sm:h-11 sm:px-4 sm:text-sm">
-
+                    class="flex-1 h-11 rounded-xl border border-gray-300 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#123f5e]">
 
                 <button
-                    class="flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#123f5e] px-4 text-xs font-medium text-white transition hover:bg-[#0f3650] sm:h-11 sm:w-auto sm:gap-2 sm:px-5 sm:text-sm">
+                    class="flex h-11 items-center gap-2 rounded-xl bg-[#123f5e] px-5 text-sm font-medium text-white transition hover:bg-[#0f3650]">
 
                     <img src="{{ asset('Images/Member-Side/Forums/post_comment.png') }}" alt="Post Reply"
-                        class="h-4 w-4 sm:h-5 sm:w-5">
+                        class="h-5 w-5">
 
                     <span>
                         Post Reply
@@ -75,21 +74,20 @@
 
         <!-- COMMENT CARD -->
 
-        <div
-            class="mb-4 w-full min-w-0 overflow-hidden rounded-2xl bg-white px-4 py-4 shadow-md sm:mb-5 sm:px-5 sm:py-5">
+        <div data-comment-id="{{ $comment->id }}" class="bg-white rounded-[22px] shadow-md px-5 py-5 mb-5">
 
             <!-- COMMENT HEADER -->
 
-            <div class="flex min-w-0 items-start justify-between gap-3">
+            <div class="flex justify-between items-start">
 
                 <!-- USER -->
 
-                <div class="flex min-w-0 items-start gap-2.5 sm:gap-3">
+                <div class="flex items-start gap-3">
 
                     <!-- AVATAR -->
 
                     <div
-                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-xs font-semibold text-white sm:h-10 sm:w-10 sm:text-sm">
+                        class="w-10 h-10 rounded-full bg-[#123f5e] text-white flex items-center justify-center text-sm font-semibold shrink-0">
 
                         {{ $initials }}
 
@@ -98,11 +96,11 @@
 
                     <!-- USER INFO -->
 
-                    <div class="min-w-0 flex-1">
+                    <div>
 
-                        <div class="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+                        <div class="flex items-center gap-2">
 
-                            <span class="max-w-full break-all text-xs font-medium text-gray-700 sm:text-[15px]">
+                            <span class="text-[15px] text-gray-700 font-medium">
 
                                 {{ $studentNumber }}
 
@@ -111,7 +109,7 @@
                         </div>
 
 
-                        <p class="mt-0.5 text-[9px] text-gray-400 sm:text-[11px]">
+                        <p class="text-[11px] text-gray-400 mt-0.5">
 
                             {{ $comment->created_at->diffForHumans() }}
 
@@ -129,13 +127,17 @@
                 <!-- REPORT -->
 
                 @if (!$isOwner)
-                    <button type="button" onclick="openReportModal({{ $comment->id }})"
-                        class="flex h-5 w-5 shrink-0 items-center justify-center text-red-500 transition hover:text-red-600 sm:h-6 sm:w-6">
+                    <div class="flex items-center">
 
-                        <img src="{{ asset('Images/Member-Side/Forums/reply.png') }}" alt="Reply"
-                            class="h-3.5 w-3.5 sm:h-4 sm:w-4">
+                        <button type="button" onclick="openReportModal({{ $comment->id }})"
+                            class="text-red-500 hover:text-red-600 transition">
 
-                    </button>
+                            <img src="{{ asset('Images/Member-Side/Forums/reply.png') }}" alt="Reply"
+                                class="w-4 h-4">
+
+                        </button>
+
+                    </div>
                 @endif
 
             </div>
@@ -143,9 +145,9 @@
 
             <!-- COMMENT BODY -->
 
-            <div class="mt-3 min-w-0 sm:mt-4">
+            <div class="commentContent mt-4 ml-[52px]">
 
-                <p class="break-words whitespace-pre-wrap text-xs leading-6 text-gray-700 sm:text-[15px] sm:leading-7">
+                <p class="text-[15px] leading-7 text-gray-700">
 
                     {{ $comment->content }}
 
@@ -156,13 +158,15 @@
 
             <!-- COMMENT ACTIONS -->
 
-            <div class="mt-3 flex flex-col gap-2 sm:mt-4">
+            <div class="mt-4 ml-[52px] flex items-center gap-5">
+
+                <!-- REPLY -->
 
                 <button type="button"
-                    class="replyToggle flex w-fit items-center gap-1.5 text-xs text-[#123f5e] hover:underline sm:gap-2 sm:text-sm">
+                    class="replyToggle flex items-center gap-2 text-[#123f5e] text-sm hover:underline">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
 
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M3 10h10V6l8 6-8 6v-4H3v-4z" />
@@ -174,21 +178,32 @@
                 </button>
 
 
+                <!-- EDIT -->
+
+                @if ($isOwner)
+                    <button type="button"
+                        class="editCommentBtn text-gray-500 text-sm hover:text-[#123f5e] hover:underline"
+                        data-id="{{ $comment->id }}" data-content="{{ $comment->content }}">
+
+                        Edit
+
+                    </button>
+                @endif
+
+
                 <!-- REPLY FORM -->
 
                 @if (!$forumPost->is_locked)
-                    <div class="replyForm hidden mt-2 w-full min-w-0">
+                    <div class="replyForm hidden mt-4 w-full">
 
                         <form action="{{ route('forums.comments.reply', $comment) }}" method="POST">
 
                             @csrf
 
-                            <div class="flex min-w-0 items-start gap-2.5 sm:gap-3">
-
-                                <!-- CURRENT USER AVATAR -->
+                            <div class="flex items-start gap-3">
 
                                 <div
-                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-[10px] font-semibold text-white sm:h-9 sm:w-9 sm:text-xs">
+                                    class="w-9 h-9 rounded-full bg-[#123f5e] text-white flex items-center justify-center text-xs font-semibold shrink-0">
 
                                     {{ strtoupper(substr(auth()->user()->memberProfile->first_name ?? 'U', 0, 1)) }}
                                     {{ strtoupper(substr(auth()->user()->memberProfile->last_name ?? 'N', 0, 1)) }}
@@ -196,16 +211,16 @@
                                 </div>
 
 
-                                <div class="min-w-0 flex-1">
+                                <div class="flex-1">
 
                                     <textarea name="content" rows="2" required placeholder="Write a reply..."
-                                        class="w-full resize-none rounded-xl border border-gray-300 px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#123f5e] sm:px-4 sm:py-3 sm:text-sm"></textarea>
+                                        class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#123f5e]"></textarea>
 
 
-                                    <div class="mt-2 flex justify-end sm:mt-3">
+                                    <div class="flex justify-end mt-3">
 
                                         <button
-                                            class="rounded-xl bg-[#123f5e] px-4 py-2 text-xs text-white transition hover:bg-[#0f3650] sm:px-5 sm:text-sm">
+                                            class="bg-[#123f5e] hover:bg-[#0f3650] text-white rounded-xl px-5 py-2 text-sm transition">
 
                                             Reply
 
@@ -243,18 +258,20 @@
 
                 <!-- REPLY -->
 
-                <div class="mt-4 min-w-0 border-l-2 border-gray-200 pl-3 sm:ml-12 sm:mt-5 sm:pl-6">
+                <div data-comment-id="{{ $reply->id }}" class="ml-12 mt-5 border-l-2 border-gray-200 pl-6">
 
-                    <div class="flex min-w-0 items-start justify-between gap-3">
+                    <!-- REPLY HEADER -->
+
+                    <div class="flex justify-between items-start">
 
                         <!-- USER -->
 
-                        <div class="flex min-w-0 items-start gap-2.5 sm:gap-3">
+                        <div class="flex items-start gap-3">
 
                             <!-- AVATAR -->
 
                             <div
-                                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-[10px] font-semibold text-white sm:h-9 sm:w-9 sm:text-xs">
+                                class="w-9 h-9 rounded-full bg-[#123f5e] text-white flex items-center justify-center text-xs font-semibold">
 
                                 {{ $replyInitials }}
 
@@ -263,15 +280,15 @@
 
                             <!-- USER INFO -->
 
-                            <div class="min-w-0">
+                            <div>
 
-                                <div class="max-w-full break-all text-xs font-medium text-gray-700 sm:text-sm">
+                                <div class="text-sm font-medium text-gray-700">
 
                                     {{ $replyStudentNumber }}
 
                                 </div>
 
-                                <div class="mt-0.5 text-[9px] text-gray-400 sm:mt-1 sm:text-[11px]">
+                                <div class="text-[11px] text-gray-400 mt-1">
 
                                     {{ $reply->created_at->diffForHumans() }}
 
@@ -289,13 +306,17 @@
                         <!-- REPORT -->
 
                         @if (!$replyOwner)
-                            <button type="button" onclick="openReportModal({{ $reply->id }})"
-                                class="flex h-5 w-5 shrink-0 items-center justify-center text-red-500 transition hover:text-red-600 sm:h-6 sm:w-6">
+                            <div class="flex items-center">
 
-                                <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" alt="Report"
-                                    class="h-4 w-4 sm:h-5 sm:w-5">
+                                <button type="button" onclick="openReportModal({{ $reply->id }})"
+                                    class="text-red-500 hover:text-red-600 transition">
 
-                            </button>
+                                    <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" alt="Reply"
+                                        class="w-5 h-5">
+
+                                </button>
+
+                            </div>
                         @endif
 
                     </div>
@@ -303,14 +324,30 @@
 
                     <!-- REPLY BODY -->
 
-                    <div class="mt-3 min-w-0 sm:ml-[48px] sm:mt-4">
+                    <div class="replyContent mt-4 ml-[48px]">
 
-                        <p
-                            class="break-words whitespace-pre-wrap text-xs leading-6 text-gray-700 sm:text-[15px] sm:leading-7">
+                        <p class="text-[15px] leading-7 text-gray-700">
 
                             {{ $reply->content }}
 
                         </p>
+
+
+                        <!-- REPLY EDIT -->
+
+                        @if ($replyOwner)
+                            <div class="mt-2">
+
+                                <button type="button"
+                                    class="editCommentBtn text-gray-500 text-sm hover:text-[#123f5e] hover:underline"
+                                    data-id="{{ $reply->id }}" data-content="{{ $reply->content }}">
+
+                                    Edit
+
+                                </button>
+
+                            </div>
+                        @endif
 
                     </div>
 
@@ -323,22 +360,21 @@
 
         <!-- EMPTY STATE -->
 
-        <div class="flex flex-col items-center justify-center py-12 text-center sm:py-16">
+        <div class="py-16 flex flex-col items-center justify-center text-center">
 
-            <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#eef3f7] sm:h-16 sm:w-16">
+            <div class="w-16 h-16 rounded-full bg-[#eef3f7] flex items-center justify-center mb-4">
 
-                <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" alt="Comments"
-                    class="h-7 w-7 sm:h-8 sm:w-8">
+                <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" alt="Comments" class="w-8 h-8">
 
             </div>
 
-            <h4 class="text-base font-semibold text-gray-700 sm:text-lg">
+            <h4 class="text-lg font-semibold text-gray-700">
 
                 No comments yet
 
             </h4>
 
-            <p class="mt-2 text-xs text-gray-500 sm:text-sm">
+            <p class="text-sm text-gray-500 mt-2">
 
                 Be the first to join this discussion.
 
@@ -354,14 +390,30 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | REPLY TOGGLE
+        |--------------------------------------------------------------------------
+        */
+
         document.querySelectorAll('.replyToggle').forEach(button => {
 
             button.addEventListener('click', function() {
 
-                const form =
-                    this.closest('.flex-col')?.querySelector('.replyForm');
+                const commentCard =
+                    this.closest('[data-comment-id]');
 
-                if (!form) return;
+                if (!commentCard) {
+                    return;
+                }
+
+                const form =
+                    commentCard.querySelector('.replyForm');
+
+                if (!form) {
+                    return;
+                }
 
                 form.classList.toggle('hidden');
 
@@ -370,11 +422,215 @@
         });
 
 
-        document.addEventListener('click', function() {
+        /*
+        |--------------------------------------------------------------------------
+        | EDIT COMMENT
+        |--------------------------------------------------------------------------
+        */
 
-            document.querySelectorAll('.commentMenu').forEach(menu => {
+        document.querySelectorAll('.editCommentBtn').forEach(button => {
 
-                menu.classList.add('hidden');
+            button.addEventListener('click', function() {
+
+                const commentId =
+                    this.dataset.id;
+
+                const currentContent =
+                    this.dataset.content;
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Find exact comment/reply
+                |--------------------------------------------------------------------------
+                */
+
+                const commentContainer =
+                    document.querySelector(
+                        `[data-comment-id="${commentId}"]`
+                    );
+
+
+                if (!commentContainer) {
+
+                    console.error(
+                        'Edit Comment: comment container not found.'
+                    );
+
+                    return;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Find content area
+                |--------------------------------------------------------------------------
+                */
+
+                let contentContainer =
+                    commentContainer.querySelector(
+                        '.commentContent'
+                    );
+
+
+                if (!contentContainer) {
+
+                    contentContainer =
+                        commentContainer.querySelector(
+                            '.replyContent'
+                        );
+
+                }
+
+
+                if (!contentContainer) {
+
+                    console.error(
+                        'Edit Comment: content container not found.'
+                    );
+
+                    return;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Prevent duplicate edit form
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    contentContainer.querySelector(
+                        '.editCommentForm'
+                    )
+                ) {
+
+                    return;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Save original content
+                |--------------------------------------------------------------------------
+                */
+
+                const originalHTML =
+                    contentContainer.innerHTML;
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Create inline edit form
+                |--------------------------------------------------------------------------
+                */
+
+                contentContainer.innerHTML = `
+
+                    <form
+                        method="POST"
+                        action="/forums/comments/${commentId}"
+                        class="editCommentForm w-full">
+
+                        <input
+                            type="hidden"
+                            name="_token"
+                            value="{{ csrf_token() }}">
+
+                        <input
+                            type="hidden"
+                            name="_method"
+                            value="PUT">
+
+
+                        <textarea
+                            name="content"
+                            rows="2"
+                            required
+                            class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-700 resize-none focus:outline-none focus:ring-2 focus:ring-[#123f5e]"></textarea>
+
+
+                        <div class="flex justify-end gap-2 mt-2">
+
+                            <button
+                                type="button"
+                                class="cancelEditComment border border-gray-300 rounded-lg px-4 py-1.5 text-sm text-gray-600 hover:bg-gray-50">
+
+                                Cancel
+
+                            </button>
+
+
+                            <button
+                                type="submit"
+                                class="bg-[#123f5e] hover:bg-[#0f3650] text-white rounded-lg px-4 py-1.5 text-sm">
+
+                                Save
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                `;
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Put current content into textarea
+                |--------------------------------------------------------------------------
+                */
+
+                const textarea =
+                    contentContainer.querySelector(
+                        'textarea'
+                    );
+
+
+                if (textarea) {
+
+                    textarea.value =
+                        currentContent;
+
+                    textarea.focus();
+
+                    textarea.setSelectionRange(
+                        textarea.value.length,
+                        textarea.value.length
+                    );
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Cancel edit
+                |--------------------------------------------------------------------------
+                */
+
+                const cancelButton =
+                    contentContainer.querySelector(
+                        '.cancelEditComment'
+                    );
+
+
+                if (cancelButton) {
+
+                    cancelButton.addEventListener(
+                        'click',
+                        function() {
+
+                            contentContainer.innerHTML =
+                                originalHTML;
+
+                        }
+                    );
+
+                }
 
             });
 
