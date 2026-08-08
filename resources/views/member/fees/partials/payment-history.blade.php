@@ -428,19 +428,13 @@
                     @if ($payment->proof_of_payment)
                         <button type="button"
                             onclick="openReceiptModal('{{ Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) }}')"
-                            class="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#123f5e] hover:bg-gray-100">
+                            class="ml-1 shrink-0 whitespace-nowrap rounded-md px-1.5 py-1 text-[6px] font-semibold text-[#123f5e] hover:bg-gray-100">
 
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 5l7 7-7 7" />
-
-                            </svg>
+                            View Receipt
 
                         </button>
                     @else
-                        <div class="ml-1 w-6 shrink-0"></div>
+                        <div class="ml-1 w-[45px] shrink-0"></div>
                     @endif
 
                 </div>
@@ -463,39 +457,6 @@
 
                 </div>
             @endforelse
-
-        </div>
-
-
-        <!-- MOBILE BACKGROUND / FOOTER -->
-
-        <div class="relative mt-3 min-h-[260px] overflow-hidden rounded-xl">
-
-            <div class="absolute inset-0 opacity-40 pointer-events-none">
-
-                <img src="{{ asset('Images/Member-Side/Fees/fees_bg.png') }}" alt=""
-                    class="h-full w-full object-cover">
-
-            </div>
-
-            <div class="relative flex min-h-[260px] flex-col items-center justify-center text-center">
-
-                <img src="{{ asset('Images/Member-Side/Fees/no_due.png') }}" alt=""
-                    class="h-16 w-16 object-contain">
-
-                <h3 class="mt-2 text-sm font-bold text-gray-800">
-
-                    Showing all due payments
-
-                </h3>
-
-                <p class="mt-1 text-[8px] text-gray-500">
-
-                    You're on top of your payments! Keep it up.
-
-                </p>
-
-            </div>
 
         </div>
 
