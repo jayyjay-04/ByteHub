@@ -1,30 +1,33 @@
-<div id="eventDetailsModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+<div id="eventDetailsModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
 
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl">
+    <!-- MODAL -->
 
-        <div class="relative p-7">
+    <div class="bg-white rounded-2xl shadow-xl" style="width: 468px; max-width: calc(100vw - 42px);">
+
+        <div class="relative p-5">
 
             <!-- Close -->
 
-            <button id="closeEventModal"
-                class="absolute top-4 right-5 text-gray-500 hover:text-red-500 text-3xl leading-none transition">
+            <button id="closeEventModal" type="button"
+                class="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-2xl leading-none transition">
 
                 ×
 
             </button>
 
+
             <!-- TOP -->
 
-            <div class="flex flex-col lg:flex-row gap-7">
+            <div class="flex flex-col sm:flex-row gap-5">
 
                 <!-- Poster -->
 
                 <div
-                    class="shrink-0 w-[280px] h-[280px] rounded-lg shadow bg-gray-100 flex items-center justify-center overflow-hidden">
+                    class="shrink-0 w-full h-[210px] sm:w-[210px] sm:h-[210px] rounded-lg shadow bg-gray-100 flex items-center justify-center overflow-hidden">
 
                     <img id="modalPoster" class="hidden w-full h-full object-cover">
 
-                    <span id="modalNoPoster" class="text-gray-400 text-sm font-medium">
+                    <span id="modalNoPoster" class="text-gray-400 text-xs font-medium">
 
                         No Poster
 
@@ -32,21 +35,24 @@
 
                 </div>
 
+
                 <!-- DETAILS -->
 
-                <div class="flex-1">
+                <div class="flex-1 min-w-0">
 
-                    <h2 id="modalEventTitle" class="text-[20px] font-bold text-gray-900 leading-tight">
+                    <h2 id="modalEventTitle" class="text-[15px] font-bold text-gray-900 leading-tight">
 
                     </h2>
 
-                    <p class="mt-5 text-xs uppercase tracking-wide text-gray-400">
+
+                    <p class="mt-3 text-[9px] uppercase tracking-wide text-gray-400">
 
                         About This Event
 
                     </p>
 
-                    <div id="modalDescription" class="mt-2 text-[15px] leading-8 text-gray-700">
+
+                    <div id="modalDescription" class="mt-1 text-[11px] leading-6 text-gray-700">
 
                     </div>
 
@@ -54,33 +60,35 @@
 
             </div>
 
+
             <!-- EVENT INFO -->
 
-            <div class="mt-8 border-t border-gray-200 pt-6">
+            <div class="mt-5 border-t border-gray-200 pt-4">
 
-                <div class="flex flex-wrap justify-center gap-10">
+                <div class="flex flex-wrap justify-center gap-x-6 gap-y-3">
 
                     <!-- Date -->
 
                     <div class="flex items-center gap-2">
 
                         <img src="{{ asset('Images/Member-Side/Events/calendar.png') }}" alt="Date"
-                            class="h-5 w-5 object-contain">
+                            class="h-4 w-4 object-contain">
 
-                        <span id="modalDate" class="text-sm text-gray-700">
+                        <span id="modalDate" class="text-xs text-gray-700">
 
                         </span>
 
                     </div>
+
 
                     <!-- Time -->
 
                     <div class="flex items-center gap-2">
 
                         <img src="{{ asset('Images/Member-Side/Events/time.png') }}" alt="Time"
-                            class="h-5 w-5 object-contain">
+                            class="h-4 w-4 object-contain">
 
-                        <span id="modalTime" class="text-sm text-gray-700">
+                        <span id="modalTime" class="text-xs text-gray-700">
 
                         </span>
 
@@ -88,16 +96,17 @@
 
                 </div>
 
+
                 <!-- Venue -->
 
-                <div class="flex justify-center mt-5">
+                <div class="flex justify-center mt-3">
 
                     <div class="flex items-center gap-2">
 
                         <img src="{{ asset('Images/Member-Side/Events/location.png') }}" alt="Location"
-                            class="h-5 w-5 object-contain">
+                            class="h-4 w-4 object-contain">
 
-                        <span id="modalVenue" class="text-sm text-gray-700">
+                        <span id="modalVenue" class="text-xs text-gray-700">
 
                         </span>
 
@@ -107,18 +116,20 @@
 
             </div>
 
+
             <!-- REGISTER -->
 
-            <div id="registerSection" class="mt-8 flex flex-col items-center">
+            <div id="registerSection" class="mt-5 flex flex-col items-center">
 
-                <button id="preRegisterBtn"
-                    class="w-[250px] h-11 rounded-lg bg-[#123f5e] hover:bg-[#0f3650] text-white font-semibold shadow-md transition">
+                <button id="preRegisterBtn" type="button"
+                    class="w-[190px] h-9 rounded-lg bg-[#123f5e] hover:bg-[#0f3650] text-xs text-white font-semibold shadow-md transition">
 
                     PRE REGISTER NOW!
 
                 </button>
 
-                <p id="attendanceNote" class="mt-4 text-[11px] italic text-center text-gray-400 max-w-md">
+
+                <p id="attendanceNote" class="mt-3 text-[9px] italic text-center text-gray-400 max-w-sm">
 
                     Present your QR code upon arrival at the venue for attendance verification.
 
