@@ -342,70 +342,52 @@ class ForumController extends Controller
     */
 
     public function update(UpdateForumPostRequest $request, ForumPost $forumPost)
-    {
+{
+    abort_if(
+        Auth::id() !== $forumPost->user_id,
+        403
+    );
 
-        abort_if(
+    $validated = $request->validated();
 
-            Auth::id() !== $forumPost->user_id,
+    if ($request->hasFile('image')) {
 
-            403
+        if ($forumPost->image_path) {
 
-        );
-
-        $validated = $request->validated();
-
-       if ($forumPost->image_path) {
-
-    Storage::disk('public-bucket')
-        ->delete(
-            $forumPost->image_path
-        );
-}
-
-$forumPost->image_path =
-    $request
-        ->file('image')
-        ->store(
-            'forum-images',
-            'public-bucket'
-        );
-
+            Storage::disk('public-bucket')
+                ->delete(
+                    $forumPost->image_path
+                );
         }
 
-        $forumPost->update([
-
-            'forum_category_id' => $validated['forum_category_id'],
-
-            'title' => $validated['title'],
-
-            'body' => $validated['body'],
-
-            'image_path' => $forumPost->image_path,
-
-            'is_edited' => true,
-
-            'edited_at' => now(),
-
-        ]);
-
-        return redirect()
-
-            ->route(
-
-                'forums.show',
-
-                $forumPost
-
-            )
-
-            ->with(
-
-                'success',
-
-                'Discussion updated successfully.'
-
-            );
+        $forumPost->image_path =
+            $request
+                ->file('image')
+                ->store(
+                    'forum-images',
+                    'public-bucket'
+                );
     }
+
+    $forumPost->update([
+        'forum_category_id' => $validated['forum_category_id'],
+        'title' => $validated['title'],
+        'body' => $validated['body'],
+        'image_path' => $forumPost->image_path,
+        'is_edited' => true,
+        'edited_at' => now(),
+    ]);
+
+    return redirect()
+        ->route(
+            'forums.show',
+            $forumPost
+        )
+        ->with(
+            'success',
+            'Discussion updated successfully.'
+        );
+}
 
     /*
     |--------------------------------------------------------------------------
