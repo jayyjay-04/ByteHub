@@ -1,4 +1,8 @@
 @php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
+@php
 
     $initials =
         strtoupper(substr($post->user->memberProfile->first_name ?? 'U', 0, 1)) .
@@ -153,7 +157,7 @@
         @if ($post->image_path)
             <div class="mt-4 sm:mt-5">
 
-                <img src="{{ asset('storage/' . $post->image_path) }}" alt="Forum Image"
+                <img src="{{ Storage::disk('public-bucket')->url($post->image_path) }}" alt="Forum Image"
                     class="block w-full max-w-full rounded-xl object-cover transition duration-300 hover:scale-[1.01] sm:rounded-2xl sm:max-h-[500px]">
 
             </div>

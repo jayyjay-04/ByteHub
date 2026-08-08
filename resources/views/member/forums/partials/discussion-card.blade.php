@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 <div class="w-full min-w-0 overflow-hidden">
 
     <!-- HEADER -->
@@ -103,7 +107,7 @@
     @if ($forumPost->image_path)
         <div class="mt-4 w-full min-w-0 sm:mt-6">
 
-            <img src="{{ asset('storage/' . $forumPost->image_path) }}" alt="Forum Image"
+            <img src="{{ Storage::disk('public-bucket')->url($forumPost->image_path) }}" alt="Forum Image"
                 class="block h-auto max-h-[600px] w-full max-w-full object-cover">
 
         </div>

@@ -196,11 +196,11 @@ class ForumController extends Controller
             if ($request->hasFile('image')) {
 
                 $imagePath = $request
-                    ->file('image')
-                    ->store(
-                        'forum-images',
-                        'public'
-                    );
+    ->file('image')
+    ->store(
+        'forum-images',
+        'public-bucket'
+    );
 
             }
 
@@ -354,33 +354,21 @@ class ForumController extends Controller
 
         $validated = $request->validated();
 
-        if ($request->hasFile('image')) {
+       if ($forumPost->image_path) {
 
-            if ($forumPost->image_path) {
+    Storage::disk('public-bucket')
+        ->delete(
+            $forumPost->image_path
+        );
+}
 
-                Storage::disk('public')
-
-                    ->delete(
-
-                        $forumPost->image_path
-
-                    );
-
-            }
-
-            $forumPost->image_path =
-
-                $request
-
-                    ->file('image')
-
-                    ->store(
-
-                        'forum-images',
-
-                        'public'
-
-                    );
+$forumPost->image_path =
+    $request
+        ->file('image')
+        ->store(
+            'forum-images',
+            'public-bucket'
+        );
 
         }
 
