@@ -10,40 +10,59 @@
 
     <div class="h-[calc(100vh-120px)] overflow-y-auto overflow-x-hidden pr-2 max-w-7xl mx-auto">
 
-        <!-- Banner -->
+        <!-- BANNER -->
 
-        <div class="relative overflow-hidden rounded-2xl bg-[#123f5e] text-white mb-7 shadow-lg">
+        <div class="relative mb-5 overflow-hidden rounded-2xl bg-[#123f5e] text-white shadow-lg sm:mb-7">
+
+            <!-- BACKGROUND -->
 
             <div class="absolute inset-0">
 
-                <img src="{{ asset('Images/Member-Side/Events/events_headerBG.png') }}" class="w-full h-full object-cover">
+                <img src="{{ asset('Images/Member-Side/Events/events_headerBG.png') }}" alt="Events Header"
+                    class="h-full w-full object-cover">
 
             </div>
 
-            <div class="relative px-7 py-5 flex justify-between items-center">
+
+            <!-- CONTENT -->
+
+            <div class="relative flex items-center justify-between gap-3 px-4 py-4 sm:gap-5 sm:px-6 sm:py-5 lg:px-7">
 
                 <!-- LEFT -->
 
-                <div>
+                <div class="min-w-0 flex-1">
 
-                    <div class="inline-flex items-center gap-2 bg-white/20 rounded-lg px-4 py-2 mb-5">
+                    <!-- DATE -->
+
+                    <div
+                        class="mb-3 inline-flex items-center gap-1.5 rounded-lg bg-white/20 px-2.5 py-1.5 text-[10px] sm:mb-5 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm">
 
                         <img src="{{ asset('Images/Member-Side/Events/date.png') }}" alt="Date"
-                            class="h-5 w-5 object-contain">
+                            class="h-3.5 w-3.5 object-contain sm:h-5 sm:w-5">
 
-                        {{ now()->format('F d, Y') }}
+                        <span class="whitespace-nowrap">
+                            {{ now()->format('F d, Y') }}
+                        </span>
 
                     </div>
 
-                    <h1 class="text-[28px] font-bold">
+
+                    <!-- GREETING -->
+
+                    <h1 class="break-words text-[18px] font-bold leading-tight sm:text-[24px] lg:text-[28px]">
 
                         Good Day,
 
-                        {{ $memberProfile->fullName() }}
+                        <span class="block sm:inline">
+                            {{ $memberProfile->fullName() }}
+                        </span>
 
                     </h1>
 
-                    <p class="mt-2 text-blue-100">
+
+                    <!-- DESCRIPTION -->
+
+                    <p class="mt-1.5 max-w-[420px] text-[9px] leading-4 text-blue-100 sm:mt-2 sm:text-xs lg:text-sm">
 
                         Your gateway to upcoming activities, programs, and opportunities.
 
@@ -51,24 +70,28 @@
 
                 </div>
 
+
                 <!-- QR -->
 
-                <div>
+                <div class="shrink-0">
 
-                    <div id="qrPreview" class="bg-white rounded-xl p-3 shadow-lg cursor-pointer hover:scale-105 transition">
+                    <div id="qrPreview"
+                        class="cursor-pointer rounded-lg bg-white p-1.5 shadow-lg transition hover:scale-105 sm:rounded-xl sm:p-2 lg:p-3">
 
                         @if ($memberProfile->qr_code_path)
                             <img src="{{ Storage::disk(config('filesystems.default'))->url($memberProfile->qr_code_path) }}"
-                                class="w-32 h-32 object-contain">
+                                alt="QR Code" class="h-[70px] w-[70px] object-contain sm:h-24 sm:w-24 lg:h-32 lg:w-32">
                         @else
-                            <div class="w-32 h-32 flex items-center justify-center text-gray-400">
+                            <div
+                                class="flex h-[70px] w-[70px] items-center justify-center text-[9px] text-gray-400 sm:h-24 sm:w-24 sm:text-xs lg:h-32 lg:w-32">
 
                                 No QR
 
                             </div>
                         @endif
 
-                        <p class="text-xs text-gray-700 text-center mt-2">
+
+                        <p class="mt-1 text-center text-[7px] text-gray-700 sm:mt-2 sm:text-[9px] lg:text-xs">
 
                             QR Code for attendance
 
