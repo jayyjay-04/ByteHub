@@ -73,10 +73,10 @@
 
                 <!-- QR -->
 
-                <div class="shrink-0">
+                <div class="flex shrink-0 justify-center">
 
                     <div id="qrPreview"
-                        class="cursor-pointer rounded-lg bg-white p-1.5 shadow-lg transition hover:scale-105 sm:rounded-xl sm:p-2 lg:p-3">
+                        class="flex w-[110px] flex-col items-center rounded-lg bg-white p-1.5 shadow-lg cursor-pointer transition hover:scale-105 sm:w-[130px] sm:rounded-xl sm:p-2 lg:w-[160px] lg:p-3">
 
                         @if ($memberProfile->qr_code_path)
                             <img src="{{ Storage::disk(config('filesystems.default'))->url($memberProfile->qr_code_path) }}"
@@ -90,10 +90,10 @@
                             </div>
                         @endif
 
+                        <p
+                            class="mt-1 w-full text-center text-[7px] leading-tight text-gray-700 sm:mt-2 sm:text-[9px] lg:text-xs">
 
-                        <p class="mt-1 text-center text-[7px] text-gray-700 sm:mt-2 sm:text-[9px] lg:text-xs">
-
-                            QR Code for attendance
+                            View Qr
 
                         </p>
 

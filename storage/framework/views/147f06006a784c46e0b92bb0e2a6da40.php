@@ -20,7 +20,7 @@
 </div>
 
 <!-- BODY -->
-<div class="flex w-full min-w-0 overflow-x-hidden">
+<div class="bg-[#eef0f3] flex w-full min-w-0 overflow-x-hidden">
 
     <!-- SIDEBAR -->
     <?php echo $__env->make('layouts.sidebar', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>

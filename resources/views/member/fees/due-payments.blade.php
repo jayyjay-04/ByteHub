@@ -4,19 +4,20 @@
 
 @section('content')
 
-    <div class="h-[calc(100vh-120px)] overflow-y-auto overflow-x-hidden pr-2">
+    <div class="h-[calc(100vh-120px)] overflow-y-auto overflow-x-hidden pr-1 sm:pr-2">
 
-        <!-- Breadcrumb -->
+        <!-- BREADCRUMB -->
 
-        <div class="flex items-center gap-2 text-sm text-gray-400 mb-3">
+        <div class="mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-sm text-gray-400">
 
-            <a href="{{ route('member.fees.index') }}" class="hover:text-[#123f5e] transition">
+            <a href="{{ route('member.fees.index') }}" class="transition hover:text-[#123f5e]">
 
                 Payment Center
 
             </a>
 
-            <img src="{{ asset('Images/Member-Side/Fees/arrow_right_B.png') }}" alt="Arrow" class="h-3 w-3 object-contain">
+            <img src="{{ asset('Images/Member-Side/Fees/arrow_right_B.png') }}" alt="Arrow"
+                class="h-2.5 w-2.5 sm:h-3 sm:w-3 object-contain">
 
             <span class="text-gray-600">
 
@@ -26,19 +27,20 @@
 
         </div>
 
-        <!-- Page Header -->
 
-        <div class="flex items-start justify-between mb-7">
+        <!-- PAGE HEADER -->
 
-            <div>
+        <div class="mb-4 sm:mb-7 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 
-                <h1 class="text-[40px] font-bold text-gray-900">
+            <div class="min-w-0">
+
+                <h1 class="text-2xl sm:text-[40px] font-bold text-gray-900">
 
                     Due Payments
 
                 </h1>
 
-                <p class="mt-2 text-sm text-gray-500">
+                <p class="mt-1 sm:mt-2 text-[10px] sm:text-sm text-gray-500">
 
                     View all outstanding fees that require payment.
 
@@ -46,11 +48,23 @@
 
             </div>
 
+
             <a href="{{ route('member.fees.index') }}"
-                class="inline-flex items-center gap-2 rounded-xl border border-[#123f5e] bg-white px-5 py-3 text-sm font-medium text-[#123f5e] shadow-sm hover:bg-gray-50 transition">
+                class="inline-flex w-fit items-center gap-1.5 sm:gap-2
+                       rounded-lg sm:rounded-xl
+                       border border-[#123f5e]
+                       bg-white
+                       px-3 sm:px-5
+                       py-2 sm:py-3
+                       text-[9px] sm:text-sm
+                       font-medium
+                       text-[#123f5e]
+                       shadow-sm
+                       transition
+                       hover:bg-gray-50">
 
                 <img src="{{ asset('Images/Member-Side/Fees/left_arrow_B.png') }}" alt="Back"
-                    class="h-5 w-5 object-contain">
+                    class="h-3.5 w-3.5 sm:h-5 sm:w-5 object-contain">
 
                 Back to Payment Center
 
@@ -58,17 +72,23 @@
 
         </div>
 
-        <!-- Filters -->
 
-        <form method="GET" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 mb-6">
+        <!-- FILTERS -->
 
-            <div class="grid grid-cols-12 gap-4">
+        <form method="GET"
+            class="mb-4 sm:mb-6 rounded-xl sm:rounded-2xl
+                   border border-gray-200
+                   bg-white
+                   p-3 sm:p-5
+                   shadow-sm">
 
-                <!-- Search -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:gap-4">
 
-                <div class="col-span-5">
+                <!-- SEARCH -->
 
-                    <label class="block text-xs font-semibold text-gray-500 mb-2">
+                <div class="sm:col-span-5">
+
+                    <label class="mb-1.5 sm:mb-2 block text-[9px] sm:text-xs font-semibold text-gray-500">
 
                         Search
 
@@ -77,26 +97,44 @@
                     <div class="relative">
 
                         <img src="{{ asset('Images/Member-Side/Forums/search.png') }}" alt="Search"
-                            class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+                            class="absolute left-2.5 sm:left-3 top-1/2
+                                   h-4 w-4 sm:h-5 sm:w-5
+                                   -translate-y-1/2
+                                   object-contain">
 
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search payment..."
-                            class="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20">
+                            class="w-full
+                                   rounded-lg
+                                   border border-gray-300
+                                   py-2 sm:py-2.5
+                                   pl-9 sm:pl-10
+                                   pr-3 sm:pr-4
+                                   text-[10px] sm:text-sm
+                                   focus:border-[#123f5e]
+                                   focus:ring-2
+                                   focus:ring-[#123f5e]/20">
 
                     </div>
 
                 </div>
 
-                <!-- Status -->
 
-                <div class="col-span-2">
+                <!-- STATUS -->
 
-                    <label class="block text-xs font-semibold text-gray-500 mb-2">
+                <div class="sm:col-span-2">
+
+                    <label class="mb-1.5 sm:mb-2 block text-[9px] sm:text-xs font-semibold text-gray-500">
 
                         Status
 
                     </label>
 
-                    <select name="status" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+                    <select name="status"
+                        class="w-full rounded-lg
+                               border border-gray-300
+                               px-2.5 sm:px-3
+                               py-2 sm:py-2.5
+                               text-[10px] sm:text-sm">
 
                         <option value="all">
 
@@ -126,17 +164,23 @@
 
                 </div>
 
-                <!-- Type -->
 
-                <div class="col-span-2">
+                <!-- TYPE -->
 
-                    <label class="block text-xs font-semibold text-gray-500 mb-2">
+                <div class="sm:col-span-2">
+
+                    <label class="mb-1.5 sm:mb-2 block text-[9px] sm:text-xs font-semibold text-gray-500">
 
                         Category
 
                     </label>
 
-                    <select name="type" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+                    <select name="type"
+                        class="w-full rounded-lg
+                               border border-gray-300
+                               px-2.5 sm:px-3
+                               py-2 sm:py-2.5
+                               text-[10px] sm:text-sm">
 
                         <option value="all">
 
@@ -166,12 +210,20 @@
 
                 </div>
 
-                <!-- Button -->
 
-                <div class="col-span-3 flex items-end">
+                <!-- BUTTON -->
+
+                <div class="sm:col-span-3 flex items-end">
 
                     <button type="submit"
-                        class="w-full rounded-lg bg-[#123f5e] py-2.5 text-sm font-semibold text-white hover:bg-[#0f3650] transition">
+                        class="w-full rounded-lg
+                               bg-[#123f5e]
+                               py-2 sm:py-2.5
+                               text-[10px] sm:text-sm
+                               font-semibold
+                               text-white
+                               transition
+                               hover:bg-[#0f3650]">
 
                         Apply Filters
 
@@ -183,38 +235,35 @@
 
         </form>
 
-        <!-- Results -->
 
-        <div class="mb-5">
+        <!-- RESULTS -->
 
-            <p class="text-sm text-gray-500">
+        <div class="mb-3 sm:mb-5">
 
-                {{ $dueFees->count() }} payment{{ $dueFees->count() != 1 ? 's' : '' }} found
+            <p class="text-[9px] sm:text-sm text-gray-500">
+
+                {{ $dueFees->count() }}
+                payment{{ $dueFees->count() != 1 ? 's' : '' }} found
 
             </p>
 
         </div>
 
-        <!-- Payment Cards -->
 
-        <div class="space-y-5">
+        <!-- PAYMENT CARDS -->
+
+        <div class="space-y-3 sm:space-y-5">
 
             @forelse($dueFees as $fee)
+
                 @php
 
                     $border = match ($fee->fee_type) {
                         'membership' => 'border-blue-500',
-
                         'event' => 'border-green-500',
-
                         'merchandise' => 'border-purple-500',
-
                         default => 'border-gray-400',
                     };
-
-                @endphp
-
-                @php
 
                     $status = 'Due Soon';
                     $statusClass = 'bg-amber-100 text-amber-700';
@@ -234,22 +283,32 @@
 
                 @endphp
 
-                <div class="rounded-2xl border-l-4 {{ $border }} bg-white shadow-sm">
 
-                    <div class="flex items-center justify-between px-5 py-4">
+                <!-- PAYMENT CARD -->
+
+                <div
+                    class="rounded-xl sm:rounded-2xl
+                           border-l-4 {{ $border }}
+                           bg-white
+                           shadow-sm">
+
+
+                    <!-- DESKTOP -->
+
+                    <div class="hidden sm:flex items-center justify-between px-5 py-4">
+
 
                         <!-- LEFT -->
 
-                        <div class="flex items-center gap-4 w-[34%]">
+                        <div class="flex w-[34%] items-center gap-4">
 
                             <div
-                                class="w-12 h-12 rounded-full flex items-center justify-center shrink-0
-
-                @if ($fee->fee_type == 'membership') bg-blue-100 text-blue-600
-                @elseif($fee->fee_type == 'event')
-                    bg-green-100 text-green-600
-                @else
-                    bg-purple-100 text-purple-600 @endif">
+                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full
+                                @if ($fee->fee_type == 'membership') bg-blue-100
+                                @elseif($fee->fee_type == 'event')
+                                    bg-green-100
+                                @else
+                                    bg-purple-100 @endif">
 
                                 @if ($fee->fee_type == 'membership')
                                     <img src="{{ asset('Images/Member-Side/Fees/membership_ic.png') }}" alt="Membership"
@@ -264,15 +323,16 @@
 
                             </div>
 
-                            <div>
 
-                                <h3 class="text-xl font-semibold text-gray-900">
+                            <div class="min-w-0">
+
+                                <h3 class="truncate text-xl font-semibold text-gray-900">
 
                                     {{ $fee->title }}
 
                                 </h3>
 
-                                <p class="mt-1 text-sm text-gray-500 leading-5">
+                                <p class="mt-1 text-sm leading-5 text-gray-500">
 
                                     {{ Str::limit($fee->description, 55) }}
 
@@ -281,6 +341,7 @@
                             </div>
 
                         </div>
+
 
                         <!-- DATE -->
 
@@ -297,17 +358,24 @@
 
                         </div>
 
+
                         <!-- STATUS -->
 
-                        <div class="w-[14%] flex justify-center">
+                        <div class="flex w-[14%] justify-center">
 
-                            <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $statusClass }}">
+                            <span
+                                class="rounded-full
+                                       px-3 py-1
+                                       text-xs
+                                       font-semibold
+                                       {{ $statusClass }}">
 
                                 {{ $status }}
 
                             </span>
 
                         </div>
+
 
                         <!-- RIGHT -->
 
@@ -319,20 +387,27 @@
 
                             </h2>
 
+
                             <div class="mt-3">
 
                                 @if (!$fee->payment)
                                     <button type="button"
                                         onclick="openPaymentModal(
-                            @js($fee->id),
-                            @js($fee->title),
-                            @js($fee->description),
-                            @js($fee->fee_type),
-                            '{{ number_format($fee->amount, 2) }}',
-                            @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
-                            @js(route('member.fees.submit', $fee->id))
-                        )"
-                                        class="w-32 rounded-lg bg-[#123f5e] py-2.5 text-sm font-semibold text-white hover:bg-[#0f3650]">
+                                            @js($fee->id),
+                                            @js($fee->title),
+                                            @js($fee->description),
+                                            @js($fee->fee_type),
+                                            '{{ number_format($fee->amount, 2) }}',
+                                            @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
+                                            @js(route('member.fees.submit', $fee->id))
+                                        )"
+                                        class="w-32 rounded-lg
+                                               bg-[#123f5e]
+                                               py-2.5
+                                               text-sm
+                                               font-semibold
+                                               text-white
+                                               hover:bg-[#0f3650]">
 
                                         Pay Now
 
@@ -341,16 +416,28 @@
                                     <div class="flex flex-col items-end">
 
                                         <button disabled
-                                            class="w-32 rounded-lg border bg-yellow-100 py-2.5 text-sm font-semibold text-yellow-700 cursor-not-allowed">
+                                            class="w-32 rounded-lg
+                                                   border
+                                                   bg-yellow-100
+                                                   py-2.5
+                                                   text-sm
+                                                   font-semibold
+                                                   text-yellow-700
+                                                   cursor-not-allowed">
 
                                             Pending
 
                                         </button>
 
+
                                         @if ($fee->payment->proof_of_payment)
                                             <button type="button"
                                                 onclick="openReceiptModal('{{ asset('storage/' . $fee->payment->proof_of_payment) }}')"
-                                                class="mt-2 w-32 text-center text-xs font-medium text-[#123f5e] hover:underline">
+                                                class="mt-2 w-32 text-center
+                                                       text-xs
+                                                       font-medium
+                                                       text-[#123f5e]
+                                                       hover:underline">
 
                                                 View Submission
 
@@ -360,7 +447,13 @@
                                     </div>
                                 @elseif($fee->payment->payment_status === 'approved')
                                     <button disabled
-                                        class="w-32 rounded-lg border bg-gray-100 py-2.5 text-sm font-semibold text-gray-700">
+                                        class="w-32 rounded-lg
+                                               border
+                                               bg-gray-100
+                                               py-2.5
+                                               text-sm
+                                               font-semibold
+                                               text-gray-700">
 
                                         Paid
 
@@ -368,15 +461,21 @@
                                 @else
                                     <button type="button"
                                         onclick="openPaymentModal(
-                            @js($fee->id),
-                            @js($fee->title),
-                            @js($fee->description),
-                            @js($fee->fee_type),
-                            '{{ number_format($fee->amount, 2) }}',
-                            @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
-                            @js(route('member.fees.submit', $fee->id))
-                        )"
-                                        class="w-32 rounded-lg bg-[#123f5e] py-2.5 text-sm font-semibold text-white hover:bg-[#0f3650]">
+                                            @js($fee->id),
+                                            @js($fee->title),
+                                            @js($fee->description),
+                                            @js($fee->fee_type),
+                                            '{{ number_format($fee->amount, 2) }}',
+                                            @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
+                                            @js(route('member.fees.submit', $fee->id))
+                                        )"
+                                        class="w-32 rounded-lg
+                                               bg-[#123f5e]
+                                               py-2.5
+                                               text-sm
+                                               font-semibold
+                                               text-white
+                                               hover:bg-[#0f3650]">
 
                                         Pay Now
 
@@ -389,16 +488,226 @@
 
                     </div>
 
+
+                    <!-- MOBILE -->
+
+                    <div class="flex flex-col gap-3 p-3">
+
+                        <!-- TOP -->
+
+                        <div class="flex items-start justify-between gap-2">
+
+                            <div class="flex min-w-0 items-center gap-2">
+
+                                <div
+                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full
+                                    @if ($fee->fee_type == 'membership') bg-blue-100
+                                    @elseif($fee->fee_type == 'event')
+                                        bg-green-100
+                                    @else
+                                        bg-purple-100 @endif">
+
+                                    @if ($fee->fee_type == 'membership')
+                                        <img src="{{ asset('Images/Member-Side/Fees/membership_ic.png') }}"
+                                            alt="Membership" class="h-9 w-9 object-contain">
+                                    @elseif($fee->fee_type == 'event')
+                                        <img src="{{ asset('Images/Member-Side/Fees/events_ic.png') }}" alt="Event"
+                                            class="h-9 w-9 object-contain">
+                                    @else
+                                        <img src="{{ asset('Images/Member-Side/Fees/merch_ic.png') }}" alt="Merchandise"
+                                            class="h-9 w-9 object-contain">
+                                    @endif
+
+                                </div>
+
+
+                                <div class="min-w-0">
+
+                                    <h3 class="truncate text-xs font-semibold text-gray-900">
+
+                                        {{ $fee->title }}
+
+                                    </h3>
+
+                                    <p class="mt-0.5 line-clamp-2 text-[8px] leading-3 text-gray-500">
+
+                                        {{ Str::limit($fee->description, 55) }}
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <span
+                                class="shrink-0 rounded-full
+                                       px-2 py-1
+                                       text-[7px]
+                                       font-semibold
+                                       {{ $statusClass }}">
+
+                                {{ $status }}
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- BOTTOM INFO -->
+
+                        <div class="flex items-center justify-between gap-2 border-t border-gray-100 pt-2">
+
+                            <!-- DATE -->
+
+                            <div class="flex min-w-0 items-center gap-1 text-[8px] text-gray-500">
+
+                                <img src="{{ asset('Images/Member-Side/Fees/due_Date.png') }}" alt="Due Date"
+                                    class="h-3 w-3 shrink-0 object-contain">
+
+                                <span class="truncate">
+
+                                    {{ \Carbon\Carbon::parse($fee->due_date)->format('M d, Y') }}
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- AMOUNT -->
+
+                            <div class="shrink-0 text-right">
+
+                                <span class="text-base font-bold text-gray-900">
+
+                                    ₱{{ number_format($fee->amount, 2) }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- BUTTON -->
+
+                        <div>
+
+                            @if (!$fee->payment)
+                                <button type="button"
+                                    onclick="openPaymentModal(
+                                        @js($fee->id),
+                                        @js($fee->title),
+                                        @js($fee->description),
+                                        @js($fee->fee_type),
+                                        '{{ number_format($fee->amount, 2) }}',
+                                        @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
+                                        @js(route('member.fees.submit', $fee->id))
+                                    )"
+                                    class="w-full rounded-lg
+                                           bg-[#123f5e]
+                                           py-2
+                                           text-[10px]
+                                           font-semibold
+                                           text-white
+                                           transition
+                                           hover:bg-[#0f3650]">
+
+                                    Pay Now
+
+                                </button>
+                            @elseif($fee->payment->payment_status === 'pending')
+                                <button disabled
+                                    class="w-full rounded-lg
+                                           bg-yellow-100
+                                           py-2
+                                           text-[10px]
+                                           font-semibold
+                                           text-yellow-700">
+
+                                    Pending
+
+                                </button>
+
+
+                                @if ($fee->payment->proof_of_payment)
+                                    <button type="button"
+                                        onclick="openReceiptModal('{{ asset('storage/' . $fee->payment->proof_of_payment) }}')"
+                                        class="mt-1 w-full
+                                               text-center
+                                               text-[8px]
+                                               font-medium
+                                               text-[#123f5e]
+                                               hover:underline">
+
+                                        View Submission
+
+                                    </button>
+                                @endif
+                            @elseif($fee->payment->payment_status === 'approved')
+                                <button disabled
+                                    class="w-full rounded-lg
+                                           bg-gray-100
+                                           py-2
+                                           text-[10px]
+                                           font-semibold
+                                           text-gray-700">
+
+                                    Paid
+
+                                </button>
+                            @else
+                                <button type="button"
+                                    onclick="openPaymentModal(
+                                        @js($fee->id),
+                                        @js($fee->title),
+                                        @js($fee->description),
+                                        @js($fee->fee_type),
+                                        '{{ number_format($fee->amount, 2) }}',
+                                        @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
+                                        @js(route('member.fees.submit', $fee->id))
+                                    )"
+                                    class="w-full rounded-lg
+                                           bg-[#123f5e]
+                                           py-2
+                                           text-[10px]
+                                           font-semibold
+                                           text-white
+                                           transition
+                                           hover:bg-[#0f3650]">
+
+                                    Pay Now
+
+                                </button>
+                            @endif
+
+                        </div>
+
+                    </div>
+
                 </div>
+
 
             @empty
 
-                <div class="rounded-2xl border border-dashed border-gray-300 bg-white py-16 text-center shadow-sm">
+                <!-- EMPTY STATE -->
 
-                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
+                <div
+                    class="rounded-xl sm:rounded-2xl
+                           border border-dashed border-gray-300
+                           bg-white
+                           py-10 sm:py-16
+                           text-center
+                           shadow-sm">
 
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
+                    <div
+                        class="mx-auto flex h-12 w-12 sm:h-16 sm:w-16
+                               items-center justify-center
+                               rounded-full
+                               bg-gray-100">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-8 sm:w-8 text-gray-400"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
 
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" />
@@ -407,36 +716,40 @@
 
                     </div>
 
-                    <h3 class="mt-6 text-xl font-semibold text-gray-700">
+
+                    <h3 class="mt-4 sm:mt-6 text-base sm:text-xl font-semibold text-gray-700">
 
                         No Due Payments
 
                     </h3>
 
-                    <p class="mt-2 text-sm text-gray-500">
+                    <p class="mt-1.5 sm:mt-2 text-[10px] sm:text-sm text-gray-500">
 
                         You currently have no outstanding fees.
 
                     </p>
 
                 </div>
+
             @endforelse
 
         </div>
 
     </div>
 
+
     @include('member.fees.partials.payment-modal')
 
-    <!-- Receipt Modal -->
 
-    <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <!-- RECEIPT MODAL -->
 
-        <div class="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl">
+    <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-3 sm:p-4">
 
-            <div class="mb-4 flex items-center justify-between">
+        <div class="w-full max-w-lg rounded-xl bg-white p-4 sm:p-5 shadow-xl">
 
-                <h2 class="text-lg font-semibold">
+            <div class="mb-3 sm:mb-4 flex items-center justify-between">
+
+                <h2 class="text-base sm:text-lg font-semibold">
 
                     Payment Submission
 
@@ -450,11 +763,13 @@
 
             </div>
 
-            <img id="receiptImage" src="" class="w-full max-h-[500px] rounded-lg object-contain">
+
+            <img id="receiptImage" src="" class="w-full max-h-[70vh] rounded-lg object-contain">
 
         </div>
 
     </div>
+
 
     @push('scripts')
         <script>
@@ -469,60 +784,78 @@
             ) {
 
                 document.getElementById('feeTitle').textContent = title;
+
                 document.getElementById('feeAmount').textContent = '₱' + amount;
+
                 document.getElementById('feeType').textContent = type;
+
                 document.getElementById('feeDueDate').textContent = dueDate;
+
                 document.getElementById('feeDescription').textContent = description;
+
                 document.getElementById('paymentForm').action = action;
 
                 document.getElementById('paymentModal').classList.remove('hidden');
+
                 document.getElementById('paymentModal').classList.add('flex');
 
                 document.body.classList.add('overflow-hidden');
 
             }
 
+
             function closePaymentModal() {
 
                 document.getElementById('paymentForm').reset();
 
                 document.getElementById('paymentModal').classList.remove('flex');
+
                 document.getElementById('paymentModal').classList.add('hidden');
 
                 document.body.classList.remove('overflow-hidden');
 
             }
 
+
             function openReceiptModal(image) {
 
                 document.getElementById('receiptImage').src = image;
 
                 document.getElementById('receiptModal').classList.remove('hidden');
+
                 document.getElementById('receiptModal').classList.add('flex');
 
                 document.body.classList.add('overflow-hidden');
 
             }
 
+
             function closeReceiptModal() {
 
                 document.getElementById('receiptModal').classList.remove('flex');
+
                 document.getElementById('receiptModal').classList.add('hidden');
 
                 document.body.classList.remove('overflow-hidden');
 
             }
 
+
             document.addEventListener('click', function(event) {
 
-                const paymentModal = document.getElementById('paymentModal');
-                const receiptModal = document.getElementById('receiptModal');
+                const paymentModal =
+                    document.getElementById('paymentModal');
+
+                const receiptModal =
+                    document.getElementById('receiptModal');
+
 
                 if (event.target === paymentModal) {
 
                     closePaymentModal();
 
                 }
+
 
                 if (event.target === receiptModal) {
 
@@ -532,17 +865,28 @@
 
             });
 
+
             document.addEventListener('keydown', function(event) {
 
                 if (event.key === 'Escape') {
 
-                    if (document.getElementById('paymentModal').classList.contains('flex')) {
+                    const paymentModal =
+                        document.getElementById('paymentModal');
+
+                    const receiptModal =
+                        document.getElementById('receiptModal');
+
+
+                    if (paymentModal &&
+                        paymentModal.classList.contains('flex')) {
 
                         closePaymentModal();
 
                     }
 
-                    if (document.getElementById('receiptModal').classList.contains('flex')) {
+
+                    if (receiptModal &&
+                        receiptModal.classList.contains('flex')) {
 
                         closeReceiptModal();
 

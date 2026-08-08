@@ -20,7 +20,7 @@
 </div>
 
 <!-- BODY -->
-<div class="flex w-full min-w-0 overflow-x-hidden">
+<div class="bg-[#eef0f3] flex w-full min-w-0 overflow-x-hidden">
 
     <!-- SIDEBAR -->
     @include('layouts.sidebar')

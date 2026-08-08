@@ -2,21 +2,21 @@
     use Illuminate\Support\Facades\Storage;
 @endphp
 
-<div class="mt-8">
+<div class="mt-6 sm:mt-8">
 
-    <!-- Header -->
+    <!-- HEADER -->
 
-    <div class="mb-5 flex items-center justify-between">
+    <div class="mb-3 sm:mb-5 flex items-center justify-between gap-2">
 
-        <div>
+        <div class="min-w-0">
 
-            <h2 class="text-[30px] font-bold text-gray-900">
+            <h2 class="text-[20px] sm:text-[30px] font-bold text-gray-900">
 
                 Payment History
 
             </h2>
 
-            <p class="mt-1 text-sm text-gray-500">
+            <p class="mt-1 text-[9px] sm:text-sm text-gray-500 leading-tight">
 
                 Review all your submitted payments and receipts.
 
@@ -24,12 +24,27 @@
 
         </div>
 
+
         <a href="{{ route('member.fees.history') }}"
-            class="inline-flex items-center gap-2 text-sm font-semibold text-[#2563eb] hover:underline transition">
+            class="inline-flex shrink-0 items-center gap-1 sm:gap-2
+                   text-[8px] sm:text-sm
+                   font-semibold
+                   text-[#2563eb]
+                   hover:underline transition">
 
-            View All Receipt
+            <span class="sm:hidden">
 
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                View all
+
+            </span>
+
+            <span class="hidden sm:inline">
+
+                View All Receipt
+
+            </span>
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
 
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -40,181 +55,382 @@
 
     </div>
 
-    <!-- Table Header -->
 
-    <div class="grid grid-cols-[2.8fr_1.3fr_1fr_1fr_1fr] items-center rounded-2xl bg-white px-6 py-4 shadow-sm">
+    <!-- ====================================================== -->
+    <!-- DESKTOP TABLE -->
+    <!-- ====================================================== -->
 
-        <div class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+    <div class="hidden md:block">
 
-            Description
+        <!-- TABLE HEADER -->
+
+        <div
+            class="grid grid-cols-[2.8fr_1.3fr_1fr_1fr_1fr]
+                   items-center
+                   rounded-2xl
+                   bg-white
+                   px-6
+                   py-4
+                   shadow-sm">
+
+            <div class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                Description
+            </div>
+
+            <div class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                Date
+            </div>
+
+            <div class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                Amount
+            </div>
+
+            <div class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                Status
+            </div>
+
+            <div class="text-right text-xs font-semibold uppercase tracking-wide text-gray-400">
+                Receipt
+            </div>
 
         </div>
 
-        <div class="text-xs font-semibold uppercase tracking-wide text-gray-400">
 
-            Date
+        <!-- DESKTOP PAYMENT ROWS -->
 
-        </div>
+        <div class="mt-3 space-y-3">
 
-        <div class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+            @forelse ($paymentHistory->take(3) as $payment)
+                @php
 
-            Amount
+                    $colors = [
+                        'membership' => [
+                            'border' => 'border-blue-500',
+                        ],
 
-        </div>
+                        'event' => [
+                            'border' => 'border-green-500',
+                        ],
 
-        <div class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                        'merchandise' => [
+                            'border' => 'border-purple-500',
+                        ],
+                    ];
 
-            Status
+                    $style = $colors[$payment->fee_type] ?? [
+                        'border' => 'border-gray-400',
+                    ];
 
-        </div>
+                @endphp
 
-        <div class="text-right text-xs font-semibold uppercase tracking-wide text-gray-400">
 
-            Receipt
+                <div
+                    class="grid grid-cols-[2.8fr_1.3fr_1fr_1fr_1fr]
+                           items-center
+                           rounded-2xl
+                           border-l-4
+                           {{ $style['border'] }}
+                           bg-white
+                           px-6
+                           py-4
+                           shadow-sm
+                           hover:shadow-md
+                           transition">
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="flex items-center gap-4">
+
+                        <div class="flex h-11 w-11 shrink-0 items-center justify-center">
+
+                            @if ($payment->fee_type === 'membership')
+                                <img src="{{ asset('Images/Member-Side/Fees/membership_ic.png') }}" alt="Membership"
+                                    class="h-11 w-11 object-contain">
+                            @elseif ($payment->fee_type === 'event')
+                                <img src="{{ asset('Images/Member-Side/Fees/events_ic.png') }}" alt="Event"
+                                    class="h-11 w-11 object-contain">
+                            @else
+                                <img src="{{ asset('Images/Member-Side/Fees/merch_ic.png') }}" alt="Merchandise"
+                                    class="h-11 w-11 object-contain">
+                            @endif
+
+                        </div>
+
+
+                        <div class="min-w-0">
+
+                            <p class="font-semibold text-gray-900">
+
+                                {{ $payment->payment_title }}
+
+                            </p>
+
+                            <p class="mt-1 text-xs text-gray-500">
+
+                                {{ Str::limit($payment->fee?->description ?? '', 40) }}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DATE -->
+
+                    <div>
+
+                        <p class="text-sm font-medium text-gray-700">
+
+                            {{ $payment->created_at->format('F d, Y') }}
+
+                        </p>
+
+                        <p class="mt-1 text-xs text-gray-400">
+
+                            {{ $payment->created_at->format('h:i A') }}
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- AMOUNT -->
+
+                    <div>
+
+                        <p class="text-lg font-bold text-gray-900">
+
+                            ₱{{ number_format($payment->amount, 2) }}
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+
+                    <div>
+
+                        @if ($payment->payment_status === 'approved')
+                            <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+
+                                Validated
+
+                            </span>
+                        @elseif ($payment->payment_status === 'pending')
+                            <span class="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-700">
+
+                                Pending
+
+                            </span>
+                        @else
+                            <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+
+                                Rejected
+
+                            </span>
+                        @endif
+
+                    </div>
+
+
+                    <!-- RECEIPT -->
+
+                    <div class="flex justify-end">
+
+                        @if ($payment->proof_of_payment)
+                            <button type="button"
+                                onclick="openReceiptModal('{{ Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) }}')"
+                                class="inline-flex items-center gap-2 text-sm font-medium text-[#2563eb] hover:underline">
+
+                                View Receipt
+
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5l7 7-7 7" />
+
+                                </svg>
+
+                            </button>
+                        @endif
+
+                    </div>
+
+                </div>
+
+            @empty
+
+                <div class="rounded-2xl bg-white py-12 text-center shadow-sm">
+
+                    <h3 class="text-lg font-semibold text-gray-700">
+
+                        No Payment History
+
+                    </h3>
+
+                    <p class="mt-2 text-sm text-gray-500">
+
+                        Your completed and submitted payments will appear here.
+
+                    </p>
+
+                </div>
+            @endforelse
 
         </div>
 
     </div>
 
-    <!-- Payment Rows -->
 
-    <div class="mt-3 space-y-3">
+    <!-- ====================================================== -->
+    <!-- MOBILE PAYMENT HISTORY -->
+    <!-- ====================================================== -->
 
-        @forelse ($paymentHistory->take(3) as $payment)
-            @php
+    <div class="md:hidden">
 
-                $colors = [
-                    'membership' => [
-                        'icon' => 'bg-blue-100 text-blue-600',
-                        'border' => 'border-blue-500',
-                    ],
+        <div class="space-y-2">
 
-                    'event' => [
-                        'icon' => 'bg-green-100 text-green-600',
-                        'border' => 'border-green-500',
-                    ],
+            @forelse ($paymentHistory->take(3) as $payment)
+                @php
 
-                    'merchandise' => [
-                        'icon' => 'bg-purple-100 text-purple-600',
-                        'border' => 'border-purple-500',
-                    ],
-                ];
+                    $colors = [
+                        'membership' => [
+                            'border' => 'border-blue-500',
+                        ],
 
-                $style = $colors[$payment->fee_type] ?? [
-                    'icon' => 'bg-gray-100 text-gray-600',
-                    'border' => 'border-gray-400',
-                ];
+                        'event' => [
+                            'border' => 'border-green-500',
+                        ],
 
-            @endphp
+                        'merchandise' => [
+                            'border' => 'border-purple-500',
+                        ],
+                    ];
 
-            <div
-                class="grid grid-cols-[2.8fr_1.3fr_1fr_1fr_1fr] items-center rounded-2xl border-l-4 {{ $style['border'] }} bg-white px-6 py-4 shadow-sm hover:shadow-md transition">
+                    $style = $colors[$payment->fee_type] ?? [
+                        'border' => 'border-gray-400',
+                    ];
 
-                <!-- Description -->
+                @endphp
 
-                <div class="flex items-center gap-4">
 
-                    <div class="flex h-11 w-11 items-center justify-center">
+                <!-- MOBILE HISTORY CARD -->
+
+                <div
+                    class="flex items-center
+                           min-h-[64px]
+                           rounded-lg
+                           border-l-4
+                           {{ $style['border'] }}
+                           bg-white
+                           px-2.5
+                           py-2
+                           shadow-md">
+
+                    <!-- ICON -->
+
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center">
 
                         @if ($payment->fee_type === 'membership')
                             <img src="{{ asset('Images/Member-Side/Fees/membership_ic.png') }}" alt="Membership"
-                                class="h-11 w-11 object-contain">
-                        @elseif($payment->fee_type === 'event')
+                                class="h-7 w-7 object-contain">
+                        @elseif ($payment->fee_type === 'event')
                             <img src="{{ asset('Images/Member-Side/Fees/events_ic.png') }}" alt="Event"
-                                class="h-11 w-11 object-contain">
+                                class="h-7 w-7 object-contain">
                         @else
                             <img src="{{ asset('Images/Member-Side/Fees/merch_ic.png') }}" alt="Merchandise"
-                                class="h-11 w-11 object-contain">
+                                class="h-7 w-7 object-contain">
                         @endif
 
                     </div>
 
-                    <div>
 
-                        <p class="font-semibold text-gray-900">
+                    <!-- TITLE -->
+
+                    <div class="ml-2 min-w-0 flex-1">
+
+                        <p class="truncate text-[9px] font-semibold leading-tight text-gray-900">
 
                             {{ $payment->payment_title }}
 
                         </p>
 
-                        <p class="mt-1 text-xs text-gray-500">
+                        <p class="truncate text-[7px] leading-tight text-gray-500">
 
-                            {{ Str::limit($payment->fee?->description ?? '', 40) }}
+                            {{ Str::limit($payment->fee?->description ?? '', 30) }}
 
                         </p>
 
                     </div>
 
-                </div>
 
-                <!-- Date -->
+                    <!-- DATE -->
 
-                <div>
+                    <div class="w-[78px] shrink-0 border-l border-gray-200 pl-2">
 
-                    <p class="text-sm font-medium text-gray-700">
+                        <p class="text-[7px] leading-tight text-gray-600">
 
-                        {{ $payment->created_at->format('F d, Y') }}
+                            {{ $payment->created_at->format('F d, Y') }}
 
-                    </p>
+                        </p>
 
-                    <p class="mt-1 text-xs text-gray-400">
+                        <p class="mt-0.5 text-[6px] text-gray-400">
 
-                        {{ $payment->created_at->format('h:i A') }}
+                            {{ $payment->created_at->format('h:i A') }}
 
-                    </p>
+                        </p>
 
-                </div>
+                    </div>
 
-                <!-- Amount -->
 
-                <div>
+                    <!-- AMOUNT + STATUS -->
 
-                    <p class="text-lg font-bold text-gray-900">
+                    <div class="w-[55px] shrink-0 text-right">
 
-                        ₱{{ number_format($payment->amount, 2) }}
+                        <p class="text-[8px] font-bold text-gray-900">
 
-                    </p>
+                            ₱{{ number_format($payment->amount, 2) }}
 
-                </div>
+                        </p>
 
-                <!-- Status -->
 
-                <div>
+                        @if ($payment->payment_status === 'approved')
+                            <span
+                                class="mt-0.5 inline-block rounded-full bg-green-100 px-1.5 py-0.5 text-[5px] font-semibold text-green-700">
 
-                    @if ($payment->payment_status === 'approved')
-                        <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                                Validated
 
-                            Validated
+                            </span>
+                        @elseif ($payment->payment_status === 'pending')
+                            <span
+                                class="mt-0.5 inline-block rounded-full bg-yellow-100 px-1.5 py-0.5 text-[5px] font-semibold text-yellow-700">
 
-                        </span>
-                    @elseif($payment->payment_status === 'pending')
-                        <span class="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-700">
+                                Pending
 
-                            Pending
+                            </span>
+                        @else
+                            <span
+                                class="mt-0.5 inline-block rounded-full bg-red-100 px-1.5 py-0.5 text-[5px] font-semibold text-red-700">
 
-                        </span>
-                    @else
-                        <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                                Rejected
 
-                            Rejected
+                            </span>
+                        @endif
 
-                        </span>
-                    @endif
+                    </div>
 
-                </div>
 
-                <!-- Receipt -->
-
-                <div class="flex justify-end">
+                    <!-- RECEIPT -->
 
                     @if ($payment->proof_of_payment)
                         <button type="button"
                             onclick="openReceiptModal('{{ Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) }}')"
-                            class="inline-flex items-center gap-2 text-sm font-medium text-[#2563eb] hover:underline">
+                            class="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#123f5e] hover:bg-gray-100">
 
-                            View Receipt
-
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
 
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -223,54 +439,78 @@
                             </svg>
 
                         </button>
+                    @else
+                        <div class="ml-1 w-6 shrink-0"></div>
                     @endif
 
                 </div>
 
-            </div>
+            @empty
 
-        @empty
+                <div class="rounded-xl bg-white py-10 text-center shadow-sm">
 
-            <div class="rounded-2xl bg-white py-12 text-center shadow-sm">
+                    <h3 class="text-sm font-semibold text-gray-700">
 
-                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
+                        No Payment History
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-gray-400" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
+                    </h3>
 
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" />
+                    <p class="mt-1 px-5 text-[9px] text-gray-500">
 
-                    </svg>
+                        Your completed and submitted payments will appear here.
+
+                    </p>
 
                 </div>
+            @endforelse
 
-                <h3 class="mt-5 text-lg font-semibold text-gray-700">
+        </div>
 
-                    No Payment History
+
+        <!-- MOBILE BACKGROUND / FOOTER -->
+
+        <div class="relative mt-3 min-h-[260px] overflow-hidden rounded-xl">
+
+            <div class="absolute inset-0 opacity-40 pointer-events-none">
+
+                <img src="{{ asset('Images/Member-Side/Fees/fees_bg.png') }}" alt=""
+                    class="h-full w-full object-cover">
+
+            </div>
+
+            <div class="relative flex min-h-[260px] flex-col items-center justify-center text-center">
+
+                <img src="{{ asset('Images/Member-Side/Fees/no_due.png') }}" alt=""
+                    class="h-16 w-16 object-contain">
+
+                <h3 class="mt-2 text-sm font-bold text-gray-800">
+
+                    Showing all due payments
 
                 </h3>
 
-                <p class="mt-2 text-sm text-gray-500">
+                <p class="mt-1 text-[8px] text-gray-500">
 
-                    Your completed and submitted payments will appear here.
+                    You're on top of your payments! Keep it up.
 
                 </p>
 
             </div>
-        @endforelse
+
+        </div>
 
     </div>
 
 </div>
 
-<!-- Receipt Modal -->
+
+<!-- RECEIPT MODAL -->
 
 <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-5">
 
     <div class="w-full max-w-2xl rounded-3xl bg-white shadow-2xl overflow-hidden">
 
-        <!-- Header -->
+        <!-- HEADER -->
 
         <div class="flex items-center justify-between border-b px-6 py-4">
 
@@ -289,7 +529,8 @@
 
         </div>
 
-        <!-- Body -->
+
+        <!-- BODY -->
 
         <div class="p-6">
 
@@ -301,24 +542,30 @@
 
 </div>
 
+
 <script>
     const receiptModal = document.getElementById('receiptModal');
+
     const receiptImage = document.getElementById('receiptImage');
+
 
     function openReceiptModal(image) {
 
         receiptImage.src = image;
 
         receiptModal.classList.remove('hidden');
+
         receiptModal.classList.add('flex');
 
         document.body.classList.add('overflow-hidden');
 
     }
 
+
     function closeReceiptModal() {
 
         receiptModal.classList.remove('flex');
+
         receiptModal.classList.add('hidden');
 
         receiptImage.src = '';
@@ -326,6 +573,7 @@
         document.body.classList.remove('overflow-hidden');
 
     }
+
 
     receiptModal.addEventListener('click', function(e) {
 
@@ -337,9 +585,13 @@
 
     });
 
+
     document.addEventListener('keydown', function(e) {
 
-        if (e.key === 'Escape' && receiptModal.classList.contains('flex')) {
+        if (
+            e.key === 'Escape' &&
+            receiptModal.classList.contains('flex')
+        ) {
 
             closeReceiptModal();
 
