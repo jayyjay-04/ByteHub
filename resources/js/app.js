@@ -10,3 +10,4 @@ window.Quill = Quill;
 window.Alpine = Alpine;
 
 Alpine.start();
+

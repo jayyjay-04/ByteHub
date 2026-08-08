@@ -1,4 +1,5 @@
 @php
+
     $initials =
         strtoupper(substr($post->user->memberProfile->first_name ?? 'U', 0, 1)) .
         strtoupper(substr($post->user->memberProfile->last_name ?? 'N', 0, 1));
@@ -17,47 +18,73 @@
         'member' => 'bg-green-100 text-green-700',
         'applicant' => 'bg-yellow-100 text-yellow-700',
     ];
+
+    $categoryClasses = [
+        'Academic' => 'bg-blue-100 text-blue-700',
+        'Technology' => 'bg-green-100 text-green-700',
+        'Organization Matter' => 'bg-purple-100 text-purple-700',
+    ];
+
 @endphp
 
-<div class="bg-white rounded-[24px] shadow-lg overflow-hidden mb-5">
 
-    <div class="px-6 pt-6 pb-5">
+<!-- POST CARD -->
 
-        <div class="flex items-start justify-between">
+<div class="w-full min-w-0 overflow-hidden rounded-xl border border-[#cfd9e5] bg-white shadow-sm">
 
-            <h2 class="text-[19px] font-semibold text-gray-900 leading-snug max-w-[88%]">
+    <!-- POST CONTENT -->
+
+    <div class="px-4 pb-4 pt-4 sm:px-6 sm:pb-5 sm:pt-6">
+
+        <!-- TITLE + REPORT -->
+
+        <div class="flex min-w-0 items-start gap-2">
+
+            <h2 class="min-w-0 flex-1 break-words text-base font-semibold leading-snug text-gray-900 sm:text-[19px]">
 
                 {{ $post->title }}
 
             </h2>
 
+
             @if (!$isOwner)
                 <button type="button" onclick="openReportModal({{ $post->id }})"
-                    class="text-red-500 hover:text-red-600 transition">
+                    class="mt-0.5 shrink-0 text-red-500 transition hover:text-red-600">
 
-                    <<img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" class="w-5 h-5" alt="Report">
+                    <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
+                        alt="Report">
 
                 </button>
             @endif
 
         </div>
 
-        <div class="flex items-center justify-between mt-4">
 
-            <div class="flex items-center gap-3">
+        <!-- USER + CATEGORY -->
+
+        <div class="mt-3 flex min-w-0 flex-col gap-3 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
+
+            <!-- USER -->
+
+            <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+
+                <!-- AVATAR -->
 
                 <div
-                    class="w-9 h-9 rounded-full bg-[#123f5e] text-white flex items-center justify-center text-sm font-semibold">
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-xs font-semibold text-white sm:h-9 sm:w-9 sm:text-sm">
 
                     {{ $initials }}
 
                 </div>
 
-                <div>
 
-                    <div class="flex items-center gap-2 text-sm">
+                <!-- USER INFO -->
 
-                        <span class="text-gray-800 font-medium">
+                <div class="min-w-0">
+
+                    <div class="flex min-w-0 flex-wrap items-center gap-1.5 text-xs sm:gap-2 sm:text-sm">
+
+                        <span class="max-w-full break-all font-medium text-gray-800">
 
                             {{ $studentNumber }}
 
@@ -70,7 +97,8 @@
                         </span>
 
                         <span
-                            class="rounded-full px-2 py-1 text-[10px] font-medium {{ $roleClasses[strtolower($post->user->role)] ?? 'bg-gray-100 text-gray-700' }}">
+                            class="shrink-0 rounded-full px-2 py-1 text-[9px] font-medium sm:text-[10px]
+                            {{ $roleClasses[strtolower($post->user->role)] ?? 'bg-gray-100 text-gray-700' }}">
 
                             {{ $role }}
 
@@ -78,7 +106,8 @@
 
                     </div>
 
-                    <div class="text-[11px] text-gray-400">
+
+                    <div class="text-[10px] text-gray-400 sm:text-[11px]">
 
                         {{ $post->created_at->diffForHumans() }}
 
@@ -92,20 +121,12 @@
 
             </div>
 
-            @php
 
-                $categoryClasses = [
-                    'Academic' => 'bg-blue-100 text-blue-700',
-
-                    'Technology' => 'bg-green-100 text-green-700',
-
-                    'Organization Matter' => 'bg-purple-100 text-purple-700',
-                ];
-
-            @endphp
+            <!-- CATEGORY -->
 
             <span
-                class="px-3 py-1 rounded-full text-[10px] font-medium {{ $categoryClasses[$category] ?? 'bg-gray-100 text-gray-700' }}">
+                class="w-fit max-w-full break-words rounded-full px-2.5 py-1 text-[9px] font-medium sm:px-3 sm:text-[10px]
+                {{ $categoryClasses[$category] ?? 'bg-gray-100 text-gray-700' }}">
 
                 {{ $category }}
 
@@ -113,11 +134,12 @@
 
         </div>
 
+
         <!-- BODY -->
 
-        <div class="mt-5">
+        <div class="mt-4 min-w-0 sm:mt-5">
 
-            <div class="prose prose-sm max-w-none text-gray-700 leading-7">
+            <div class="prose prose-sm max-w-none break-words text-sm leading-6 text-gray-700 sm:leading-7">
 
                 {!! $post->body !!}
 
@@ -125,31 +147,36 @@
 
         </div>
 
+
         <!-- IMAGE -->
 
         @if ($post->image_path)
-            <div class="mt-5">
+            <div class="mt-4 sm:mt-5">
 
                 <img src="{{ asset('storage/' . $post->image_path) }}" alt="Forum Image"
-                    class="w-full rounded-2xl max-h-[500px] object-cover transition duration-300 hover:scale-[1.01]">
+                    class="block w-full max-w-full rounded-xl object-cover transition duration-300 hover:scale-[1.01] sm:rounded-2xl sm:max-h-[500px]">
 
             </div>
         @endif
 
     </div>
 
+
     <!-- FOOTER -->
 
-    <div class="border-t border-gray-100 px-6 py-4">
+    <div class="border-t border-gray-100 px-4 py-3 sm:px-6 sm:py-4">
 
         <div class="flex items-center justify-between">
 
+            <!-- COMMENTS -->
+
             <a href="{{ route('forums.show', $post) }}"
-                class="flex items-center gap-2 text-gray-500 hover:text-[#123f5e] transition">
+                class="flex min-w-0 items-center gap-2 text-gray-500 transition hover:text-[#123f5e]">
 
-                <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" class="w-5 h-5" alt="Comments">
+                <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
+                    alt="Comments">
 
-                <span class="text-sm font-medium">
+                <span class="text-xs font-medium sm:text-sm">
 
                     {{ $post->comments_count }}
 
@@ -157,14 +184,13 @@
 
             </a>
 
-            <a href="{{ route('forums.show', $post) }}" class="text-gray-500 hover:text-[#123f5e] transition">
 
-                <img src="{{ asset('Images/Member-Side/Forums/expand_ic.png') }}" class="w-5 h-5" alt="Comments">
+            <!-- EXPAND -->
 
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M14 3h7v7m0-7L10 14m-4-7H3v14h14v-3" />
+            <a href="{{ route('forums.show', $post) }}" class="shrink-0 text-gray-500 transition hover:text-[#123f5e]">
 
-                </svg>
+                <img src="{{ asset('Images/Member-Side/Forums/expand_ic.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
+                    alt="Open discussion">
 
             </a>
 

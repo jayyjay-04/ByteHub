@@ -11,29 +11,42 @@
     });
 @endphp
 
-<div id="calendarDropdown" data-events='@json($calendarEventsData)'
-    class="hidden absolute right-0 mt-3 w-[420px] rounded-2xl bg-white border shadow-xl z-50">
 
-    <!-- Header -->
-    <div class="border-b px-5 py-4">
+<!-- CALENDAR DROPDOWN -->
+<div id="calendarDropdown" data-events='@json($calendarEventsData)'
+    class="hidden fixed z-50 w-[315px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border bg-white shadow-xl">
+
+    <!-- HEADER -->
+    <div class="border-b px-4 py-3">
+
         <div class="flex items-center justify-between">
 
-            <button id="calendarPrev" type="button" class="text-xl text-gray-500 hover:text-[#123f5e] transition">
+            <button id="calendarPrev" type="button" class="text-lg text-gray-500 transition hover:text-[#123f5e]">
+
                 &#8249;
+
             </button>
 
-            <h2 id="calendarMonth" class="font-semibold text-lg text-[#123f5e]">
+
+            <h2 id="calendarMonth" class="text-sm font-semibold text-[#123f5e]">
+
             </h2>
 
-            <button id="calendarNext" type="button" class="text-xl text-gray-500 hover:text-[#123f5e] transition">
+
+            <button id="calendarNext" type="button" class="text-lg text-gray-500 transition hover:text-[#123f5e]">
+
                 &#8250;
+
             </button>
 
         </div>
+
     </div>
 
-    <!-- Weekdays -->
-    <div class="grid grid-cols-7 px-4 pt-4 text-xs font-semibold text-center text-gray-500">
+
+    <!-- WEEKDAYS -->
+    <div class="grid grid-cols-7 px-3 pt-3 text-[9px] font-semibold text-center text-gray-500">
+
         <div>Sun</div>
         <div>Mon</div>
         <div>Tue</div>
@@ -41,25 +54,35 @@
         <div>Thu</div>
         <div>Fri</div>
         <div>Sat</div>
+
     </div>
 
-    <!-- Calendar -->
-    <div id="calendarGrid" class="grid grid-cols-7 gap-y-2 px-4 py-4">
+
+    <!-- CALENDAR -->
+    <div id="calendarGrid" class="grid grid-cols-7 gap-y-1.5 px-3 py-3">
+
     </div>
+
 
     <div class="border-t"></div>
 
-    <!-- Selected Date Events -->
-    <div class="p-5">
 
-        <h3 id="selectedDateTitle" class="font-semibold text-gray-700 mb-3">
+    <!-- SELECTED DATE EVENTS -->
+    <div class="p-4">
+
+        <h3 id="selectedDateTitle" class="mb-2 text-sm font-semibold text-gray-700">
+
             Select a date
+
         </h3>
 
-        <div id="calendarEventList" class="space-y-3 max-h-56 overflow-y-auto">
 
-            <p class="text-sm text-gray-400">
+        <div id="calendarEventList" class="max-h-42 space-y-2 overflow-y-auto">
+
+            <p class="text-xs text-gray-400">
+
                 No events.
+
             </p>
 
         </div>

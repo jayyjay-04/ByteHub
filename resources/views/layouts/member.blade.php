@@ -1,96 +1,81 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<meta charset="UTF-8">
 
-<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta charset="UTF-8">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+<title>
+    @yield('title', 'ByteHub')
+</title>
 
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <title>
-        @yield('title', 'ByteHub')
-    </title>
+<!-- HEADER -->
+@include('layouts.header')
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<!-- Mobile Overlay -->
+<div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 lg:hidden">
+</div>
 
-</head>
+<!-- BODY -->
+<div class="flex w-full min-w-0 overflow-x-hidden">
 
-<body class="bg-[#eef0f3] overflow-x-hidden min-h-screen">
+    <!-- SIDEBAR -->
+    @include('layouts.sidebar')
 
-    <!-- HEADER -->
-    @include('layouts.header')
+    <!-- PAGE CONTENT -->
+    <main id="mainContent"
+        class="min-w-0 flex-1 max-w-full overflow-x-hidden p-3 sm:p-4 lg:p-6 transition-transform duration-300">
 
-    <!-- Mobile Overlay -->
-    <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 lg:hidden">
-    </div>
+        <!-- SUCCESS ALERT -->
+        @if (session('success'))
+            <div id="successAlert"
+                class="mb-5 w-full min-w-0 overflow-hidden rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 break-words">
+                {{ session('success') }}
+            </div>
+        @endif
 
-    <!-- BODY -->
-    <div class="flex overflow-x-hidden">
+        <!-- ERROR ALERT -->
+        @if (session('error'))
+            <div id="errorAlert"
+                class="mb-5 w-full min-w-0 overflow-hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 break-words">
+                {{ session('error') }}
+            </div>
+        @endif
 
-        <!-- SIDEBAR -->
-        @include('layouts.sidebar')
+        <!-- VALIDATION ALERT -->
+        @if ($errors->any())
+            <div id="validationAlert"
+                class="mb-5 w-full min-w-0 overflow-hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+
+                <ul class="list-disc space-y-1 pl-5 break-words">
+                    @foreach ($errors->all() as $error)
+                        <li class="break-words">
+                            {{ $error }}
+                        </li>
+                    @endforeach
+                </ul>
+
+            </div>
+        @endif
 
         <!-- PAGE CONTENT -->
-        <main id="mainContent" class="flex-1 min-w-0 p-3 sm:p-4 lg:p-6
-    transition-transform duration-300">
-
-            @if (session('success'))
-                <div id="successAlert"
-                    class="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-
-                    {{ session('success') }}
-
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div id="errorAlert"
-                    class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-
-                    {{ session('error') }}
-
-                </div>
-            @endif
-
-            @if ($errors->any())
-
-                <div id="validationAlert"
-                    class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-
-                    <ul class="list-disc pl-5">
-
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-
-                    </ul>
-
-                </div>
-
-            @endif
-
+        <div class="w-full min-w-0 max-w-full">
             @yield('content')
+        </div>
 
-        </main>
+    </main>
 
-    </div>
+</div>
 
-    <script>
-        setTimeout(() => {
+<script>
+    setTimeout(() => {
+        document.getElementById('successAlert')?.remove();
+        document.getElementById('errorAlert')?.remove();
+        document.getElementById('validationAlert')?.remove();
+    }, 3000);
+</script>
 
-            document.getElementById('successAlert')?.remove();
-            document.getElementById('errorAlert')?.remove();
-            document.getElementById('validationAlert')?.remove();
-
-        }, 3000);
-    </script>
-
-    @stack('scripts')
-
-</body>
-
-</html>
+@stack('scripts')

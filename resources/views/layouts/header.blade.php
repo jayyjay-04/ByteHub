@@ -1,39 +1,44 @@
-<header class="h-16 bg-white border-b flex items-center justify-between px-6">
+<header
+    class="relative z-40 flex h-16 w-full min-w-0 items-center justify-between border-b bg-white px-3 sm:px-4 lg:px-6">
 
-    <a href="{{ route('forums.index') }}" class="flex items-center">
+    <!-- LOGO -->
+    <a href="{{ route('forums.index') }}" class="flex min-w-0 shrink-0 items-center">
 
         <img src="{{ asset('Images/Logos/ByteHub Logo_Colored.png') }}" alt="ByteHub Logo"
-            class="h-8 transition hover:opacity-80">
+            class="h-7 w-auto transition hover:opacity-80 sm:h-8">
 
     </a>
 
-    <div class="flex items-center gap-6">
 
-        <!-- Announcement -->
+    <!-- HEADER ACTIONS -->
+    <div class="flex min-w-0 shrink-0 items-center gap-3 sm:gap-4 lg:gap-6">
 
+        <!-- ANNOUNCEMENT -->
         <div class="relative">
 
-            <button id="announcementButton" type="button" class="transition">
+            <button id="announcementButton" type="button" aria-label="Announcements"
+                class="flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-gray-100">
 
-                <img src="{{ asset('Images/header-imgs/announcement_unselected.png') }}" class="w-6 h-6 object-contain">
+                <img id="announcementIcon" src="{{ asset('Images/header-imgs/announcement_unselected.png') }}"
+                    alt="Announcements" class="h-5 w-5 object-contain sm:h-6 sm:w-6">
 
             </button>
 
-            <div id="announcementDropdown"
-                class="hidden absolute right-0 mt-3 w-[420px] rounded-xl bg-white border shadow-xl z-50">
 
-                <!-- Header -->
-                <div class="border-b px-4 py-3 flex items-center justify-between">
+            <!-- ANNOUNCEMENT DROPDOWN -->
+            <div id="announcementDropdown"
+                class="hidden absolute left-1/2 top-full z-50 mt-3 w-[calc(100vw-1.5rem)] max-w-[315px] -translate-x-1/2 overflow-hidden rounded-xl border bg-white shadow-xl sm:w-[315px]">
+
+                <!-- HEADER -->
+                <div class="flex items-center justify-between border-b px-4 py-3">
 
                     <h2 class="font-semibold text-base">
-
                         Announcements
-
                     </h2>
 
                     @if (in_array(auth()->user()->role, ['admin', 'officer']))
-                        <button id="openCreateAnnouncement" type="button"
-                            class="w-7 h-7 rounded-full bg-[#123f5e] text-white text-lg flex items-center justify-center hover:bg-[#0f3650]">
+                        <button id="openCreateAnnouncement" type="button" aria-label="Create announcement"
+                            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-lg text-white hover:bg-[#0f3650]">
 
                             +
 
@@ -42,18 +47,16 @@
 
                 </div>
 
-                <!-- List -->
-                <div id="announcementList" class="max-h-[380px] overflow-y-auto">
+                <!-- ANNOUNCEMENT LIST -->
+                <div id="announcementList" class="h-[225px] overflow-y-auto">
 
                     @forelse(\App\Models\Announcement::orderByDesc('id')->take(5)->get() as $announcement)
                         <div class="border-b px-4 py-3 hover:bg-gray-50">
 
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex min-w-0 items-start justify-between gap-2">
 
-                                <h3 class="font-semibold text-sm text-gray-900 truncate">
-
+                                <h3 class="min-w-0 flex-1 break-words font-semibold text-sm text-gray-900">
                                     {{ $announcement->title }}
-
                                 </h3>
 
                                 @php
@@ -67,30 +70,24 @@
                                 @endphp
 
                                 <span
-                                    class="rounded-full px-2 py-0.5 text-[10px] font-medium whitespace-nowrap {{ $badge }}">
-
+                                    class="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium {{ $badge }}">
                                     {{ ucfirst($announcement->category) }}
-
                                 </span>
 
                             </div>
 
-                            <p class="mt-2 text-xs text-gray-500 leading-5">
-
+                            <p class="mt-2 break-words text-xs leading-5 text-gray-500">
                                 {{ Str::limit(strip_tags($announcement->body), 80) }}
-
                             </p>
 
-                            <div class="mt-3 flex items-center justify-between">
+                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
 
                                 <span class="text-[11px] text-gray-400">
-
                                     {{ $announcement->created_at->diffForHumans() }}
-
                                 </span>
 
                                 <button type="button"
-                                    class="readAnnouncementBtn text-[#123f5e] text-xs font-medium hover:underline"
+                                    class="readAnnouncementBtn text-xs font-medium text-[#123f5e] hover:underline"
                                     data-title="{{ $announcement->title }}" data-body="{{ $announcement->body }}"
                                     data-author="{{ $announcement->creator->memberProfile->first_name }} {{ $announcement->creator->memberProfile->last_name }}"
                                     data-date="{{ $announcement->created_at->format('F d, Y') }}"
@@ -108,7 +105,7 @@
                                 <div class="mt-2">
 
                                     <button type="button"
-                                        class="editAnnouncementBtn text-[#123f5e] text-xs font-medium hover:underline"
+                                        class="editAnnouncementBtn text-xs font-medium text-[#123f5e] hover:underline"
                                         data-id="{{ $announcement->id }}" data-title="{{ $announcement->title }}"
                                         data-body="{{ $announcement->body }}"
                                         data-category="{{ $announcement->category }}">
@@ -116,6 +113,7 @@
                                         Edit
 
                                     </button>
+
                                 </div>
                             @endif
 
@@ -124,9 +122,7 @@
                     @empty
 
                         <div class="p-5 text-center text-sm text-gray-500">
-
                             No announcements found.
-
                         </div>
                     @endforelse
 
@@ -136,14 +132,15 @@
 
         </div>
 
-        <!-- Calendar -->
 
+        <!-- CALENDAR -->
         <div class="relative">
 
-            <button id="calendarBtn" type="button" class="transition">
+            <button id="calendarBtn" type="button" aria-label="Calendar"
+                class="flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-gray-100">
 
-                <img id="calendarIcon" src="{{ asset('Images/header-imgs/calendar_unselected.png') }}"
-                    class="w-6 h-6 object-contain">
+                <img id="calendarIcon" src="{{ asset('Images/header-imgs/calendar_unselected.png') }}" alt="Calendar"
+                    class="h-5 w-5 object-contain sm:h-6 sm:w-6">
 
             </button>
 
@@ -151,24 +148,25 @@
 
         </div>
 
-        <!-- Notification -->
 
+        <!-- NOTIFICATION -->
         <div class="relative">
 
-            <button id="notificationButton" type="button" class="relative transition">
+            <button id="notificationButton" type="button" aria-label="Notifications"
+                class="relative flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-gray-100">
 
-                <img src="{{ asset('Images/header-imgs/notification_unselected.png') }}"
-                    class="w-6 h-6 object-contain">
+                <img src="{{ asset('Images/header-imgs/notification_unselected.png') }}" alt="Notifications"
+                    class="h-5 w-5 object-contain sm:h-6 sm:w-6">
+
 
                 @php
-
                     $unreadCount = auth()->user()->notifications()->where('is_read', false)->count();
-
                 @endphp
+
 
                 @if ($unreadCount)
                     <span
-                        class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+                        class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
 
                         {{ $unreadCount }}
 
@@ -177,26 +175,25 @@
 
             </button>
 
-            <!-- Notification Dropdown -->
 
+            <!-- NOTIFICATION DROPDOWN -->
             <div id="notificationDropdown"
-                class="hidden absolute right-0 mt-3 w-[380px] rounded-2xl border bg-white shadow-xl z-50">
+                class="hidden fixed z-50 w-[315px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border bg-white shadow-xl">
 
-                <div class="flex items-center justify-between border-b px-5 py-4">
+                <!-- HEADER -->
+                <div class="flex items-center justify-between gap-2 border-b px-3 py-3">
 
-                    <h2 class="font-semibold">
-
+                    <h2 class="text-sm font-semibold">
                         Notifications
-
                     </h2>
+
 
                     <form action="{{ route('notifications.readAll') }}" method="POST">
 
                         @csrf
-
                         @method('PATCH')
 
-                        <button type="submit" class="text-xs text-[#123f5e] hover:underline">
+                        <button type="submit" class="whitespace-nowrap text-[10px] text-[#123f5e] hover:underline">
 
                             Mark all as read
 
@@ -206,39 +203,43 @@
 
                 </div>
 
-                <div class="max-h-[420px] overflow-y-auto">
+
+                <!-- NOTIFICATION LIST -->
+                <div class="h-[210px] overflow-y-auto">
 
                     @foreach (auth()->user()->notifications()->with('notification')->latest()->take(5)->get() as $notification)
                         @php
-
                             $item = $notification->notification;
-
                         @endphp
 
-                        <a href="{{ route('notifications.read', $notification) }}"
-                            class="block border-b px-5 py-4 hover:bg-gray-50">
 
-                            <div class="flex gap-3">
+                        <a href="{{ route('notifications.read', $notification) }}"
+                            class="block border-b px-3 py-3 hover:bg-gray-50">
+
+                            <div class="flex min-w-0 gap-2">
 
                                 @if (!$notification->is_read)
-                                    <div class="mt-2 h-2 w-2 rounded-full bg-blue-500"></div>
+                                    <div class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500"></div>
                                 @endif
 
-                                <div>
 
-                                    <h3 class="font-medium">
+                                <div class="min-w-0 flex-1">
+
+                                    <h3 class="break-words text-xs font-medium">
 
                                         {{ $item->title }}
 
                                     </h3>
 
-                                    <p class="mt-1 text-sm text-gray-500">
+
+                                    <p class="mt-1 break-words text-[10px] leading-4 text-gray-500">
 
                                         {{ Str::limit($item->message, 70) }}
 
                                     </p>
 
-                                    <p class="mt-2 text-xs text-gray-400">
+
+                                    <p class="mt-1 text-[9px] text-gray-400">
 
                                         {{ $item->created_at->diffForHumans() }}
 
@@ -253,9 +254,11 @@
 
                 </div>
 
-                <div class="border-t p-4 text-center">
 
-                    <a href="{{ route('notifications.index') }}" class="text-sm font-semibold text-[#123f5e]">
+                <!-- VIEW ALL -->
+                <div class="border-t p-3 text-center">
+
+                    <a href="{{ route('notifications.index') }}" class="text-xs font-semibold text-[#123f5e]">
 
                         View all notifications
 
@@ -267,56 +270,93 @@
 
         </div>
 
-        <!-- Divider -->
 
-        <div class="w-px h-6 bg-gray-300"></div>
+        <!-- DIVIDER -->
+        <div class="h-6 w-px bg-gray-300"></div>
 
-        <!-- Profile -->
+
+        <!-- PROFILE -->
         <div class="relative">
-            <button id="profileButton" type="button"
-                class="w-9 h-9 rounded-full bg-[#123f5e] text-white text-sm font-semibold flex items-center justify-center">
+
+            <button id="profileButton" type="button" aria-label="Profile menu"
+                class="flex h-9 w-9 items-center justify-center rounded-full bg-[#123f5e] text-sm font-semibold text-white">
+
                 {{ strtoupper(substr(auth()->user()->memberProfile->first_name ?? 'J', 0, 1)) }}{{ strtoupper(substr(auth()->user()->memberProfile->last_name ?? 'L', 0, 1)) }}
+
             </button>
 
-            <!-- Dropdown - STRICT TO MOCKUP -->
+
+            <!-- PROFILE DROPDOWN -->
             <div id="profileMenu"
-                class="hidden absolute right-0 mt-3 w-60 bg-white rounded-xl shadow-lg border z-50 py-2">
+                class="hidden absolute right-0 mt-3 w-[calc(100vw-1.5rem)] max-w-[240px] overflow-hidden rounded-xl border bg-white py-2 shadow-lg z-50 sm:w-60">
+
+                <!-- MY PROFILE -->
                 <a href="{{ route('member.profile.index') }}"
                     class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+
+                    <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+
                         <path
                             d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
+
                     </svg>
+
                     My Profile
+
                 </a>
+
+
+                <!-- ACCOUNT SETTINGS -->
                 <a href="{{ route('member.account-settings.index') }}"
                     class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+
+                    <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+
                         <path
-                            d="M15 11V9c0-1.66-1.34-3-3-3s-3 1.34-3 3v2c-1.11 0-2.9-2 2v5c0 1.1.89 2 2 2h6c1.1 0 2-.9 2-2v-5c0-1.1-.9-2-2-2zm-3-5c.55 0 1.45 1 1v2h-2V7c0-.55.45-1 1-1zM7.5 6c1.66 0 3 1.34 3 3v2.5l-1.5-1.5-1.5 1.5V9c0-1.38 1.12-2.5 2.5-2.5H8c-.28 0-.5-.22-.5-.5S7.72 6 8 6h-.5zM4 10.5c1.38 0 2.5 1.12 2.5 2.5v2.5L5 14l-1.5 1.5V13c0-1.38 1.12-2.5 2.5-2.5z" />
+                            d="M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 10c-2.5 0-4.71 1.28-6 3.22.03 1.99 4 3.08 6 3.08 1.99 0 5.97-1.09 6-3.08-1.29-1.94-3.5-3.22-6-3.22z" />
+
                     </svg>
+
                     Account Settings
+
                 </a>
+
+
+                <!-- LOGOUT -->
                 <form method="POST" action="{{ route('logout') }}">
+
                     @csrf
+
                     <button type="submit"
-                        class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[#123f5e] hover:bg-gray-50">
+
+                        <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+
                             <path
-                                d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2.9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+                                d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2-.9-2-2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+
                         </svg>
+
                         Logout
+
                     </button>
+
                 </form>
+
             </div>
+
         </div>
 
     </div>
 
+
+    <!-- ANNOUNCEMENT MODALS -->
     @include('layouts.partials.announcement-modal')
     @include('layouts.partials.create-announcement-modal')
     @include('layouts.partials.edit-announcement-modal')
 
+
+    <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
                                                                                                             |--------------------------------------------------------------------------
@@ -327,11 +367,15 @@
         function closeAllHeaderDropdowns() {
 
             document.getElementById('announcementDropdown')?.classList.add('hidden');
+
             document.getElementById('calendarDropdown')?.classList.add('hidden');
+
             document.getElementById('notificationDropdown')?.classList.add('hidden');
+
             document.getElementById('profileMenu')?.classList.add('hidden');
 
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -341,13 +385,28 @@
 
         function resetHeaderIcons() {
 
-            document.getElementById('announcementIcon').src =
-                "{{ asset('Images/header-imgs/announcement_unselected.png') }}";
+            const announcementIcon = document.getElementById('announcementIcon');
 
-            document.getElementById('calendarIcon').src =
-                "{{ asset('Images/header-imgs/calendar_unselected.png') }}";
+            const calendarIcon = document.getElementById('calendarIcon');
+
+
+            if (announcementIcon) {
+
+                announcementIcon.src =
+                    "{{ asset('Images/header-imgs/announcement_unselected.png') }}";
+
+            }
+
+
+            if (calendarIcon) {
+
+                calendarIcon.src =
+                    "{{ asset('Images/header-imgs/calendar_unselected.png') }}";
+
+            }
 
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -360,8 +419,157 @@
             e.stopPropagation();
 
         });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Notification Dropdown Position
+        |--------------------------------------------------------------------------
+        */
+
+        function positionNotificationDropdown() {
+
+            const notificationButton =
+                document.getElementById('notificationButton');
+
+            const notificationDropdown =
+                document.getElementById('notificationDropdown');
+
+
+            if (
+                !notificationButton ||
+                !notificationDropdown ||
+                notificationDropdown.classList.contains('hidden')
+            ) {
+                return;
+            }
+
+
+            const buttonRect =
+                notificationButton.getBoundingClientRect();
+
+
+            const screenPadding = 12;
+
+
+            const dropdownWidth = Math.min(
+                315,
+                window.innerWidth - (screenPadding * 2)
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Center dropdown under notification icon
+            |--------------------------------------------------------------------------
+            */
+
+            const buttonCenter =
+                buttonRect.left +
+                (buttonRect.width / 2);
+
+
+            let left =
+                buttonCenter -
+                (dropdownWidth / 2);
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Prevent left overflow
+            |--------------------------------------------------------------------------
+            */
+
+            if (left < screenPadding) {
+
+                left = screenPadding;
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Prevent right overflow
+            |--------------------------------------------------------------------------
+            */
+
+            const maxLeft =
+                window.innerWidth -
+                dropdownWidth -
+                screenPadding;
+
+
+            if (left > maxLeft) {
+
+                left = maxLeft;
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Apply Position
+            |--------------------------------------------------------------------------
+            */
+
+            notificationDropdown.style.width =
+                `${dropdownWidth}px`;
+
+            notificationDropdown.style.left =
+                `${left}px`;
+
+            notificationDropdown.style.top =
+                `${buttonRect.bottom + 12}px`;
+
+        }
+
+        /*
+    |--------------------------------------------------------------------------
+    | Reposition Notification Dropdown When Opened
+    |--------------------------------------------------------------------------
+    */
+
+        document.getElementById('notificationButton')?.addEventListener(
+            'click',
+            function() {
+
+                setTimeout(() => {
+
+                    positionNotificationDropdown();
+
+                }, 0);
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Reposition On Screen Resize
+        |--------------------------------------------------------------------------
+        */
+
+        window.addEventListener('resize', function() {
+
+            positionNotificationDropdown();
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Reposition On Page Scroll
+        |--------------------------------------------------------------------------
+        */
+
+        window.addEventListener('scroll', function() {
+
+            positionNotificationDropdown();
+
+        });
     </script>
 
+
+    <!-- HEADER SCRIPTS -->
     @include('layouts.partials.scripts.calendar')
     @include('layouts.partials.scripts.announcement')
     @include('layouts.partials.scripts.notification')

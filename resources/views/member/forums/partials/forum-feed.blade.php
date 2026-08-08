@@ -1,12 +1,19 @@
 @if ($posts->count())
 
-    @foreach ($posts as $post)
-        @include('member.forums.partials.post-card', [
-            'post' => $post,
-        ])
-    @endforeach
+    <div class="space-y-4">
 
-    <div class="mt-8">
+        @foreach ($posts as $post)
+            @include('member.forums.partials.post-card', [
+                'post' => $post,
+            ])
+        @endforeach
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    <div class="mt-6 overflow-x-auto">
 
         {{ $posts->links() }}
 

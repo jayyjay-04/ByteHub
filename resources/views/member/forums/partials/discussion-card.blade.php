@@ -1,79 +1,82 @@
-<div class="pb-8">
+<div class="w-full min-w-0 overflow-hidden">
+
     <!-- HEADER -->
 
-    <div class="p-6 flex justify-between items-start">
+    <div class="flex min-w-0 items-start gap-3 p-4 sm:gap-4 sm:p-6">
 
-        <div class="flex gap-4">
+        <!-- AVATAR -->
 
-            <!-- Avatar -->
+        <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-xs font-semibold text-white sm:h-12 sm:w-12 sm:text-sm">
 
-            <div class="w-12 h-12 rounded-full bg-[#123f5e] text-white flex items-center justify-center font-semibold">
+            {{ strtoupper(substr($forumPost->user->memberProfile->first_name ?? 'U', 0, 1)) }}
+            {{ strtoupper(substr($forumPost->user->memberProfile->last_name ?? 'N', 0, 1)) }}
 
-                {{ strtoupper(substr($forumPost->user->memberProfile->first_name ?? 'U', 0, 1)) }}
-                {{ strtoupper(substr($forumPost->user->memberProfile->last_name ?? 'N', 0, 1)) }}
+        </div>
 
-            </div>
 
-            <div>
+        <!-- USER INFORMATION -->
 
-                <div class="flex items-center gap-2 flex-wrap">
+        <div class="min-w-0 flex-1">
 
-                    <h2 class="font-semibold text-lg">
+            <div class="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
 
-                        {{ $forumPost->user->memberProfile->fullName() }}
+                <h2 class="max-w-full break-words text-sm font-semibold text-gray-900 sm:text-lg">
 
-                    </h2>
+                    {{ $forumPost->user->memberProfile->fullName() }}
 
-                    @php
+                </h2>
 
-                        $roleClasses = [
-                            'admin' => 'bg-red-100 text-red-700',
 
-                            'officer' => 'bg-blue-100 text-blue-700',
+                @php
 
-                            'member' => 'bg-green-100 text-green-700',
+                    $roleClasses = [
+                        'admin' => 'bg-red-100 text-red-700',
+                        'officer' => 'bg-blue-100 text-blue-700',
+                        'member' => 'bg-green-100 text-green-700',
+                        'applicant' => 'bg-yellow-100 text-yellow-700',
+                    ];
 
-                            'applicant' => 'bg-yellow-100 text-yellow-700',
-                        ];
+                @endphp
 
-                    @endphp
 
-                    <span
-                        class="px-2 py-1 rounded text-xs {{ $roleClasses[$forumPost->user->role] ?? 'bg-gray-100 text-gray-700' }}">
+                <span
+                    class="shrink-0 rounded px-1.5 py-1 text-[9px] {{ $roleClasses[$forumPost->user->role] ?? 'bg-gray-100 text-gray-700' }} sm:px-2 sm:text-xs">
 
-                        {{ ucfirst($forumPost->user->role) }}
+                    {{ ucfirst($forumPost->user->role) }}
 
-                    </span>
+                </span>
 
-                    <span class="px-2 py-1 rounded text-xs bg-[#eef3f7] text-[#123f5e]">
 
-                        {{ $forumPost->category->name }}
+                <span class="shrink-0 rounded bg-[#eef3f7] px-1.5 py-1 text-[9px] text-[#123f5e] sm:px-2 sm:text-xs">
 
-                    </span>
+                    {{ $forumPost->category->name }}
 
-                </div>
-
-                <p class="text-sm text-gray-500 mt-1">
-
-                    {{ $forumPost->created_at->diffForHumans() }}
-
-                    @if ($forumPost->is_edited)
-                        • Edited
-                    @endif
-
-                </p>
+                </span>
 
             </div>
+
+
+            <p class="mt-1 text-[10px] text-gray-500 sm:text-sm">
+
+                {{ $forumPost->created_at->diffForHumans() }}
+
+                @if ($forumPost->is_edited)
+                    • Edited
+                @endif
+
+            </p>
 
         </div>
 
     </div>
 
+
     <!-- TITLE -->
 
-    <div class="px-6">
+    <div class="px-4 sm:px-6">
 
-        <h1 class="text-2xl font-bold text-gray-800">
+        <h1 class="break-words text-xl font-bold leading-snug text-gray-800 sm:text-2xl">
 
             {{ $forumPost->title }}
 
@@ -81,11 +84,12 @@
 
     </div>
 
+
     <!-- BODY -->
 
-    <div class="px-6 mt-5">
+    <div class="mt-4 px-4 sm:mt-5 sm:px-6">
 
-        <div class="prose max-w-none">
+        <div class="prose prose-sm max-w-none break-words text-gray-700 sm:prose">
 
             {!! $forumPost->body !!}
 
@@ -93,15 +97,18 @@
 
     </div>
 
+
     <!-- IMAGE -->
 
     @if ($forumPost->image_path)
-        <div class="mt-6">
+        <div class="mt-4 w-full min-w-0 sm:mt-6">
 
-            <img src="{{ asset('storage/' . $forumPost->image_path) }}" class="w-full max-h-[600px] object-cover">
+            <img src="{{ asset('storage/' . $forumPost->image_path) }}" alt="Forum Image"
+                class="block h-auto max-h-[600px] w-full max-w-full object-cover">
 
         </div>
     @endif
+
 
     <!-- POLL -->
 
@@ -117,13 +124,15 @@
 
         @endphp
 
-        <div class="border-t mt-6 p-6">
 
-            <h3 class="text-lg font-semibold mb-5">
+        <div class="mt-5 border-t p-4 sm:mt-6 sm:p-6">
+
+            <h3 class="mb-4 text-base font-semibold sm:mb-5 sm:text-lg">
 
                 Poll
 
             </h3>
+
 
             @if ($canVote)
 
@@ -131,13 +140,15 @@
 
                     @csrf
 
+
                     @foreach ($forumPost->pollOptions as $option)
                         <label
-                            class="flex items-center gap-3 border rounded-lg px-4 py-3 mb-3 cursor-pointer hover:bg-gray-50">
+                            class="mb-2 flex min-w-0 cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 hover:bg-gray-50 sm:mb-3 sm:items-center sm:gap-3 sm:px-4 sm:py-3">
 
-                            <input type="radio" name="option_id" value="{{ $option->id }}" required>
+                            <input type="radio" name="option_id" value="{{ $option->id }}" required
+                                class="mt-0.5 shrink-0 sm:mt-0">
 
-                            <span>
+                            <span class="min-w-0 break-words text-xs sm:text-sm">
 
                                 {{ $option->option_text }}
 
@@ -146,7 +157,9 @@
                         </label>
                     @endforeach
 
-                    <button type="submit" class="bg-[#123f5e] text-white px-6 py-2 rounded-lg">
+
+                    <button type="submit"
+                        class="mt-1 rounded-lg bg-[#123f5e] px-4 py-2 text-xs text-white sm:px-6 sm:text-sm">
 
                         Submit Vote
 
@@ -155,12 +168,13 @@
                 </form>
             @else
                 @if (auth()->user()->role !== 'member')
-                    <p class="text-sm text-gray-500 mb-4">
+                    <p class="mb-3 text-xs text-gray-500 sm:mb-4 sm:text-sm">
 
                         Poll Results
 
                     </p>
                 @endif
+
 
                 @foreach ($forumPost->pollOptions as $option)
                     @php
@@ -173,20 +187,24 @@
 
                     @endphp
 
-                    <div class="mb-5">
 
-                        <div class="flex justify-between items-center mb-2">
+                    <div class="mb-4 sm:mb-5">
 
-                            <div class="flex items-center gap-2">
+                        <!-- OPTION + PERCENTAGE -->
 
-                                <span>
+                        <div class="flex min-w-0 items-start justify-between gap-3 mb-2">
+
+                            <div class="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+
+                                <span class="break-words text-xs sm:text-sm">
 
                                     {{ $option->option_text }}
 
                                 </span>
 
+
                                 @if ($isSelected)
-                                    <span class="text-xs font-medium text-green-600">
+                                    <span class="shrink-0 text-[9px] font-medium text-green-600 sm:text-xs">
 
                                         Your Vote
 
@@ -195,7 +213,8 @@
 
                             </div>
 
-                            <span>
+
+                            <span class="shrink-0 text-xs sm:text-sm">
 
                                 {{ $percentage }}%
 
@@ -203,7 +222,10 @@
 
                         </div>
 
-                        <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+
+                        <!-- PROGRESS BAR -->
+
+                        <div class="h-2.5 w-full overflow-hidden rounded-full bg-gray-200 sm:h-3">
 
                             <div class="h-full bg-[#123f5e]" style="width: {{ $percentage }}%">
 
@@ -211,16 +233,21 @@
 
                         </div>
 
-                        <p class="text-xs text-gray-500 mt-1">
 
-                            {{ $votes }} vote{{ $votes != 1 ? 's' : '' }}
+                        <!-- VOTE COUNT -->
+
+                        <p class="mt-1 text-[10px] text-gray-500 sm:text-xs">
+
+                            {{ $votes }}
+                            vote{{ $votes != 1 ? 's' : '' }}
 
                         </p>
 
                     </div>
                 @endforeach
 
-                <p class="text-sm text-gray-500 mt-4">
+
+                <p class="mt-3 text-xs text-gray-500 sm:mt-4 sm:text-sm">
 
                     Total Votes: {{ $totalVotes }}
 

@@ -4,49 +4,43 @@
 
 @section('content')
 
-    <div class="max-w-7xl mx-auto h-[calc(100vh-120px)] flex flex-col">
+    <div class="mx-auto flex h-auto min-h-[calc(100vh-120px)] max-w-7xl flex-col">
 
         <!-- PAGE TITLE -->
+        <div class="mb-4 shrink-0 sm:mb-6">
 
-        <div class="mb-6 shrink-0">
-
-            <h1 class="text-4xl font-bold text-gray-900">
-
+            <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl lg:text-4xl">
                 Account Settings
-
             </h1>
 
-            <div class="flex items-center gap-2 mt-2 text-sm text-gray-500">
+            <div class="mt-2 flex items-center gap-2 text-xs text-gray-500 sm:text-sm">
 
                 <span>Home</span>
 
                 <span>&gt;</span>
 
                 <span class="text-[#123f5e]">
-
                     Account Settings
-
                 </span>
 
             </div>
 
         </div>
 
-        <!-- CONTENT -->
 
-        <div class="flex-1 flex gap-6 overflow-hidden">
+        <!-- CONTENT -->
+        <div class="flex min-h-0 flex-1 flex-col gap-4 sm:gap-6 lg:flex-row">
 
             <!-- LEFT NAVIGATION -->
-
-            <aside class="w-72 shrink-0">
+            <aside class="w-full shrink-0 lg:w-72">
 
                 @include('member.profile-settings.partials.navigation')
 
             </aside>
 
-            <!-- RIGHT CONTENT -->
 
-            <main class="flex-1 min-w-0 overflow-y-auto pr-2">
+            <!-- RIGHT CONTENT -->
+            <main class="min-w-0 flex-1 lg:overflow-y-auto lg:pr-2">
 
                 @include('member.profile-settings.partials.tabs.personal-information')
 
@@ -61,6 +55,7 @@
         </div>
 
     </div>
+
 
     @include('member.profile-settings.partials.components.save-modal')
 

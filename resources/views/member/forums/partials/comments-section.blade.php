@@ -1,46 +1,51 @@
 <!-- COMMENTS SECTION -->
 
-<div class="mt-8">
+<div class="mt-6 min-w-0 sm:mt-8">
 
     <!-- HEADER -->
 
-    <h3 class="text-[18px] font-semibold text-gray-800 mb-4">
+    <h3 class="mb-3 text-base font-semibold text-gray-800 sm:mb-4 sm:text-[18px]">
 
         Comments ({{ $forumPost->comments->whereNull('parent_comment_id')->count() }})
 
     </h3>
 
+
     <!-- CREATE COMMENT -->
 
     @if (!$forumPost->is_locked)
-        <div class="flex items-center gap-3 mb-8">
+        <div class="mb-6 flex min-w-0 items-start gap-2.5 sm:mb-8 sm:items-center sm:gap-3">
+
+            <!-- AVATAR -->
 
             <div
-                class="w-10 h-10 rounded-full bg-[#123f5e] text-white flex items-center justify-center font-semibold text-sm shrink-0">
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-xs font-semibold text-white sm:h-10 sm:w-10 sm:text-sm">
 
                 {{ strtoupper(substr(auth()->user()->memberProfile->first_name ?? 'U', 0, 1)) }}
                 {{ strtoupper(substr(auth()->user()->memberProfile->last_name ?? 'N', 0, 1)) }}
 
             </div>
 
+
+            <!-- COMMENT FORM -->
+
             <form action="{{ route('forums.comments.store', $forumPost) }}" method="POST"
-                class="flex-1 flex items-center gap-2">
+                class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
 
                 @csrf
 
                 <input type="text" name="content" required autocomplete="off" placeholder="Join the discussion"
-                    class="flex-1 h-11 rounded-xl border border-gray-300 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#123f5e]">
+                    class="h-10 min-w-0 w-full flex-1 rounded-xl border border-gray-300 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#123f5e] sm:h-11 sm:px-4 sm:text-sm">
+
 
                 <button
-                    class="flex h-11 items-center gap-2 rounded-xl bg-[#123f5e] px-5 text-sm font-medium text-white transition hover:bg-[#0f3650]">
+                    class="flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#123f5e] px-4 text-xs font-medium text-white transition hover:bg-[#0f3650] sm:h-11 sm:w-auto sm:gap-2 sm:px-5 sm:text-sm">
 
                     <img src="{{ asset('Images/Member-Side/Forums/post_comment.png') }}" alt="Post Reply"
-                        class="h-5 w-5">
+                        class="h-4 w-4 sm:h-5 sm:w-5">
 
                     <span>
-
                         Post Reply
-
                     </span>
 
                 </button>
@@ -49,6 +54,7 @@
 
         </div>
     @endif
+
 
     <!-- COMMENTS -->
 
@@ -66,26 +72,37 @@
 
         @endphp
 
-        <div class="bg-white rounded-[22px] shadow-md px-5 py-5 mb-5">
+
+        <!-- COMMENT CARD -->
+
+        <div
+            class="mb-4 w-full min-w-0 overflow-hidden rounded-2xl bg-white px-4 py-4 shadow-md sm:mb-5 sm:px-5 sm:py-5">
 
             <!-- COMMENT HEADER -->
 
-            <div class="flex justify-between items-start">
+            <div class="flex min-w-0 items-start justify-between gap-3">
 
-                <div class="flex items-start gap-3">
+                <!-- USER -->
+
+                <div class="flex min-w-0 items-start gap-2.5 sm:gap-3">
+
+                    <!-- AVATAR -->
 
                     <div
-                        class="w-10 h-10 rounded-full bg-[#123f5e] text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-xs font-semibold text-white sm:h-10 sm:w-10 sm:text-sm">
 
                         {{ $initials }}
 
                     </div>
 
-                    <div>
 
-                        <div class="flex items-center gap-2">
+                    <!-- USER INFO -->
 
-                            <span class="text-[15px] text-gray-700 font-medium">
+                    <div class="min-w-0 flex-1">
+
+                        <div class="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+
+                            <span class="max-w-full break-all text-xs font-medium text-gray-700 sm:text-[15px]">
 
                                 {{ $studentNumber }}
 
@@ -93,7 +110,8 @@
 
                         </div>
 
-                        <p class="text-[11px] text-gray-400 mt-0.5">
+
+                        <p class="mt-0.5 text-[9px] text-gray-400 sm:text-[11px]">
 
                             {{ $comment->created_at->diffForHumans() }}
 
@@ -107,27 +125,27 @@
 
                 </div>
 
+
+                <!-- REPORT -->
+
                 @if (!$isOwner)
-                    <div class="flex items-center">
+                    <button type="button" onclick="openReportModal({{ $comment->id }})"
+                        class="flex h-5 w-5 shrink-0 items-center justify-center text-red-500 transition hover:text-red-600 sm:h-6 sm:w-6">
 
-                        <button type="button" onclick="openReportModal({{ $comment->id }})"
-                            class="text-red-500 hover:text-red-600 transition">
+                        <img src="{{ asset('Images/Member-Side/Forums/reply.png') }}" alt="Reply"
+                            class="h-3.5 w-3.5 sm:h-4 sm:w-4">
 
-                            <img src="{{ asset('Images/Member-Side/Forums/reply.png') }}" alt="Reply"
-                                class="w-4 h-4">
-
-                        </button>
-
-                    </div>
+                    </button>
                 @endif
 
             </div>
 
+
             <!-- COMMENT BODY -->
 
-            <div class="mt-4 ml-[52px]">
+            <div class="mt-3 min-w-0 sm:mt-4">
 
-                <p class="text-[15px] leading-7 text-gray-700">
+                <p class="break-words whitespace-pre-wrap text-xs leading-6 text-gray-700 sm:text-[15px] sm:leading-7">
 
                     {{ $comment->content }}
 
@@ -135,15 +153,16 @@
 
             </div>
 
+
             <!-- COMMENT ACTIONS -->
 
-            <div class="mt-4 ml-[52px] flex items-center gap-5">
+            <div class="mt-3 flex flex-col gap-2 sm:mt-4">
 
                 <button type="button"
-                    class="replyToggle flex items-center gap-2 text-[#123f5e] text-sm hover:underline">
+                    class="replyToggle flex w-fit items-center gap-1.5 text-xs text-[#123f5e] hover:underline sm:gap-2 sm:text-sm">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
 
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M3 10h10V6l8 6-8 6v-4H3v-4z" />
@@ -154,32 +173,39 @@
 
                 </button>
 
+
+                <!-- REPLY FORM -->
+
                 @if (!$forumPost->is_locked)
-                    <div class="replyForm hidden mt-4 w-full">
+                    <div class="replyForm hidden mt-2 w-full min-w-0">
 
                         <form action="{{ route('forums.comments.reply', $comment) }}" method="POST">
 
                             @csrf
 
-                            <div class="flex items-start gap-3">
+                            <div class="flex min-w-0 items-start gap-2.5 sm:gap-3">
+
+                                <!-- CURRENT USER AVATAR -->
 
                                 <div
-                                    class="w-9 h-9 rounded-full bg-[#123f5e] text-white flex items-center justify-center text-xs font-semibold shrink-0">
+                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-[10px] font-semibold text-white sm:h-9 sm:w-9 sm:text-xs">
 
                                     {{ strtoupper(substr(auth()->user()->memberProfile->first_name ?? 'U', 0, 1)) }}
                                     {{ strtoupper(substr(auth()->user()->memberProfile->last_name ?? 'N', 0, 1)) }}
 
                                 </div>
 
-                                <div class="flex-1">
+
+                                <div class="min-w-0 flex-1">
 
                                     <textarea name="content" rows="2" required placeholder="Write a reply..."
-                                        class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#123f5e]"></textarea>
+                                        class="w-full resize-none rounded-xl border border-gray-300 px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#123f5e] sm:px-4 sm:py-3 sm:text-sm"></textarea>
 
-                                    <div class="flex justify-end mt-3">
+
+                                    <div class="mt-2 flex justify-end sm:mt-3">
 
                                         <button
-                                            class="bg-[#123f5e] hover:bg-[#0f3650] text-white rounded-xl px-5 py-2 text-sm transition">
+                                            class="rounded-xl bg-[#123f5e] px-4 py-2 text-xs text-white transition hover:bg-[#0f3650] sm:px-5 sm:text-sm">
 
                                             Reply
 
@@ -198,6 +224,7 @@
 
             </div>
 
+
             <!-- REPLIES -->
 
             @foreach ($comment->replies as $reply)
@@ -213,28 +240,38 @@
 
                 @endphp
 
-                <div class="ml-12 mt-5 border-l-2 border-gray-200 pl-6">
 
-                    <div class="flex justify-between items-start">
+                <!-- REPLY -->
 
-                        <div class="flex items-start gap-3">
+                <div class="mt-4 min-w-0 border-l-2 border-gray-200 pl-3 sm:ml-12 sm:mt-5 sm:pl-6">
+
+                    <div class="flex min-w-0 items-start justify-between gap-3">
+
+                        <!-- USER -->
+
+                        <div class="flex min-w-0 items-start gap-2.5 sm:gap-3">
+
+                            <!-- AVATAR -->
 
                             <div
-                                class="w-9 h-9 rounded-full bg-[#123f5e] text-white flex items-center justify-center text-xs font-semibold">
+                                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-[10px] font-semibold text-white sm:h-9 sm:w-9 sm:text-xs">
 
                                 {{ $replyInitials }}
 
                             </div>
 
-                            <div>
 
-                                <div class="text-sm font-medium text-gray-700">
+                            <!-- USER INFO -->
+
+                            <div class="min-w-0">
+
+                                <div class="max-w-full break-all text-xs font-medium text-gray-700 sm:text-sm">
 
                                     {{ $replyStudentNumber }}
 
                                 </div>
 
-                                <div class="text-[11px] text-gray-400 mt-1">
+                                <div class="mt-0.5 text-[9px] text-gray-400 sm:mt-1 sm:text-[11px]">
 
                                     {{ $reply->created_at->diffForHumans() }}
 
@@ -248,27 +285,28 @@
 
                         </div>
 
+
+                        <!-- REPORT -->
+
                         @if (!$replyOwner)
-                            <div class="flex items-center">
+                            <button type="button" onclick="openReportModal({{ $reply->id }})"
+                                class="flex h-5 w-5 shrink-0 items-center justify-center text-red-500 transition hover:text-red-600 sm:h-6 sm:w-6">
 
-                                <button type="button" onclick="openReportModal({{ $reply->id }})"
-                                    class="text-red-500 hover:text-red-600 transition">
+                                <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" alt="Report"
+                                    class="h-4 w-4 sm:h-5 sm:w-5">
 
-                                    <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" alt="Report"
-                                        class="w-5 h-5">
-
-                                </button>
-
-                            </div>
+                            </button>
                         @endif
 
                     </div>
 
+
                     <!-- REPLY BODY -->
 
-                    <div class="mt-4 ml-[48px]">
+                    <div class="mt-3 min-w-0 sm:ml-[48px] sm:mt-4">
 
-                        <p class="text-[15px] leading-7 text-gray-700">
+                        <p
+                            class="break-words whitespace-pre-wrap text-xs leading-6 text-gray-700 sm:text-[15px] sm:leading-7">
 
                             {{ $reply->content }}
 
@@ -283,21 +321,24 @@
 
     @empty
 
-        <div class="py-16 flex flex-col items-center justify-center text-center">
+        <!-- EMPTY STATE -->
 
-            <div class="w-16 h-16 rounded-full bg-[#eef3f7] flex items-center justify-center mb-4">
+        <div class="flex flex-col items-center justify-center py-12 text-center sm:py-16">
 
-                <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" alt="Comments" class="w-8 h-8">
+            <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#eef3f7] sm:h-16 sm:w-16">
+
+                <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" alt="Comments"
+                    class="h-7 w-7 sm:h-8 sm:w-8">
 
             </div>
 
-            <h4 class="text-lg font-semibold text-gray-700">
+            <h4 class="text-base font-semibold text-gray-700 sm:text-lg">
 
                 No comments yet
 
             </h4>
 
-            <p class="text-sm text-gray-500 mt-2">
+            <p class="mt-2 text-xs text-gray-500 sm:text-sm">
 
                 Be the first to join this discussion.
 
@@ -309,6 +350,7 @@
 
 </div>
 
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
@@ -316,7 +358,8 @@
 
             button.addEventListener('click', function() {
 
-                const form = this.closest('div').querySelector('.replyForm');
+                const form =
+                    this.closest('.flex-col')?.querySelector('.replyForm');
 
                 if (!form) return;
 
