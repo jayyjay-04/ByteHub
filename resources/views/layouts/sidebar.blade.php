@@ -1,284 +1,301 @@
-<div class="relative">
+<!-- SIDEBAR -->
+<aside id="sidebar"
+    class="fixed left-0 top-[70px] z-40
+           flex flex-col
+           h-[calc(100dvh-70px)]
+           w-60
+           -translate-x-[223px]
+           overflow-hidden
+           rounded-r-3xl
+           border border-[#cfd9e5]
+           bg-white
+           shadow-xl
+           transition-transform duration-300">
 
-    <!-- SIDEBAR -->
-    <aside id="sidebar"
-        class="w-60
-   h-[calc(90dvh-1rem)]
-    bg-white
-        border
-        border-[#cfd9e5]
-        rounded-r-3xl
-        shadow-sm
-        m-2
-        flex
-        flex-col
-        overflow-hidden
-        transition-all
-        duration-300">
+    <!-- PROFILE -->
+    <div class="sidebar-content p-5">
 
-        <!-- PROFILE -->
-        <div class="p-5 sidebar-content">
+        <div>
 
-            <div class="sidebar-text">
+            <h3 class="font-semibold text-gray-800 leading-tight">
 
-                <h3 class="font-semibold text-gray-800 leading-tight">
+                {{ auth()->user()->memberProfile->first_name ?? '' }}
+                {{ auth()->user()->memberProfile->last_name ?? '' }}
 
-                    {{ auth()->user()->memberProfile->first_name ?? '' }}
-                    {{ auth()->user()->memberProfile->last_name ?? '' }}
+            </h3>
 
-                </h3>
+            <div class="mt-2">
 
-                <div class="mt-2">
+                <span class="rounded bg-[#5f7489] px-3 py-1 text-[10px] text-white">
 
-                    <span class="px-3 py-1 text-[10px] bg-[#5f7489] text-white rounded">
+                    {{ ucfirst(auth()->user()->role) }}
 
-                        {{ ucfirst(auth()->user()->role) }}
+                </span>
 
-                    </span>
+            </div>
 
-                </div>
+            <div class="mt-4 space-y-1 text-xs text-gray-500">
 
-                <div class="mt-4 text-xs text-gray-500 space-y-1">
+                <p>
+                    Student Number:
+                    {{ auth()->user()->memberProfile->student_number ?? 'N/A' }}
+                </p>
 
-                    <p>
-                        Student Number:
-                        {{ auth()->user()->memberProfile->student_number ?? 'N/A' }}
-                    </p>
-
-                    <p>
-                        Membership ID:
-                        {{ auth()->user()->memberProfile->membership_id ?? 'Not Assigned Yet' }}
-                    </p>
-
-                </div>
+                <p>
+                    Membership ID:
+                    {{ auth()->user()->memberProfile->membership_id ?? 'Not Assigned Yet' }}
+                </p>
 
             </div>
 
         </div>
 
-        <!-- MENU -->
-        <nav class="flex-1 px-4 sidebar-content">
+    </div>
 
-            <!-- FORUMS -->
-            <a href="{{ route('forums.index') }}"
-                class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
-                <img src="{{ request()->routeIs('forums.*')
-                    ? asset('Images/sidebar-imgs/forums_selected.png')
-                    : asset('Images/sidebar-imgs/forums_unselected.png') }}"
-                    alt="Forums" class="sidebar-icon w-5 h-5 object-contain">
+    <!-- MENU -->
+    <nav class="sidebar-content px-4 pb-5">
 
-                <span class="sidebar-text">
+        <!-- FORUMS -->
+        <a href="{{ route('forums.index') }}"
+            class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
 
-                    Forums
+            <img src="{{ request()->routeIs('forums.*')
+                ? asset('Images/sidebar-imgs/forums_selected.png')
+                : asset('Images/sidebar-imgs/forums_unselected.png') }}"
+                alt="Forums" class="h-5 w-5 shrink-0 object-contain">
 
+            <span>
+                Forums
+            </span>
+
+        </a>
+
+
+        <!-- EVENTS -->
+        <a href="{{ route('member.events.index') }}"
+            class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+
+            <img src="{{ request()->routeIs('member.events.*')
+                ? asset('Images/sidebar-imgs/events_selected.png')
+                : asset('Images/sidebar-imgs/events_unselected.png') }}"
+                alt="Events" class="h-5 w-5 shrink-0 object-contain">
+
+            <span>
+                Events
+            </span>
+
+        </a>
+
+
+        <!-- FEES -->
+        <a href="{{ route('member.fees.index') }}"
+            class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+
+            <img src="{{ request()->routeIs('member.fees.*')
+                ? asset('Images/sidebar-imgs/fees_selected.png')
+                : asset('Images/sidebar-imgs/fees_unselected.png') }}"
+                alt="Fees" class="h-5 w-5 shrink-0 object-contain">
+
+            <span>
+                Fees
+            </span>
+
+        </a>
+
+
+        @if (auth()->user()->role !== 'member')
+            <!-- MANAGEMENT DIVIDER -->
+
+            <div class="my-5 border-t border-gray-200"></div>
+
+            <p class="mb-3 px-3 text-xs uppercase tracking-[0.2em] text-gray-800">
+
+                <b>Management</b>
+
+            </p>
+
+
+            <!-- MEMBERS -->
+
+            <a href="{{ route('admin.members.index') }}"
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+
+                <img src="{{ request()->routeIs('admin.members.*')
+                    ? asset('Images/sidebar-imgs/members_mngt_selected.png')
+                    : asset('Images/sidebar-imgs/members_mngt_unselected.png') }}"
+                    alt="Members" class="h-5 w-5 shrink-0 object-contain">
+
+                <span>
+                    Members
                 </span>
 
             </a>
 
-            <!-- EVENTS -->
-            <a href="{{ route('member.events.index') }}"
-                class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
-                <img src="{{ request()->routeIs('member.events.*')
-                    ? asset('Images/sidebar-imgs/events_selected.png')
-                    : asset('Images/sidebar-imgs/events_unselected.png') }}"
-                    alt="Events" class="sidebar-icon w-5 h-5 object-contain">
+            <!-- EVENTS MANAGEMENT -->
 
-                <span class="sidebar-text">
+            <a href="{{ route('admin.events.index') }}"
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
 
+                <img src="{{ request()->routeIs('admin.events.*')
+                    ? asset('Images/sidebar-imgs/events_mngt_selected.png')
+                    : asset('Images/sidebar-imgs/events_mngt_unselected.png') }}"
+                    alt="Events" class="h-5 w-5 shrink-0 object-contain">
+
+                <span>
                     Events
-
                 </span>
 
             </a>
 
-            <!-- FEES -->
-            <a href="{{ route('member.fees.index') }}"
-                class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
 
-                <img src="{{ request()->routeIs('member.fees.*')
-                    ? asset('Images/sidebar-imgs/fees_selected.png')
-                    : asset('Images/sidebar-imgs/fees_unselected.png') }}"
-                    alt="Fees" class="sidebar-icon w-5 h-5 object-contain">
+            <!-- FEES MANAGEMENT -->
 
-                <span class="sidebar-text">
+            <a href="{{ route('admin.fees.index') }}"
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
 
+                <img src="{{ request()->routeIs('admin.fees.*')
+                    ? asset('Images/sidebar-imgs/fees_mngt_selected.png')
+                    : asset('Images/sidebar-imgs/fees_mngt_unselected.png') }}"
+                    alt="Fees" class="h-5 w-5 shrink-0 object-contain">
+
+                <span>
                     Fees
-
                 </span>
 
             </a>
 
 
+            <!-- MEETINGS -->
 
-            @if (auth()->user()->role !== 'member')
-                <hr class="my-6 sidebar-text">
+            <a href="{{ route('admin.meetings.index') }}"
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
 
-                <p class="sidebar-text text-xs uppercase tracking-[0.2em] mb-4">
+                <img src="{{ request()->routeIs('admin.meetings.*')
+                    ? asset('Images/sidebar-imgs/meetings_mngt_selected.png')
+                    : asset('Images/sidebar-imgs/meetings_mngt_unselected.png') }}"
+                    alt="Meetings" class="h-5 w-5 shrink-0 object-contain">
 
-                    <b>Management</b>
+                <span>
+                    Meetings
+                </span>
 
-                </p>
-
-                <!-- MEMBERS -->
-                <a href="{{ route('admin.members.index') }}"
-                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
-
-                    <img src="{{ request()->routeIs('admin.members.*')
-                        ? asset('Images/sidebar-imgs/members_mngt_selected.png')
-                        : asset('Images/sidebar-imgs/members_mngt_unselected.png') }}"
-                        alt="Members" class="sidebar-icon w-5 h-5 object-contain">
-
-                    <span class="sidebar-text">
-
-                        Members
-
-                    </span>
-
-                </a>
-
-                <!-- EVENTS MANAGEMENT -->
-                <a href="{{ route('admin.events.index') }}"
-                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
-
-                    <img src="{{ request()->routeIs('admin.events.*')
-                        ? asset('Images/sidebar-imgs/events_mngt_selected.png')
-                        : asset('Images/sidebar-imgs/events_mngt_unselected.png') }}"
-                        alt="Events" class="sidebar-icon w-5 h-5 object-contain">
-
-                    <span class="sidebar-text">
-
-                        Events
-
-                    </span>
-
-                </a>
-
-                <!-- FEES MANAGEMENT -->
-                <a href="{{ route('admin.fees.index') }}"
-                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
-
-                    <img src="{{ request()->routeIs('admin.fees.*')
-                        ? asset('Images/sidebar-imgs/fees_mngt_selected.png')
-                        : asset('Images/sidebar-imgs/fees_mngt_unselected.png') }}"
-                        alt="Fees" class="sidebar-icon w-5 h-5 object-contain">
-
-                    <span class="sidebar-text">
-
-                        Fees
-
-                    </span>
-
-                </a>
-
-                <!-- MEETINGS -->
-                <a href="{{ route('admin.meetings.index') }}"
-                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
-
-                    <img src="{{ request()->routeIs('admin.meetings.*')
-                        ? asset('Images/sidebar-imgs/meetings_mngt_selected.png')
-                        : asset('Images/sidebar-imgs/meetings_mngt_unselected.png') }}"
-                        alt="Meetings" class="sidebar-icon w-5 h-5 object-contain">
-
-                    <span class="sidebar-text">
-
-                        Meetings
-
-                    </span>
-
-                </a>
-
-                <!-- FORUM MODERATION -->
-
-                <a href="{{ route('admin.forums.moderation') }}"
-                    class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-[#5f7489] hover:bg-gray-100">
-
-                    <img src="{{ request()->routeIs('admin.forums.*')
-                        ? asset('Images/sidebar-imgs/forums_mngt_selected.png')
-                        : asset('Images/sidebar-imgs/forums_mngt_unselected.png') }}"
-                        alt="Forum Moderation" class="sidebar-icon w-5 h-5 object-contain">
+            </a>
 
 
-                    <span class="sidebar-text">
+            <!-- FORUM MODERATION -->
 
-                        Forum Moderation
+            <a href="{{ route('admin.forums.moderation') }}"
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
 
-                    </span>
+                <img src="{{ request()->routeIs('admin.forums.*')
+                    ? asset('Images/sidebar-imgs/forums_mngt_selected.png')
+                    : asset('Images/sidebar-imgs/forums_mngt_unselected.png') }}"
+                    alt="Forum Moderation" class="h-5 w-5 shrink-0 object-contain">
 
-                </a>
-            @endif
+                <span>
+                    Forum Moderation
+                </span>
 
-        </nav>
+            </a>
+        @endif
 
-        <!-- FOOTER -->
-        <div class="sidebar-text sidebar-content p-5 text-xs text-gray-400 mt-auto">
+    </nav>
 
-            ByteHub System, 2026.
 
-        </div>
+    <!-- FOOTER -->
 
-    </aside>
+    <!-- FOOTER -->
+    <div class="sidebar-content mt-auto shrink-0 px-5 pb-5 pt-8 text-xs text-gray-400">
 
-    <!-- TOGGLE BUTTON -->
-    <button id="sidebarToggle"
-        class="absolute
-        top-40
-        -right-2
-        w-8
-        h-8
-        rounded-full
-        bg-[#123f5e]
-        text-white
-        shadow-lg
-        flex
-        items-center
-        justify-center">
+        ByteHub System, 2026.
 
-        <b>☰</b>
+    </div>
 
-    </button>
+</aside>
 
-</div>
 
+<!-- TOGGLE BUTTON -->
+<button id="sidebarToggle" type="button" aria-controls="sidebar" aria-expanded="false"
+    class="fixed left-[1px] top-[132px] z-50
+           flex h-8 w-8
+           items-center justify-center
+           rounded-full
+           bg-[#123f5e]
+           text-white
+           shadow-lg
+           transition-all duration-300
+           hover:bg-[#0f3650]">
+
+    <b class="text-sm">
+        ☰
+    </b>
+
+</button>
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', function() {
 
         const sidebar = document.getElementById('sidebar');
-        const toggle = document.getElementById('sidebarToggle');
+        const sidebarToggle = document.getElementById('sidebarToggle');
 
-        if (!sidebar || !toggle) return;
+        if (!sidebar || !sidebarToggle) {
+            return;
+        }
 
-        const contents = document.querySelectorAll('.sidebar-content');
+        const sidebarContents = sidebar.querySelectorAll('.sidebar-content');
 
-        let collapsed = false;
+        function openSidebar() {
 
-        toggle.addEventListener('click', () => {
+            sidebar.classList.remove('-translate-x-[184px]');
+            sidebar.classList.add('translate-x-0');
 
-            collapsed = !collapsed;
+            sidebarContents.forEach(function(element) {
 
-            if (collapsed) {
+                element.classList.remove('opacity-0');
+                element.classList.remove('pointer-events-none');
 
-                sidebar.classList.remove('w-60');
-                sidebar.classList.add('w-5');
+            });
 
-                sidebar.classList.remove('bg-white', 'border', 'shadow-sm', 'm-2');
-                sidebar.classList.add('overflow-visible');
+            sidebarToggle.classList.remove('left-[40px]');
+            sidebarToggle.classList.add('left-[224px]');
 
-                contents.forEach(item => item.classList.add('hidden'));
+            sidebarToggle.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeSidebar() {
+
+            sidebar.classList.remove('translate-x-0');
+            sidebar.classList.add('-translate-x-[223px]');
+
+            sidebarContents.forEach(function(element) {
+
+                element.classList.add('opacity-0');
+                element.classList.add('pointer-events-none');
+
+            });
+
+            sidebarToggle.classList.remove('left-[224px]');
+            sidebarToggle.classList.add('left-[1px]');
+
+            sidebarToggle.setAttribute('aria-expanded', 'false');
+        }
+
+        sidebarToggle.addEventListener('click', function() {
+
+            if (sidebar.classList.contains('translate-x-0')) {
+
+                closeSidebar();
 
             } else {
 
-                sidebar.classList.remove('w-0', 'overflow-visible');
-                sidebar.classList.add('w-60');
-
-                sidebar.classList.add('bg-white', 'border', 'shadow-sm', 'm-2');
-
-                contents.forEach(item => item.classList.remove('hidden'));
+                openSidebar();
 
             }
 
         });
+
+        closeSidebar();
 
     });
 </script>
