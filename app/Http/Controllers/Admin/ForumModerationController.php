@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ForumPost;
+use App\Models\ForumComment;
 use App\Models\ForumReport;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -89,176 +90,289 @@ class ForumModerationController extends Controller
 
     }
 
+   /*
+|--------------------------------------------------------------------------
+| Hide Reported Content
+|--------------------------------------------------------------------------
+*/
+
+public function hidePost($id)
+{
+    $report = ForumReport::with([
+        'post',
+        'comment',
+    ])->findOrFail($id);
+
     /*
     |--------------------------------------------------------------------------
-    | Hide Post
+    | Hide Reported Post
     |--------------------------------------------------------------------------
     */
 
-    public function hidePost($id)
-    {
+    if ($report->post) {
 
-        $report = ForumReport::findOrFail($id);
-
-        if ($report->post) {
-
-            $report->post->update([
-
-                'moderation_status' => 'hidden',
-
-            ]);
-
-        }
+        $report->post->update([
+            'moderation_status' => 'hidden',
+        ]);
 
         $report->update([
-
             'status' => 'hidden',
-
             'reviewed_by' => Auth::id(),
-
             'reviewed_at' => now(),
-
         ]);
 
         return back()->with(
             'success',
             'Post hidden successfully.'
         );
-
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Delete Post
+    | Hide Reported Comment
     |--------------------------------------------------------------------------
     */
 
-    public function deletePost($id)
-    {
+    if ($report->comment) {
 
-        $report = ForumReport::findOrFail($id);
-
-        if ($report->post) {
-
-            $report->post->delete();
-
-        }
+        $report->comment->update([
+            'moderation_status' => 'hidden',
+        ]);
 
         $report->update([
-
-            'status' => 'deleted',
-
+            'status' => 'hidden',
             'reviewed_by' => Auth::id(),
-
             'reviewed_at' => now(),
+        ]);
 
+        return back()->with(
+            'success',
+            'Comment hidden successfully.'
+        );
+    }
+
+    return back()->with(
+        'error',
+        'The reported content could not be found.'
+    );
+}
+
+   /*
+|--------------------------------------------------------------------------
+| Delete Reported Content
+|--------------------------------------------------------------------------
+*/
+
+public function deletePost($id)
+{
+    $report = ForumReport::with([
+        'post',
+        'comment',
+    ])->findOrFail($id);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Delete Reported Post
+    |--------------------------------------------------------------------------
+    */
+
+    if ($report->post) {
+
+        $report->post->delete();
+
+        $report->update([
+            'status' => 'deleted',
+            'reviewed_by' => Auth::id(),
+            'reviewed_at' => now(),
         ]);
 
         return back()->with(
             'success',
             'Post deleted successfully.'
         );
-
     }
 
     /*
+    |--------------------------------------------------------------------------
+    | Delete Reported Comment
+    |--------------------------------------------------------------------------
+    */
+
+    if ($report->comment) {
+
+        $report->comment->delete();
+
+        $report->update([
+            'status' => 'deleted',
+            'reviewed_by' => Auth::id(),
+            'reviewed_at' => now(),
+        ]);
+
+        return back()->with(
+            'success',
+            'Comment deleted successfully.'
+        );
+    }
+
+    return back()->with(
+        'error',
+        'The reported content could not be found.'
+    );
+}
+   /*
 |--------------------------------------------------------------------------
 | Suspend User
 |--------------------------------------------------------------------------
 */
 
-    public function suspendUser($id)
-    {
+public function suspendUser($id)
+{
+    $report = ForumReport::with([
+        'post.user',
+        'comment.user',
+    ])->findOrFail($id);
 
-        $report = ForumReport::findOrFail($id);
+    $user = null;
 
-        $user = null;
+    /*
+    |--------------------------------------------------------------------------
+    | Get Reported User
+    |--------------------------------------------------------------------------
+    */
 
-        if ($report->post) {
+    if ($report->post && $report->post->user) {
 
-            $user = $report->post->user;
+        $user = $report->post->user;
 
-        } elseif ($report->comment) {
+    } elseif ($report->comment && $report->comment->user) {
 
-            $user = $report->comment->user;
-
-        }
-
-        if ($user) {
-
-            $user->update([
-
-                'status' => 'suspended',
-
-            ]);
-
-        }
-
-        $report->update([
-
-            'reviewed_by' => Auth::id(),
-
-            'reviewed_at' => now(),
-
-        ]);
-
-        return back()->with(
-
-            'success',
-
-            'User suspended successfully.'
-
-        );
+        $user = $report->comment->user;
 
     }
 
     /*
+    |--------------------------------------------------------------------------
+    | Make Sure User Exists
+    |--------------------------------------------------------------------------
+    */
+
+    if (!$user) {
+        return back()->with(
+            'error',
+            'The reported user could not be found.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Prevent Duplicate Suspension
+    |--------------------------------------------------------------------------
+    */
+
+    if ($user->status === 'suspended') {
+        return back()->with(
+            'error',
+            'This user is already suspended.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Suspend User
+    |--------------------------------------------------------------------------
+    */
+
+    $user->update([
+        'status' => 'suspended',
+    ]);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Report
+    |--------------------------------------------------------------------------
+    */
+
+    $report->update([
+        'reviewed_by' => Auth::id(),
+        'reviewed_at' => now(),
+    ]);
+
+    return back()->with(
+        'success',
+        'User suspended successfully.'
+    );
+}
+
+   /*
 |--------------------------------------------------------------------------
-| Restore Post
+| Restore Reported Content
 |--------------------------------------------------------------------------
 */
 
-    public function restorePost($id)
-    {
+public function restorePost($id)
+{
+    $report = ForumReport::with([
+        'post',
+        'comment',
+    ])->findOrFail($id);
 
-        $report = ForumReport::findOrFail($id);
+    /*
+    |--------------------------------------------------------------------------
+    | Restore Reported Post
+    |--------------------------------------------------------------------------
+    */
 
-        if ($report->post_id) {
+    if ($report->post) {
 
-            $post = ForumPost::withTrashed()
-                ->where('id', $report->forum_post_id)
-                ->first();
+        $report->post->restore();
 
-            if ($post) {
-
-                $post->restore();
-
-                $post->update([
-
-                    'moderation_status' => 'visible',
-
-                ]);
-
-            }
-
-        }
+        $report->post->update([
+            'moderation_status' => 'visible',
+        ]);
 
         $report->update([
-
             'status' => 'resolved',
-
             'reviewed_by' => Auth::id(),
-
             'reviewed_at' => now(),
-
         ]);
 
         return back()->with(
             'success',
             'Post restored successfully.'
         );
-
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Restore Reported Comment
+    |--------------------------------------------------------------------------
+    */
+
+    if ($report->comment) {
+
+        $report->comment->restore();
+
+        $report->comment->update([
+            'moderation_status' => 'visible',
+        ]);
+
+        $report->update([
+            'status' => 'resolved',
+            'reviewed_by' => Auth::id(),
+            'reviewed_at' => now(),
+        ]);
+
+        return back()->with(
+            'success',
+            'Comment restored successfully.'
+        );
+    }
+
+    return back()->with(
+        'error',
+        'The reported content could not be found.'
+    );
+}
 
     /*
     |--------------------------------------------------------------------------
