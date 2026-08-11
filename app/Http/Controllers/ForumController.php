@@ -196,11 +196,11 @@ class ForumController extends Controller
             if ($request->hasFile('image')) {
 
                 $imagePath = $request
-    ->file('image')
-    ->store(
-        'forum-images',
-        'public-bucket'
-    );
+                    ->file('image')
+                    ->store(
+                        'forum-images',
+                        'public-bucket'
+                    );
 
             }
 
@@ -342,52 +342,52 @@ class ForumController extends Controller
     */
 
     public function update(UpdateForumPostRequest $request, ForumPost $forumPost)
-{
-    abort_if(
-        Auth::id() !== $forumPost->user_id,
-        403
-    );
+    {
+        abort_if(
+            Auth::id() !== $forumPost->user_id,
+            403
+        );
 
-    $validated = $request->validated();
+        $validated = $request->validated();
 
-    if ($request->hasFile('image')) {
+        if ($request->hasFile('image')) {
 
-        if ($forumPost->image_path) {
+            if ($forumPost->image_path) {
 
-            Storage::disk('public-bucket')
-                ->delete(
-                    $forumPost->image_path
-                );
+                Storage::disk('public-bucket')
+                    ->delete(
+                        $forumPost->image_path
+                    );
+            }
+
+            $forumPost->image_path =
+                $request
+                    ->file('image')
+                    ->store(
+                        'forum-images',
+                        'public-bucket'
+                    );
         }
 
-        $forumPost->image_path =
-            $request
-                ->file('image')
-                ->store(
-                    'forum-images',
-                    'public-bucket'
-                );
+        $forumPost->update([
+            'forum_category_id' => $validated['forum_category_id'],
+            'title' => $validated['title'],
+            'body' => $validated['body'],
+            'image_path' => $forumPost->image_path,
+            'is_edited' => true,
+            'edited_at' => now(),
+        ]);
+
+        return redirect()
+            ->route(
+                'forums.show',
+                $forumPost
+            )
+            ->with(
+                'success',
+                'Discussion updated successfully.'
+            );
     }
-
-    $forumPost->update([
-        'forum_category_id' => $validated['forum_category_id'],
-        'title' => $validated['title'],
-        'body' => $validated['body'],
-        'image_path' => $forumPost->image_path,
-        'is_edited' => true,
-        'edited_at' => now(),
-    ]);
-
-    return redirect()
-        ->route(
-            'forums.show',
-            $forumPost
-        )
-        ->with(
-            'success',
-            'Discussion updated successfully.'
-        );
-}
 
     /*
     |--------------------------------------------------------------------------

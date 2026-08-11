@@ -56,14 +56,19 @@
     <!-- MENU -->
     <nav class="sidebar-content px-4 pb-5">
 
+        <!-- ========================= -->
+        <!-- MEMBER SIDE -->
+        <!-- ========================= -->
+
         <!-- FORUMS -->
         <a href="{{ route('forums.index') }}"
-            class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+            class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+        {{ request()->routeIs('forums.*') ? 'bg-[#123f5e] text-white shadow-sm' : 'text-[#5f7489] hover:bg-gray-100' }}">
 
             <img src="{{ request()->routeIs('forums.*')
                 ? asset('Images/sidebar-imgs/forums_selected.png')
                 : asset('Images/sidebar-imgs/forums_unselected.png') }}"
-                alt="Forums" class="h-5 w-5 shrink-0 object-contain">
+                alt="Forums" class="h-4 w-4 shrink-0 object-contain">
 
             <span>
                 Forums
@@ -74,12 +79,15 @@
 
         <!-- EVENTS -->
         <a href="{{ route('member.events.index') }}"
-            class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+            class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+        {{ request()->routeIs('member.events.*')
+            ? 'bg-[#123f5e] text-white shadow-sm'
+            : 'text-[#5f7489] hover:bg-gray-100' }}">
 
             <img src="{{ request()->routeIs('member.events.*')
                 ? asset('Images/sidebar-imgs/events_selected.png')
                 : asset('Images/sidebar-imgs/events_unselected.png') }}"
-                alt="Events" class="h-5 w-5 shrink-0 object-contain">
+                alt="Events" class="h-4 w-4 shrink-0 object-contain">
 
             <span>
                 Events
@@ -90,12 +98,15 @@
 
         <!-- FEES -->
         <a href="{{ route('member.fees.index') }}"
-            class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+            class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+        {{ request()->routeIs('member.fees.*')
+            ? 'bg-[#123f5e] text-white shadow-sm'
+            : 'text-[#5f7489] hover:bg-gray-100' }}">
 
             <img src="{{ request()->routeIs('member.fees.*')
                 ? asset('Images/sidebar-imgs/fees_selected.png')
                 : asset('Images/sidebar-imgs/fees_unselected.png') }}"
-                alt="Fees" class="h-5 w-5 shrink-0 object-contain">
+                alt="Fees" class="h-4 w-4 shrink-0 object-contain">
 
             <span>
                 Fees
@@ -105,26 +116,28 @@
 
 
         @if (auth()->user()->role !== 'member')
-            <!-- MANAGEMENT DIVIDER -->
+            <!-- ========================= -->
+            <!-- MANAGEMENT -->
+            <!-- ========================= -->
 
             <div class="my-5 border-t border-gray-200"></div>
 
-            <p class="mb-3 px-3 text-xs uppercase tracking-[0.2em] text-gray-800">
-
+            <p class="mb-3 px-3 text-[11px] uppercase tracking-[0.2em] text-gray-800">
                 <b>Management</b>
-
             </p>
 
 
             <!-- MEMBERS -->
-
             <a href="{{ route('admin.members.index') }}"
-                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+            {{ request()->routeIs('admin.members.*')
+                ? 'bg-[#123f5e] text-white shadow-sm'
+                : 'text-[#5f7489] hover:bg-gray-100' }}">
 
                 <img src="{{ request()->routeIs('admin.members.*')
                     ? asset('Images/sidebar-imgs/members_mngt_selected.png')
                     : asset('Images/sidebar-imgs/members_mngt_unselected.png') }}"
-                    alt="Members" class="h-5 w-5 shrink-0 object-contain">
+                    alt="Members" class="h-4 w-4 shrink-0 object-contain">
 
                 <span>
                     Members
@@ -134,14 +147,16 @@
 
 
             <!-- EVENTS MANAGEMENT -->
-
             <a href="{{ route('admin.events.index') }}"
-                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+            {{ request()->routeIs('admin.events.*')
+                ? 'bg-[#123f5e] text-white shadow-sm'
+                : 'text-[#5f7489] hover:bg-gray-100' }}">
 
                 <img src="{{ request()->routeIs('admin.events.*')
                     ? asset('Images/sidebar-imgs/events_mngt_selected.png')
                     : asset('Images/sidebar-imgs/events_mngt_unselected.png') }}"
-                    alt="Events" class="h-5 w-5 shrink-0 object-contain">
+                    alt="Events" class="h-4 w-4 shrink-0 object-contain">
 
                 <span>
                     Events
@@ -151,14 +166,16 @@
 
 
             <!-- FEES MANAGEMENT -->
-
             <a href="{{ route('admin.fees.index') }}"
-                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+            {{ request()->routeIs('admin.fees.*')
+                ? 'bg-[#123f5e] text-white shadow-sm'
+                : 'text-[#5f7489] hover:bg-gray-100' }}">
 
                 <img src="{{ request()->routeIs('admin.fees.*')
                     ? asset('Images/sidebar-imgs/fees_mngt_selected.png')
                     : asset('Images/sidebar-imgs/fees_mngt_unselected.png') }}"
-                    alt="Fees" class="h-5 w-5 shrink-0 object-contain">
+                    alt="Fees" class="h-4 w-4 shrink-0 object-contain">
 
                 <span>
                     Fees
@@ -168,14 +185,16 @@
 
 
             <!-- MEETINGS -->
-
             <a href="{{ route('admin.meetings.index') }}"
-                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+            {{ request()->routeIs('admin.meetings.*')
+                ? 'bg-[#123f5e] text-white shadow-sm'
+                : 'text-[#5f7489] hover:bg-gray-100' }}">
 
                 <img src="{{ request()->routeIs('admin.meetings.*')
                     ? asset('Images/sidebar-imgs/meetings_mngt_selected.png')
                     : asset('Images/sidebar-imgs/meetings_mngt_unselected.png') }}"
-                    alt="Meetings" class="h-5 w-5 shrink-0 object-contain">
+                    alt="Meetings" class="h-4 w-4 shrink-0 object-contain">
 
                 <span>
                     Meetings
@@ -184,27 +203,48 @@
             </a>
 
 
-            <!-- FORUM MODERATION -->
-
+            <!-- MODERATION -->
             <a href="{{ route('admin.forums.moderation') }}"
-                class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#5f7489] transition hover:bg-gray-100">
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+            {{ request()->routeIs('admin.forums.*')
+                ? 'bg-[#123f5e] text-white shadow-sm'
+                : 'text-[#5f7489] hover:bg-gray-100' }}">
 
                 <img src="{{ request()->routeIs('admin.forums.*')
-                    ? asset('Images/sidebar-imgs/forums_mngt_selected.png')
-                    : asset('Images/sidebar-imgs/forums_mngt_unselected.png') }}"
-                    alt="Forum Moderation" class="h-5 w-5 shrink-0 object-contain">
+                    ? asset('Images/sidebar-imgs/moderation_mngt_selected.png')
+                    : asset('Images/sidebar-imgs/moderation_mngt_unselected.png') }}"
+                    alt="Moderation" class="h-4 w-4 shrink-0 object-contain">
 
                 <span>
-                    Forum Moderation
+                    Moderation
                 </span>
 
             </a>
         @endif
 
+
+        <!-- ========================= -->
+        <!-- FAQS - EVERYONE -->
+        <!-- ========================= -->
+
+        <div class="mt-3 border-t border-gray-200"></div>
+
+        <a href="#"
+            class="mt-3 flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+        {{ request()->routeIs('admin.faqs.*')
+            ? 'bg-[#123f5e] text-white shadow-sm'
+            : 'text-[#5f7489] hover:bg-gray-100' }}">
+
+            <img src="{{ asset('Images/sidebar-imgs/menu.png') }}" alt="FAQs"
+                class="h-4 w-4 shrink-0 object-contain">
+
+            <span>
+                FAQs
+            </span>
+
+        </a>
+
     </nav>
-
-
-    <!-- FOOTER -->
 
     <!-- FOOTER -->
     <div class="sidebar-content mt-auto shrink-0 px-5 pb-5 pt-8 text-xs text-gray-400">
@@ -247,8 +287,11 @@
 
         function openSidebar() {
 
-            sidebar.classList.remove('-translate-x-[184px]');
+            sidebar.classList.remove('-translate-x-[223px]');
+            sidebar.classList.remove('opacity-25');
+
             sidebar.classList.add('translate-x-0');
+            sidebar.classList.add('opacity-100');
 
             sidebarContents.forEach(function(element) {
 
@@ -257,7 +300,7 @@
 
             });
 
-            sidebarToggle.classList.remove('left-[40px]');
+            sidebarToggle.classList.remove('left-[1px]');
             sidebarToggle.classList.add('left-[224px]');
 
             sidebarToggle.setAttribute('aria-expanded', 'true');
@@ -266,7 +309,10 @@
         function closeSidebar() {
 
             sidebar.classList.remove('translate-x-0');
+            sidebar.classList.remove('opacity-100');
+
             sidebar.classList.add('-translate-x-[223px]');
+            sidebar.classList.add('opacity-25');
 
             sidebarContents.forEach(function(element) {
 

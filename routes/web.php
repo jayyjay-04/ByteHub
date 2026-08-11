@@ -279,10 +279,14 @@ Route::middleware(['auth', 'account.status'])->prefix('forums')->name('forums.')
 
     Route::post('/{forumPost}/comments', [ForumCommentController::class, 'store'])->name('comments.store');
     Route::put('/comments/{forumComment}', [ForumCommentController::class, 'update'])
-    ->name('comments.update');
+        ->name('comments.update');
+    Route::post(
+        '/comments/{comment}/report',
+        [ForumReportController::class, 'storeCommentReport']
+    )->name('comments.report');
 
-Route::delete('/comments/{forumComment}', [ForumCommentController::class, 'destroy'])
-    ->name('comments.destroy');
+    Route::delete('/comments/{forumComment}', [ForumCommentController::class, 'destroy'])
+        ->name('comments.destroy');
     Route::post('/comments/{forumComment}/reply', [ForumCommentController::class, 'reply'])->name('comments.reply');
 
     Route::post('/{forumPost}/poll/vote', [ForumPollController::class, 'vote'])->name('poll.vote');

@@ -52,7 +52,7 @@
 
 
             @if (!$isOwner)
-                <button type="button" onclick="openReportModal({{ $post->id }})"
+                <button type="button" onclick="openReportModal('post', {{ $post->id }})"
                     class="mt-0.5 shrink-0 text-red-500 transition hover:text-red-600">
 
                     <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"

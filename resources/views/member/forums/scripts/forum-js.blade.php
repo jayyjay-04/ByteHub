@@ -331,132 +331,138 @@
 
     window.openReportModal = function(postId) {
 
-        reportForm.action = "/forums/" + postId + "/report";
+            window.openReportModal = function(type, id) {
 
+                if (type === 'post') {
+                    reportForm.action = "/forums/" + id + "/report";
+                }
 
-        reportModal.classList.remove('hidden');
+                if (type === 'comment') {
+                    reportForm.action = "/forums/comments/" + id + "/report";
+                }
 
-        reportModal.classList.add('flex');
+                reportModal.classList.remove('hidden');
+                reportModal.classList.add('flex');
 
-    };
-
-
-
-    window.closeReportModal = function() {
-
-        reportModal.classList.remove('flex');
-
-        reportModal.classList.add('hidden');
-
-    };
+            };
 
 
 
-    if (reportModal) {
+            window.closeReportModal = function() {
 
-        reportModal.addEventListener('click', function(e) {
+                reportModal.classList.remove('flex');
 
-            if (e.target === reportModal) {
+                reportModal.classList.add('hidden');
 
-                closeReportModal();
+            };
+
+
+
+            if (reportModal) {
+
+                reportModal.addEventListener('click', function(e) {
+
+                    if (e.target === reportModal) {
+
+                        closeReportModal();
+
+                    }
+
+                });
 
             }
 
-        });
-
-    }
-
-    /*
+            /*
 |--------------------------------------------------------------------------
 | Inline Edit Comment
 |--------------------------------------------------------------------------
 */
 
-    document.querySelectorAll('.editCommentBtn').forEach(button => {
+            document.querySelectorAll('.editCommentBtn').forEach(button => {
 
-        button.addEventListener('click', function() {
+                button.addEventListener('click', function() {
 
-            const commentId = this.dataset.id;
-            const currentContent = this.dataset.content;
+                    const commentId = this.dataset.id;
+                    const currentContent = this.dataset.content;
 
-            const commentContainer =
-                document.querySelector(
-                    `[data-comment-id="${commentId}"]`
-                );
+                    const commentContainer =
+                        document.querySelector(
+                            `[data-comment-id="${commentId}"]`
+                        );
 
-            if (!commentContainer) {
+                    if (!commentContainer) {
 
-                console.error(
-                    'Edit Comment: comment container not found.',
-                    commentId
-                );
+                        console.error(
+                            'Edit Comment: comment container not found.',
+                            commentId
+                        );
 
-                return;
+                        return;
 
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Find content
-            |--------------------------------------------------------------------------
-            */
-
-            let contentContainer =
-                commentContainer.querySelector('.commentContent');
+                    }
 
 
-            if (!contentContainer) {
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Find content
+                    |--------------------------------------------------------------------------
+                    */
 
-                contentContainer =
-                    commentContainer.querySelector('.replyContent');
-
-            }
-
-
-            if (!contentContainer) {
-
-                console.error(
-                    'Edit Comment: content container not found.'
-                );
-
-                return;
-
-            }
+                    let contentContainer =
+                        commentContainer.querySelector('.commentContent');
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | Prevent duplicate edit fields
-            |--------------------------------------------------------------------------
-            */
+                    if (!contentContainer) {
 
-            if (
-                contentContainer.querySelector('.editCommentForm')
-            ) {
+                        contentContainer =
+                            commentContainer.querySelector('.replyContent');
 
-                return;
-
-            }
+                    }
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | Save original content
-            |--------------------------------------------------------------------------
-            */
+                    if (!contentContainer) {
 
-            const originalHTML =
-                contentContainer.innerHTML;
+                        console.error(
+                            'Edit Comment: content container not found.'
+                        );
+
+                        return;
+
+                    }
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | Create edit field
-            |--------------------------------------------------------------------------
-            */
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Prevent duplicate edit fields
+                    |--------------------------------------------------------------------------
+                    */
 
-            contentContainer.innerHTML = `
+                    if (
+                        contentContainer.querySelector('.editCommentForm')
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Save original content
+                    |--------------------------------------------------------------------------
+                    */
+
+                    const originalHTML =
+                        contentContainer.innerHTML;
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Create edit field
+                    |--------------------------------------------------------------------------
+                    */
+
+                    contentContainer.innerHTML = `
 
             <form
                 method="POST"
@@ -508,59 +514,59 @@
         `;
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | Load existing text
-            |--------------------------------------------------------------------------
-            */
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Load existing text
+                    |--------------------------------------------------------------------------
+                    */
 
-            const textarea =
-                contentContainer.querySelector('textarea');
-
-
-            if (textarea) {
-
-                textarea.value = currentContent;
-
-                textarea.focus();
-
-                textarea.setSelectionRange(
-                    textarea.value.length,
-                    textarea.value.length
-                );
-
-            }
+                    const textarea =
+                        contentContainer.querySelector('textarea');
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | Cancel
-            |--------------------------------------------------------------------------
-            */
+                    if (textarea) {
 
-            const cancelButton =
-                contentContainer.querySelector(
-                    '.cancelEditComment'
-                );
+                        textarea.value = currentContent;
 
+                        textarea.focus();
 
-            if (cancelButton) {
-
-                cancelButton.addEventListener(
-                    'click',
-                    function() {
-
-                        contentContainer.innerHTML =
-                            originalHTML;
+                        textarea.setSelectionRange(
+                            textarea.value.length,
+                            textarea.value.length
+                        );
 
                     }
-                );
 
-            }
 
-        });
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Cancel
+                    |--------------------------------------------------------------------------
+                    */
 
-    });
+                    const cancelButton =
+                        contentContainer.querySelector(
+                            '.cancelEditComment'
+                        );
+
+
+                    if (cancelButton) {
+
+                        cancelButton.addEventListener(
+                            'click',
+                            function() {
+
+                                contentContainer.innerHTML =
+                                    originalHTML;
+
+                            }
+                        );
+
+                    }
+
+                });
+
+            });
 </script>
 
 <style>

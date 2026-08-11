@@ -308,7 +308,7 @@
                         @if (!$replyOwner)
                             <div class="flex items-center">
 
-                                <button type="button" onclick="openReportModal({{ $reply->id }})"
+                                <button type="button" onclick="openReportModal('comment', {{ $comment->id }})"
                                     class="text-red-500 hover:text-red-600 transition">
 
                                     <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" alt="Reply"
