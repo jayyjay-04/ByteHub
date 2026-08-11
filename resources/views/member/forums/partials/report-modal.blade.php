@@ -11,7 +11,7 @@
 
             <h2 class="text-lg font-bold text-gray-900">
 
-                Report Post
+                <span id="reportModalTitle">Report Content</span>
 
             </h2>
 

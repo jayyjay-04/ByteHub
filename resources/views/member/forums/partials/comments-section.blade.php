@@ -129,7 +129,7 @@
                 @if (!$isOwner)
                     <div class="flex items-center">
 
-                        <button type="button" onclick="openReportModal({{ $comment->id }})"
+                        <button type="button" onclick="openReportModal('comment', {{ $reply->id }})"
                             class="text-red-500 hover:text-red-600 transition">
 
                             <img src="{{ asset('Images/Member-Side/Forums/reply.png') }}" alt="Reply"
@@ -308,7 +308,7 @@
                         @if (!$replyOwner)
                             <div class="flex items-center">
 
-                                <button type="button" onclick="openReportModal('comment', {{ $comment->id }})"
+                                <button type="button" onclick="openReportModal('comment', {{ $reply->id }})"
                                     class="text-red-500 hover:text-red-600 transition">
 
                                     <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" alt="Reply"

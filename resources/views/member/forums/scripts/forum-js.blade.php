@@ -328,141 +328,149 @@
 
     const reportForm = document.getElementById('reportForm');
 
+    window.openReportModal = function(type, id) {
 
-    window.openReportModal = function(postId) {
+        if (!reportModal || !reportForm) {
+            console.error('Report modal or report form not found.');
+            return;
+        }
 
-            window.openReportModal = function(type, id) {
+        if (type === 'post') {
+            reportForm.action = "/forums/" + id + "/report";
+        }
 
-                if (type === 'post') {
-                    reportForm.action = "/forums/" + id + "/report";
-                }
+        if (type === 'comment') {
+            reportForm.action = "/forums/comments/" + id + "/report";
+        }
 
-                if (type === 'comment') {
-                    reportForm.action = "/forums/comments/" + id + "/report";
-                }
+        const reportModalTitle = document.getElementById('reportModalTitle');
 
-                reportModal.classList.remove('hidden');
-                reportModal.classList.add('flex');
+        if (reportModalTitle) {
+            reportModalTitle.textContent =
+                type === 'post' ? 'Report Post' : 'Report Comment';
+        }
 
-            };
-
-
-
-            window.closeReportModal = function() {
-
-                reportModal.classList.remove('flex');
-
-                reportModal.classList.add('hidden');
-
-            };
+        reportModal.classList.remove('hidden');
+        reportModal.classList.add('flex');
+    };
 
 
 
-            if (reportModal) {
+    window.closeReportModal = function() {
 
-                reportModal.addEventListener('click', function(e) {
+        reportModal.classList.remove('flex');
 
-                    if (e.target === reportModal) {
+        reportModal.classList.add('hidden');
 
-                        closeReportModal();
+    };
 
-                    }
 
-                });
+
+    if (reportModal) {
+
+        reportModal.addEventListener('click', function(e) {
+
+            if (e.target === reportModal) {
+
+                closeReportModal();
 
             }
 
-            /*
+        });
+
+    }
+
+    /*
 |--------------------------------------------------------------------------
 | Inline Edit Comment
 |--------------------------------------------------------------------------
 */
 
-            document.querySelectorAll('.editCommentBtn').forEach(button => {
+    document.querySelectorAll('.editCommentBtn').forEach(button => {
 
-                button.addEventListener('click', function() {
+        button.addEventListener('click', function() {
 
-                    const commentId = this.dataset.id;
-                    const currentContent = this.dataset.content;
+            const commentId = this.dataset.id;
+            const currentContent = this.dataset.content;
 
-                    const commentContainer =
-                        document.querySelector(
-                            `[data-comment-id="${commentId}"]`
-                        );
+            const commentContainer =
+                document.querySelector(
+                    `[data-comment-id="${commentId}"]`
+                );
 
-                    if (!commentContainer) {
+            if (!commentContainer) {
 
-                        console.error(
-                            'Edit Comment: comment container not found.',
-                            commentId
-                        );
+                console.error(
+                    'Edit Comment: comment container not found.',
+                    commentId
+                );
 
-                        return;
+                return;
 
-                    }
-
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Find content
-                    |--------------------------------------------------------------------------
-                    */
-
-                    let contentContainer =
-                        commentContainer.querySelector('.commentContent');
+            }
 
 
-                    if (!contentContainer) {
+            /*
+            |--------------------------------------------------------------------------
+            | Find content
+            |--------------------------------------------------------------------------
+            */
 
-                        contentContainer =
-                            commentContainer.querySelector('.replyContent');
-
-                    }
-
-
-                    if (!contentContainer) {
-
-                        console.error(
-                            'Edit Comment: content container not found.'
-                        );
-
-                        return;
-
-                    }
+            let contentContainer =
+                commentContainer.querySelector('.commentContent');
 
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Prevent duplicate edit fields
-                    |--------------------------------------------------------------------------
-                    */
+            if (!contentContainer) {
 
-                    if (
-                        contentContainer.querySelector('.editCommentForm')
-                    ) {
+                contentContainer =
+                    commentContainer.querySelector('.replyContent');
 
-                        return;
-
-                    }
+            }
 
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Save original content
-                    |--------------------------------------------------------------------------
-                    */
+            if (!contentContainer) {
 
-                    const originalHTML =
-                        contentContainer.innerHTML;
+                console.error(
+                    'Edit Comment: content container not found.'
+                );
+
+                return;
+
+            }
 
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Create edit field
-                    |--------------------------------------------------------------------------
-                    */
+            /*
+            |--------------------------------------------------------------------------
+            | Prevent duplicate edit fields
+            |--------------------------------------------------------------------------
+            */
 
-                    contentContainer.innerHTML = `
+            if (
+                contentContainer.querySelector('.editCommentForm')
+            ) {
+
+                return;
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Save original content
+            |--------------------------------------------------------------------------
+            */
+
+            const originalHTML =
+                contentContainer.innerHTML;
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create edit field
+            |--------------------------------------------------------------------------
+            */
+
+            contentContainer.innerHTML = `
 
             <form
                 method="POST"
@@ -514,59 +522,59 @@
         `;
 
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Load existing text
-                    |--------------------------------------------------------------------------
-                    */
+            /*
+            |--------------------------------------------------------------------------
+            | Load existing text
+            |--------------------------------------------------------------------------
+            */
 
-                    const textarea =
-                        contentContainer.querySelector('textarea');
-
-
-                    if (textarea) {
-
-                        textarea.value = currentContent;
-
-                        textarea.focus();
-
-                        textarea.setSelectionRange(
-                            textarea.value.length,
-                            textarea.value.length
-                        );
-
-                    }
+            const textarea =
+                contentContainer.querySelector('textarea');
 
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Cancel
-                    |--------------------------------------------------------------------------
-                    */
+            if (textarea) {
 
-                    const cancelButton =
-                        contentContainer.querySelector(
-                            '.cancelEditComment'
-                        );
+                textarea.value = currentContent;
+
+                textarea.focus();
+
+                textarea.setSelectionRange(
+                    textarea.value.length,
+                    textarea.value.length
+                );
+
+            }
 
 
-                    if (cancelButton) {
+            /*
+            |--------------------------------------------------------------------------
+            | Cancel
+            |--------------------------------------------------------------------------
+            */
 
-                        cancelButton.addEventListener(
-                            'click',
-                            function() {
+            const cancelButton =
+                contentContainer.querySelector(
+                    '.cancelEditComment'
+                );
 
-                                contentContainer.innerHTML =
-                                    originalHTML;
 
-                            }
-                        );
+            if (cancelButton) {
+
+                cancelButton.addEventListener(
+                    'click',
+                    function() {
+
+                        contentContainer.innerHTML =
+                            originalHTML;
 
                     }
+                );
 
-                });
+            }
 
-            });
+        });
+
+    });
 </script>
 
 <style>
