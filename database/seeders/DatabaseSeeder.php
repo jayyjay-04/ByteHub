@@ -16,10 +16,10 @@ class DatabaseSeeder extends Seeder
 
         User::updateOrCreate(
             [
-                'email' => 'jayrlopez367@gmail.com',
+                'email' => 'jayr13851@gmail.com',
             ],
             [
-                'username' => 'admin',
+                'username' => 'admin',w
                 'password' => Hash::make('admin123!'),
                 'role' => 'admin',
                 'status' => 'active',
