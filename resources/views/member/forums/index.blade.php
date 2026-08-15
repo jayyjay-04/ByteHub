@@ -69,6 +69,7 @@
 
     @include('member.forums.partials.report-modal')
 
+    @include('member.forums.partials.delete-post-modal')
 
     @push('scripts')
         @include('member.forums.scripts.forum-js')

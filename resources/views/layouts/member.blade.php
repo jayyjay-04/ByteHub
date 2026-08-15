@@ -15,10 +15,6 @@
 <!-- HEADER -->
 @include('layouts.header')
 
-<!-- Mobile Overlay -->
-<div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 lg:hidden">
-</div>
-
 <!-- BODY -->
 <div class="bg-[#eef0f3] flex w-full min-w-0 overflow-x-hidden">
 

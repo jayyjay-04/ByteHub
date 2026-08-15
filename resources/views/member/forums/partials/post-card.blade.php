@@ -40,7 +40,7 @@
 
     <div class="px-4 pb-4 pt-4 sm:px-6 sm:pb-5 sm:pt-6">
 
-        <!-- TITLE + REPORT -->
+        <!-- TITLE + ACTIONS -->
 
         <div class="flex min-w-0 items-start gap-2">
 
@@ -51,15 +51,58 @@
             </h2>
 
 
-            @if (!$isOwner)
-                <button type="button" onclick="openReportModal('post', {{ $post->id }})"
-                    class="mt-0.5 shrink-0 text-red-500 transition hover:text-red-600">
+            <div class="flex shrink-0 items-center gap-2">
 
-                    <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
-                        alt="Report">
+                <!-- REPORT -->
 
-                </button>
-            @endif
+                @if (!$isOwner)
+                    <button type="button" onclick="openReportModal('post', {{ $post->id }})"
+                        class="mt-0.5 text-red-500 transition hover:text-red-600">
+
+                        <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
+                            alt="Report">
+
+                    </button>
+                @endif
+
+
+                <!-- THREE DOTS -->
+
+                @if ($isOwner || in_array(auth()->user()->role, ['admin', 'officer']))
+                    <div class="relative">
+
+                        <button type="button" onclick="togglePostMenu({{ $post->id }})"
+                            class="flex h-7 w-7 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700">
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24"
+                                fill="currentColor">
+
+                                <path
+                                    d="M12 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm0 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm0 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
+
+                            </svg>
+
+                        </button>
+
+
+                        <!-- DROPDOWN -->
+
+                        <div id="postMenu{{ $post->id }}"
+                            class="absolute right-0 top-8 z-30 hidden w-32 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+
+                            <button type="button" onclick="openDeletePostModal('{{ route('forums.destroy', $post) }}')"
+                                class="w-full px-4 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50">
+
+                                Delete
+
+                            </button>
+
+                        </div>
+
+                    </div>
+                @endif
+
+            </div>
 
         </div>
 
@@ -197,6 +240,53 @@
                     alt="Open discussion">
 
             </a>
+
+            <div id="deletePostModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-4">
+
+                <div class="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+
+                    <h2 class="text-base font-bold text-gray-900">
+
+                        Delete Post
+
+                    </h2>
+
+
+                    <p class="mt-2 text-sm text-gray-500">
+
+                        Are you sure you want to delete this post? This action can be restored by an administrator
+                        through the moderation system.
+
+                    </p>
+
+
+                    <form id="deletePostForm" method="POST" class="mt-5 flex justify-end gap-2">
+
+                        @csrf
+
+                        @method('DELETE')
+
+
+                        <button type="button" onclick="closeDeletePostModal()"
+                            class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50">
+
+                            Cancel
+
+                        </button>
+
+
+                        <button type="submit"
+                            class="rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-red-700">
+
+                            Delete
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
 
         </div>
 

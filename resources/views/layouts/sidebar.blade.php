@@ -255,6 +255,9 @@
 
 </aside>
 
+<!-- SIDEBAR OVERLAY -->
+<div id="sidebarOverlay" class="fixed inset-0 z-30 hidden bg-black/30 backdrop-blur-[1px]">
+</div>
 
 <!-- TOGGLE BUTTON -->
 <button id="sidebarToggle" type="button" aria-controls="sidebar" aria-expanded="false"
@@ -273,17 +276,20 @@
     </b>
 
 </button>
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
         const sidebar = document.getElementById('sidebar');
         const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-        if (!sidebar || !sidebarToggle) {
+        if (!sidebar || !sidebarToggle || !sidebarOverlay) {
             return;
         }
 
         const sidebarContents = sidebar.querySelectorAll('.sidebar-content');
+
 
         function openSidebar() {
 
@@ -304,7 +310,24 @@
             sidebarToggle.classList.add('left-[224px]');
 
             sidebarToggle.setAttribute('aria-expanded', 'true');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Show Overlay
+            |--------------------------------------------------------------------------
+            */
+
+            sidebarOverlay.classList.remove('hidden');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Stop Main Page From Scrolling
+            |--------------------------------------------------------------------------
+            */
+
+            document.body.classList.add('overflow-hidden');
         }
+
 
         function closeSidebar() {
 
@@ -325,9 +348,34 @@
             sidebarToggle.classList.add('left-[1px]');
 
             sidebarToggle.setAttribute('aria-expanded', 'false');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Hide Overlay
+            |--------------------------------------------------------------------------
+            */
+
+            sidebarOverlay.classList.add('hidden');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Allow Main Page To Scroll Again
+            |--------------------------------------------------------------------------
+            */
+
+            document.body.classList.remove('overflow-hidden');
         }
 
-        sidebarToggle.addEventListener('click', function() {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Toggle Button
+        |--------------------------------------------------------------------------
+        */
+
+        sidebarToggle.addEventListener('click', function(event) {
+
+            event.stopPropagation();
 
             if (sidebar.classList.contains('translate-x-0')) {
 
@@ -340,6 +388,46 @@
             }
 
         });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Clicking Outside Sidebar
+        |--------------------------------------------------------------------------
+        */
+
+        sidebarOverlay.addEventListener('click', function() {
+
+            closeSidebar();
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Escape Key
+        |--------------------------------------------------------------------------
+        */
+
+        document.addEventListener('keydown', function(event) {
+
+            if (
+                event.key === 'Escape' &&
+                sidebar.classList.contains('translate-x-0')
+            ) {
+
+                closeSidebar();
+
+            }
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Start Closed
+        |--------------------------------------------------------------------------
+        */
 
         closeSidebar();
 

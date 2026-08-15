@@ -256,22 +256,6 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Post Menu
-        |--------------------------------------------------------------------------
-        */
-
-        document.addEventListener('click', () => {
-
-            document.querySelectorAll('.postMenu').forEach(menu => {
-
-                menu.classList.add('hidden');
-
-            });
-
-        });
-
-        /*
-        |--------------------------------------------------------------------------
         | Edit Discussion
         |--------------------------------------------------------------------------
         */
@@ -575,6 +559,109 @@
         });
 
     });
+</script>
+
+<script>
+    function togglePostMenu(postId) {
+
+        const menu = document.getElementById(
+            'postMenu' + postId
+        );
+
+
+        document
+            .querySelectorAll('[id^="postMenu"]')
+            .forEach(function(item) {
+
+                if (item.id !== 'postMenu' + postId) {
+
+                    item.classList.add('hidden');
+
+                }
+
+            });
+
+
+        menu.classList.toggle('hidden');
+
+    }
+
+
+    function openDeletePostModal(url) {
+
+        const modal = document.getElementById(
+            'deletePostModal'
+        );
+
+
+        const form = document.getElementById(
+            'deletePostForm'
+        );
+
+
+        form.action = url;
+
+
+        modal.classList.remove('hidden');
+
+        modal.classList.add('flex');
+
+    }
+
+
+    function closeDeletePostModal() {
+
+        const modal = document.getElementById(
+            'deletePostModal'
+        );
+
+
+        modal.classList.add('hidden');
+
+        modal.classList.remove('flex');
+
+    }
+
+
+    document.addEventListener(
+        'click',
+        function(event) {
+
+            if (
+                !event.target.closest('[id^="postMenu"]') &&
+                !event.target.closest('button[onclick^="togglePostMenu"]')
+            ) {
+
+                document
+                    .querySelectorAll('[id^="postMenu"]')
+                    .forEach(function(menu) {
+
+                        menu.classList.add('hidden');
+
+                    });
+
+            }
+
+        }
+    );
+
+
+    document
+        .getElementById('deletePostModal')
+        ?.addEventListener(
+            'click',
+            function(event) {
+
+                if (
+                    event.target === this
+                ) {
+
+                    closeDeletePostModal();
+
+                }
+
+            }
+        );
 </script>
 
 <style>

@@ -20,7 +20,7 @@
 
 </head>
 
-<body class="bg-[#f7f9fc]">
+<body class="bg-[#eef0f3]">
 
     {{-- Header --}}
     @include('layouts.header')
