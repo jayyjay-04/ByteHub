@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
                 'email' => 'jayr13851@gmail.com',
             ],
             [
-                'username' => 'admin',w
+                'username' => 'admin',
                 'password' => Hash::make('admin123!'),
                 'role' => 'admin',
                 'status' => 'active',
