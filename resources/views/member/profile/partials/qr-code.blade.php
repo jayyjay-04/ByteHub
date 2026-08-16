@@ -18,9 +18,9 @@
 
     <div class="flex-1 flex flex-col items-center justify-center p-6">
 
-        @if ($profile->qr_code_path)
+        @if ($profile && $profile->qr_code_path)
             <img src="{{ Storage::disk(config('filesystems.default'))->url($profile->qr_code_path) }}"
-                class="w-56 h-56 object-contain border border-gray-200 rounded-xl">
+                class="w-56 h-56 object-contain border border-gray-200 rounded-xl" alt="Member QR Code">
 
             <button type="button" onclick="openQrModal()"
                 class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 transition">
@@ -49,49 +49,53 @@
 
 </div>
 
-<div id="qrModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+@if ($profile && $profile->qr_code_path)
+    <div id="qrModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
 
-    <div class="bg-white rounded-xl p-6 relative">
+        <div class="bg-white rounded-xl p-6 relative">
 
-        <button onclick="closeQrModal()" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl">
+            <button onclick="closeQrModal()" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl">
 
-            &times;
+                &times;
 
-        </button>
+            </button>
 
-        <img src="{{ Storage::disk(config('filesystems.default'))->url($profile->qr_code_path) }}"
-            class="w-[450px] h-[450px] object-contain">
+            <img src="{{ Storage::disk(config('filesystems.default'))->url($profile->qr_code_path) }}"
+                class="w-[450px] h-[450px] object-contain" alt="Member QR Code">
+
+        </div>
 
     </div>
 
-</div>
+    <script>
+        function openQrModal() {
 
-<script>
-    function openQrModal() {
-
-        document
-            .getElementById('qrModal')
-            .classList
-            .remove('hidden');
-
-    }
-
-    function closeQrModal() {
-
-        document
-            .getElementById('qrModal')
-            .classList
-            .add('hidden');
-
-    }
-
-    document.getElementById('qrModal').addEventListener('click', function(e) {
-
-        if (e.target === this) {
-
-            closeQrModal();
+            document
+                .getElementById('qrModal')
+                .classList
+                .remove('hidden');
 
         }
 
-    });
-</script>
+        function closeQrModal() {
+
+            document
+                .getElementById('qrModal')
+                .classList
+                .add('hidden');
+
+        }
+
+        document
+            .getElementById('qrModal')
+            .addEventListener('click', function(e) {
+
+                if (e.target === this) {
+
+                    closeQrModal();
+
+                }
+
+            });
+    </script>
+@endif
