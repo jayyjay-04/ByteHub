@@ -12,136 +12,358 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-[#eef0f3] min-h-screen overflow-hidden">
+<body class="min-h-screen overflow-hidden bg-[#eef0f3]">
 
-    <div class="flex min-h-screen">
+    <div class="relative min-h-screen overflow-hidden">
 
-        <!-- LEFT SIDE -->
-        <div class="w-full lg:w-1/2 flex items-center justify-center px-6">
+        <!-- MOBILE BACKGROUND DESIGN -->
+        <div class="absolute inset-0 overflow-hidden lg:hidden">
 
-            <div class="bg-white rounded-[25px] shadow-lg w-full max-w-[500px] px-12 py-10">
+            <!-- LIGHT BACKGROUND -->
+            <div class="absolute inset-0 bg-[#eef0f3]"></div>
 
-                <!-- LOGO -->
-                <div class="flex justify-center">
-                    <img src="{{ asset('Images/Logos/colored_logo.png') }}" alt="ByteHub" class="w-82" />
+            <!-- TOP RIGHT CIRCLE -->
+            <div
+                class="absolute
+                       right-[-180px]
+                       top-[120px]
+                       h-[500px]
+                       w-[500px]
+                       rounded-full
+                       bg-[#dce6ee]">
+            </div>
 
-                </div>
+            <!-- LEFT LOWER CIRCLE -->
+            <div
+                class="absolute
+                       left-[-280px]
+                       bottom-[-120px]
+                       h-[650px]
+                       w-[650px]
+                       rounded-full
+                       bg-[#9fb8cc]">
+            </div>
 
-                <!-- DIVIDER -->
-                <div class="border-t border-gray-300 mt-8 mb-8"></div>
+            <!-- DARK BLUE CIRCLE -->
+            <div
+                class="absolute
+                       left-[-170px]
+                       bottom-[-200px]
+                       h-[620px]
+                       w-[620px]
+                       rounded-full
+                       bg-[#4b6780]">
+            </div>
 
-                <!-- SESSION STATUS -->
-                <x-auth-session-status class="mb-4" :status="session('status')" />
+            <!-- MAIN BLUE CIRCLE -->
+            <div
+                class="absolute
+                       right-[-220px]
+                       bottom-[-220px]
+                       h-[600px]
+                       w-[600px]
+                       rounded-full
+                       bg-[#163f5c]">
+            </div>
 
-                <!-- VALIDATION ERRORS -->
-                @if ($errors->any())
-                    <div class="mb-4 text-red-500 text-sm">
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+            <!-- CS-BYTE LOGO BACKGROUND -->
+            <div class="absolute
+           bottom-[-100px]
+           right-[-100px]
+           w-[500px]">
 
-                <!-- FORM -->
-                <form method="POST" action="{{ route('login') }}">
-                    @csrf
-
-                    <!-- USERNAME -->
-                    <div class="mb-6">
-
-                        <div class="relative">
-
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2">
-                                <img src="{{ asset('Images/Auth/user_icon.png') }}" alt="ByteHub" class="w-5" />
-                            </span>
-
-                            <input id="login" type="text" name="login" value="{{ old('login') }}"
-                                placeholder="Enter your username or email" required autofocus
-                                class="w-full pl-12 pr-4 py-3 border border-[#234f70] rounded-lg focus:outline-none">
-                        </div>
-
-                    </div>
-
-                    <!-- PASSWORD -->
-                    <div>
-
-                        <div class="relative">
-
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2">
-                                <img src="{{ asset('Images/Auth/password_icon.png') }}" alt="ByteHub" class="w-5" />
-                            </span>
-
-                            <input id="password" type="password" name="password" placeholder="Enter your password"
-                                required
-                                class="w-full pl-12 pr-12 py-3 border border-[#234f70] rounded-lg focus:outline-none">
-
-                            <button type="button" onclick="togglePassword()"
-                                class="absolute right-4 top-1/2 -translate-y-1/2">
-                                <img id="password-toggle-icon" src="{{ asset('Images/Auth/hide_password.png') }}"
-                                    alt="Toggle Password" class="w-5 h-5">
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    <!-- FORGOT PASSWORD -->
-                    <div class="text-right mt-3">
-
-                        <button type="button" onclick="openForgotPasswordModal()" class="text-sm font-semibold">
-
-                            Forgot Password?
-
-                        </button>
-
-                    </div>
-
-                    <!-- LOGIN BUTTON -->
-                    <div class="mt-10 flex justify-center">
-
-                        <button type="submit"
-                            class="bg-[#163f5c] text-white font-semibold w-[260px] py-3 rounded-lg hover:opacity-90">
-                            Login
-                        </button>
-
-                    </div>
-
-                    <!-- REGISTER -->
-                    <div class="text-center mt-8 text-sm">
-
-                        No Account?
-
-                        <a href="{{ route('register.step1') }}" class="font-bold italic">
-                            Register
-                        </a>
-
-                    </div>
-
-                </form>
+                <img src="{{ asset('Images/Logos/CSBYTE_LOGO.png') }}" alt="CS-BYTE"
+                    class="w-full opacity-95 drop-shadow-2xl">
 
             </div>
 
         </div>
 
-        <!-- RIGHT SIDE -->
-        <div class="hidden lg:block lg:w-1/2 relative overflow-hidden">
 
-            <!-- BIG CIRCLES -->
-            <div class="absolute right-[-150px] top-[-100px] w-[900px] h-[900px] rounded-full bg-[#dce6ee]"></div>
+        <!-- MOBILE + DESKTOP CONTENT -->
+        <div class="relative z-10 flex min-h-screen">
 
-            <div class="absolute right-[-100px] bottom-[-200px] w-[800px] h-[800px] rounded-full bg-[#9fb8cc]"></div>
+            <!-- LOGIN SIDE -->
+            <div
+                class="flex
+                       w-full
+                       items-center
+                       justify-center
+                       px-6
+                       py-10
+                       lg:w-1/2
+                       lg:px-6">
 
-            <div class="absolute right-[-20px] bottom-[-120px] w-[650px] h-[650px] rounded-full bg-[#4b6780]"></div>
+                <!-- LOGIN CARD -->
+                <div
+                    class="w-full
+                           max-w-[500px]
+                           rounded-[25px]
+                           bg-white max-[639px]:bg-white/85
+                           px-12
+                           py-10
+                           shadow-lg
+                           sm:max-w-[500px]
+                           lg:px-12
+                           lg:py-10
 
-            <div class="absolute right-[50px] bottom-[50px] w-[500px] h-[500px] rounded-full bg-[#163f5c]"></div>
+                           max-[639px]:max-w-[322px]
+                           max-[639px]:rounded-[20px]
+                           max-[639px]:px-5
+                           max-[639px]:py-6">
 
-            <!-- CS BYTE LOGO -->
-            <div class="absolute inset-0 flex items-center justify-center">
+                    <!-- LOGO -->
+                    <div class="flex justify-center">
 
-                <img src="{{ asset('Images/Logos/csbyte_logo_logo.png') }}" alt="CS-BYTE"
-                    class="w-[600px] drop-shadow-2xl">
+                        <img src="{{ asset('Images/Logos/colored_logo.png') }}" alt="ByteHub"
+                            class="w-82 max-[639px]:w-[155px]">
+
+                    </div>
+
+
+                    <!-- DIVIDER -->
+                    <div
+                        class="mt-8 mb-8 border-t border-gray-300
+                               max-[639px]:mt-5
+                               max-[639px]:mb-5">
+
+                    </div>
+
+
+                    <!-- SESSION STATUS -->
+                    <x-auth-session-status class="mb-4 text-sm max-[639px]:mb-3 max-[639px]:text-[11px]"
+                        :status="session('status')" />
+
+
+                    <!-- VALIDATION ERRORS -->
+                    @if ($errors->any())
+
+                        <div class="mb-4 text-sm text-red-500 max-[639px]:text-[11px]">
+
+                            <ul>
+
+                                @foreach ($errors->all() as $error)
+                                    <li>
+                                        {{ $error }}
+                                    </li>
+                                @endforeach
+
+                            </ul>
+
+                        </div>
+
+                    @endif
+
+
+                    <!-- FORM -->
+                    <form method="POST" action="{{ route('login') }}">
+
+                        @csrf
+
+
+                        <!-- USERNAME -->
+                        <div class="mb-6 max-[639px]:mb-4">
+
+                            <div class="relative">
+
+                                <span
+                                    class="absolute
+                                           left-4
+                                           top-1/2
+                                           -translate-y-1/2
+                                           max-[639px]:left-3">
+
+                                    <img src="{{ asset('Images/Auth/user_icon.png') }}" alt="Username"
+                                        class="w-5 max-[639px]:w-4">
+
+                                </span>
+
+
+                                <input id="login" type="text" name="login" value="{{ old('login') }}"
+                                    placeholder="Username" required autofocus
+                                    class="w-full
+                                           rounded-lg
+                                           border
+                                           border-[#234f70]
+                                           py-3
+                                           pl-12
+                                           pr-4
+                                           focus:outline-none
+
+                                           max-[639px]:py-2
+                                           max-[639px]:pl-9
+                                           max-[639px]:pr-3
+                                           max-[639px]:text-[11px]">
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PASSWORD -->
+                        <div>
+
+                            <div class="relative">
+
+                                <span
+                                    class="absolute
+                                           left-4
+                                           top-1/2
+                                           -translate-y-1/2
+                                           max-[639px]:left-3">
+
+                                    <img src="{{ asset('Images/Auth/password_icon.png') }}" alt="Password"
+                                        class="w-5 max-[639px]:w-4">
+
+                                </span>
+
+
+                                <input id="password" type="password" name="password" placeholder="Password" required
+                                    class="w-full
+                                           rounded-lg
+                                           border
+                                           border-[#234f70]
+                                           py-3
+                                           pl-12
+                                           pr-12
+                                           focus:outline-none
+
+                                           max-[639px]:py-2
+                                           max-[639px]:pl-9
+                                           max-[639px]:pr-9
+                                           max-[639px]:text-[11px]">
+
+
+                                <button type="button" onclick="togglePassword()"
+                                    class="absolute
+                                           right-4
+                                           top-1/2
+                                           -translate-y-1/2
+                                           max-[639px]:right-3">
+
+                                    <img id="password-toggle-icon" src="{{ asset('Images/Auth/hide_password.png') }}"
+                                        alt="Toggle Password" class="h-5 w-5 max-[639px]:h-4 max-[639px]:w-4">
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- FORGOT PASSWORD -->
+                        <div class="mt-3 text-right
+                                   max-[639px]:mt-2">
+
+                            <button type="button" onclick="openForgotPasswordModal()"
+                                class="text-sm font-semibold max-[639px]:text-[10px]">
+
+                                Forgot password?
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- LOGIN BUTTON -->
+                        <div class="mt-10 flex justify-center
+                                   max-[639px]:mt-4">
+
+                            <button type="submit"
+                                class="w-[260px]
+                                       rounded-lg
+                                       bg-[#163f5c]
+                                       py-3
+                                       font-semibold
+                                       text-white
+                                       hover:opacity-90
+
+                                       max-[639px]:w-full
+                                       max-[639px]:py-2
+                                       max-[639px]:text-[11px]">
+
+                                Login
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- REGISTER -->
+                        <div
+                            class="mt-8 text-center text-sm
+                                   max-[639px]:mt-4
+                                   max-[639px]:text-[10px]">
+
+                            No Account?
+
+                            <a href="{{ route('register.step1') }}" class="font-bold italic">
+
+                                Register
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <!-- DESKTOP RIGHT SIDE -->
+            <div class="relative hidden overflow-hidden lg:block lg:w-1/2">
+
+                <!-- BIG CIRCLES -->
+                <div
+                    class="absolute
+                           right-[-150px]
+                           top-[-100px]
+                           h-[900px]
+                           w-[900px]
+                           rounded-full
+                           bg-[#dce6ee]">
+                </div>
+
+                <div
+                    class="absolute
+                           right-[-100px]
+                           bottom-[-200px]
+                           h-[800px]
+                           w-[800px]
+                           rounded-full
+                           bg-[#9fb8cc]">
+                </div>
+
+                <div
+                    class="absolute
+                           right-[-20px]
+                           bottom-[-120px]
+                           h-[650px]
+                           w-[650px]
+                           rounded-full
+                           bg-[#4b6780]">
+                </div>
+
+                <div
+                    class="absolute
+                           right-[50px]
+                           bottom-[50px]
+                           h-[500px]
+                           w-[500px]
+                           rounded-full
+                           bg-[#163f5c]">
+                </div>
+
+
+                <!-- CS BYTE LOGO -->
+                <div class="absolute inset-0 flex items-center justify-center">
+
+                    <img src="{{ asset('Images/Logos/CSBYTE_LOGO.png') }}" alt="CS-BYTE"
+                        class="w-[600px] drop-shadow-2xl">
+
+                </div>
 
             </div>
 
