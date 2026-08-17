@@ -37,12 +37,7 @@
 
                 <div class="flex flex-wrap items-center gap-3">
 
-                    <button type="button" onclick="openArchivedModal()"
-                        class="h-10 px-5 bg-gray-700 hover:bg-gray-800 text-white rounded-lg text-sm">
 
-                        Archived
-
-                    </button>
 
                     <!-- SEARCH -->
 
@@ -203,6 +198,13 @@
                     <button type="submit" class="h-10 px-5 bg-[#123f5e] text-white rounded-lg text-sm">
 
                         Apply Filters
+
+                    </button>
+
+                    <button type="button" onclick="openArchivedModal()"
+                        class="h-10 px-5 bg-gray-700 hover:bg-gray-800 text-white rounded-lg text-sm">
+
+                        Archived
 
                     </button>
 

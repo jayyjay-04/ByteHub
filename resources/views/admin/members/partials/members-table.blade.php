@@ -212,32 +212,31 @@
                                 </button>
 
 
-                                @if (!$restricted)
-                                    <!-- EDIT -->
+                                <!-- EDIT ALWAYS AVAILABLE -->
 
-                                    <button
-                                        onclick="openEditMemberModal(
-'{{ $member->id }}',
-'{{ $member->first_name }}',
-'{{ $member->middle_name }}',
-'{{ $member->last_name }}',
-'{{ $member->student_number }}',
-'{{ $member->mobile_number }}',
-'{{ $member->facebook_link }}',
-'{{ $member->course }}',
-'{{ $member->year_level }}',
-'{{ $member->section }}',
-'{{ $member->user->status }}',
-'{{ $member->user->role }}'
+                                <button
+                                    onclick="openEditMemberModal(
+    '{{ $member->id }}',
+    '{{ $member->first_name }}',
+    '{{ $member->middle_name }}',
+    '{{ $member->last_name }}',
+    '{{ $member->student_number }}',
+    '{{ $member->mobile_number }}',
+    '{{ $member->facebook_link }}',
+    '{{ $member->course }}',
+    '{{ $member->year_level }}',
+    '{{ $member->section }}',
+    '{{ $member->user->status }}',
+    '{{ $member->user->role }}'
 )"
-                                        class="hover:opacity-80 transition">
+                                    class="hover:opacity-80 transition">
 
-                                        <img src="{{ asset('Images/member-mngt-imgs/pencil.png') }}"
-                                            class="w-4 h-4 object-contain">
+                                    <img src="{{ asset('Images/member-mngt-imgs/pencil.png') }}"
+                                        class="w-4 h-4 object-contain">
 
-                                    </button>
+                                </button>
 
-
+                                @if (!$restricted)
                                     <!-- MENU -->
 
                                     <div class="relative">
@@ -259,6 +258,7 @@
                                                 onsubmit="return confirm('Archive this user? The account can still be restored or permanently deleted later.')">
 
                                                 @csrf
+
                                                 @method('DELETE')
 
                                                 <button type="submit"
@@ -271,15 +271,6 @@
                                             </form>
 
                                         </div>
-
-                                    </div>
-                                @else
-                                    <!-- LOCKED FOR OFFICERS -->
-
-                                    <div class="opacity-30 cursor-not-allowed">
-
-                                        <img src="{{ asset('Images/member-mngt-imgs/lock.png') }}"
-                                            class="w-4 h-4 object-contain">
 
                                     </div>
                                 @endif
