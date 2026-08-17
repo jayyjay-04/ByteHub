@@ -77,8 +77,15 @@
 
         <div class="flex flex-wrap items-center gap-3">
 
-            <input type="text" name="search" placeholder="Search expenses..."
-                class="h-10 w-64 border rounded-lg px-3 text-sm">
+            <div class="relative">
+
+                <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
+                    class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+
+                <input type="text" name="search" placeholder="Search expenses..."
+                    class="h-10 w-64 border rounded-lg pl-11 pr-4 text-sm">
+
+            </div>
 
 
             <select name="category" class="h-10 w-40 border rounded-lg px-3 text-sm">
@@ -356,7 +363,7 @@
         <div class="p-4 flex justify-end flex-shrink-0 border-t">
 
             <button type="button" onclick="openExpenseReportModal()"
-                class="px-4 py-2 border border-[#123f5e] rounded-lg text-[#123f5e] text-sm font-medium hover:bg-gray-50">
+                class="h-10 px-5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm">
 
                 Generate Report
 

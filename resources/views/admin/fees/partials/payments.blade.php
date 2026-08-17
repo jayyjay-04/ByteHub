@@ -82,8 +82,15 @@
 
                 <!-- SEARCH -->
 
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search member..."
-                    class="h-10 w-64 border rounded-lg px-3 text-sm">
+                <div class="relative">
+
+                    <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
+                        class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search member..."
+                        class="h-10 w-64 border rounded-lg pl-11 pr-4 text-sm">
+
+                </div>
 
 
                 <!-- TYPE -->
@@ -159,7 +166,7 @@
                 <!-- EXPORT -->
 
                 <button type="button" onclick="openFeeReportModal()"
-                    class="h-10 px-4 ml-auto border border-[#123f5e] rounded-lg text-[#123f5e] text-sm">
+                    class="h-10 px-5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm ml-auto">
 
                     Generate Report
 

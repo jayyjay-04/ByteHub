@@ -104,9 +104,16 @@
 
                     </svg>
 
-                    <input type="text" name="search" value="{{ request('search') }}"
-                        placeholder="Search meeting title..." onchange="this.form.submit()"
-                        class="h-11 w-72 rounded-lg border border-gray-300 pl-11 pr-4 text-sm focus:border-[#123f5e] focus:outline-none">
+                    <div class="relative">
+
+                        <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
+                            class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+
+                        <input type="text" name="search" value="{{ request('search') }}"
+                            placeholder="Search meeting title..." onchange="this.form.submit()"
+                            class="h-11 w-72 rounded-lg border border-gray-300 pl-11 pr-4 text-sm focus:border-[#123f5e] focus:outline-none">
+
+                    </div>
 
                 </div>
 

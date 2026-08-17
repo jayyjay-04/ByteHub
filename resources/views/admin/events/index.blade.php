@@ -105,7 +105,7 @@
 
 
                     <button type="button" onclick="openArchivedEventsModal()"
-                        class="h-10 px-5 bg-gray-700 hover:bg-gray-800 text-white rounded-lg text-sm">
+                        class="h-10 px-5 bg-[#9EB4C5] hover:bg-[#4D6E88] text-white rounded-lg text-sm">
 
                         Archived
 

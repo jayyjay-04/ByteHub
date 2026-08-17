@@ -43,9 +43,16 @@
 
                     <div class="flex-1 min-w-[260px]">
 
-                        <input type="text" name="search" value="{{ request('search') }}"
-                            placeholder="Search name, email, or student ID..."
-                            class="w-full h-10 border rounded-lg px-4 text-sm">
+                        <div class="relative">
+
+                            <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
+                                class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+
+                            <input type="text" name="search" value="{{ request('search') }}"
+                                placeholder="Search name, email, or student ID..."
+                                class="w-full h-10 border rounded-lg pl-11 pr-4 text-sm">
+
+                        </div>
 
                     </div>
 
@@ -202,7 +209,7 @@
                     </button>
 
                     <button type="button" onclick="openArchivedModal()"
-                        class="h-10 px-5 bg-gray-700 hover:bg-gray-800 text-white rounded-lg text-sm">
+                        class="h-10 px-5 bg-[#9EB4C5] hover:bg-[#4D6E88] text-white rounded-lg text-sm">
 
                         Archived
 

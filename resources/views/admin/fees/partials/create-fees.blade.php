@@ -85,8 +85,15 @@
 
             <div class="flex flex-wrap items-center gap-3">
 
-                <input type="text" name="fee_search" value="{{ request('fee_search') }}" placeholder="Search fee..."
-                    class="h-10 w-64 border rounded-lg px-3 text-sm">
+                <div class="relative">
+
+                    <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
+                        class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+
+                    <input type="text" name="fee_search" value="{{ request('fee_search') }}"
+                        placeholder="Search fee..." class="h-10 w-64 rounded-lg border pl-11 pr-4 text-sm">
+
+                </div>
 
                 <select name="fee_type" class="h-10 w-44 border rounded-lg px-3 text-sm">
 
