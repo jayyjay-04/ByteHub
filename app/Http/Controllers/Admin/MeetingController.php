@@ -38,7 +38,7 @@ class MeetingController extends Controller
                     $query->where(
                         'title',
                         'like',
-                        '%' . $request->search . '%'
+                        '%'.$request->search.'%'
                     );
 
                 }
@@ -109,8 +109,8 @@ class MeetingController extends Controller
             'title' => $meeting->title,
 
             'body' => $meeting->description
-                . "\n\nMeeting Link: "
-                . $meeting->meeting_link,
+                ."\n\nMeeting Link: "
+                .$meeting->meeting_link,
 
             'category' => 'meeting',
 
@@ -174,8 +174,8 @@ class MeetingController extends Controller
                 'title' => $meeting->title,
 
                 'body' => $meeting->description
-                    . "\n\nMeeting Link: "
-                    . $meeting->meeting_link,
+                    ."\n\nMeeting Link: "
+                    .$meeting->meeting_link,
 
                 'category' => 'meeting',
 

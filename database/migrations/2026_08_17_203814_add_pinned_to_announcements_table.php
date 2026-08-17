@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasColumn('announcements', 'pinned')) {
+        if (! Schema::hasColumn('announcements', 'pinned')) {
 
             Schema::table('announcements', function (Blueprint $table) {
 

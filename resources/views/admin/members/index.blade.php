@@ -28,20 +28,17 @@
 
         </div>
 
-
         <!-- FILTERS -->
 
-        <div class="bg-white border rounded-xl p-3 shadow-sm flex-shrink-0">
+        <div class="flex-shrink-0 rounded-xl border bg-white p-3 shadow-sm">
 
             <form method="GET">
 
                 <div class="flex flex-wrap items-center gap-3">
 
-
-
                     <!-- SEARCH -->
 
-                    <div class="flex-1 min-w-[260px]">
+                    <div class="w-full min-w-[230px] lg:w-[350px]">
 
                         <div class="relative">
 
@@ -50,19 +47,20 @@
 
                             <input type="text" name="search" value="{{ request('search') }}"
                                 placeholder="Search name, email, or student ID..."
-                                class="w-full h-10 border rounded-lg pl-11 pr-4 text-sm">
+                                class="h-10 w-full rounded-lg border pl-11 pr-4 text-sm">
 
                         </div>
 
                     </div>
 
+
                     <!-- YEAR -->
 
-                    <select name="year_level" class="h-10 w-28 border rounded-lg px-3 text-sm">
+                    <select name="year_level" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[150px]">
 
                         <option value="" {{ request('year_level') == '' ? 'selected' : '' }}>
 
-                            All
+                            All Year Levels
 
                         </option>
 
@@ -92,13 +90,14 @@
 
                     </select>
 
+
                     <!-- SECTION -->
 
-                    <select name="section" class="h-10 w-24 border rounded-lg px-3 text-sm">
+                    <select name="section" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[135px]">
 
                         <option value="" {{ request('section') == '' ? 'selected' : '' }}>
 
-                            All
+                            All Sections
 
                         </option>
 
@@ -128,13 +127,14 @@
 
                     </select>
 
+
                     <!-- ROLE -->
 
-                    <select name="role" class="h-10 w-28 border rounded-lg px-3 text-sm">
+                    <select name="role" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[130px]">
 
                         <option value="" {{ request('role') == '' ? 'selected' : '' }}>
 
-                            All
+                            All Roles
 
                         </option>
 
@@ -164,13 +164,14 @@
 
                     </select>
 
+
                     <!-- STATUS -->
 
-                    <select name="status" class="h-10 w-28 border rounded-lg px-3 text-sm">
+                    <select name="status" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[140px]">
 
                         <option value="" {{ request('status') == '' ? 'selected' : '' }}>
 
-                            All
+                            All Statuses
 
                         </option>
 
@@ -200,27 +201,33 @@
 
                     </select>
 
-                    <!-- APPLY -->
 
-                    <button type="submit" class="h-10 px-5 bg-[#123f5e] text-white rounded-lg text-sm">
+                    <!-- ACTION BUTTONS -->
 
-                        Apply Filters
+                    <div class="ml-auto flex flex-wrap items-center gap-3">
 
-                    </button>
+                        <button type="submit"
+                            class="h-10 whitespace-nowrap rounded-lg bg-[#123f5e] px-5 text-sm text-white transition hover:bg-[#0f3650]">
 
-                    <button type="button" onclick="openArchivedModal()"
-                        class="h-10 px-5 bg-[#9EB4C5] hover:bg-[#4D6E88] text-white rounded-lg text-sm">
+                            Apply Filters
 
-                        Archived
+                        </button>
 
-                    </button>
+                        <button type="button" onclick="openArchivedModal()"
+                            class="h-10 whitespace-nowrap rounded-lg bg-[#9EB4C5] px-5 text-sm text-white transition hover:bg-[#4D6E88]">
 
-                    <button type="button" onclick="openReportModal()"
-                        class="h-10 px-5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm">
+                            Archived
 
-                        Create Report
+                        </button>
 
-                    </button>
+                        <button type="button" onclick="openReportModal()"
+                            class="h-10 whitespace-nowrap rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
+
+                            Create Report
+
+                        </button>
+
+                    </div>
 
                 </div>
 

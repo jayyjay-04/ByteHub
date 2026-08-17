@@ -30,6 +30,13 @@
 
         </div>
 
+        <!-- STATS -->
+
+        <div class="flex-shrink-0">
+
+            @include('admin.events.partials.stats-cards')
+
+        </div>
 
         <!-- FILTER BAR -->
 
@@ -103,14 +110,6 @@
 
                     </form>
 
-
-                    <button type="button" onclick="openArchivedEventsModal()"
-                        class="h-10 px-5 bg-[#9EB4C5] hover:bg-[#4D6E88] text-white rounded-lg text-sm">
-
-                        Archived
-
-                    </button>
-
                     <button onclick="openCreateModal()"
                         class="flex h-10 items-center gap-2 rounded-lg bg-[#123f5e] px-4 text-sm text-white">
 
@@ -121,6 +120,13 @@
 
                     </button>
 
+                    <button type="button" onclick="openArchivedEventsModal()"
+                        class="h-10 px-5 bg-[#9EB4C5] hover:bg-[#4D6E88] text-white rounded-lg text-sm">
+
+                        Archived
+
+                    </button>
+
                 </div>
 
             </div>
@@ -128,13 +134,7 @@
         </div>
 
 
-        <!-- STATS -->
 
-        <div class="flex-shrink-0">
-
-            @include('admin.events.partials.stats-cards')
-
-        </div>
 
 
         <!-- TABLE SECTION -->

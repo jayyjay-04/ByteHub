@@ -13,7 +13,7 @@ return new class extends Migration
             $table->enum('post_for', [
                 'officer',
                 'member',
-                'all'
+                'all',
             ])->default('officer')->after('meeting_status');
 
             $table->time('end_time')
@@ -29,7 +29,7 @@ return new class extends Migration
 
             $table->dropColumn([
                 'post_for',
-                'end_time'
+                'end_time',
             ]);
 
         });

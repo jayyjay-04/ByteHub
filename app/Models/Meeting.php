@@ -11,25 +11,25 @@ class Meeting extends Model
 
     protected $fillable = [
 
-    'title',
+        'title',
 
-    'description',
+        'description',
 
-    'meeting_link',
+        'meeting_link',
 
-    'meeting_date',
+        'meeting_date',
 
-    'meeting_time',
+        'meeting_time',
 
-    'end_time',
+        'end_time',
 
-    'meeting_status',
+        'meeting_status',
 
-    'post_for',
+        'post_for',
 
-    'created_by',
+        'created_by',
 
-];
+    ];
 
     /*
     |--------------------------------------------------------------------------
