@@ -71,14 +71,34 @@
                 <!-- ANNOUNCEMENT LIST -->
                 <div id="announcementList" class="h-[225px] overflow-y-auto">
 
-                    @forelse(\App\Models\Announcement::orderByDesc('id')->take(5)->get() as $announcement)
+                    @forelse(\App\Models\Announcement::query()
+        ->orderByDesc('pinned')
+        ->latest()
+        ->take(5)
+        ->get()
+    as $announcement)
                         <div class="border-b px-4 py-3 hover:bg-gray-50">
 
                             <div class="flex min-w-0 items-start justify-between gap-2">
 
-                                <h3 class="min-w-0 flex-1 break-words font-semibold text-sm text-gray-900">
-                                    {{ $announcement->title }}
-                                </h3>
+                                <div class="flex min-w-0 flex-1 items-center gap-2">
+
+                                    @if ($announcement->pinned)
+                                        <span
+                                            class="shrink-0 rounded-full bg-[#123f5e] px-2 py-0.5 text-[10px] font-semibold text-white">
+
+                                            Pinned
+
+                                        </span>
+                                    @endif
+
+                                    <h3 class="min-w-0 break-words font-semibold text-sm text-gray-900">
+
+                                        {{ $announcement->title }}
+
+                                    </h3>
+
+                                </div>
 
                                 @php
                                     $badge = match ($announcement->category) {
@@ -129,7 +149,8 @@
                                         class="editAnnouncementBtn text-xs font-medium text-[#123f5e] hover:underline"
                                         data-id="{{ $announcement->id }}" data-title="{{ $announcement->title }}"
                                         data-body="{{ $announcement->body }}"
-                                        data-category="{{ $announcement->category }}">
+                                        data-category="{{ $announcement->category }}"
+                                        data-pinned="{{ $announcement->pinned ? 1 : 0 }}">
 
                                         Edit
 
@@ -380,10 +401,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                                                                                                                |--------------------------------------------------------------------------
-                                                                                                                | Header Dropdown Helper
-                                                                                                                |--------------------------------------------------------------------------
-                                                                                                                */
+                                                                                                                                    |--------------------------------------------------------------------------
+                                                                                                                                    | Header Dropdown Helper
+                                                                                                                                    |--------------------------------------------------------------------------
+                                                                                                                                    */
 
         function closeAllHeaderDropdowns() {
 

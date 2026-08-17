@@ -39,6 +39,13 @@
 
                     <div class="mt-3 flex items-center gap-3 flex-wrap">
 
+                        <span id="announcementPinned"
+                            class="hidden rounded-full bg-[#123f5e] px-3 py-1 text-xs font-semibold text-white">
+
+                            Pinned
+
+                        </span>
+
                         <span id="announcementCategory"
                             class="rounded-full px-3 py-1 text-xs font-semibold bg-gray-100 text-gray-700">
 

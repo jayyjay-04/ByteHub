@@ -25,9 +25,9 @@ class Attendance extends Model
 
     protected $casts = [
 
-    'time_in' => 'datetime',
+        'time_in' => 'datetime',
 
-];
+    ];
 
     /*
     |--------------------------------------------------------------------------

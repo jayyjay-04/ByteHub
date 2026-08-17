@@ -22,6 +22,7 @@
     const announcementAuthor = document.getElementById("announcementModalAuthor");
     const announcementDate = document.getElementById("announcementModalDate");
     const announcementViews = document.getElementById("announcementModalViews");
+    const announcementPinned = document.getElementById("announcementPinned");
 
     const announcementImage = document.getElementById("announcementModalImage");
     const announcementPlaceholder = document.getElementById("announcementPlaceholder");
@@ -153,12 +154,24 @@
 
             );
 
+
+
             announcementBody.innerHTML = body;
 
             announcementBody.innerHTML = body;
             announcementAuthor.textContent = this.dataset.author;
             announcementDate.textContent = this.dataset.date;
             announcementViews.textContent = this.dataset.views + " Views";
+
+            if (this.dataset.pinned === "1") {
+
+                announcementPinned.classList.remove("hidden");
+
+            } else {
+
+                announcementPinned.classList.add("hidden");
+
+            }
 
             announcementCategory.textContent = this.dataset.category;
 
@@ -257,8 +270,13 @@
             editAnnouncementForm.action = "/announcements/" + this.dataset.id;
 
             editTitle.value = this.dataset.title;
+
             editCategory.value = this.dataset.category;
+
             editBody.value = this.dataset.body;
+
+            document.getElementById("editPinned").checked =
+                this.dataset.pinned === "1";
 
             announcementDropdown.classList.add("hidden");
 

@@ -52,7 +52,7 @@ class Fee extends Model
             return true;
         }
 
-        if (!$this->due_date) {
+        if (! $this->due_date) {
             return false;
         }
 
@@ -61,6 +61,6 @@ class Fee extends Model
 
     public function isOpen()
     {
-        return !$this->isClosed();
+        return ! $this->isClosed();
     }
 }

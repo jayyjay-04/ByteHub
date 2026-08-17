@@ -66,13 +66,13 @@ class ForumReport extends Model
     |--------------------------------------------------------------------------
     */
 
-   public function comment()
-{
-    return $this->belongsTo(
-        ForumComment::class,
-        'forum_comment_id'
-    )->withTrashed();
-}
+    public function comment()
+    {
+        return $this->belongsTo(
+            ForumComment::class,
+            'forum_comment_id'
+        )->withTrashed();
+    }
 
     /*
     |--------------------------------------------------------------------------

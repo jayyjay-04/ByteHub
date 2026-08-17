@@ -10,16 +10,23 @@ use Illuminate\Support\Facades\Storage;
 class AnnouncementController extends Controller
 {
     /*
-|--------------------------------------------------------------------------
-| Latest Announcements (Dropdown)
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Latest Announcements Dropdown
+    |--------------------------------------------------------------------------
+    */
 
     public function dropdown()
     {
-        $announcements = Announcement::latest()
+        $announcements = Announcement::query()
+
+            ->orderByDesc('pinned')
+
+            ->latest()
+
             ->take(5)
+
             ->get()
+
             ->map(function ($announcement) {
 
                 $announcement->can_edit = in_array(
@@ -34,14 +41,18 @@ class AnnouncementController extends Controller
 
             });
 
-        return response()->json($announcements);
+        return response()->json(
+
+            $announcements
+
+        );
     }
 
     /*
-|--------------------------------------------------------------------------
-| Show Announcement (JSON)
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Show Announcement Details
+    |--------------------------------------------------------------------------
+    */
 
     public function details(Announcement $announcement)
     {
@@ -63,7 +74,11 @@ class AnnouncementController extends Controller
 
         ) {
 
-            $announcement->increment('views');
+            $announcement->increment(
+
+                'views'
+
+            );
 
             $announcement->refresh();
 
@@ -85,15 +100,25 @@ class AnnouncementController extends Controller
 
             'views' => $announcement->views,
 
+            'pinned' => $announcement->pinned,
+
             'created_at' => $announcement->created_at,
 
             'creator' => [
 
                 'member_profile' => [
 
-                    'first_name' => $announcement->creator->memberProfile->first_name,
+                    'first_name' => optional(
 
-                    'last_name' => $announcement->creator->memberProfile->last_name,
+                        $announcement->creator?->memberProfile
+
+                    )->first_name,
+
+                    'last_name' => optional(
+
+                        $announcement->creator?->memberProfile
+
+                    )->last_name,
 
                 ],
 
@@ -104,70 +129,20 @@ class AnnouncementController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Store
+    | Store Announcement
     |--------------------------------------------------------------------------
     */
 
     public function store(Request $request)
     {
         abort_unless(
-            in_array(Auth::user()->role, ['admin', 'officer']),
-            403
-        );
-
-        $validated = $request->validate([
-
-            'title' => 'required|max:255',
-
-            'body' => 'required',
-
-            'category' => 'required|in:important,event,meeting,fees',
-
-            'cover_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
-
-        ]);
-
-        if ($request->hasFile('cover_photo')) {
-
-            $validated['cover_photo'] = $request
-                ->file('cover_photo')
-                ->store('announcements/photos', 'public');
-
-        }
-
-        if ($request->hasFile('attachment')) {
-
-            $validated['attachment'] = $request
-                ->file('attachment')
-                ->store('announcements/files', 'public');
-
-        }
-
-        $validated['created_by'] = Auth::id();
-
-        Announcement::create($validated);
-
-        return back()->with(
-            'success',
-            'Announcement published successfully.'
-        );
-    }
-
-    /*
-|--------------------------------------------------------------------------
-| Update
-|--------------------------------------------------------------------------
-*/
-
-    public function update(Request $request, Announcement $announcement)
-    {
-        abort_unless(
 
             in_array(
+
                 Auth::user()->role,
+
                 ['admin', 'officer']
+
             ),
 
             403
@@ -176,9 +151,9 @@ class AnnouncementController extends Controller
 
         $validated = $request->validate([
 
-            'title' => 'required|max:255',
+            'title' => 'required|string|max:255',
 
-            'body' => 'required',
+            'body' => 'required|string',
 
             'category' => 'required|in:important,event,meeting,fees',
 
@@ -186,45 +161,217 @@ class AnnouncementController extends Controller
 
             'attachment' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
 
+            'pinned' => 'nullable|boolean',
+
         ]);
 
-        if ($request->hasFile('cover_photo')) {
+        $validated['pinned'] = $request->boolean(
 
-            if ($announcement->cover_photo) {
+            'pinned'
 
-                Storage::disk('public')
-                    ->delete($announcement->cover_photo);
+        );
+
+        if (
+
+            $request->hasFile(
+
+                'cover_photo'
+
+            )
+
+        ) {
+
+            $validated['cover_photo'] = $request
+
+                ->file('cover_photo')
+
+                ->store(
+
+                    'announcements/photos',
+
+                    'public'
+
+                );
+
+        }
+
+        if (
+
+            $request->hasFile(
+
+                'attachment'
+
+            )
+
+        ) {
+
+            $validated['attachment'] = $request
+
+                ->file('attachment')
+
+                ->store(
+
+                    'announcements/files',
+
+                    'public'
+
+                );
+
+        }
+
+        $validated['created_by'] = Auth::id();
+
+        Announcement::create(
+
+            $validated
+
+        );
+
+        return back()->with(
+
+            'success',
+
+            'Announcement published successfully.'
+
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Announcement
+    |--------------------------------------------------------------------------
+    */
+
+    public function update(
+        Request $request,
+        Announcement $announcement
+    ) {
+
+        abort_unless(
+
+            in_array(
+
+                Auth::user()->role,
+
+                ['admin', 'officer']
+
+            ),
+
+            403
+
+        );
+
+        $validated = $request->validate([
+
+            'title' => 'required|string|max:255',
+
+            'body' => 'required|string',
+
+            'category' => 'required|in:important,event,meeting,fees',
+
+            'cover_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+
+            'pinned' => 'nullable|boolean',
+
+        ]);
+
+        $validated['pinned'] = $request->boolean(
+
+            'pinned'
+
+        );
+
+        if (
+
+            $request->hasFile(
+
+                'cover_photo'
+
+            )
+
+        ) {
+
+            if (
+
+                $announcement->cover_photo
+
+            ) {
+
+                Storage::disk(
+
+                    'public'
+
+                )->delete(
+
+                    $announcement->cover_photo
+
+                );
 
             }
 
             $validated['cover_photo'] = $request
+
                 ->file('cover_photo')
+
                 ->store(
+
                     'announcements/photos',
+
                     'public'
+
                 );
 
         }
 
-        if ($request->hasFile('attachment')) {
+        if (
 
-            if ($announcement->attachment) {
+            $request->hasFile(
 
-                Storage::disk('public')
-                    ->delete($announcement->attachment);
+                'attachment'
+
+            )
+
+        ) {
+
+            if (
+
+                $announcement->attachment
+
+            ) {
+
+                Storage::disk(
+
+                    'public'
+
+                )->delete(
+
+                    $announcement->attachment
+
+                );
 
             }
 
             $validated['attachment'] = $request
+
                 ->file('attachment')
+
                 ->store(
+
                     'announcements/files',
+
                     'public'
+
                 );
 
         }
 
-        $announcement->update($validated);
+        $announcement->update(
+
+            $validated
+
+        );
 
         return back()->with(
 

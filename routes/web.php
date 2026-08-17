@@ -99,6 +99,10 @@ Route::middleware(['auth', 'account.status'])->group(function () {
     Route::get('/announcements/{announcement}/details', [AnnouncementController::class, 'details'])->name('announcements.details');
     Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
     Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::patch(
+    '/announcements/{announcement}/toggle-pin',
+    [AnnouncementController::class, 'togglePin']
+)->name('announcements.toggle-pin');
 });
 
 /*

@@ -24,12 +24,23 @@ class Announcement extends Model
 
         'created_by',
 
+        'pinned',
+
+    ];
+
+    protected $casts = [
+
+        'pinned' => 'boolean',
+
     ];
 
     /*
     |--------------------------------------------------------------------------
+
     | Relationships
+
     |--------------------------------------------------------------------------
+
     */
 
     public function creator()

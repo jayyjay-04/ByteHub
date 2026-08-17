@@ -84,6 +84,31 @@
 
                 </div>
 
+                <!-- Pin Announcement -->
+
+                <div class="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+
+                    <input type="checkbox" id="createPinned" name="pinned" value="1"
+                        class="h-4 w-4 rounded border-gray-300 text-[#123f5e] focus:ring-[#123f5e]">
+
+                    <div>
+
+                        <label for="createPinned" class="cursor-pointer text-sm font-medium text-gray-700">
+
+                            Pin Announcement
+
+                        </label>
+
+                        <p class="text-xs text-gray-500">
+
+                            Pinned announcements will stay at the top of the list.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
                 <!-- Announcement -->
 
                 <div>
