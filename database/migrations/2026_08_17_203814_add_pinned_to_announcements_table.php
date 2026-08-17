@@ -8,21 +8,27 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('announcements', function (Blueprint $table) {
+        if (!Schema::hasColumn('announcements', 'pinned')) {
 
-            $table->boolean('pinned')
-                ->default(false)
-                ->after('status');
+            Schema::table('announcements', function (Blueprint $table) {
 
-        });
+                $table->boolean('pinned')->default(false);
+
+            });
+
+        }
     }
 
     public function down(): void
     {
-        Schema::table('announcements', function (Blueprint $table) {
+        if (Schema::hasColumn('announcements', 'pinned')) {
 
-            $table->dropColumn('pinned');
+            Schema::table('announcements', function (Blueprint $table) {
 
-        });
+                $table->dropColumn('pinned');
+
+            });
+
+        }
     }
 };
