@@ -19,17 +19,30 @@ class MeetingController extends Controller
     {
         $meetings = Meeting::query()
 
-            ->when($request->status && $request->status !== 'all', function ($query) use ($request) {
+            ->when(
+                $request->status && $request->status !== 'all',
+                function ($query) use ($request) {
 
-                $query->where('meeting_status', $request->status);
+                    $query->where(
+                        'meeting_status',
+                        $request->status
+                    );
 
-            })
+                }
+            )
 
-            ->when($request->search, function ($query) use ($request) {
+            ->when(
+                $request->search,
+                function ($query) use ($request) {
 
-                $query->where('title', 'like', '%'.$request->search.'%');
+                    $query->where(
+                        'title',
+                        'like',
+                        '%' . $request->search . '%'
+                    );
 
-            })
+                }
+            )
 
             ->latest()
 
@@ -59,21 +72,35 @@ class MeetingController extends Controller
 
             'title' => 'required|string|max:255',
 
-            'description' => 'nullable|string',
+            'description' => 'required|string',
 
             'meeting_link' => 'required|url',
 
+            'post_for' => 'required|in:officer,member,all',
+
+            'meeting_date' => 'required|date',
+
+            'start_time' => 'required|date_format:H:i',
+
+            'end_time' => 'required|date_format:H:i|after:start_time',
+
         ]);
+
+        $validated['meeting_time'] = $validated['start_time'];
+
+        unset(
+            $validated['start_time']
+        );
 
         $validated['created_by'] = auth()->id();
 
         $validated['meeting_status'] = 'upcoming';
 
-        $validated['meeting_date'] = now()->toDateString();
+        $meeting = Meeting::create(
+            $validated
+        );
 
-        $validated['meeting_time'] = now()->format('H:i:s');
-
-        $meeting = Meeting::create($validated);
+        $meeting->updateMeetingStatus();
 
         Announcement::create([
 
@@ -81,15 +108,11 @@ class MeetingController extends Controller
 
             'title' => $meeting->title,
 
-            'body' => $meeting->description.
-
-    "\n\nMeeting Link: ".
-
-    $meeting->meeting_link,
+            'body' => $meeting->description
+                . "\n\nMeeting Link: "
+                . $meeting->meeting_link,
 
             'category' => 'meeting',
-
-            'meeting_id' => $meeting->id,
 
             'created_by' => auth()->id(),
 
@@ -97,7 +120,10 @@ class MeetingController extends Controller
 
         return redirect()
             ->route('admin.meetings.index')
-            ->with('success', 'Meeting created successfully.');
+            ->with(
+                'success',
+                'Meeting created successfully.'
+            );
     }
 
     /*
@@ -106,19 +132,40 @@ class MeetingController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function update(Request $request, Meeting $meeting)
-    {
+    public function update(
+        Request $request,
+        Meeting $meeting
+    ) {
+
         $validated = $request->validate([
 
             'title' => 'required|string|max:255',
 
-            'description' => 'nullable|string',
+            'description' => 'required|string',
 
             'meeting_link' => 'required|url',
 
+            'post_for' => 'required|in:officer,member,all',
+
+            'meeting_date' => 'required|date',
+
+            'start_time' => 'required|date_format:H:i',
+
+            'end_time' => 'required|date_format:H:i|after:start_time',
+
         ]);
 
-        $meeting->update($validated);
+        $validated['meeting_time'] = $validated['start_time'];
+
+        unset(
+            $validated['start_time']
+        );
+
+        $meeting->update(
+            $validated
+        );
+
+        $meeting->updateMeetingStatus();
 
         if ($meeting->announcement) {
 
@@ -126,11 +173,9 @@ class MeetingController extends Controller
 
                 'title' => $meeting->title,
 
-                'body' => $meeting->description.
-
-                    "\n\nMeeting Link: ".
-
-                    $meeting->meeting_link,
+                'body' => $meeting->description
+                    . "\n\nMeeting Link: "
+                    . $meeting->meeting_link,
 
                 'category' => 'meeting',
 
@@ -140,7 +185,10 @@ class MeetingController extends Controller
 
         return redirect()
             ->route('admin.meetings.index')
-            ->with('success', 'Meeting updated successfully.');
+            ->with(
+                'success',
+                'Meeting updated successfully.'
+            );
     }
 
     /*
@@ -151,7 +199,6 @@ class MeetingController extends Controller
 
     public function destroy(Meeting $meeting)
     {
-
         if ($meeting->announcement) {
 
             $meeting->announcement->delete();
@@ -161,15 +208,10 @@ class MeetingController extends Controller
         $meeting->delete();
 
         return redirect()
-
             ->route('admin.meetings.index')
-
             ->with(
-
                 'success',
-
                 'Meeting deleted successfully.'
-
             );
     }
 }

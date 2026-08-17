@@ -37,24 +37,49 @@
 
     const editMeetingForm = document.getElementById('editMeetingForm');
 
-    function openEditMeetingModal(id, title, link, description) {
-        document.getElementById('editMeetingTitle').value = title;
+    function openEditMeetingModal(
+        id,
+        title,
+        link,
+        description,
+        postFor,
+        meetingDate,
+        meetingTime,
+        endTime
+    ) {
 
-        document.getElementById('editMeetingLink').value = link;
+        document.getElementById('editMeetingTitle').value = title ?? '';
+
+        document.getElementById('editMeetingLink').value = link ?? '';
 
         document.getElementById('editMeetingDescription').value = description ?? '';
+
+        document.getElementById('editPostFor').value = postFor ?? 'officer';
+
+        document.getElementById('editMeetingDate').value = meetingDate ?? '';
+
+        document.getElementById('editMeetingTime').value = meetingTime ?
+            meetingTime.substring(0, 5) :
+            '';
+
+        document.getElementById('editEndTime').value = endTime ?
+            endTime.substring(0, 5) :
+            '';
 
         editMeetingForm.action = `/admin/meetings/${id}`;
 
         editMeetingModal.classList.remove('hidden');
 
         editMeetingModal.classList.add('flex');
+
     }
 
     function closeEditMeetingModal() {
+
         editMeetingModal.classList.add('hidden');
 
         editMeetingModal.classList.remove('flex');
+
     }
 
     editMeetingModal?.addEventListener('click', function(e) {
