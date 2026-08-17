@@ -1,13 +1,34 @@
 <header
     class="relative z-40 flex h-16 w-full min-w-0 items-center justify-between border-b bg-white px-3 sm:px-4 lg:px-6">
 
-    <!-- LOGO -->
-    <a href="{{ route('forums.index') }}" class="flex min-w-0 shrink-0 items-center">
+    <!-- LEFT HEADER SECTION -->
+    <div class="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
 
-        <img src="{{ asset('Images/Logos/ByteHub Logo_Colored.png') }}" alt="ByteHub Logo"
-            class="h-7 w-auto transition hover:opacity-80 sm:h-8">
+        <!-- SIDEBAR TOGGLE -->
+        <button id="sidebarToggle" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#123f5e] transition hover:bg-gray-100">
 
-    </a>
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg">
+
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+
+                </path>
+
+            </svg>
+
+        </button>
+
+
+        <!-- LOGO -->
+        <a href="{{ route('forums.index') }}" class="flex min-w-0 shrink-0 items-center">
+
+            <img src="{{ asset('Images/Logos/ByteHub Logo_Colored.png') }}" alt="ByteHub Logo"
+                class="h-7 w-auto transition hover:opacity-80 sm:h-8">
+
+        </a>
+
+    </div>
 
 
     <!-- HEADER ACTIONS -->
@@ -359,10 +380,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                                                                                                            |--------------------------------------------------------------------------
-                                                                                                            | Header Dropdown Helper
-                                                                                                            |--------------------------------------------------------------------------
-                                                                                                            */
+                                                                                                                |--------------------------------------------------------------------------
+                                                                                                                | Header Dropdown Helper
+                                                                                                                |--------------------------------------------------------------------------
+                                                                                                                */
 
         function closeAllHeaderDropdowns() {
 
@@ -523,10 +544,10 @@
         }
 
         /*
-    |--------------------------------------------------------------------------
-    | Reposition Notification Dropdown When Opened
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Reposition Notification Dropdown When Opened
+        |--------------------------------------------------------------------------
+        */
 
         document.getElementById('notificationButton')?.addEventListener(
             'click',

@@ -26,12 +26,23 @@ class FeeController extends Controller
             'duration_months' => [
                 'nullable',
                 'required_if:fee_type,membership',
-                'in:5,10',
+                'in:5',
             ],
 
             'due_date' => 'required|date',
             'status' => 'required|in:open,closed,archived',
         ]);
+
+        if ($validated['fee_type'] === 'membership') {
+
+            $validated['duration_months'] = 5;
+            $validated['amount'] = 50;
+
+        } else {
+
+            $validated['duration_months'] = null;
+
+        }
 
         $validated['created_by'] = auth()->id();
 
@@ -84,12 +95,23 @@ class FeeController extends Controller
             'duration_months' => [
                 'nullable',
                 'required_if:fee_type,membership',
-                'in:5,10',
+                'in:5',
             ],
 
             'due_date' => 'required|date',
             'status' => 'required|in:open,closed,archived',
         ]);
+
+        if ($validated['fee_type'] === 'membership') {
+
+            $validated['duration_months'] = 5;
+            $validated['amount'] = 50;
+
+        } else {
+
+            $validated['duration_months'] = null;
+
+        }
 
         $fee->update($validated);
 
@@ -99,10 +121,10 @@ class FeeController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Archive Fee
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Archive Fee
+    |--------------------------------------------------------------------------
+    */
 
     public function archive(Fee $fee)
     {

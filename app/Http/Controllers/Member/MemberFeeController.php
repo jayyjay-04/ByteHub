@@ -34,6 +34,9 @@ class MemberFeeController extends Controller
         $fees = Fee::where('status', 'open')
             ->orderBy('due_date')
             ->get()
+            ->filter(function ($fee) {
+                return $fee->isOpen();
+            })
             ->map(function ($fee) use ($payments) {
 
                 $fee->payment = $payments
@@ -123,7 +126,6 @@ class MemberFeeController extends Controller
 
     public function duePayments(Request $request)
     {
-
         $payments = MembershipPayment::where('user_id', Auth::id())
             ->get();
 
@@ -146,6 +148,9 @@ class MemberFeeController extends Controller
             })
             ->orderBy('due_date')
             ->get()
+            ->filter(function ($fee) {
+                return $fee->isOpen();
+            })
             ->map(function ($fee) use ($payments) {
 
                 $fee->payment = $payments
@@ -208,6 +213,7 @@ class MemberFeeController extends Controller
                     'payment' => $payments
                         ->where('event_id', $event->id)
                         ->first(),
+
                 ];
 
             });
@@ -244,7 +250,6 @@ class MemberFeeController extends Controller
             'member.fees.due-payments',
             compact('dueFees')
         );
-
     }
 
     /*
@@ -269,7 +274,11 @@ class MemberFeeController extends Controller
 
             ->when($request->search, function ($query) use ($request) {
 
-                $query->where('payment_title', 'like', '%'.$request->search.'%');
+                $query->where(
+                    'payment_title',
+                    'like',
+                    '%'.$request->search.'%'
+                );
 
             })
 
@@ -291,7 +300,6 @@ class MemberFeeController extends Controller
 
     public function submit(Request $request, $fee)
     {
-
         $request->validate([
 
             'proof_of_payment' => [
@@ -309,12 +317,15 @@ class MemberFeeController extends Controller
         ]);
 
         /*
-|--------------------------------------------------------------------------
-| Prevent Multiple Pending Replacement Payments
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | Prevent Multiple Pending Replacement Payments
+        |--------------------------------------------------------------------------
+        */
 
-        $query = MembershipPayment::where('user_id', Auth::id());
+        $query = MembershipPayment::where(
+            'user_id',
+            Auth::id()
+        );
 
         if (str_starts_with($fee, 'event_')) {
 
@@ -332,7 +343,10 @@ class MemberFeeController extends Controller
 
         }
 
-        if ($query->where('payment_status', 'pending')->exists()) {
+        if ($query->where(
+            'payment_status',
+            'pending'
+        )->exists()) {
 
             return back()->withErrors([
                 'payment' => 'You already have a pending payment for this transaction.',
@@ -340,16 +354,11 @@ class MemberFeeController extends Controller
 
         }
 
-        $proof = Storage::disk('public')->putFile(
-            'payment-proofs',
-            $request->file('proof_of_payment')
-        );
-
         /*
-|--------------------------------------------------------------------------
-| Event Payment
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | Event Payment
+        |--------------------------------------------------------------------------
+        */
 
         if (str_starts_with($fee, 'event_')) {
 
@@ -361,7 +370,15 @@ class MemberFeeController extends Controller
 
             $event = Event::findOrFail($eventId);
 
-            $payment = MembershipPayment::where('user_id', Auth::id())
+            $proof = Storage::disk('public')->putFile(
+                'payment-proofs',
+                $request->file('proof_of_payment')
+            );
+
+            $payment = MembershipPayment::where(
+                'user_id',
+                Auth::id()
+            )
                 ->where('event_id', $event->id)
                 ->where('payment_status', 'rejected')
                 ->latest()
@@ -418,19 +435,33 @@ class MemberFeeController extends Controller
 
             );
 
-        }
+        } else {
 
-        /*
-        |--------------------------------------------------------------------------
-        | Normal Fee Payment
-        |--------------------------------------------------------------------------
-        */
-
-        else {
+            /*
+            |--------------------------------------------------------------------------
+            | Normal Fee Payment
+            |--------------------------------------------------------------------------
+            */
 
             $fee = Fee::findOrFail($fee);
 
-            $payment = MembershipPayment::where('user_id', Auth::id())
+            if (! $fee->isOpen()) {
+
+                return back()->withErrors([
+                    'payment' => 'This fee is already closed and can no longer accept payments.',
+                ]);
+
+            }
+
+            $proof = Storage::disk('public')->putFile(
+                'payment-proofs',
+                $request->file('proof_of_payment')
+            );
+
+            $payment = MembershipPayment::where(
+                'user_id',
+                Auth::id()
+            )
                 ->where('fee_id', $fee->id)
                 ->where('payment_status', 'rejected')
                 ->latest()
@@ -499,6 +530,5 @@ class MemberFeeController extends Controller
                 'success',
                 'Payment submitted successfully.'
             );
-
     }
 }

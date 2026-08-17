@@ -1,10 +1,10 @@
 <div id="createFeeModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
 
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg">
 
         <!-- Header -->
 
-        <div class="flex items-center justify-between px-6 py-5 border-b">
+        <div class="flex items-center justify-between px-5 py-4 border-b">
 
             <div>
 
@@ -36,7 +36,7 @@
 
             @csrf
 
-            <div class="p-6 space-y-5">
+            <div class="p-5 space-y-4">
 
                 <!-- Title -->
 
@@ -49,7 +49,7 @@
                     </label>
 
                     <input type="text" name="title" required class="w-full h-11 border rounded-lg px-4 text-sm"
-                        placeholder="Annual Membership Fee">
+                        placeholder="Semester Membership Fee">
 
                 </div>
 
@@ -110,32 +110,31 @@
                         </label>
 
                         <input type="number" id="amount" step="0.01" min="0" name="amount" required
-                            class="w-full h-11 border rounded-lg px-4 text-sm" placeholder="150.00">
+                            class="w-full h-11 border rounded-lg px-4 text-sm" placeholder="50.00">
 
                     </div>
 
                     <!-- Membership Duration -->
+
                     <div id="durationContainer" class="hidden">
+
                         <label class="block text-sm font-medium mb-2">
+
                             Membership Duration
+
                         </label>
 
                         <select id="durationMonths" name="duration_months"
                             class="w-full h-11 border rounded-lg px-3 text-sm">
 
-                            <option value="">
-                                Select Duration
-                            </option>
-
                             <option value="5">
-                                1 Semester (5 Months)
-                            </option>
 
-                            <option value="10">
-                                2 Semesters (10 Months)
+                                1 Semester (5 Months)
+
                             </option>
 
                         </select>
+
                     </div>
 
                     <!-- Due Date -->
@@ -187,7 +186,7 @@
 
             <!-- Footer -->
 
-            <div class="border-t px-6 py-4 flex justify-end gap-3">
+            <div class="border-t px-5 py-3 flex justify-end gap-3">
 
                 <button type="button" onclick="closeCreateFeeModal()" class="px-5 h-10 rounded-lg border">
 
@@ -243,59 +242,45 @@
     });
 
     const feeType = document.getElementById('feeType');
-    const durationContainer = document.getElementById('durationContainer');
-    const durationSelect = document.getElementById('durationMonths');
-    const amountInput = document.getElementById('amount');
+
+    const durationContainer =
+        document.getElementById('durationContainer');
+
+    const durationSelect =
+        document.getElementById('durationMonths');
+
+    const amountInput =
+        document.getElementById('amount');
 
     function toggleMembershipDuration() {
 
         if (feeType.value === 'membership') {
 
             durationContainer.classList.remove('hidden');
+
             durationSelect.required = true;
+
+            durationSelect.value = '5';
+
+            amountInput.value = 50;
 
         } else {
 
             durationContainer.classList.add('hidden');
+
             durationSelect.required = false;
+
             durationSelect.value = '';
+
             amountInput.value = '';
 
         }
 
     }
 
-    function updateMembershipPrice() {
-
-        if (feeType.value !== 'membership') {
-            return;
-        }
-
-        switch (durationSelect.value) {
-
-            case '5':
-                amountInput.value = 50;
-                break;
-
-            case '10':
-                amountInput.value = 100;
-                break;
-
-            default:
-                amountInput.value = '';
-        }
-
-    }
-
-    feeType.addEventListener('change', function() {
-        toggleMembershipDuration();
-        updateMembershipPrice();
-    });
-
-    durationSelect.addEventListener('change', updateMembershipPrice);
+    feeType.addEventListener('change', toggleMembershipDuration);
 
     toggleMembershipDuration();
-    updateMembershipPrice();
 
     document.addEventListener('keydown', function(e) {
 

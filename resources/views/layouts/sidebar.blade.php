@@ -259,22 +259,6 @@
 <div id="sidebarOverlay" class="fixed inset-0 z-30 hidden bg-black/30 backdrop-blur-[1px]">
 </div>
 
-<!-- TOGGLE BUTTON -->
-<button id="sidebarToggle" type="button" aria-controls="sidebar" aria-expanded="false"
-    class="fixed left-[1px] top-[132px] z-50
-           flex h-8 w-8
-           items-center justify-center
-           rounded-full
-           bg-[#123f5e]
-           text-white
-           shadow-lg
-           transition-all duration-300
-           hover:bg-[#0f3650]">
-
-    <b class="text-sm">
-        ☰
-    </b>
-
 </button>
 
 <script>
@@ -306,8 +290,7 @@
 
             });
 
-            sidebarToggle.classList.remove('left-[1px]');
-            sidebarToggle.classList.add('left-[224px]');
+
 
             sidebarToggle.setAttribute('aria-expanded', 'true');
 
@@ -343,9 +326,6 @@
                 element.classList.add('pointer-events-none');
 
             });
-
-            sidebarToggle.classList.remove('left-[224px]');
-            sidebarToggle.classList.add('left-[1px]');
 
             sidebarToggle.setAttribute('aria-expanded', 'false');
 

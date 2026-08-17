@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'username' => 'Admin',
-                'email' => 'csbye.bulsu.mc@gmail.com',
+                'email' => 'csbyte.bulsu.mc@gmail.com',
                 'email_verified_at' => null,
                 'password' => Hash::make('CSBYTEAdmin23!'),
                 'role' => 'admin',

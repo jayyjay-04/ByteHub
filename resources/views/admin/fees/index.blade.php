@@ -36,34 +36,25 @@
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center overflow-hidden">
 
-                    <span class="text-green-600 text-base">
-
-                        ₱
-
-                    </span>
+                    <img src="{{ asset('Images/fee-mgmt-imgs/total-collected.png') }}" alt="Total Collected"
+                        class="w-5 h-5 object-contain">
 
                 </div>
 
                 <div>
 
                     <p class="text-[11px] text-gray-500">
-
                         Total Collected
-
                     </p>
 
                     <h2 class="font-bold text-base">
-
                         ₱{{ number_format($totalCollected, 2) }}
-
                     </h2>
 
                     <p class="text-[10px] text-gray-400">
-
                         This Year
-
                     </p>
 
                 </div>
@@ -74,34 +65,25 @@
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center overflow-hidden">
 
-                    <span class="text-blue-600">
-
-                        ⏱
-
-                    </span>
+                    <img src="{{ asset('Images/fee-mgmt-imgs/pending-payments.png') }}" alt="Pending Payments"
+                        class="w-5 h-5 object-contain">
 
                 </div>
 
                 <div>
 
                     <p class="text-[11px] text-gray-500">
-
                         Pending Payments
-
                     </p>
 
                     <h2 class="font-bold text-base">
-
                         {{ $pendingPayments }}
-
                     </h2>
 
                     <p class="text-[10px] text-gray-400">
-
                         Needs Verification
-
                     </p>
 
                 </div>
@@ -112,34 +94,25 @@
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center overflow-hidden">
 
-                    <span class="text-green-600">
-
-                        ✓
-
-                    </span>
+                    <img src="{{ asset('Images/fee-mgmt-imgs/verified-payments.png') }}" alt="Verified Payments"
+                        class="w-5 h-5 object-contain">
 
                 </div>
 
                 <div>
 
                     <p class="text-[11px] text-gray-500">
-
                         Verified Payments
-
                     </p>
 
                     <h2 class="font-bold text-base">
-
                         {{ $verifiedPayments }}
-
                     </h2>
 
                     <p class="text-[10px] text-gray-400">
-
                         This Year
-
                     </p>
 
                 </div>
@@ -150,72 +123,54 @@
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center overflow-hidden">
 
-                    <span class="text-red-600">
-
-                        ✕
-
-                    </span>
+                    <img src="{{ asset('Images/fee-mgmt-imgs/rejected-payments.png') }}" alt="Rejected Payments"
+                        class="w-5 h-5 object-contain">
 
                 </div>
 
                 <div>
 
                     <p class="text-[11px] text-gray-500">
-
                         Rejected Payments
-
                     </p>
 
                     <h2 class="font-bold text-base">
-
                         {{ $rejectedPayments }}
-
                     </h2>
 
                     <p class="text-[10px] text-gray-400">
-
                         This Year
-
                     </p>
 
                 </div>
 
             </div>
 
-            <!-- EXPENSES -->
+            <!-- TOTAL EXPENSES -->
 
             <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center overflow-hidden">
 
-                    <span class="text-purple-600">
-
-                        ₱
-
-                    </span>
+                    <img src="{{ asset('Images/fee-mgmt-imgs/total-expenses.png') }}" alt="Total Expenses"
+                        class="w-5 h-5 object-contain">
 
                 </div>
 
                 <div>
 
                     <p class="text-[11px] text-gray-500">
-
                         Total Expenses
-
                     </p>
 
                     <h2 class="font-bold text-base">
-
                         ₱{{ number_format($totalExpenses, 2) }}
-
                     </h2>
 
                     <p class="text-[10px] text-gray-400">
-
                         This Year
-
                     </p>
 
                 </div>

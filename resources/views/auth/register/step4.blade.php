@@ -74,7 +74,7 @@
 
                         <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
 
-                            <img src="{{ asset('Images/Auth/email.png') }}" alt="Email" class="w-5 h-5">
+                            <img src="{{ asset('Images/Auth/email_icon.png') }}" alt="Email" class="w-5 h-5">
 
                             <a href="mailto:csbyte.bulsu.mc@gmail.com"
                                 class="text-sm font-medium text-blue-600 hover:underline">

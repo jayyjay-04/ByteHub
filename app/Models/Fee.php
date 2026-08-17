@@ -39,4 +39,28 @@ class Fee extends Model
     {
         return $this->hasMany(MembershipPayment::class, 'fee_id');
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fee Status
+    |--------------------------------------------------------------------------
+    */
+
+    public function isClosed()
+    {
+        if ($this->status !== 'open') {
+            return true;
+        }
+
+        if (!$this->due_date) {
+            return false;
+        }
+
+        return now()->greaterThan($this->due_date->copy()->endOfDay());
+    }
+
+    public function isOpen()
+    {
+        return !$this->isClosed();
+    }
 }
