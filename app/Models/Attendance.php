@@ -23,6 +23,12 @@ class Attendance extends Model
 
     ];
 
+    protected $casts = [
+
+    'time_in' => 'datetime',
+
+];
+
     /*
     |--------------------------------------------------------------------------
     | Event Relationship

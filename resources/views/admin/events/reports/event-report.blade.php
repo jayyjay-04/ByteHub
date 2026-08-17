@@ -159,6 +159,10 @@
 
                 <th>Registered Date</th>
 
+                <th>Recorded Date</th>
+
+                <th>Recorded Time</th>
+
                 <th>Status</th>
 
             </tr>
@@ -200,6 +204,20 @@
 
                     </td>
 
+                    <td>
+
+                        @if (isset($participant['recorded_date']) && $participant['recorded_date'])
+                            {{ $participant['recorded_date']->format('F d, Y') }}
+                        @else
+                            -
+                        @endif
+
+                    </td>
+
+                    <td>
+                        {{ $participant['recorded_time'] ? $participant['recorded_time']->format('h:i A') : '-' }}
+                    </td>
+
                     <td class="text-center">
 
                         {{ ucfirst($participant['status']) }}
@@ -212,7 +230,7 @@
 
                 <tr>
 
-                    <td colspan="6" class="text-center">
+                    <td colspan="8" class="text-center">
 
                         No participants found.
 

@@ -384,88 +384,92 @@ class EventController extends Controller
     }
 
     public function participantsData($id)
-    {
-        $event = Event::findOrFail($id);
+{
+    $event = Event::findOrFail($id);
 
-        $participants = [];
+    $participants = [];
 
-        /*
-|--------------------------------------------------------------------------
-| Pre Registration Event
-|--------------------------------------------------------------------------
-*/
+    /*
+    |--------------------------------------------------------------------------
+    | Pre Registration Event
+    |--------------------------------------------------------------------------
+    */
 
-        if ($event->registration_required) {
+    if ($event->registration_required) {
 
-            $event->load([
+        $event->load([
+            'registrations.user.memberProfile',
+            'attendances',
+        ]);
 
-                'registrations.user.memberProfile',
+        $attendanceUserIds = $event->attendances
+            ->pluck('user_id')
+            ->toArray();
 
-                'attendances',
+        $attendanceMap = $event->attendances
+            ->keyBy('user_id');
 
-            ]);
+        $participants = $event->registrations->map(
+            function ($registration) use (
+                $attendanceUserIds,
+                $attendanceMap,
+                $event
+            ) {
 
-            $attendanceUserIds = $event->attendances
-                ->pluck('user_id')
-                ->toArray();
+                $status = 'registered';
 
-            $attendanceMap = $event->attendances
-                ->keyBy('user_id');
+                if ($registration->status === 'cancelled') {
 
-            $participants = $event->registrations->map(
+                    $status = 'cancelled';
 
-                function ($registration) use ($attendanceUserIds) {
+                } elseif (in_array(
+                    $registration->user_id,
+                    $attendanceUserIds
+                )) {
 
-                    $status = 'registered';
+                    $status = 'attended';
 
-                    if ($registration->status === 'cancelled') {
+                } elseif ($event->event_status === 'finished') {
 
-                        $status = 'cancelled';
-
-                    } elseif (in_array($registration->user_id, $attendanceUserIds)) {
-
-                        $status = 'attended';
-
-                    } elseif ($event->event_status === 'finished') {
-
-                        $status = 'absent';
-
-                    }
-
-                    return [
-
-                        'name' => $registration
-                            ->user
-                            ->memberProfile
-                            ->fullName(),
-
-                        'student_number' => $registration
-                            ->user
-                            ->memberProfile
-                            ->student_number,
-
-                        'membership_id' => $registration
-                            ->user
-                            ->memberProfile
-                            ->membership_id,
-
-                        'date' => $registration
-                            ->created_at
-                            ->format('M d, Y'),
-
-                        'recorded_time' => isset($attendanceMap[$registration->user_id])
-                            ? optional($attendanceMap[$registration->user_id]->time_in)->format('h:i A')
-                            : '-',
-
-                        'status' => $status,
-
-                    ];
+                    $status = 'absent';
 
                 }
 
-            );
+                $attendance = $attendanceMap
+                    ->get($registration->user_id);
 
-        }
+                return [
+
+                    'name' => $registration
+                        ->user
+                        ->memberProfile
+                        ->fullName(),
+
+                    'student_number' => $registration
+                        ->user
+                        ->memberProfile
+                        ->student_number,
+
+                    'membership_id' => $registration
+                        ->user
+                        ->memberProfile
+                        ->membership_id,
+
+                    'date' => $registration
+                        ->created_at
+                        ->format('M d, Y'),
+
+                    'recorded_time' => $attendance && $attendance->time_in
+                        ? $attendance->time_in->format('h:i A')
+                        : '-',
+
+                    'status' => $status,
+
+                ];
+            }
+        );
+
+    } else {
 
         /*
         |--------------------------------------------------------------------------
@@ -473,126 +477,212 @@ class EventController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        else {
-
-            $event->load([
-
-                'attendances.user.memberProfile',
-
-            ]);
-
-            $participants = $event->attendances->map(
-
-                function ($attendance) {
-
-                    return [
-
-                        'name' => $attendance
-                            ->user
-                            ->memberProfile
-                            ->fullName(),
-
-                        'student_number' => $attendance
-                            ->user
-                            ->memberProfile
-                            ->student_number,
-
-                        'membership_id' => $attendance
-                            ->user
-                            ->memberProfile
-                            ->membership_id,
-
-                        'date' => $attendance
-                            ->created_at
-                            ->format('M d, Y'),
-
-                        'status' => 'present',
-                    ];
-                }
-
-            );
-
-        }
-
-        return response()->json([
-
-            'participants' => $participants,
-
-        ]);
-    }
-
-    public function report(Request $request, Event $event)
-    {
-        $type = $request->type;
-
         $event->load([
-            'registrations.user.memberProfile',
             'attendances.user.memberProfile',
         ]);
+
+        $participants = $event->attendances->map(
+            function ($attendance) {
+
+                return [
+
+                    'name' => $attendance
+                        ->user
+                        ->memberProfile
+                        ->fullName(),
+
+                    'student_number' => $attendance
+                        ->user
+                        ->memberProfile
+                        ->student_number,
+
+                    'membership_id' => $attendance
+                        ->user
+                        ->memberProfile
+                        ->membership_id,
+
+                    'date' => $attendance
+                        ->created_at
+                        ->format('M d, Y'),
+
+                    'recorded_time' => $attendance->time_in
+                        ? $attendance->time_in->format('h:i A')
+                        : '-',
+
+                    'status' => 'present',
+
+                ];
+            }
+        );
+
+    }
+
+    return response()->json([
+
+        'participants' => $participants,
+
+    ]);
+}
+
+   public function report(Request $request, Event $event)
+{
+    $type = $request->type;
+
+    $event->load([
+        'registrations.user.memberProfile',
+        'attendances.user.memberProfile',
+    ]);
+
+    $participants = collect();
+
+    /*
+    |--------------------------------------------------------------------------
+    | Event With Pre-Registration
+    |--------------------------------------------------------------------------
+    */
+
+    if ($event->registration_required) {
+
+        $attendanceMap = $event->attendances
+            ->keyBy('user_id');
 
         $attendanceUserIds = $event->attendances
             ->pluck('user_id')
             ->toArray();
 
-        $participants = $event->registrations->map(function ($registration) use ($attendanceUserIds, $event) {
+        $participants = $event->registrations->map(
+            function ($registration) use (
+                $attendanceUserIds,
+                $attendanceMap,
+                $event
+            ) {
 
-            $status = 'registered';
+                $status = 'registered';
 
-            if ($registration->status === 'cancelled') {
+                if ($registration->status === 'cancelled') {
 
-                $status = 'cancelled';
+                    $status = 'cancelled';
 
-            } elseif (in_array($registration->user_id, $attendanceUserIds)) {
+                } elseif (in_array(
+                    $registration->user_id,
+                    $attendanceUserIds
+                )) {
 
-                $status = 'attended';
+                    $status = 'attended';
 
-            } elseif ($event->event_status === 'finished') {
+                } elseif ($event->event_status === 'finished') {
 
-                $status = 'absent';
+                    $status = 'absent';
 
+                }
+
+                $attendance = $attendanceMap
+                    ->get($registration->user_id);
+
+                return [
+
+                    'name' => $registration
+                        ->user
+                        ->memberProfile
+                        ->fullName(),
+
+                    'student_number' => $registration
+                        ->user
+                        ->memberProfile
+                        ->student_number,
+
+                    'membership_id' => $registration
+                        ->user
+                        ->memberProfile
+                        ->membership_id,
+
+                    'date' => $registration->created_at,
+
+                    'recorded_date' => $attendance && $attendance->time_in
+                        ? $attendance->time_in
+                        : null,
+
+                    'recorded_time' => $attendance && $attendance->time_in
+                        ? $attendance->time_in
+                        : null,
+
+                    'status' => $status,
+
+                ];
             }
-
-            return [
-
-                'name' => $registration->user->memberProfile->fullName(),
-
-                'student_number' => $registration->user->memberProfile->student_number,
-
-                'membership_id' => $registration->user->memberProfile->membership_id,
-
-                'date' => $registration->created_at,
-
-                'status' => $status,
-
-            ];
-
-        });
-
-        $pdf = Pdf::loadView(
-            'admin.events.reports.event-report',
-            [
-
-                'event' => $event,
-
-                'participants' => $participants,
-
-                'type' => $type,
-
-            ]
         );
 
-        $pdf->setPaper('a4', 'landscape');
+    } else {
 
-        return $pdf->stream(
+        /*
+        |--------------------------------------------------------------------------
+        | Event Without Pre-Registration
+        |--------------------------------------------------------------------------
+        */
 
-            $type === 'attendance'
+        $participants = $event->attendances->map(
+            function ($attendance) {
 
-                ? 'event-attendance-report.pdf'
+                return [
 
-                : 'event-participant-list.pdf'
+                    'name' => $attendance
+                        ->user
+                        ->memberProfile
+                        ->fullName(),
 
+                    'student_number' => $attendance
+                        ->user
+                        ->memberProfile
+                        ->student_number,
+
+                    'membership_id' => $attendance
+                        ->user
+                        ->memberProfile
+                        ->membership_id,
+
+                    'date' => $attendance->created_at,
+
+                    'recorded_date' => $attendance->time_in
+                        ? $attendance->time_in
+                        : null,
+
+                    'recorded_time' => $attendance->time_in
+                        ? $attendance->time_in
+                        : null,
+
+                    'status' => 'present',
+
+                ];
+            }
         );
+
     }
+
+    $pdf = Pdf::loadView(
+        'admin.events.reports.event-report',
+        [
+
+            'event' => $event,
+
+            'participants' => $participants,
+
+            'type' => $type,
+
+        ]
+    );
+
+    $pdf->setPaper('a4', 'landscape');
+
+    return $pdf->stream(
+
+        $type === 'attendance'
+
+            ? 'event-attendance-report.pdf'
+
+            : 'event-participant-list.pdf'
+
+    );
+}
 
     /*
 |--------------------------------------------------------------------------
