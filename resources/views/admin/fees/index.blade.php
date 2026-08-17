@@ -38,7 +38,7 @@
 
                 <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center overflow-hidden">
 
-                    <img src="{{ asset('Images/fee-mgmt-imgs/total-collected.png') }}" alt="Total Collected"
+                    <img src="{{ asset('Images/fee-management/total-collected.png') }}" alt="Total Collected"
                         class="w-5 h-5 object-contain">
 
                 </div>
@@ -67,7 +67,7 @@
 
                 <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center overflow-hidden">
 
-                    <img src="{{ asset('Images/fee-mgmt-imgs/pending-payments.png') }}" alt="Pending Payments"
+                    <img src="{{ asset('Images/fee-management/pending-payments.png') }}" alt="Pending Payments"
                         class="w-5 h-5 object-contain">
 
                 </div>
@@ -96,7 +96,7 @@
 
                 <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center overflow-hidden">
 
-                    <img src="{{ asset('Images/fee-mgmt-imgs/verified-payments.png') }}" alt="Verified Payments"
+                    <img src="{{ asset('Images/fee-management/verified-payments.png') }}" alt="Verified Payments"
                         class="w-5 h-5 object-contain">
 
                 </div>
@@ -125,7 +125,7 @@
 
                 <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center overflow-hidden">
 
-                    <img src="{{ asset('Images/fee-mgmt-imgs/rejected-payments.png') }}" alt="Rejected Payments"
+                    <img src="{{ asset('Images/fee-management/rejected-payments.png') }}" alt="Rejected Payments"
                         class="w-5 h-5 object-contain">
 
                 </div>
@@ -154,7 +154,7 @@
 
                 <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center overflow-hidden">
 
-                    <img src="{{ asset('Images/fee-mgmt-imgs/total-expenses.png') }}" alt="Total Expenses"
+                    <img src="{{ asset('Images/fee-management/total-expences.png') }}" alt="Total Expenses"
                         class="w-5 h-5 object-contain">
 
                 </div>

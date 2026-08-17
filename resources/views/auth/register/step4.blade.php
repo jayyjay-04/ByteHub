@@ -138,7 +138,29 @@
 
                     </div>
 
+                    <!-- REFERENCE NUMBER -->
+
+                    <div id="referenceNumberContainer" class="mb-6">
+
+                        <label class="block font-bold text-lg lg:text-xl mb-2">
+
+                            Reference ID
+
+                        </label>
+
+                        <p class="text-xs text-gray-400 mb-3">
+
+                            Enter the reference number or transaction ID from your payment.
+
+                        </p>
+
+                        <input type="text" id="referenceNumber" name="reference_number" placeholder="Enter reference ID"
+                            class="w-full max-w-[340px] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5c]">
+
+                    </div>
+
                     <!-- MEMBERSHIP PLAN -->
+
                     <div class="mb-6">
 
                         <label class="block font-bold text-lg lg:text-xl mb-2">
@@ -514,6 +536,12 @@
             const uploadBox =
                 document.getElementById('uploadBox');
 
+            const referenceNumber =
+                document.getElementById('referenceNumber');
+
+            const referenceNumberContainer =
+                document.getElementById('referenceNumberContainer');
+
 
             function validateForm() {
 
@@ -523,13 +551,28 @@
                 const hasAgreement =
                     checkbox.checked;
 
+                const hasFile =
+                    fileInput.files.length > 0;
+
+                const hasReferenceNumber =
+                    referenceNumber.value.trim().length > 0;
+
                 let canRegister = false;
 
+                if (method === 'online') {
 
-                const hasFile = fileInput.files.length > 0;
+                    canRegister =
+                        hasFile &&
+                        hasReferenceNumber &&
+                        hasAgreement;
 
-                canRegister = hasFile && hasAgreement;
+                } else {
 
+                    canRegister =
+                        hasFile &&
+                        hasAgreement;
+
+                }
 
                 if (canRegister) {
 
@@ -556,7 +599,9 @@
                     registerBtn.classList.remove(
                         'bg-[#163f5c]'
                     );
+
                 }
+
             }
 
 
@@ -564,23 +609,37 @@
                 'change',
                 function() {
 
-                    paymentMethod.addEventListener('change', function() {
+                    if (paymentMethod.value === 'online') {
 
-                        fileInput.disabled = false;
-
-                        fileInput.setAttribute('required', true);
-
-                        uploadBox.classList.remove(
-                            'opacity-50',
-                            'cursor-not-allowed',
-                            'pointer-events-none'
+                        referenceNumberContainer.classList.remove(
+                            'hidden'
                         );
 
-                        validateForm();
+                        referenceNumber.required = true;
 
-                    });
+                    } else {
+
+                        referenceNumberContainer.classList.add(
+                            'hidden'
+                        );
+
+                        referenceNumber.required = false;
+
+                        referenceNumber.value = '';
+
+                    }
 
                     validateForm();
+
+                }
+            );
+
+            referenceNumber.addEventListener(
+                'input',
+                function() {
+
+                    validateForm();
+
                 }
             );
 
