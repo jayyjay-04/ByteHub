@@ -371,24 +371,33 @@
 
                         <div class="w-auto sm:w-38 shrink-0 text-right">
 
-                            <button type="button"
-                                onclick="openReceiptModal('{{ Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) }}')"
-                                class="inline-flex items-center justify-center gap-1 sm:gap-2
-                                       text-[7px] sm:text-xs
-                                       text-blue-700
-                                       hover:underline">
+                            @if (!empty($payment->proof_of_payment))
+                                <button type="button" onclick='openReceiptModal(@json(Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment)))'
+                                    class="inline-flex items-center justify-center gap-1 sm:gap-2
+                   text-[7px] sm:text-xs
+                   text-blue-700
+                   hover:underline">
 
-                                <img src="{{ asset('Images/Member-Side/Fees/document.png') }}" alt="Document"
-                                    class="h-3 w-3 sm:h-4 sm:w-4 object-contain">
+                                    <img src="{{ asset('Images/Member-Side/Fees/document.png') }}" alt="Document"
+                                        class="h-3 w-3 sm:h-4 sm:w-4 object-contain">
 
-                                <span class="hidden sm:inline">
-                                    View Receipt
+                                    <span class="hidden sm:inline">
+
+                                        View Receipt
+
+                                    </span>
+
+                                    <img src="{{ asset('Images/Member-Side/Fees/arrow_right_B.png') }}" alt="Arrow"
+                                        class="h-3 w-3 sm:h-4 sm:w-4 object-contain">
+
+                                </button>
+                            @else
+                                <span class="text-[7px] sm:text-xs text-gray-400">
+
+                                    No Receipt
+
                                 </span>
-
-                                <img src="{{ asset('Images/Member-Side/Fees/arrow_right_B.png') }}" alt="Arrow"
-                                    class="h-3 w-3 sm:h-4 sm:w-4 object-contain">
-
-                            </button>
+                            @endif
 
                         </div>
 
