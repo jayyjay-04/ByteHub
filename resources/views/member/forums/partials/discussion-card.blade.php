@@ -27,7 +27,7 @@
 
                 <h2 class="max-w-full break-words text-sm font-semibold text-gray-900 sm:text-lg">
 
-                    {{ $forumPost->user->memberProfile->fullName() }}
+                    {{ $forumPost->user->memberProfile->student_number }}
 
                 </h2>
 

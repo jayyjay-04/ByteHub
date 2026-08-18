@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 <header
     class="relative z-40 flex h-16 w-full min-w-0 items-center justify-between border-b bg-white px-3 sm:px-4 lg:px-6">
 
@@ -127,14 +131,25 @@
                                     {{ $announcement->created_at->diffForHumans() }}
                                 </span>
 
+                                @php
+
+                                    $announcementImageUrl = $announcement->cover_photo
+                                        ? Storage::disk('public-bucket')->url($announcement->cover_photo)
+                                        : '';
+
+                                    $announcementAttachmentUrl = $announcement->attachment
+                                        ? Storage::disk('public-bucket')->url($announcement->attachment)
+                                        : '';
+
+                                @endphp
+
                                 <button type="button"
                                     class="readAnnouncementBtn text-xs font-medium text-[#123f5e] hover:underline"
                                     data-title="{{ $announcement->title }}" data-body="{{ $announcement->body }}"
                                     data-author="{{ $announcement->creator?->memberProfile?->first_name ?? ($announcement->creator?->username ?? 'Unknown') }} {{ $announcement->creator?->memberProfile?->last_name ?? '' }}"
                                     data-date="{{ $announcement->created_at->format('F d, Y') }}"
-                                    data-views="{{ $announcement->views }}"
-                                    data-image="{{ $announcement->cover_photo ? asset('storage/' . $announcement->cover_photo) : '' }}"
-                                    data-attachment="{{ $announcement->attachment ? asset('storage/' . $announcement->attachment) : '' }}">
+                                    data-views="{{ $announcement->views }}" data-image="{{ $announcementImageUrl }}"
+                                    data-attachment="{{ $announcementAttachmentUrl }}">
 
                                     Read More
 
@@ -401,10 +416,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                                                                                                                                            |--------------------------------------------------------------------------
-                                                                                                                                            | Header Dropdown Helper
-                                                                                                                                            |--------------------------------------------------------------------------
-                                                                                                                                            */
+                                                                                                                                                    |--------------------------------------------------------------------------
+                                                                                                                                                    | Header Dropdown Helper
+                                                                                                                                                    |--------------------------------------------------------------------------
+                                                                                                                                                    */
 
         function closeAllHeaderDropdowns() {
 

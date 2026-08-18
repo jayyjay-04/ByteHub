@@ -207,13 +207,34 @@
 
             if (this.dataset.image) {
 
-                announcementImage.src = this.dataset.image;
+                const imageUrl = this.dataset.image;
 
-                announcementImage.classList.remove("hidden");
+                announcementImage.src = imageUrl;
 
-                announcementPlaceholder.classList.add("hidden");
+                announcementImage.onerror = function() {
+
+                    console.error(
+                        "Announcement image failed to load:",
+                        imageUrl
+                    );
+
+                    announcementImage.classList.add("hidden");
+
+                    announcementPlaceholder.classList.remove("hidden");
+
+                };
+
+                announcementImage.onload = function() {
+
+                    announcementImage.classList.remove("hidden");
+
+                    announcementPlaceholder.classList.add("hidden");
+
+                };
 
             } else {
+
+                announcementImage.removeAttribute("src");
 
                 announcementImage.classList.add("hidden");
 
