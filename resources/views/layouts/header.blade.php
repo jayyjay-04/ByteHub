@@ -323,7 +323,7 @@
             <button id="profileButton" type="button" aria-label="Profile menu"
                 class="flex h-9 w-9 items-center justify-center rounded-full bg-[#123f5e] text-sm font-semibold text-white">
 
-                {{ strtoupper(substr(auth()->user()->memberProfile->first_name ?? 'J', 0, 1)) }}{{ strtoupper(substr(auth()->user()->memberProfile->last_name ?? 'L', 0, 1)) }}
+                {{ strtoupper(substr(auth()->user()?->memberProfile?->first_name ?? 'J', 0, 1)) }}{{ strtoupper(substr(auth()->user()?->memberProfile?->last_name ?? 'L', 0, 1)) }}
 
             </button>
 
@@ -401,10 +401,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                                                                                                                                    |--------------------------------------------------------------------------
-                                                                                                                                    | Header Dropdown Helper
-                                                                                                                                    |--------------------------------------------------------------------------
-                                                                                                                                    */
+                                                                                                                                        |--------------------------------------------------------------------------
+                                                                                                                                        | Header Dropdown Helper
+                                                                                                                                        |--------------------------------------------------------------------------
+                                                                                                                                        */
 
         function closeAllHeaderDropdowns() {
 
