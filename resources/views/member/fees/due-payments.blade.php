@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 @extends('layouts.member')
 
 @section('title', 'Due Payments')
@@ -432,7 +436,7 @@
 
                                         @if ($fee->payment->proof_of_payment)
                                             <button type="button"
-                                                onclick="openReceiptModal('{{ asset('storage/' . $fee->payment->proof_of_payment) }}')"
+                                                onclick="openReceiptModal('{{ Storage::disk(config('filesystems.default'))->url($fee->payment->proof_of_payment) }}')"
                                                 class="mt-2 w-32 text-center
                                                        text-xs
                                                        font-medium
@@ -632,7 +636,7 @@
 
                                 @if ($fee->payment->proof_of_payment)
                                     <button type="button"
-                                        onclick="openReceiptModal('{{ asset('storage/' . $fee->payment->proof_of_payment) }}')"
+                                        onclick="openReceiptModal('{{ Storage::disk(config('filesystems.default'))->url($fee->payment->proof_of_payment) }}')"
                                         class="mt-1 w-full
                                                text-center
                                                text-[8px]

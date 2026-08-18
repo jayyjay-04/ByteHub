@@ -295,7 +295,7 @@ class RegistrationController extends Controller
                     ->file('proof_of_payment')
                     ->store(
                         'payment_proofs',
-                        config('filesystems.default')
+                        'public-bucket'
                     );
             }
 

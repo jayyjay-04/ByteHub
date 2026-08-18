@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 @forelse ($dueFees->take(3) as $fee)
 
     @php
@@ -187,13 +191,18 @@
 
 
                     @if ($fee->payment->proof_of_payment)
-                        <button type="button"
-                            onclick="openReceiptModal('{{ asset('storage/' . $fee->payment->proof_of_payment) }}')"
+                        @php
+                            $receiptUrl = Storage::disk(config('filesystems.default'))->url(
+                                $fee->payment->proof_of_payment,
+                            );
+                        @endphp
+
+                        <button type="button" onclick='openReceiptModal(@json($receiptUrl))'
                             class="mt-1.5
-                                   text-[9px]
-                                   font-medium
-                                   text-[#123f5e]
-                                   hover:underline">
+               text-[9px]
+               font-medium
+               text-[#123f5e]
+               hover:underline">
 
                             View Submission
 
