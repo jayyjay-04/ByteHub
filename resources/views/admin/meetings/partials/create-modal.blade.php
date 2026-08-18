@@ -215,7 +215,7 @@
 
                         </p>
 
-                        <input type="time" name="meeting_time" value="{{ old('meeting_time') }}" required
+                        <input type="time" name="start_time" value="{{ old('start_time') }}" required
                             class="w-full rounded-lg border border-gray-400 px-3 py-2 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-2 focus:ring-[#123f5e]/20">
 
                     </div>
