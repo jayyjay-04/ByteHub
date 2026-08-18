@@ -67,6 +67,8 @@
 
     @include('member.forums.partials.create-post')
 
+    @include('member.forums.partials.edit-post-modal')
+
     @include('member.forums.partials.report-modal')
 
     @include('member.forums.partials.delete-post-modal')

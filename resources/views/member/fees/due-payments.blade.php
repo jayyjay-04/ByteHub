@@ -495,7 +495,7 @@
 
                     <!-- MOBILE -->
 
-                    <div class="flex flex-col gap-3 p-3">
+                    <div class="flex flex-col gap-3 p-3 sm:hidden">
 
                         <!-- TOP -->
 

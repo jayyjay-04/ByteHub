@@ -90,7 +90,21 @@
                         <div id="postMenu{{ $post->id }}"
                             class="absolute right-0 top-8 z-30 hidden w-32 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
 
-                            <button type="button" onclick="openDeletePostModal('{{ route('forums.destroy', $post) }}')"
+                            @if ($isOwner)
+                                <button type="button"
+                                    class="w-full px-4 py-2 text-left text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+                                    data-id="{{ $post->id }}" data-title="{{ $post->title }}"
+                                    data-category="{{ $post->forum_category_id }}"
+                                    data-body="{{ base64_encode($post->body) }}"
+                                    data-url="{{ route('forums.update', $post) }}" onclick="openEditPostModal(this)">
+
+                                    Edit
+
+                                </button>
+                            @endif
+
+                            <button type="button"
+                                onclick="openDeletePostModal('{{ route('forums.destroy', $post) }}')"
                                 class="w-full px-4 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50">
 
                                 Delete

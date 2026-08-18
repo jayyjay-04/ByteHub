@@ -189,7 +189,7 @@ class AnnouncementController extends Controller
 
                     'announcements/photos',
 
-                    'public'
+                    'public-bucket'
 
                 );
 
@@ -213,7 +213,7 @@ class AnnouncementController extends Controller
 
                     'announcements/files',
 
-                    'public'
+                    'public-bucket'
 
                 );
 
@@ -301,7 +301,7 @@ class AnnouncementController extends Controller
 
                 Storage::disk(
 
-                    'public'
+                    'public-bucket'
 
                 )->delete(
 
@@ -319,7 +319,7 @@ class AnnouncementController extends Controller
 
                     'announcements/photos',
 
-                    'public'
+                    'public-bucket'
 
                 );
 
@@ -343,7 +343,7 @@ class AnnouncementController extends Controller
 
                 Storage::disk(
 
-                    'public'
+                    'public-bucket'
 
                 )->delete(
 
@@ -361,7 +361,7 @@ class AnnouncementController extends Controller
 
                     'announcements/files',
 
-                    'public'
+                    'public-bucket'
 
                 );
 
