@@ -2,6 +2,10 @@
 {{-- PAYMENT RECORDS SECTION --}}
 {{-- ========================================================= --}}
 
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 <div class="bg-white rounded-xl shadow border h-full flex flex-col overflow-hidden">
 
     @php
@@ -387,19 +391,6 @@
                                                 Edit Details
 
                                             </button>
-
-
-                                            @if ($payment->proof_of_payment)
-                                                <a href="{{ Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) }}"
-                                                    download class="block px-4 py-2 text-xs hover:bg-gray-100">
-                                                    Download Receipt
-                                                </a>
-                                            @else
-                                                <span class="block px-4 py-2 text-xs text-gray-400">
-                                                    No receipt uploaded
-                                                </span>
-                                            @endif
-
 
                                             @if ($payment->payment_status !== 'approved')
                                                 <form action="{{ route('admin.fees.destroy', $payment) }}"

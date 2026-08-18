@@ -329,83 +329,189 @@
 
         <!-- TERMS MODAL -->
 
-        <div id="termsModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div id="termsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4">
 
-            <div class="bg-white rounded-[30px] w-full max-w-[420px] max-h-[90vh] overflow-y-auto p-7 shadow-xl">
+            <div
+                class="flex h-[680px] w-full max-w-[350px] flex-col overflow-hidden rounded-[24px] bg-white shadow-xl sm:h-[720px] sm:max-w-[420px] sm:rounded-[30px]">
 
-                <div class="flex justify-end mb-4">
+                <!-- MODAL HEADER -->
 
-                    <button type="button" onclick="closeTermsModal()" class="text-[#163f5c] text-2xl font-light">
-                        ✕
-                    </button>
+                <div class="flex-shrink-0 px-6 pt-4 sm:px-7 sm:pt-7">
+
+                    <div class="flex items-center justify-end border-b border-gray-200 pb-2">
+
+                        <button type="button" onclick="closeTermsModal()"
+                            class="text-xl font-light leading-none text-gray-500 transition hover:text-gray-800 sm:text-2xl">
+
+                            ✕
+
+                        </button>
+
+                    </div>
 
                 </div>
 
-                <h2 class="text-[16px] font-bold text-gray-800 mb-2">
-                    Terms of Service
-                </h2>
 
-                <p class="text-[11px] text-gray-500 leading-4 mb-8">
-                    By creating an account and using this system, you agree to the following terms:
-                </p>
+                <!-- SCROLLABLE CONTENT -->
 
-                <div class="space-y-5 text-[11px] text-gray-600 leading-4">
+                <div class="flex-1 overflow-y-auto overscroll-contain px-6 pb-4 sm:px-7 sm:pb-7">
 
-                    <div>
-                        <strong>1. Account Responsibility</strong>
-                        <p>
-                            You are responsible for maintaining the confidentiality of your account credentials.
-                            Any activity under your account is your responsibility.
-                        </p>
-                    </div>
+                    <h2 class="mt-2 text-[14px] font-semibold text-gray-800 sm:text-[16px]">
 
-                    <div>
-                        <strong>2. Accurate Information</strong>
-                        <p>
-                            All information provided during registration must be true and updated.
-                            Providing false information may result in account suspension.
-                        </p>
-                    </div>
+                        Terms and Conditions
 
-                    <div>
-                        <strong>3. Proper Use</strong>
-                        <p>
-                            This platform is intended for academic and organizational purposes only.
-                            Any misuse, including harassment, spamming, or unauthorized access,
-                            is strictly prohibited.
-                        </p>
-                    </div>
+                    </h2>
 
-                    <div>
-                        <strong>4. Privacy</strong>
-                        <p>
-                            Your personal data will be handled securely and will only be used
-                            for system-related purposes in accordance with data privacy policies.
-                        </p>
-                    </div>
 
-                    <div>
-                        <strong>5. Content and Conduct</strong>
-                        <p>
-                            Users must respect other members. Any inappropriate, offensive,
-                            or harmful content may be removed and may lead to account restrictions.
-                        </p>
-                    </div>
+                    <p class="mt-1 text-[10px] leading-[13px] text-gray-500 sm:text-[11px] sm:leading-4">
 
-                    <div>
-                        <strong>6. System Access</strong>
-                        <p>
-                            The organization reserves the right to modify, suspend,
-                            or terminate access to the system at any time.
-                        </p>
-                    </div>
+                        By registering and using BYTEHUB, you agree to the following terms:
 
-                    <div>
-                        <strong>7. Agreement</strong>
-                        <p>
-                            By clicking "I Agree", you confirm that you have read and accepted
-                            these Terms of Service.
-                        </p>
+                    </p>
+
+
+                    <div class="mt-2 space-y-2 text-[10px] leading-[13px] text-gray-600 sm:text-[11px] sm:leading-4">
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                1. Eligibility
+
+                            </strong>
+
+                            <p>
+
+                                BYTEHUB is intended solely for official members,
+                                applicants, officers, advisers, and authorized users
+                                of the CS-BYTE organization.
+
+                            </p>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                2. User Responsibilities
+
+                            </strong>
+
+                            <p>
+
+                                You agree to:
+
+                            </p>
+
+                            <ul class="list-disc pl-4">
+
+                                <li>Provide complete and accurate registration information.</li>
+
+                                <li>Keep your account credentials confidential.</li>
+
+                                <li>Use the system responsibly and only for legitimate organizational activities.</li>
+
+                                <li>Respect fellow members when participating in discussions and other collaborative
+                                    features.</li>
+
+                            </ul>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                3. Prohibited Activities
+
+                            </strong>
+
+                            <p>
+
+                                Users shall not:
+
+                            </p>
+
+                            <ul class="list-disc pl-4">
+
+                                <li>Use another person's account.</li>
+
+                                <li>Submit false or misleading information.</li>
+
+                                <li>Attempt unauthorized access to any part of the system.</li>
+
+                                <li>Upload or post offensive, abusive, defamatory, or inappropriate content.</li>
+
+                                <li>Disrupt or misuse any BYTEHUB feature.</li>
+
+                            </ul>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                4. Account Management
+
+                            </strong>
+
+                            <p>
+
+                                Organization administrators may suspend or deactivate
+                                accounts found to be violating these Terms and Conditions
+                                or organizational policies.
+
+                            </p>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                5. Changes to the System
+
+                            </strong>
+
+                            <p>
+
+                                BYTEHUB administrators reserve the right to modify
+                                system features, policies, or these Terms and Conditions
+                                whenever necessary to improve system operations or comply
+                                with applicable laws and organizational requirements.
+
+                            </p>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                6. Acceptance
+
+                            </strong>
+
+                            <p>
+
+                                By checking the consent box and clicking Create Account,
+                                you confirm that you have read, understood, and agreed
+                                to these Terms and Conditions and the BYTEHUB Privacy Notice.
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="mt-3 border-t border-gray-200"></div>
+
                     </div>
 
                 </div>
@@ -416,77 +522,199 @@
 
         <!-- PRIVACY MODAL -->
 
-        <div id="privacyModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div id="privacyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4">
 
-            <div class="bg-white rounded-[30px] w-full max-w-[420px] max-h-[90vh] overflow-y-auto p-7 shadow-xl">
+            <div
+                class="flex h-[680px] w-full max-w-[350px] flex-col overflow-hidden rounded-[24px] bg-white shadow-xl sm:h-[720px] sm:max-w-[420px] sm:rounded-[30px]">
 
-                <div class="flex justify-end mb-4">
+                <!-- MODAL HEADER -->
 
-                    <button type="button" onclick="closePrivacyModal()" class="text-[#163f5c] text-2xl font-light">
-                        ✕
-                    </button>
+                <div class="flex-shrink-0 px-6 pt-4 sm:px-7 sm:pt-7">
+
+                    <div class="flex items-center justify-end border-b border-gray-200 pb-2">
+
+                        <button type="button" onclick="closePrivacyModal()"
+                            class="text-xl font-light leading-none text-gray-500 transition hover:text-gray-800 sm:text-2xl">
+
+                            ✕
+
+                        </button>
+
+                    </div>
 
                 </div>
 
-                <h2 class="text-[16px] font-bold text-gray-800 mb-2">
-                    Privacy Policy
-                </h2>
 
-                <p class="text-[11px] text-gray-500 leading-4 mb-8">
-                    Your privacy is important to us.
-                </p>
+                <!-- SCROLLABLE CONTENT -->
 
-                <div class="space-y-5 text-[11px] text-gray-600 leading-4">
+                <div class="flex-1 overflow-y-auto overscroll-contain px-6 pb-4 sm:px-7 sm:pb-7">
 
-                    <div>
-                        <strong>1. Information We Collect</strong>
-                        <p>
-                            We collect personal information that you provide during registration,
-                            such as your name, email address, student details, and other necessary information.
-                        </p>
-                    </div>
+                    <h2 class="mt-2 text-[14px] font-semibold text-gray-800 sm:text-[16px]">
 
-                    <div>
-                        <strong>2. How We Use Your Information</strong>
-                        <p>
-                            Your information is used solely for system access, academic purposes,
-                            and organizational activities within CS-BYTE.
-                        </p>
-                    </div>
+                        Privacy Policy
 
-                    <div>
-                        <strong>3. Data Protection</strong>
-                        <p>
-                            We implement appropriate security measures to protect your personal data.
-                        </p>
-                    </div>
+                    </h2>
 
-                    <div>
-                        <strong>4. Data Sharing</strong>
-                        <p>
-                            We do not sell or share your personal information with third parties.
-                        </p>
-                    </div>
 
-                    <div>
-                        <strong>5. Your Rights</strong>
-                        <p>
-                            You have the right to access, update, or request deletion of your personal data.
-                        </p>
-                    </div>
+                    <p class="mt-1 text-[10px] leading-[13px] text-gray-500 sm:text-[11px] sm:leading-4">
 
-                    <div>
-                        <strong>6. Cookies and Tracking</strong>
-                        <p>
-                            We may use cookies to improve system performance and user experience.
-                        </p>
-                    </div>
+                        BYTEHUB values your privacy and is committed to protecting
+                        your personal information in accordance with the Data Privacy
+                        Act of 2012 (Republic Act No. 10173).
 
-                    <div>
-                        <strong>7. Changes to This Policy</strong>
-                        <p>
-                            We may update this Privacy Policy from time to time.
-                        </p>
+                    </p>
+
+
+                    <div class="mt-2 space-y-2 text-[10px] leading-[13px] text-gray-600 sm:text-[11px] sm:leading-4">
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                1. Information We Collect
+
+                            </strong>
+
+                            <p>
+
+                                Upon registration, BYTEHUB may collect the
+                                following personal information:
+
+                            </p>
+
+                            <ul class="list-disc pl-4">
+
+                                <li>Full Name</li>
+
+                                <li>Student Number</li>
+
+                                <li>Email Address</li>
+
+                                <li>Course and Year Level</li>
+
+                                <li>Profile Photo (if uploaded)</li>
+
+                                <li>Other information necessary for organization management</li>
+
+                            </ul>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                2. Purpose of Collection
+
+                            </strong>
+
+                            <p>
+
+                                Your personal information is collected and processed
+                                solely for legitimate organizational purposes, including:
+
+                            </p>
+
+                            <ul class="list-disc pl-4">
+
+                                <li>Member registration and verification</li>
+
+                                <li>Event registration and participation</li>
+
+                                <li>Attendance monitoring through QR Code</li>
+
+                                <li>Organization fee management</li>
+
+                                <li>Discussion forums and communication</li>
+
+                                <li>Meeting schedules and announcements</li>
+
+                            </ul>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                3. Data Protection
+
+                            </strong>
+
+                            <p>
+
+                                Your information is stored securely within the
+                                BYTEHUB database and is accessible only to authorized
+                                CS-BYTE officers and designated system administrators.
+                                Reasonable administrative, technical, and organizational
+                                safeguards are implemented to help protect your personal
+                                information from unauthorized access, disclosure,
+                                alteration, or destruction.
+
+                            </p>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                4. Your Rights
+
+                            </strong>
+
+                            <p>
+
+                                In accordance with the Data Privacy Act of 2012,
+                                you may request to:
+
+                            </p>
+
+                            <ul class="list-disc pl-4">
+
+                                <li>Access your personal information</li>
+
+                                <li>Correct inaccurate information</li>
+
+                                <li>Update your account information</li>
+
+                                <li>
+
+                                    Request deletion of your account, subject to
+                                    applicable organizational record-keeping requirements.
+
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong class="font-semibold text-gray-700">
+
+                                5. Consent
+
+                            </strong>
+
+                            <p>
+
+                                By creating an account and using BYTEHUB, you acknowledge
+                                that you have read this Privacy Notice and consent to the
+                                collection and processing of your personal information
+                                for the purposes stated above.
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="mt-3 border-t border-gray-200"></div>
+
                     </div>
 
                 </div>

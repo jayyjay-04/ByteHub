@@ -201,16 +201,44 @@
         const proofImage =
             document.getElementById('modalProof');
 
+        const proofText =
+            document.getElementById('proofText');
 
-        if (paymentMethod === 'cash') {
+
+        if (
+            paymentMethod === 'cash' ||
+            !image ||
+            image === 'null' ||
+            image === 'undefined'
+        ) {
 
             proofSection.style.display = 'none';
+
+            proofImage.src = '';
 
         } else {
 
             proofSection.style.display = 'block';
 
             proofImage.src = image;
+
+            proofImage.onerror = function() {
+
+                proofImage.style.display = 'none';
+
+                proofText.textContent =
+                    'Proof of payment could not be loaded.';
+
+            };
+
+            proofImage.onload = function() {
+
+                proofImage.style.display = 'block';
+
+                proofText.textContent =
+                    'Click image to enlarge';
+
+            };
 
         }
 
@@ -224,6 +252,7 @@
 
         document.getElementById('paymentModal')
             .classList.remove('hidden');
+
     }
 
 
@@ -231,5 +260,6 @@
 
         document.getElementById('paymentModal')
             .classList.add('hidden');
+
     }
 </script>
