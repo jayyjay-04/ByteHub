@@ -130,7 +130,7 @@
                                 <button type="button"
                                     class="readAnnouncementBtn text-xs font-medium text-[#123f5e] hover:underline"
                                     data-title="{{ $announcement->title }}" data-body="{{ $announcement->body }}"
-                                    data-author="{{ $announcement->creator->memberProfile->first_name }} {{ $announcement->creator->memberProfile->last_name }}"
+                                    data-author="{{ $announcement->creator?->memberProfile?->first_name ?? ($announcement->creator?->username ?? 'Unknown') }} {{ $announcement->creator?->memberProfile?->last_name ?? '' }}"
                                     data-date="{{ $announcement->created_at->format('F d, Y') }}"
                                     data-views="{{ $announcement->views }}"
                                     data-image="{{ $announcement->cover_photo ? asset('storage/' . $announcement->cover_photo) : '' }}"
@@ -401,10 +401,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                                                                                                                                        |--------------------------------------------------------------------------
-                                                                                                                                        | Header Dropdown Helper
-                                                                                                                                        |--------------------------------------------------------------------------
-                                                                                                                                        */
+                                                                                                                                            |--------------------------------------------------------------------------
+                                                                                                                                            | Header Dropdown Helper
+                                                                                                                                            |--------------------------------------------------------------------------
+                                                                                                                                            */
 
         function closeAllHeaderDropdowns() {
 
