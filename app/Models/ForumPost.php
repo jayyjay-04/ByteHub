@@ -46,7 +46,7 @@ class ForumPost extends Model
     {
         return $this->belongsTo(
             User::class
-        );
+        )->withTrashed();
     }
 
     public function category()
