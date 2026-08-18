@@ -168,31 +168,31 @@
     ) {
 
         document.getElementById('modalName').textContent =
-            name;
+            name || '-';
 
         document.getElementById('modalFeeType').textContent =
-            feeType;
+            feeType || '-';
 
         document.getElementById('modalPaymentTitle').textContent =
-            paymentTitle ?? '-';
+            paymentTitle || '-';
 
         document.getElementById('modalAmount').textContent =
-            '₱' + parseFloat(amount).toFixed(2);
+            '₱' + parseFloat(amount || 0).toFixed(2);
 
         document.getElementById('modalMethod').textContent =
-            paymentMethod ?? '-';
+            paymentMethod || '-';
 
         document.getElementById('modalReference').textContent =
-            referenceNumber ?? '-';
+            referenceNumber || '-';
 
         document.getElementById('modalDate').textContent =
-            dateSubmitted;
+            dateSubmitted || '-';
 
         document.getElementById('modalReviewedOn').textContent =
-            reviewedOn ?? '--';
+            reviewedOn || '--';
 
         document.getElementById('modalReviewedBy').textContent =
-            reviewedBy ?? '--';
+            reviewedBy || '--';
 
 
         const proofSection =
@@ -207,38 +207,49 @@
 
         if (
             paymentMethod === 'cash' ||
-            !image ||
-            image === 'null' ||
-            image === 'undefined'
+            !image
         ) {
 
-            proofSection.style.display = 'none';
-
-            proofImage.src = '';
+            proofSection.style.display =
+                'none';
 
         } else {
 
-            proofSection.style.display = 'block';
+            proofSection.style.display =
+                'block';
 
-            proofImage.src = image;
+            proofImage.src =
+                image;
 
-            proofImage.onerror = function() {
+            proofImage.onerror =
+                function() {
 
-                proofImage.style.display = 'none';
+                    this.style.display =
+                        'none';
 
-                proofText.textContent =
-                    'Proof of payment could not be loaded.';
+                    if (proofText) {
 
-            };
+                        proofText.textContent =
+                            'Proof of payment could not be loaded.';
 
-            proofImage.onload = function() {
+                    }
 
-                proofImage.style.display = 'block';
+                };
 
-                proofText.textContent =
-                    'Click image to enlarge';
+            proofImage.onload =
+                function() {
 
-            };
+                    this.style.display =
+                        'block';
+
+                    if (proofText) {
+
+                        proofText.textContent =
+                            'Click image to enlarge';
+
+                    }
+
+                };
 
         }
 

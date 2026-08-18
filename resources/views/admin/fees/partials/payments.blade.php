@@ -339,20 +339,35 @@
 
                                         <div class="flex items-center justify-center gap-2">
 
-                                            <button
-                                                onclick="openPaymentModal(
-'{{ $payment->id }}',
-'{{ $payment->user?->memberProfile?->first_name ?? 'Unknown' }} {{ $payment->user?->memberProfile?->last_name ?? '' }}',
-'{{ $payment->fee_type }}',
-'{{ $payment->payment_title }}',
-'{{ $payment->amount }}',
-'{{ $payment->payment_method }}',
-'{{ $payment->reference_number }}',
-'{{ $payment->created_at->format('M d, Y h:i A') }}',
-'{{ $payment->approved_at ? $payment->approved_at->format('M d, Y h:i A') : '' }}',
-'{{ $payment->approver?->username ?? '' }}',
-'{{ $payment->proof_of_payment ? Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) : '' }}'
-)"
+                                            @php
+
+                                                $proofUrl = null;
+
+                                                if ($payment->proof_of_payment) {
+                                                    $proofUrl = Storage::disk(config('filesystems.default'))->url(
+                                                        $payment->proof_of_payment,
+                                                    );
+                                                }
+
+                                            @endphp
+
+                                            <button type="button"
+                                                onclick='openPaymentModal(
+        @json($payment->id),
+        @json(
+            ($payment->user?->memberProfile?->first_name ?? 'Unknown') .
+                ' ' .
+                ($payment->user?->memberProfile?->last_name ?? '')),
+        @json($payment->fee_type),
+        @json($payment->payment_title),
+        @json($payment->amount),
+        @json($payment->payment_method),
+        @json($payment->reference_number),
+        @json($payment->created_at->format('M d, Y h:i A')),
+        @json($payment->approved_at ? $payment->approved_at->format('M d, Y h:i A') : ''),
+        @json($payment->approver?->username ?? ''),
+        @json($proofUrl)
+    )'
                                                 class="h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50">
 
                                                 View
@@ -373,31 +388,13 @@
                                         <div id="menu-{{ $payment->id }}"
                                             class="hidden absolute right-0 mt-2 w-44 bg-white border rounded-lg shadow-lg z-50">
 
-                                            <button type="button"
-                                                onclick="openEditModal(
-    '{{ $payment->id }}',
-    '{{ $payment->amount }}',
-    '{{ $payment->fee_type }}',
-    '{{ $payment->user?->memberProfile?->first_name ?? 'Unknown' }} {{ $payment->user?->memberProfile?->last_name ?? '' }}',
-'{{ $payment->user?->memberProfile?->student_number ?? 'N/A' }}',
-'{{ $payment->user?->memberProfile?->membership_id ?? 'Not Assigned' }}',
-'{{ $payment->approver?->memberProfile?->first_name ?? 'N/A' }} {{ $payment->approver?->memberProfile?->last_name ?? '' }}',
-    '{{ $payment->approver->memberProfile->first_name ?? 'N/A' }} {{ $payment->approver->memberProfile->last_name ?? '' }}',
-    '{{ $payment->approved_at ? \Carbon\Carbon::parse($payment->approved_at)->format('F d, Y') : 'N/A' }}',
-    '{{ $payment->updated_at->format('F d, Y h:i A') }}'
-)"
-                                                class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
-
-                                                Edit Details
-
-                                            </button>
-
                                             @if ($payment->payment_status !== 'approved')
                                                 <form action="{{ route('admin.fees.destroy', $payment) }}"
                                                     method="POST"
                                                     onsubmit="return confirm('Delete this payment record?')">
 
                                                     @csrf
+
                                                     @method('DELETE')
 
                                                     <button type="submit"
