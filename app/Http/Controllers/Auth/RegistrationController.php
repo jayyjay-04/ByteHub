@@ -292,11 +292,11 @@ class RegistrationController extends Controller
             if ($request->payment_method === 'online') {
 
                 $proofPath = $request
-    ->file('proof_of_payment')
-    ->store(
-        'payment_proofs',
-        'public-bucket'
-    );
+                    ->file('proof_of_payment')
+                    ->store(
+                        'payment_proofs',
+                        config('filesystems.default')
+                    );
             }
 
             $personal = session('registration.personal');
