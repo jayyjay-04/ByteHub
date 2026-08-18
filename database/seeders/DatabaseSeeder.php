@@ -21,7 +21,6 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'username' => 'Admin',
-                'email' => 'csbyte.bulsu.mc@gmail.com',
                 'email_verified_at' => null,
                 'password' => Hash::make('CSBYTEAdmin23!'),
                 'role' => 'admin',
@@ -46,11 +45,6 @@ class DatabaseSeeder extends Seeder
 
                 'facebook_link' => 'https://www.facebook.com/CSBYTEofficial',
                 'mobile_number' => '09123456789',
-
-                'address' => 'Triple Junction Subdivision, Matungao, Bulakan, Bulacan',
-
-                'date_of_birth' => '2023-08-10',
-                'gender' => null,
 
                 'course' => 'BSIT',
                 'year_level' => '4',

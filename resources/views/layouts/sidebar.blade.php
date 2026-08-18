@@ -225,7 +225,7 @@
 
         <!-- ========================= -->
         <!-- FAQS - EVERYONE -->
-        <!-- =========================
+        <!-- ========================= -->
 
         <div class="mt-3 border-t border-gray-200"></div>
 
@@ -245,14 +245,14 @@
         </a>
 
     </nav>
-    
--->
-        <!-- FOOTER -->
-        <div class="sidebar-content mt-auto shrink-0 px-5 pb-5 pt-8 text-xs text-gray-400">
 
-            ByteHub System, 2026.
 
-        </div>
+    <!-- FOOTER -->
+    <div class="sidebar-content mt-auto shrink-0 px-5 pb-5 pt-8 text-xs text-gray-400">
+
+        ByteHub System, 2026.
+
+    </div>
 
 </aside>
 
