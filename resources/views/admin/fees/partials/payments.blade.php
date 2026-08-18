@@ -340,13 +340,15 @@
                                         <div class="flex items-center justify-center gap-2">
 
                                             @php
+
                                                 $proofUrl = null;
 
                                                 if ($payment->proof_of_payment) {
-                                                    $proofUrl = Storage::disk(config('filesystems.default'))->url(
+                                                    $proofUrl = Storage::disk('public')->url(
                                                         $payment->proof_of_payment,
                                                     );
                                                 }
+
                                             @endphp
 
                                             <button type="button"
