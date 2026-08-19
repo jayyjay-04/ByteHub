@@ -56,6 +56,8 @@
 
         <div class="grid grid-cols-2 gap-8 mt-6">
 
+            <!-- PASSWORD -->
+
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
@@ -68,10 +70,10 @@
                         placeholder="Enter your password"
                         class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
 
-                    <button type="button" id="togglePassword"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                    <button type="button" id="togglePassword" class="absolute right-3 top-1/2 -translate-y-1/2">
 
-                        Show
+                        <img id="passwordIcon" src="{{ asset('Images/Auth/show_password.png') }}" alt="Show Password"
+                            class="w-5 h-5 object-contain">
 
                     </button>
 
@@ -80,6 +82,8 @@
                 <p id="passwordStrength" class="text-xs mt-2 text-gray-500"></p>
 
             </div>
+
+            <!-- CONFIRM PASSWORD -->
 
             <div>
 
@@ -93,10 +97,10 @@
                         placeholder="Re-enter your password"
                         class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
 
-                    <button type="button" id="toggleConfirmPassword"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                    <button type="button" id="toggleConfirmPassword" class="absolute right-3 top-1/2 -translate-y-1/2">
 
-                        Show
+                        <img id="confirmPasswordIcon" src="{{ asset('Images/Auth/show_password.png') }}"
+                            alt="Show Password" class="w-5 h-5 object-contain">
 
                     </button>
 
@@ -309,29 +313,59 @@
 
     const confirmPassword = document.getElementById('password_confirmation');
 
-    const passwordStrength = document.getElementById('passwordStrength');
+    const passwordIcon = document.getElementById('passwordIcon');
 
-    const passwordMatch = document.getElementById('passwordMatch');
+    const confirmPasswordIcon = document.getElementById('confirmPasswordIcon');
+
+    const showPasswordIcon =
+        "{{ asset('Images/Auth/show_password.png') }}";
+
+    const hidePasswordIcon =
+        "{{ asset('Images/Auth/hide_password.png') }}";
+
 
     document.getElementById('togglePassword').onclick = function() {
 
-        password.type = password.type === 'password' ? 'text' : 'password';
+        if (password.type === 'password') {
 
-        this.innerHTML = password.type === 'password' ? 'Show' : 'Hide';
+            password.type = 'text';
+
+            passwordIcon.src = hidePasswordIcon;
+
+            passwordIcon.alt = 'Hide Password';
+
+        } else {
+
+            password.type = 'password';
+
+            passwordIcon.src = showPasswordIcon;
+
+            passwordIcon.alt = 'Show Password';
+
+        }
 
     };
 
+
     document.getElementById('toggleConfirmPassword').onclick = function() {
 
-        confirmPassword.type =
-            confirmPassword.type === 'password' ?
-            'text' :
-            'password';
+        if (confirmPassword.type === 'password') {
 
-        this.innerHTML =
-            confirmPassword.type === 'password' ?
-            'Show' :
-            'Hide';
+            confirmPassword.type = 'text';
+
+            confirmPasswordIcon.src = hidePasswordIcon;
+
+            confirmPasswordIcon.alt = 'Hide Password';
+
+        } else {
+
+            confirmPassword.type = 'password';
+
+            confirmPasswordIcon.src = showPasswordIcon;
+
+            confirmPasswordIcon.alt = 'Show Password';
+
+        }
 
     };
 
