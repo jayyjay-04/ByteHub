@@ -885,18 +885,11 @@
             const paymentMethod =
                 document.getElementById('paymentMethod');
 
-            const uploadBox =
-                document.getElementById('uploadBox');
-
             const referenceNumber =
                 document.getElementById('referenceNumber');
 
             const referenceNumberContainer =
                 document.getElementById('referenceNumberContainer');
-
-            const proofOfPaymentContainer =
-                document.getElementById('proofOfPaymentContainer');
-
 
             function validateForm() {
 
@@ -924,6 +917,7 @@
                 } else if (method === 'cash') {
 
                     canRegister =
+                        hasFile &&
                         hasAgreement;
 
                 }
@@ -958,7 +952,6 @@
 
             }
 
-
             paymentMethod.addEventListener(
                 'change',
                 function() {
@@ -969,41 +962,21 @@
                             'hidden'
                         );
 
-                        proofOfPaymentContainer.classList.remove(
-                            'hidden'
-                        );
-
                         referenceNumber.required = true;
 
-                        fileInput.required = true;
-
-                    } else {
+                    } else if (paymentMethod.value === 'cash') {
 
                         referenceNumberContainer.classList.add(
                             'hidden'
                         );
 
-                        proofOfPaymentContainer.classList.add(
-                            'hidden'
-                        );
-
                         referenceNumber.required = false;
-
-                        fileInput.required = false;
 
                         referenceNumber.value = '';
 
-                        fileInput.value = '';
-
-                        placeholder.classList.remove(
-                            'hidden'
-                        );
-
-                        uploadedFile.classList.add(
-                            'hidden'
-                        );
-
                     }
+
+                    fileInput.required = true;
 
                     validateForm();
 
@@ -1018,7 +991,6 @@
 
                 }
             );
-
 
             fileInput.addEventListener(
                 'change',
@@ -1046,12 +1018,13 @@
                         uploadedFile.classList.add(
                             'hidden'
                         );
+
                     }
 
                     validateForm();
+
                 }
             );
-
 
             checkbox.addEventListener(
                 'change',
@@ -1066,12 +1039,17 @@
 
                         checkboxIcon.src =
                             "{{ asset('Images/Auth/unchecked.png') }}";
+
                     }
 
                     validateForm();
+
                 }
             );
 
+            paymentMethod.dispatchEvent(
+                new Event('change')
+            );
 
             function openTermsModal() {
 
@@ -1082,8 +1060,8 @@
                     .classList.remove(
                         'hidden'
                     );
-            }
 
+            }
 
             function closeTermsModal() {
 
@@ -1094,8 +1072,8 @@
                     .classList.add(
                         'hidden'
                     );
-            }
 
+            }
 
             function openPrivacyModal() {
 
@@ -1106,8 +1084,8 @@
                     .classList.remove(
                         'hidden'
                     );
-            }
 
+            }
 
             function closePrivacyModal() {
 
@@ -1118,12 +1096,8 @@
                     .classList.add(
                         'hidden'
                     );
+
             }
-
-
-            paymentMethod.dispatchEvent(
-                new Event('change')
-            );
 
             function openQrModal() {
 
@@ -1143,17 +1117,25 @@
 
             }
 
-            document
-                .getElementById('qrModal')
-                .addEventListener('click', function(e) {
+            const qrModal =
+                document.getElementById('qrModal');
 
-                    if (e.target === this) {
+            if (qrModal) {
 
-                        closeQrModal();
+                qrModal.addEventListener(
+                    'click',
+                    function(e) {
+
+                        if (e.target === this) {
+
+                            closeQrModal();
+
+                        }
 
                     }
+                );
 
-                });
+            }
         </script>
 
     @endsection

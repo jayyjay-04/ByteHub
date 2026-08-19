@@ -293,12 +293,11 @@ class RegistrationController extends Controller
         ],
 
         'proof_of_payment' => [
-            'nullable',
-            'file',
-            'mimes:jpg,jpeg,png,pdf',
-            'max:2048',
-            'required_if:payment_method,online',
-        ],
+    'required',
+    'file',
+    'mimes:jpg,jpeg,png,pdf',
+    'max:2048',
+],
 
         'agreement' => [
             'accepted',
@@ -326,10 +325,18 @@ class RegistrationController extends Controller
 
         $proofPath = null;
 
-        if (
-            $validated['payment_method'] === 'online' &&
-            $request->hasFile('proof_of_payment')
-        ) {
+        $proofPath = null;
+
+if ($request->hasFile('proof_of_payment')) {
+
+    $proofPath = $request
+        ->file('proof_of_payment')
+        ->store(
+            'payment_proofs',
+            'public-bucket'
+        );
+
+}
 
             $proofPath = $request
                 ->file('proof_of_payment')
