@@ -184,7 +184,7 @@ class RegistrationController extends Controller
             'username' => [
                 'required',
                 'min:4',
-                'max:20',
+                'max:30',
                 'regex:/^[A-Za-z0-9._]+$/',
                 'unique:users,username',
             ],

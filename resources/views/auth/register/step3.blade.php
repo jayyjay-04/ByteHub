@@ -31,7 +31,7 @@
                     Username
                 </label>
 
-                <input id="username" type="text" name="username" minlength="4" maxlength="20"
+                <input id="username" type="text" name="username" minlength="4" maxlength="30"
                     value="{{ old('username', session('registration.account.username')) }}"
                     class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm" placeholder="juan_D"
                     required>
