@@ -10,25 +10,26 @@
 
     <!-- MAIN PAGE CONTAINER -->
 
-    <div class="h-[calc(100vh-120px)] flex flex-col gap-4 overflow-y-auto overflow-x-hidden pr-2">
+    <div class="h-[calc(100vh-120px)] flex flex-col gap-3 sm:gap-4 overflow-y-auto overflow-x-hidden pr-1 sm:pr-2">
 
         <!-- HEADER -->
 
         <div class="flex-shrink-0">
 
-            <h1 class="text-4xl font-bold text-gray-900">
+            <h1 class="text-2xl sm:text-4xl font-bold text-gray-900">
 
                 Events Management
 
             </h1>
 
-            <p class="text-gray-500 mt-1">
+            <p class="text-[11px] sm:text-base text-gray-500 mt-1">
 
                 Create, edit, manage, and post organizational events.
 
             </p>
 
         </div>
+
 
         <!-- STATS -->
 
@@ -38,18 +39,20 @@
 
         </div>
 
+
         <!-- FILTER BAR -->
 
-        <div class="bg-white border rounded-xl p-3 shadow-sm flex-shrink-0">
+        <div class="bg-white border rounded-xl p-3 sm:p-3 shadow-sm flex-shrink-0">
 
-            <div class="flex justify-between items-center">
+            <div class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
 
                 <!-- FILTER LINKS -->
 
-                <div class="flex gap-6 text-sm">
+                <div
+                    class="flex gap-4 sm:gap-6 text-[11px] sm:text-sm overflow-x-auto whitespace-nowrap pb-1 sm:pb-0 scrollbar-hide">
 
                     <a href="{{ route('admin.events.index') }}"
-                        class="{{ !request('filter') ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]' : 'text-gray-500' }}">
+                        class="shrink-0 {{ !request('filter') ? 'font-semibold border-b-2 border-[#123f5e] pb-1 sm:pb-2 text-[#123f5e]' : 'text-gray-500' }}">
 
                         All Events
 
@@ -57,8 +60,8 @@
 
 
                     <a href="{{ route('admin.events.index', ['filter' => 'upcoming']) }}"
-                        class="{{ request('filter') == 'upcoming'
-                            ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]'
+                        class="shrink-0 {{ request('filter') == 'upcoming'
+                            ? 'font-semibold border-b-2 border-[#123f5e] pb-1 sm:pb-2 text-[#123f5e]'
                             : 'text-gray-500' }}">
 
                         Upcoming
@@ -67,8 +70,8 @@
 
 
                     <a href="{{ route('admin.events.index', ['filter' => 'present']) }}"
-                        class="{{ request('filter') == 'present'
-                            ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]'
+                        class="shrink-0 {{ request('filter') == 'present'
+                            ? 'font-semibold border-b-2 border-[#123f5e] pb-1 sm:pb-2 text-[#123f5e]'
                             : 'text-gray-500' }}">
 
                         Present
@@ -77,8 +80,8 @@
 
 
                     <a href="{{ route('admin.events.index', ['filter' => 'finished']) }}"
-                        class="{{ request('filter') == 'finished'
-                            ? 'font-semibold border-b-2 border-[#123f5e] pb-2 text-[#123f5e]'
+                        class="shrink-0 {{ request('filter') == 'finished'
+                            ? 'font-semibold border-b-2 border-[#123f5e] pb-1 sm:pb-2 text-[#123f5e]'
                             : 'text-gray-500' }}">
 
                         Finished
@@ -88,44 +91,89 @@
                 </div>
 
 
-                <!-- SEARCH + BUTTON -->
+                <!-- SEARCH + BUTTONS -->
 
-                <div class="flex items-center gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
 
-                    <form method="GET">
+                    <!-- SEARCH -->
+
+                    <form method="GET" class="w-full sm:w-auto">
 
                         @if (request('filter'))
                             <input type="hidden" name="filter" value="{{ request('filter') }}">
                         @endif
 
-                        <div class="relative">
+
+                        <div class="relative w-full">
 
                             <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
-                                class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+                                class="absolute left-3 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 object-contain">
 
                             <input type="text" name="search" value="{{ request('search') }}"
-                                placeholder="Search events..." class="h-10 w-64 rounded-lg border pl-11 pr-4 text-sm">
+                                placeholder="Search events..."
+                                class="h-9 sm:h-10
+                                       w-full sm:w-64
+                                       rounded-lg
+                                       border
+                                       pl-9 sm:pl-11
+                                       pr-4
+                                       text-[11px] sm:text-sm
+                                       focus:outline-none
+                                       focus:ring-2
+                                       focus:ring-[#123f5e]/20">
 
                         </div>
 
                     </form>
 
-                    <button onclick="openCreateModal()"
-                        class="flex h-10 items-center gap-2 rounded-lg bg-[#123f5e] px-4 text-sm text-white">
 
-                        <img src="{{ asset('Images/event-mngt-imgs/plus.png') }}" alt="Create"
-                            class="h-4 w-4 object-contain">
+                    <!-- MOBILE BUTTON ROW -->
 
-                        Create Event
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
 
-                    </button>
+                        <!-- CREATE EVENT -->
 
-                    <button type="button" onclick="openArchivedEventsModal()"
-                        class="h-10 px-5 bg-[#9EB4C5] hover:bg-[#4D6E88] text-white rounded-lg text-sm">
+                        <button onclick="openCreateModal()"
+                            class="flex flex-1 sm:flex-none
+                                   h-9 sm:h-10
+                                   items-center justify-center
+                                   gap-1.5 sm:gap-2
+                                   rounded-lg
+                                   bg-[#123f5e]
+                                   px-3 sm:px-4
+                                   text-[10px] sm:text-sm
+                                   text-white
+                                   transition
+                                   hover:bg-[#0f3650]
+                                   whitespace-nowrap">
 
-                        Archived
+                            <img src="{{ asset('Images/event-mngt-imgs/plus.png') }}" alt="Create"
+                                class="h-3.5 w-3.5 sm:h-4 sm:w-4 object-contain">
 
-                    </button>
+                            Create Event
+
+                        </button>
+
+
+                        <!-- ARCHIVED -->
+
+                        <button type="button" onclick="openArchivedEventsModal()"
+                            class="flex-1 sm:flex-none
+                                   h-9 sm:h-10
+                                   px-3 sm:px-5
+                                   bg-[#9EB4C5]
+                                   hover:bg-[#4D6E88]
+                                   text-white
+                                   rounded-lg
+                                   text-[10px] sm:text-sm
+                                   transition
+                                   whitespace-nowrap">
+
+                            Archived
+
+                        </button>
+
+                    </div>
 
                 </div>
 
@@ -134,12 +182,9 @@
         </div>
 
 
-
-
-
         <!-- TABLE SECTION -->
 
-        <div class="flex-shrink-0">
+        <div class="flex-shrink-0 min-w-0">
 
             @include('admin.events.partials.events-table')
 
@@ -195,11 +240,14 @@
 
     </div>
 
+
     <script>
         function openArchivedEventsModal() {
 
             fetch("{{ route('admin.events.archived') }}")
+
                 .then(response => response.text())
+
                 .then(html => {
 
                     document
@@ -214,6 +262,7 @@
                 });
 
         }
+
 
         function closeArchivedEventsModal() {
 

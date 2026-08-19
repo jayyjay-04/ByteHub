@@ -1,28 +1,28 @@
-<div id="qrScannerModal" class="hidden fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+<div id="qrScannerModal" class="hidden fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-3 sm:p-4">
 
-    <div class="bg-white w-[720px] rounded-xl shadow-lg p-6">
+    <div class="bg-white w-[540px] max-w-full rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-5">
 
         <!-- HEADER -->
 
-        <h2 class="text-xl font-bold text-gray-800">
+        <h2 class="text-[15px] sm:text-lg font-bold text-gray-800">
 
             Scan Attendance QR
 
         </h2>
 
-        <p class="text-sm text-gray-500 mb-4">
+        <p class="text-[11px] sm:text-sm text-gray-500 mb-3">
 
             Scan member QR code to record attendance.
 
         </p>
 
-        <hr class="mb-5">
+        <hr class="mb-4">
 
         <!-- EVENT -->
 
-        <div class="mb-4">
+        <div class="mb-3">
 
-            <p class="text-sm">
+            <p class="text-[11px] sm:text-sm">
 
                 <b>Event:</b>
 
@@ -38,9 +38,9 @@
 
         <!-- CAMERA -->
 
-        <div class="flex justify-center mb-5">
+        <div class="flex justify-center mb-4">
 
-            <div id="qr-reader" class="w-[420px] border rounded-lg p-3">
+            <div id="qr-reader" class="w-[315px] max-w-full border rounded-lg p-2">
 
             </div>
 
@@ -48,9 +48,9 @@
 
         <!-- STATUS -->
 
-        <div class="mb-5 text-center">
+        <div class="mb-4 text-center">
 
-            <p id="scanStatus" class="text-sm text-gray-500">
+            <p id="scanStatus" class="text-[11px] sm:text-sm text-gray-500">
 
                 Waiting for scan...
 
@@ -60,16 +60,16 @@
 
         <!-- FOOTER -->
 
-        <div class="flex justify-end gap-3">
+        <div class="flex justify-end gap-2">
 
             <button id="nextScanBtn" onclick="resetScanner()"
-                class="hidden bg-[#123f5e] text-white px-5 py-2 rounded-lg">
+                class="hidden bg-[#123f5e] text-white px-4 py-1.5 text-[11px] sm:text-sm rounded-lg">
 
                 Next Scan
 
             </button>
 
-            <button onclick="closeQrScannerModal()" class="border px-5 py-2 rounded-lg">
+            <button onclick="closeQrScannerModal()" class="border px-4 py-1.5 text-[11px] sm:text-sm rounded-lg">
 
                 Close
 
@@ -218,7 +218,9 @@
                 if (!cameras || cameras.length === 0) {
 
                     document.getElementById(
+
                         "scanStatus"
+
                     ).innerText = "No camera found.";
 
                     return;
@@ -251,9 +253,9 @@
 
                         qrbox: {
 
-                            width: 280,
+                            width: 210,
 
-                            height: 280
+                            height: 210
 
                         },
 
@@ -280,7 +282,9 @@
                 console.log(error);
 
                 document.getElementById(
+
                     "scanStatus"
+
                 ).innerText = "Unable to access camera.";
 
             });
