@@ -415,7 +415,9 @@ class RegistrationController extends Controller
             'payment_method' => $validated['payment_method'],
 
             'reference_number' =>
-                $validated['reference_number'] ?? null,
+    $validated['payment_method'] === 'online'
+        ? $validated['reference_number']
+        : null,
 
             'proof_of_payment' => $proofPath,
 

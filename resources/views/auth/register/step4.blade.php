@@ -207,60 +207,59 @@
 
                     </div>
 
-                    <!-- UPLOAD -->
+                    <div id="proofOfPaymentContainer">
 
-                    <label id="uploadBox" for="proof_of_payment"
-                        class="w-full max-w-[340px] h-[120px] bg-[#d8e1ea] border-2 border-dashed border-gray-400 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:bg-[#cfd9e3] transition">
+                        <label id="uploadBox" for="proof_of_payment"
+                            class="w-full max-w-[340px] h-[120px] bg-[#d8e1ea] border-2 border-dashed border-gray-400 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:bg-[#cfd9e3] transition">
 
-                        <div id="uploadPlaceholder" class="flex flex-col items-center">
+                            <div id="uploadPlaceholder" class="flex flex-col items-center">
 
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#163f5c] mb-2" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#163f5c] mb-2" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
 
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                    d="M7 16a4 4 0 01.88-7.903A5 5 0 0117.9 9A3.5 3.5 0 0118 16h-2m-4 0v-6m0 0l-3 3m3-3l3 3" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                        d="M7 16a4 4 0 01.88-7.903A5 5 0 0117.9 9A3.5 3.5 0 0118 16h-2m-4 0v-6m0 0l-3 3m3-3l3 3" />
 
-                            </svg>
+                                </svg>
 
-                            <div class="text-center">
+                                <div class="text-center">
 
-                                <span class="block text-sm font-medium text-gray-700">
-                                    Click to upload or drag and drop
-                                </span>
+                                    <span class="block text-sm font-medium text-gray-700">
+                                        Click to upload or drag and drop
+                                    </span>
 
-                                <span class="block mt-1 text-xs text-gray-500">
-                                    Accepted formats: JPG, JPEG, PNG, PDF
-                                </span>
+                                    <span class="block mt-1 text-xs text-gray-500">
+                                        Accepted formats: JPG, JPEG, PNG, PDF
+                                    </span>
 
-                                <span class="block text-xs text-gray-500">
-                                    Maximum file size: 2 MB
+                                    <span class="block text-xs text-gray-500">
+                                        Maximum file size: 2 MB
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div id="uploadedFile" class="hidden flex flex-col items-center text-center px-3">
+
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#163f5c] mb-2"
+                                    fill="currentColor" viewBox="0 0 24 24">
+
+                                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zm0 2.5L18.5 9H14z" />
+
+                                </svg>
+
+                                <span id="file-name" class="text-sm font-medium text-[#163f5c] break-all">
                                 </span>
 
                             </div>
 
-                        </div>
+                        </label>
 
+                        <input id="proof_of_payment" type="file" name="proof_of_payment" accept=".jpg,.jpeg,.png,.pdf"
+                            class="hidden">
 
-                        <div id="uploadedFile" class="hidden flex flex-col items-center text-center px-3">
-
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#163f5c] mb-2"
-                                fill="currentColor" viewBox="0 0 24 24">
-
-                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zm0 2.5L18.5 9H14z" />
-
-                            </svg>
-
-                            <span id="file-name" class="text-sm font-medium text-[#163f5c] break-all">
-
-                            </span>
-
-                        </div>
-
-                    </label>
-
-
-                    <input id="proof_of_payment" type="file" name="proof_of_payment" accept=".jpg,.jpeg,.png,.pdf"
-                        class="hidden" required>
+                    </div>
 
                     <!-- BUTTONS -->
 
@@ -895,6 +894,9 @@
             const referenceNumberContainer =
                 document.getElementById('referenceNumberContainer');
 
+            const proofOfPaymentContainer =
+                document.getElementById('proofOfPaymentContainer');
+
 
             function validateForm() {
 
@@ -919,10 +921,9 @@
                         hasReferenceNumber &&
                         hasAgreement;
 
-                } else {
+                } else if (method === 'cash') {
 
                     canRegister =
-                        hasFile &&
                         hasAgreement;
 
                 }
@@ -968,7 +969,13 @@
                             'hidden'
                         );
 
+                        proofOfPaymentContainer.classList.remove(
+                            'hidden'
+                        );
+
                         referenceNumber.required = true;
+
+                        fileInput.required = true;
 
                     } else {
 
@@ -976,9 +983,25 @@
                             'hidden'
                         );
 
+                        proofOfPaymentContainer.classList.add(
+                            'hidden'
+                        );
+
                         referenceNumber.required = false;
 
+                        fileInput.required = false;
+
                         referenceNumber.value = '';
+
+                        fileInput.value = '';
+
+                        placeholder.classList.remove(
+                            'hidden'
+                        );
+
+                        uploadedFile.classList.add(
+                            'hidden'
+                        );
 
                     }
 
