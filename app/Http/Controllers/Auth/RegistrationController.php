@@ -286,11 +286,12 @@ class RegistrationController extends Controller
         ],
 
         'reference_number' => [
-            'nullable',
-            'string',
-            'max:255',
-            'required_if:payment_method,online',
-        ],
+    'nullable',
+    'string',
+    'max:255',
+    'required_if:payment_method,online',
+    'unique:membership_payments,reference_number',
+],
 
         'proof_of_payment' => [
             'required',

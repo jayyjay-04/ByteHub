@@ -964,7 +964,7 @@
 
                         referenceNumber.required = true;
 
-                    } else {
+                    } else if (paymentMethod.value === 'cash') {
 
                         referenceNumberContainer.classList.add(
                             'hidden'
