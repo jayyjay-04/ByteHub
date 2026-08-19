@@ -293,11 +293,11 @@ class RegistrationController extends Controller
         ],
 
         'proof_of_payment' => [
-    'required',
-    'file',
-    'mimes:jpg,jpeg,png,pdf',
-    'max:2048',
-],
+            'required',
+            'file',
+            'mimes:jpg,jpeg,png,pdf',
+            'max:2048',
+        ],
 
         'agreement' => [
             'accepted',
@@ -308,35 +308,18 @@ class RegistrationController extends Controller
     DB::transaction(function () use ($request, $validated) {
 
         $personal = session('registration.personal');
-
         $emergency = session('registration.emergency');
-
         $account = session('registration.account');
 
         if (! $personal || ! $emergency || ! $account) {
-
             abort(403, 'Registration session has expired. Please register again.');
-
         }
 
-        $fee = Fee::findOrFail(
-            $validated['fee_id']
-        );
+        $fee = Fee::findOrFail($validated['fee_id']);
 
         $proofPath = null;
 
-        $proofPath = null;
-
-if ($request->hasFile('proof_of_payment')) {
-
-    $proofPath = $request
-        ->file('proof_of_payment')
-        ->store(
-            'payment_proofs',
-            'public-bucket'
-        );
-
-}
+        if ($request->hasFile('proof_of_payment')) {
 
             $proofPath = $request
                 ->file('proof_of_payment')
@@ -422,9 +405,9 @@ if ($request->hasFile('proof_of_payment')) {
             'payment_method' => $validated['payment_method'],
 
             'reference_number' =>
-    $validated['payment_method'] === 'online'
-        ? $validated['reference_number']
-        : null,
+                $validated['payment_method'] === 'online'
+                    ? $validated['reference_number']
+                    : null,
 
             'proof_of_payment' => $proofPath,
 
