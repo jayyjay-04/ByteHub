@@ -278,7 +278,7 @@
 
                                         <div class="relative">
 
-                                            <button onclick="toggleDropdown('{{ $event->id }}')"
+                                            <button type="button" onclick="toggleDropdown('{{ $event->id }}')"
                                                 class="w-7 h-7 flex items-center justify-center text-sm"
                                                 title="More Actions">
 
@@ -287,8 +287,77 @@
 
                                             </button>
 
+
                                             <div id="dropdown-{{ $event->id }}"
                                                 class="hidden absolute right-0 mt-2 w-36 bg-white border rounded-lg shadow-lg z-50">
+
+                                                @if ($event->registration_required && $event->registration_status === 'closed')
+                                                    <form
+                                                        action="{{ route('admin.events.open-registration', $event->id) }}"
+                                                        method="POST">
+
+                                                        @csrf
+
+                                                        @method('PATCH')
+
+                                                        <button type="submit"
+                                                            class="block w-full text-left px-4 py-2 text-xs text-green-600 hover:bg-gray-100">
+
+                                                            Open Registration
+
+                                                        </button>
+
+                                                    </form>
+                                                @endif
+
+
+                                                @if ($event->registration_required && $event->registration_status === 'open')
+                                                    <form
+                                                        action="{{ route('admin.events.close-registration', $event->id) }}"
+                                                        method="POST">
+
+                                                        @csrf
+
+                                                        @method('PATCH')
+
+                                                        <button type="submit"
+                                                            class="block w-full text-left px-4 py-2 text-xs text-orange-600 hover:bg-gray-100">
+
+                                                            Close Registration
+
+                                                        </button>
+
+                                                    </form>
+                                                @endif
+
+
+                                                <button type="button"
+                                                    onclick="openEventDetailsModal(
+
+                @js($event->title),
+
+                @js($event->description),
+
+                @js($event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : ''),
+
+                @js(\Carbon\Carbon::parse($event->event_date)->format('F d, Y')),
+
+                @js(\Carbon\Carbon::parse($event->event_time)->format('h:i A')),
+
+                @js($event->venue),
+
+                @js($event->participantSlots()),
+
+                @js($event->registration_required ? ucfirst($event->registration_status) : 'Open Attendance'),
+
+                @js(ucfirst($event->event_status))
+
+            )"
+                                                    class="block w-full text-left px-4 py-2 text-xs hover:bg-blue-50">
+
+                                                    View Details
+
+                                                </button>
 
 
                                                 <form action="{{ route('admin.events.destroy', $event->id) }}"
@@ -299,80 +368,14 @@
 
                                                     @method('DELETE')
 
-                                                    @if ($event->registration_required && $event->registration_status === 'closed')
-                                                        <form
-                                                            action="{{ route('admin.events.open-registration', $event->id) }}"
-                                                            method="POST">
-
-                                                            @csrf
-
-                                                            @method('PATCH')
-
-                                                            <button
-                                                                class="block w-full text-left px-4 py-2 text-xs text-green-600 hover:bg-gray-100">
-
-                                                                Open Registration
-
-                                                            </button>
-
-                                                        </form>
-                                                    @endif
-
-                                                    @if ($event->registration_required && $event->registration_status === 'open')
-                                                        <form
-                                                            action="{{ route('admin.events.close-registration', $event->id) }}"
-                                                            method="POST">
-
-                                                            @csrf
-
-                                                            @method('PATCH')
-
-                                                            <button
-                                                                class="block w-full text-left px-4 py-2 text-xs text-orange-600 hover:bg-gray-100">
-
-                                                                Close Registration
-
-                                                            </button>
-
-                                                        </form>
-                                                    @endif
-
                                                     <button type="submit"
-                                                        class="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-gray-100 w-full">
+                                                        class="block w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-red-50">
 
                                                         Archive
 
                                                     </button>
 
                                                 </form>
-
-                                                <button
-                                                    onclick="openEventDetailsModal(
-
-                    '{{ $event->title }}',
-
-                    @js($event->description),
-
-                    '{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}',
-
-                    '{{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}',
-
-                    '{{ \Carbon\Carbon::parse($event->event_time)->format('h:i A') }}',
-
-                    '{{ $event->venue }}',
-
-                    '{{ $event->participantSlots() }}',
-
-                    '{{ $event->registration_required ? ucfirst($event->registration_status) : 'Open Attendance' }}',
-
-                    '{{ ucfirst($event->event_status) }}'
-
-                )"
-                                                    class="block w-full text-left px-4 py-2 text-xs hover:bg-blue-50">
-
-                                                    View Details
-
-                                                </button>
 
                                             </div>
 
