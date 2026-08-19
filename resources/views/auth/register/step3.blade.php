@@ -43,6 +43,7 @@
                 <label class="block text-sm text-gray-700 mb-2">
                     Email Address
                 </label>
+
                 <input id="email" type="email" name="email"
                     value="{{ old('email', session('registration.account.email')) }}"
                     class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm"
@@ -56,6 +57,8 @@
 
         <div class="grid grid-cols-2 gap-8 mt-6">
 
+            <!-- PASSWORD -->
+
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
@@ -68,10 +71,10 @@
                         placeholder="Enter your password"
                         class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
 
-                    <button type="button" id="togglePassword"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                    <button type="button" id="togglePassword" class="absolute right-3 top-1/2 -translate-y-1/2">
 
-                        Show
+                        <img id="passwordIcon" src="{{ asset('Images/Auth/show_password.png') }}" alt="Show Password"
+                            class="w-5 h-5 object-contain">
 
                     </button>
 
@@ -80,6 +83,8 @@
                 <p id="passwordStrength" class="text-xs mt-2 text-gray-500"></p>
 
             </div>
+
+            <!-- CONFIRM PASSWORD -->
 
             <div>
 
@@ -93,10 +98,10 @@
                         placeholder="Re-enter your password"
                         class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
 
-                    <button type="button" id="toggleConfirmPassword"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                    <button type="button" id="toggleConfirmPassword" class="absolute right-3 top-1/2 -translate-y-1/2">
 
-                        Show
+                        <img id="confirmPasswordIcon" src="{{ asset('Images/Auth/show_password.png') }}"
+                            alt="Show Password" class="w-5 h-5 object-contain">
 
                     </button>
 
@@ -122,21 +127,16 @@
                     class="w-[220px] h-[42px] border border-gray-400 rounded-md px-3 text-sm">
 
                 <button id="verifyOtpBtn" type="button" class="bg-green-600 text-white px-6 rounded shadow">
-
                     Verify OTP
-
                 </button>
 
             </div>
 
             <button id="sendOtpBtn" type="button" class="mt-3 bg-[#5E7A94] text-white px-6 py-2 rounded shadow">
-
                 Send OTP
-
             </button>
 
-            <p id="otpMessage" class="mt-2 text-sm">
-            </p>
+            <p id="otpMessage" class="mt-2 text-sm"></p>
 
         </div>
 
@@ -172,8 +172,6 @@
 
     </div>
 
-    </div>
-
 </form>
 
 <script>
@@ -188,6 +186,7 @@
     const otp = document.getElementById('otp');
 
     const message = document.getElementById('otpMessage');
+
 
     sendBtn.addEventListener('click', async function() {
 
@@ -251,6 +250,7 @@
 
     });
 
+
     verifyBtn.addEventListener('click', async function() {
 
         const response = await fetch("{{ route('register.verify-otp') }}", {
@@ -303,6 +303,7 @@
 
     });
 
+
     const username = document.getElementById('username');
 
     const password = document.getElementById('password');
@@ -313,27 +314,63 @@
 
     const passwordMatch = document.getElementById('passwordMatch');
 
+    const passwordIcon = document.getElementById('passwordIcon');
+
+    const confirmPasswordIcon = document.getElementById('confirmPasswordIcon');
+
+
+    const showPasswordIcon =
+        "{{ asset('Images/Auth/show_password.png') }}";
+
+    const hidePasswordIcon =
+        "{{ asset('Images/Auth/hide_password.png') }}";
+
+
     document.getElementById('togglePassword').onclick = function() {
 
-        password.type = password.type === 'password' ? 'text' : 'password';
+        if (password.type === 'password') {
 
-        this.innerHTML = password.type === 'password' ? 'Show' : 'Hide';
+            password.type = 'text';
+
+            passwordIcon.src = hidePasswordIcon;
+
+            passwordIcon.alt = 'Hide Password';
+
+        } else {
+
+            password.type = 'password';
+
+            passwordIcon.src = showPasswordIcon;
+
+            passwordIcon.alt = 'Show Password';
+
+        }
 
     };
+
 
     document.getElementById('toggleConfirmPassword').onclick = function() {
 
-        confirmPassword.type =
-            confirmPassword.type === 'password' ?
-            'text' :
-            'password';
+    if (confirmPassword.type === 'password') {
 
-        this.innerHTML =
-            confirmPassword.type === 'password' ?
-            'Show' :
-            'Hide';
+        confirmPassword.type = 'text';
 
-    };
+        confirmPasswordIcon.src = hidePasswordIcon;
+
+        confirmPasswordIcon.alt = 'Hide Password';
+
+    } else {
+
+        confirmPassword.type = 'password';
+
+        confirmPasswordIcon.src = showPasswordIcon;
+
+        confirmPasswordIcon.alt = 'Show Password';
+
+    }
+
+    });
+
 
     username.addEventListener('input', function() {
 
@@ -341,30 +378,35 @@
 
     });
 
+
     password.addEventListener('input', function() {
 
         const value = this.value;
 
         const strong =
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()_\-+=])[A-Za-z\d@$!%*?&^#()_\-+=]{8,}$/.test(
-                value);
+                value
+            );
 
         if (strong) {
 
             passwordStrength.innerHTML = 'Strong password';
 
-            passwordStrength.className = 'text-xs mt-2 text-green-600';
+            passwordStrength.className =
+                'text-xs mt-2 text-green-600';
 
         } else {
 
             passwordStrength.innerHTML =
                 'Minimum 8 characters with uppercase, lowercase, number and special character';
 
-            passwordStrength.className = 'text-xs mt-2 text-red-600';
+            passwordStrength.className =
+                'text-xs mt-2 text-red-600';
 
         }
 
     });
+
 
     confirmPassword.addEventListener('input', function() {
 
@@ -372,13 +414,15 @@
 
             passwordMatch.innerHTML = 'Passwords match';
 
-            passwordMatch.className = 'text-xs mt-2 text-green-600';
+            passwordMatch.className =
+                'text-xs mt-2 text-green-600';
 
         } else {
 
             passwordMatch.innerHTML = 'Passwords do not match';
 
-            passwordMatch.className = 'text-xs mt-2 text-red-600';
+            passwordMatch.className =
+                'text-xs mt-2 text-red-600';
 
         }
 

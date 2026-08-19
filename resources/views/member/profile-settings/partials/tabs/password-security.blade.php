@@ -30,15 +30,17 @@
                         class="w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-12 text-sm focus:ring-2 focus:ring-[#123f5e] focus:outline-none">
 
                     <button type="button" onclick="togglePass('current_password', this)"
-                        class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
+                        class="absolute right-4 top-1/2 -translate-y-1/2">
 
-                        👁
+                        <img src="{{ asset('Images/Auth/show_password.png') }}" alt="Show Password"
+                            class="h-5 w-5 object-contain">
 
                     </button>
 
                 </div>
 
             </div>
+
 
             <!-- New Password -->
 
@@ -56,15 +58,17 @@
                         class="w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-12 text-sm focus:ring-2 focus:ring-[#123f5e] focus:outline-none">
 
                     <button type="button" onclick="togglePass('new_password', this)"
-                        class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
+                        class="absolute right-4 top-1/2 -translate-y-1/2">
 
-                        👁
+                        <img src="{{ asset('Images/Auth/show_password.png') }}" alt="Show Password"
+                            class="h-5 w-5 object-contain">
 
                     </button>
 
                 </div>
 
             </div>
+
 
             <!-- Confirm Password -->
 
@@ -82,9 +86,10 @@
                         class="w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-12 text-sm focus:ring-2 focus:ring-[#123f5e] focus:outline-none">
 
                     <button type="button" onclick="togglePass('confirm_password', this)"
-                        class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
+                        class="absolute right-4 top-1/2 -translate-y-1/2">
 
-                        👁
+                        <img src="{{ asset('Images/Auth/show_password.png') }}" alt="Show Password"
+                            class="h-5 w-5 object-contain">
 
                     </button>
 
@@ -93,6 +98,7 @@
             </div>
 
         </div>
+
 
         <div class="flex justify-end gap-3 mt-10">
 
@@ -115,4 +121,5 @@
     </form>
 
     @include('member.profile-settings.partials.components.security-notice')
+
 </div>

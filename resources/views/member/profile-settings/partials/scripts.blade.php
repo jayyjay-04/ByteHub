@@ -78,12 +78,30 @@
 
     });
 
-    function togglePass(id) {
-        const input = document.getElementById(id);
+    function togglePass(inputId, button) {
 
-        input.type = input.type === 'password' ?
-            'text' :
-            'password';
+        const input = document.getElementById(inputId);
+
+        const icon = button.querySelector('img');
+
+        if (input.type === 'password') {
+
+            input.type = 'text';
+
+            icon.src = "{{ asset('Images/Auth/hide_password.png') }}";
+
+            icon.alt = 'Hide Password';
+
+        } else {
+
+            input.type = 'password';
+
+            icon.src = "{{ asset('Images/Auth/show_password.png') }}";
+
+            icon.alt = 'Show Password';
+
+        }
+
     }
 
     document
