@@ -12,7 +12,7 @@
         <!-- BANNER -->
 
         <div
-            class="relative mb-5 min-h-[110px] overflow-hidden rounded-2xl bg-[#123f5e] text-white shadow-lg sm:mb-7 sm:min-h-[130px]">
+            class="relative mb-5 min-h-[150px] overflow-hidden rounded-2xl bg-[#123f5e] text-white shadow-lg sm:mb-7 sm:min-h-[180px]">
 
             <!-- BACKGROUND -->
 
@@ -26,7 +26,7 @@
             <!-- CONTENT -->
 
             <div
-                class="relative z-10 flex min-h-[110px] items-center justify-between gap-4 px-4 py-4 sm:min-h-[130px] sm:gap-5 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
+                class="relative z-10 flex min-h-[150px] items-center justify-between gap-4 px-4 py-5 sm:min-h-[180px] sm:gap-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
 
                 <!-- LEFT SIDE -->
 
