@@ -30,7 +30,7 @@ class FeeController extends Controller
             ],
 
             'due_date' => 'required|date',
-            'status' => 'required|in:open,closed,archived',
+            'status' => 'required|in:open,closed',
         ]);
 
         if ($validated['fee_type'] === 'membership') {
@@ -64,7 +64,10 @@ class FeeController extends Controller
 
         return redirect()
             ->route('admin.fees.index', ['tab' => 'fees'])
-            ->with('success', 'Fee created successfully.');
+            ->with(
+                'success',
+                'Fee created successfully.'
+            );
     }
 
     /*
@@ -84,8 +87,10 @@ class FeeController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function update(Request $request, Fee $fee)
-    {
+    public function update(
+        Request $request,
+        Fee $fee
+    ) {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
@@ -99,7 +104,7 @@ class FeeController extends Controller
             ],
 
             'due_date' => 'required|date',
-            'status' => 'required|in:open,closed,archived',
+            'status' => 'required|in:open,closed',
         ]);
 
         if ($validated['fee_type'] === 'membership') {
@@ -117,7 +122,10 @@ class FeeController extends Controller
 
         return redirect()
             ->route('admin.fees.index', ['tab' => 'fees'])
-            ->with('success', 'Fee updated successfully.');
+            ->with(
+                'success',
+                'Fee updated successfully.'
+            );
     }
 
     /*
@@ -128,22 +136,80 @@ class FeeController extends Controller
 
     public function archive(Fee $fee)
     {
-        if ($fee->status === 'archived') {
-
-            return redirect()
-                ->route('admin.fees.index', ['tab' => 'fees'])
-                ->with('error', 'This fee is already archived.');
-
-        }
-
-        $fee->update([
-
-            'status' => 'archived',
-
-        ]);
+        $fee->delete();
 
         return redirect()
             ->route('admin.fees.index', ['tab' => 'fees'])
-            ->with('success', 'Fee archived successfully.');
+            ->with(
+                'success',
+                'Fee archived successfully.'
+            );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Archived Fees
+    |--------------------------------------------------------------------------
+    */
+
+    public function archived()
+    {
+        $fees = Fee::onlyTrashed()
+            ->with('creator.memberProfile')
+            ->latest('deleted_at')
+            ->get();
+
+        return view(
+            'admin.fees.modals.archived-fees',
+            compact('fees')
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Restore Fee
+    |--------------------------------------------------------------------------
+    */
+
+    public function restore($id)
+    {
+        $fee = Fee::onlyTrashed()
+            ->findOrFail($id);
+
+        $fee->restore();
+
+        return redirect()
+            ->route(
+                'admin.fees.index',
+                ['tab' => 'fees']
+            )
+            ->with(
+                'success',
+                'Fee restored successfully.'
+            );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Permanently Delete Fee
+    |--------------------------------------------------------------------------
+    */
+
+    public function forceDelete($id)
+    {
+        $fee = Fee::onlyTrashed()
+            ->findOrFail($id);
+
+        $fee->forceDelete();
+
+        return redirect()
+            ->route(
+                'admin.fees.index',
+                ['tab' => 'fees']
+            )
+            ->with(
+                'success',
+                'Fee permanently deleted.'
+            );
     }
 }

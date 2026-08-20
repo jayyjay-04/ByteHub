@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Fee extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'title',
@@ -22,6 +23,7 @@ class Fee extends Model
 
     protected $casts = [
         'due_date' => 'date',
+        'deleted_at' => 'datetime',
     ];
 
     /*
@@ -37,7 +39,10 @@ class Fee extends Model
 
     public function payments()
     {
-        return $this->hasMany(MembershipPayment::class, 'fee_id');
+        return $this->hasMany(
+            MembershipPayment::class,
+            'fee_id'
+        );
     }
 
     /*
@@ -56,7 +61,9 @@ class Fee extends Model
             return false;
         }
 
-        return now()->greaterThan($this->due_date->copy()->endOfDay());
+        return now()->greaterThan(
+            $this->due_date->copy()->endOfDay()
+        );
     }
 
     public function isOpen()

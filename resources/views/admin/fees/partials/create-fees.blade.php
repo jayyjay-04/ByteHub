@@ -66,94 +66,100 @@
 
         </div>
 
-        <button type="button" onclick="openCreateFeeModal()"
-            class="h-10 px-4 bg-[#123f5e] text-white rounded-lg text-sm">
-
-            + Create Fee
-
-        </button>
-
     </div>
 
     <!-- FILTERS -->
 
     <div class="p-4 border-b">
 
-        <form method="GET" action="{{ route('admin.fees.index') }}">
+        <div class="flex flex-wrap items-center justify-between gap-4">
 
-            <input type="hidden" name="tab" value="fees">
+            <!-- FILTER FORM -->
 
-            <div class="flex flex-wrap items-center gap-3">
+            <form method="GET" action="{{ route('admin.fees.index') }}">
 
-                <div class="relative">
+                <input type="hidden" name="tab" value="fees">
 
-                    <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
-                        class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+                <div class="flex flex-wrap items-center gap-3">
 
-                    <input type="text" name="fee_search" value="{{ request('fee_search') }}"
-                        placeholder="Search fee..." class="h-10 w-64 rounded-lg border pl-11 pr-4 text-sm">
+                    <div class="relative">
+
+                        <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
+                            class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+
+                        <input type="text" name="fee_search" value="{{ request('fee_search') }}"
+                            placeholder="Search fee..." class="h-10 w-64 rounded-lg border pl-11 pr-4 text-sm">
+
+                    </div>
+
+                    <select name="fee_type" class="h-10 w-44 border rounded-lg px-3 text-sm">
+
+                        <option value="">
+                            All Types
+                        </option>
+
+                        <option value="membership" {{ request('fee_type') == 'membership' ? 'selected' : '' }}>
+                            Membership Fee
+                        </option>
+
+                        <option value="event" {{ request('fee_type') == 'event' ? 'selected' : '' }}>
+                            Event Fee
+                        </option>
+
+                        <option value="merchandise" {{ request('fee_type') == 'merchandise' ? 'selected' : '' }}>
+                            Merchandise Fee
+                        </option>
+
+                    </select>
+
+                    <select name="fee_status" class="h-10 w-40 border rounded-lg px-3 text-sm">
+
+                        <option value="">
+                            All Status
+                        </option>
+
+                        <option value="open" {{ request('fee_status') == 'open' ? 'selected' : '' }}>
+                            Open
+                        </option>
+
+                        <option value="closed" {{ request('fee_status') == 'closed' ? 'selected' : '' }}>
+                            Closed
+                        </option>
+
+                    </select>
+
+                    <button type="submit"
+                        class="h-10 px-5 bg-[#123f5e] hover:bg-[#0e334d] text-white rounded-lg text-sm">
+
+                        Apply
+
+                    </button>
 
                 </div>
 
-                <select name="fee_type" class="h-10 w-44 border rounded-lg px-3 text-sm">
+            </form>
 
-                    <option value="">
+            <!-- RIGHT SIDE BUTTONS -->
 
-                        All Types
+            <div class="flex items-center gap-3 shrink-0">
 
-                    </option>
+                <button type="button" onclick="openArchivedFeesModal()"
+                    class="h-10 px-4 bg-gray-100 text-gray-700 rounded-lg text-sm flex items-center justify-center hover:bg-gray-200">
 
-                    <option value="membership" {{ request('fee_type') == 'membership' ? 'selected' : '' }}>
+                    Archived Fees
 
-                        Membership Fee
+                </button>
 
-                    </option>
+                <button type="button" onclick="openCreateFeeModal()"
+                    class="h-10 px-5 bg-[#123f5e] hover:bg-[#0e334d] text-white rounded-lg text-sm flex items-center justify-center">
 
-                    <option value="event" {{ request('fee_type') == 'event' ? 'selected' : '' }}>
-
-                        Event Fee
-
-                    </option>
-
-                    <option value="merchandise" {{ request('fee_type') == 'merchandise' ? 'selected' : '' }}>
-
-                        Merchandise Fee
-
-                    </option>
-
-                </select>
-
-                <select name="fee_status" class="h-10 w-40 border rounded-lg px-3 text-sm">
-
-                    <option value="">
-
-                        All Status
-
-                    </option>
-
-                    <option value="open" {{ request('fee_status') == 'open' ? 'selected' : '' }}>
-
-                        Open
-
-                    </option>
-
-                    <option value="closed" {{ request('fee_status') == 'closed' ? 'selected' : '' }}>
-
-                        Closed
-
-                    </option>
-
-                </select>
-
-                <button type="submit" class="h-10 px-5 bg-[#123f5e] text-white rounded-lg text-sm">
-
-                    Apply
+                    + Create Fee
 
                 </button>
 
             </div>
 
-        </form>
+        </div>
 
     </div>
 
@@ -407,6 +413,115 @@
 
     </div>
 
+    <!-- ARCHIVED FEES MODAL -->
+
+    <div id="archivedFeesModal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+
+        <div class="bg-white rounded-xl shadow-xl w-[1000px] max-h-[80vh] overflow-hidden">
+
+            <!-- MODAL HEADER -->
+
+            <div class="flex justify-between items-center px-6 py-4 border-b">
+
+                <div>
+
+                    <h2 class="text-xl font-bold">
+
+                        Archived Fees
+
+                    </h2>
+
+                    <p class="text-sm text-gray-500 mt-1">
+
+                        View and manage archived fee records.
+
+                    </p>
+
+                </div>
+
+                <button type="button" onclick="closeArchivedFeesModal()" class="text-gray-500 hover:text-black text-xl">
+
+                    ×
+
+                </button>
+
+            </div>
+
+            <!-- MODAL CONTENT -->
+
+            <div id="archivedFeesContent" class="p-6 overflow-y-auto max-h-[65vh]">
+
+                Loading...
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function openArchivedFeesModal() {
+
+            const modal =
+                document.getElementById('archivedFeesModal');
+
+            const content =
+                document.getElementById('archivedFeesContent');
+
+            modal.classList.remove('hidden');
+
+            content.innerHTML = `
+            <div class="py-10 text-center text-gray-500">
+
+                Loading archived fees...
+
+            </div>
+        `;
+
+            fetch("{{ route('admin.fees.archived') }}")
+                .then(response => response.text())
+                .then(html => {
+
+                    content.innerHTML = html;
+
+                })
+                .catch(() => {
+
+                    content.innerHTML = `
+                    <div class="py-10 text-center text-red-500">
+
+                        Failed to load archived fees.
+
+                    </div>
+                `;
+
+                });
+
+        }
+
+
+        function closeArchivedFeesModal() {
+
+            const modal =
+                document.getElementById('archivedFeesModal');
+
+            modal.classList.add('hidden');
+
+        }
+
+
+        document
+            .getElementById('archivedFeesModal')
+            .addEventListener('click', function(event) {
+
+                if (event.target === this) {
+
+                    closeArchivedFeesModal();
+
+                }
+
+            });
+    </script>
 
     <script>
         function toggleFeeMenu(id) {

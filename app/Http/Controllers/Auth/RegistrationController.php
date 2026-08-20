@@ -272,174 +272,173 @@ class RegistrationController extends Controller
     */
 
     public function completeRegistration(Request $request)
-{
-    $validated = $request->validate([
+    {
+        $validated = $request->validate([
 
-        'fee_id' => [
-            'required',
-            'exists:fees,id',
-        ],
+            'fee_id' => [
+                'required',
+                'exists:fees,id',
+            ],
 
-        'payment_method' => [
-            'required',
-            'in:online,cash',
-        ],
+            'payment_method' => [
+                'required',
+                'in:online,cash',
+            ],
 
-        'reference_number' => [
-    'nullable',
-    'string',
-    'max:255',
-    'required_if:payment_method,online',
-    'unique:membership_payments,reference_number',
-],
+            'reference_number' => [
+                'nullable',
+                'string',
+                'max:255',
+                'required_if:payment_method,online',
+                'unique:membership_payments,reference_number',
+            ],
 
-        'proof_of_payment' => [
-            'required',
-            'file',
-            'mimes:jpg,jpeg,png,pdf',
-            'max:2048',
-        ],
+            'proof_of_payment' => [
+                'required',
+                'file',
+                'mimes:jpg,jpeg,png,pdf',
+                'max:2048',
+            ],
 
-        'agreement' => [
-            'accepted',
-        ],
-
-    ]);
-
-    DB::transaction(function () use ($request, $validated) {
-
-        $personal = session('registration.personal');
-        $emergency = session('registration.emergency');
-        $account = session('registration.account');
-
-        if (! $personal || ! $emergency || ! $account) {
-            abort(403, 'Registration session has expired. Please register again.');
-        }
-
-        $fee = Fee::findOrFail($validated['fee_id']);
-
-        $proofPath = null;
-
-        if ($request->hasFile('proof_of_payment')) {
-
-            $proofPath = $request
-                ->file('proof_of_payment')
-                ->store(
-                    'payment_proofs',
-                    'public-bucket'
-                );
-
-        }
-
-        $user = User::create([
-
-            'username' => $account['username'],
-
-            'email' => $account['email'],
-
-            'password' => Hash::make(
-                $account['password']
-            ),
-
-            'role' => 'applicant',
-
-            'status' => 'pending',
+            'agreement' => [
+                'accepted',
+            ],
 
         ]);
 
-        $memberProfile = MemberProfile::create([
+        DB::transaction(function () use ($request, $validated) {
 
-            'user_id' => $user->id,
+            $personal = session('registration.personal');
+            $emergency = session('registration.emergency');
+            $account = session('registration.account');
 
-            'student_number' => $personal['student_number'],
+            if (! $personal || ! $emergency || ! $account) {
+                abort(403, 'Registration session has expired. Please register again.');
+            }
 
-            'first_name' => $personal['first_name'],
+            $fee = Fee::findOrFail($validated['fee_id']);
 
-            'middle_name' => $personal['middle_name'] ?? null,
+            $proofPath = null;
 
-            'last_name' => $personal['last_name'],
+            if ($request->hasFile('proof_of_payment')) {
 
-            'facebook_link' => $personal['facebook_link'],
+                $proofPath = $request
+                    ->file('proof_of_payment')
+                    ->store(
+                        'payment_proofs',
+                        'public-bucket'
+                    );
 
-            'mobile_number' => $personal['mobile_number'],
+            }
 
-            'course' => $personal['course'],
+            $user = User::create([
 
-            'year_level' => $personal['year_level'],
+                'username' => $account['username'],
 
-            'section' => $personal['section'],
+                'email' => $account['email'],
 
-        ]);
+                'password' => Hash::make(
+                    $account['password']
+                ),
 
-        EmergencyContact::create([
+                'role' => 'applicant',
 
-            'user_id' => $user->id,
+                'status' => 'pending',
 
-            'guardian_name' => $emergency['guardian_name'],
+            ]);
 
-            'relationship' => $emergency['relationship'],
+            $memberProfile = MemberProfile::create([
 
-            'contact_number' => $emergency['contact_number'],
+                'user_id' => $user->id,
 
-            'province' => $emergency['province'],
+                'student_number' => $personal['student_number'],
 
-            'city' => $emergency['city'],
+                'first_name' => $personal['first_name'],
 
-            'barangay' => $emergency['barangay'],
+                'middle_name' => $personal['middle_name'] ?? null,
 
-            'street_address' => $emergency['street_address'],
+                'last_name' => $personal['last_name'],
 
-        ]);
+                'facebook_link' => $personal['facebook_link'],
 
-        MembershipPayment::create([
+                'mobile_number' => $personal['mobile_number'],
 
-            'user_id' => $user->id,
+                'course' => $personal['course'],
 
-            'fee_id' => $fee->id,
+                'year_level' => $personal['year_level'],
 
-            'amount' => $fee->amount,
+                'section' => $personal['section'],
 
-            'fee_type' => $fee->fee_type,
+            ]);
 
-            'payment_title' => $fee->title,
+            EmergencyContact::create([
 
-            'payment_method' => $validated['payment_method'],
+                'user_id' => $user->id,
 
-            'reference_number' =>
-                $validated['payment_method'] === 'online'
-                    ? $validated['reference_number']
-                    : null,
+                'guardian_name' => $emergency['guardian_name'],
 
-            'proof_of_payment' => $proofPath,
+                'relationship' => $emergency['relationship'],
 
-            'payment_status' => 'pending',
+                'contact_number' => $emergency['contact_number'],
 
-        ]);
+                'province' => $emergency['province'],
 
-        NotificationService::notifyAdmins(
+                'city' => $emergency['city'],
 
-            'New Membership Application',
+                'barangay' => $emergency['barangay'],
 
-            $memberProfile->fullName() .
-                ' submitted a membership application.',
+                'street_address' => $emergency['street_address'],
 
-            'membership',
+            ]);
 
-            route('admin.members.index')
+            MembershipPayment::create([
 
-        );
+                'user_id' => $user->id,
 
-    });
+                'fee_id' => $fee->id,
 
-    session()->forget('registration');
+                'amount' => $fee->amount,
 
-    return redirect()
-        ->route('login')
-        ->with(
-            'success',
-            'Registration submitted successfully.'
-        );
-}
+                'fee_type' => $fee->fee_type,
+
+                'payment_title' => $fee->title,
+
+                'payment_method' => $validated['payment_method'],
+
+                'reference_number' => $validated['payment_method'] === 'online'
+                        ? $validated['reference_number']
+                        : null,
+
+                'proof_of_payment' => $proofPath,
+
+                'payment_status' => 'pending',
+
+            ]);
+
+            NotificationService::notifyAdmins(
+
+                'New Membership Application',
+
+                $memberProfile->fullName().
+                    ' submitted a membership application.',
+
+                'membership',
+
+                route('admin.members.index')
+
+            );
+
+        });
+
+        session()->forget('registration');
+
+        return redirect()
+            ->route('login')
+            ->with(
+                'success',
+                'Registration submitted successfully.'
+            );
+    }
 
     /*
     |--------------------------------------------------------------------------

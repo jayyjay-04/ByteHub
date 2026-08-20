@@ -138,24 +138,72 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     Route::patch('/members/{id}/approve', [MemberController::class, 'approve'])->name('members.approve');
 
     // Fee Management
-    Route::get('/fees', [FeeManagementController::class, 'index'])->name('fees.index');
-    Route::post('/fees/create', [FeeController::class, 'store'])->name('fees.store');
-    Route::get('/fees/record/{fee}', [FeeController::class, 'show'])->name('fees.record.show');
-    Route::put('/fees/record/{fee}', [FeeController::class, 'update'])->name('fees.record.update');
-    Route::patch('/fees/record/{fee}/archive', [FeeController::class, 'archive'])->name('fees.record.archive');
+
+    Route::get('/fees', [FeeManagementController::class, 'index'])
+        ->name('fees.index');
+
+    Route::post('/fees/create', [FeeController::class, 'store'])
+        ->name('fees.store');
+
+    Route::get(
+        '/fees/archived',
+        [FeeController::class, 'archived']
+    )->name('fees.archived');
+
+    Route::get('/fees/record/{fee}', [FeeController::class, 'show'])
+        ->name('fees.record.show');
+
+    Route::put('/fees/record/{fee}', [FeeController::class, 'update'])
+        ->name('fees.record.update');
+
+    Route::patch('/fees/record/{fee}/archive', [FeeController::class, 'archive'])
+        ->name('fees.record.archive');
+
+    Route::patch('/fees/record/{id}/restore', [FeeController::class, 'restore'])
+        ->name('fees.record.restore');
+
+    Route::delete('/fees/record/{id}/force-delete', [FeeController::class, 'forceDelete'])
+        ->name('fees.record.force-delete');
+
+    Route::delete('/fees/record/{id}/force-delete', [FeeController::class, 'forceDelete'])
+        ->name('fees.record.forceDelete');
 
     // Payment Records
+
     Route::get(
         '/fees/reports/generate',
         [FeeReportController::class, 'generate']
     )->name('fees.reports.generate');
-    Route::get('/fees/export', [FeeManagementController::class, 'exportPayments'])->name('fees.export');
-    Route::get('/fees/{payment}', [FeeManagementController::class, 'show'])->name('fees.show');
-    Route::get('/fees/{payment}/edit', [FeeManagementController::class, 'edit'])->name('fees.edit');
-    Route::put('/fees/{payment}', [FeeManagementController::class, 'update'])->name('fees.update');
-    Route::post('/fees/{payment}/approve', [FeeManagementController::class, 'approve'])->name('fees.approve');
-    Route::post('/fees/{payment}/reject', [FeeManagementController::class, 'reject'])->name('fees.reject');
-    Route::delete('/fees/{payment}', [FeeManagementController::class, 'destroy'])->name('fees.destroy');
+
+    Route::get(
+        '/fees/export',
+        [FeeManagementController::class, 'exportPayments']
+    )->name('fees.export');
+
+    Route::get(
+        '/fees/{payment}',
+        [FeeManagementController::class, 'show']
+    )->name('fees.show');
+
+    Route::put(
+        '/fees/{payment}',
+        [FeeManagementController::class, 'update']
+    )->name('fees.update');
+
+    Route::post(
+        '/fees/{payment}/approve',
+        [FeeManagementController::class, 'approve']
+    )->name('fees.approve');
+
+    Route::post(
+        '/fees/{payment}/reject',
+        [FeeManagementController::class, 'reject']
+    )->name('fees.reject');
+
+    Route::delete(
+        '/fees/{payment}',
+        [FeeManagementController::class, 'destroy']
+    )->name('fees.destroy');
 
     // Expense Management
     Route::get(

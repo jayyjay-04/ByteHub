@@ -143,8 +143,7 @@ class FeeManagementController extends Controller
 
         $payments = $query->get();
 
-        $feeQuery = Fee::with('creator.memberProfile')
-            ->where('status', '!=', 'archived');
+        $feeQuery = Fee::with('creator.memberProfile');
 
         /*
         |--------------------------------------------------------------------------
@@ -186,6 +185,11 @@ class FeeManagementController extends Controller
             ->latest()
             ->get();
 
+        $archivedFees = Fee::onlyTrashed()
+            ->with('creator.memberProfile')
+            ->latest('deleted_at')
+            ->get();
+
         $expenses = Expense::with(
             'creator'
         )->latest()->get();
@@ -201,6 +205,7 @@ class FeeManagementController extends Controller
                 'rejectedPayments',
                 'totalExpenses',
                 'fees',
+                'archivedFees',
                 'payments',
                 'expenses',
                 'paymentQr'
@@ -795,5 +800,65 @@ class FeeManagementController extends Controller
             'qr_code_path' => $filePath,
 
         ]);
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| Archive Fee
+|--------------------------------------------------------------------------
+*/
+
+    public function archive(Fee $fee)
+    {
+        $fee->delete();
+
+        return redirect()
+            ->route('admin.fees.index')
+            ->with(
+                'success',
+                'Fee archived successfully.'
+            );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Restore Archived Fee
+    |--------------------------------------------------------------------------
+    */
+
+    public function restore($id)
+    {
+        $fee = Fee::onlyTrashed()
+            ->findOrFail($id);
+
+        $fee->restore();
+
+        return redirect()
+            ->route('admin.fees.index')
+            ->with(
+                'success',
+                'Fee restored successfully.'
+            );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Permanently Delete Fee
+    |--------------------------------------------------------------------------
+    */
+
+    public function forceDelete($id)
+    {
+        $fee = Fee::onlyTrashed()
+            ->findOrFail($id);
+
+        $fee->forceDelete();
+
+        return redirect()
+            ->route('admin.fees.index')
+            ->with(
+                'success',
+                'Fee permanently deleted.'
+            );
     }
 }
