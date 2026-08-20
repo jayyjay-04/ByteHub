@@ -4,10 +4,6 @@
     use Illuminate\Support\Facades\Storage;
 @endphp
 
-@php
-    use Illuminate\Support\Facades\Storage;
-@endphp
-
 @section('title', 'Events')
 
 @section('content')
