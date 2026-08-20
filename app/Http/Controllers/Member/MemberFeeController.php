@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Models\PaymentQr;
 
 class MemberFeeController extends Controller
 {
@@ -112,10 +113,13 @@ class MemberFeeController extends Controller
             ->latest()
             ->get();
 
+            $paymentQr = PaymentQr::first();
+
         return view('member.fees.index', compact(
-            'dueFees',
-            'paymentHistory'
-        ));
+    'dueFees',
+    'paymentHistory',
+    'paymentQr'
+));
     }
 
     /*
