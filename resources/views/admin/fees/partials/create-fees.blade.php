@@ -417,7 +417,7 @@
 
     <div id="archivedFeesModal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
-        <div class="bg-white rounded-xl shadow-xl w-[1000px] max-h-[80vh] overflow-hidden">
+        <div class="bg-white rounded-xl shadow-xl w-[1050px] max-h-[80vh] overflow-hidden">
 
             <!-- MODAL HEADER -->
 

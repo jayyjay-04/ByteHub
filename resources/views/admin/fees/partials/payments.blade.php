@@ -343,7 +343,7 @@
                                                 $proofUrl = null;
 
                                                 if ($payment->proof_of_payment) {
-                                                    $proofUrl = Storage::disk('public-bucket')->url(
+                                                    $proofUrl = Storage::disk(config('filesystems.default'))->url(
                                                         $payment->proof_of_payment,
                                                     );
                                                 }

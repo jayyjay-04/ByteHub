@@ -163,9 +163,6 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
         ->name('fees.record.restore');
 
     Route::delete('/fees/record/{id}/force-delete', [FeeController::class, 'forceDelete'])
-        ->name('fees.record.force-delete');
-
-    Route::delete('/fees/record/{id}/force-delete', [FeeController::class, 'forceDelete'])
         ->name('fees.record.forceDelete');
 
     // Payment Records

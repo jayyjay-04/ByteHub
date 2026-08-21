@@ -46,7 +46,7 @@
 
                     <div class="px-4 py-3 text-sm text-gray-500">
 
-                        Event Title
+                        Fee Title
 
                     </div>
 

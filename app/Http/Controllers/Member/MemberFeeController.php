@@ -374,7 +374,7 @@ class MemberFeeController extends Controller
 
             $event = Event::findOrFail($eventId);
 
-            $proof = Storage::disk('public-bucket')->putFile(
+            Storage::disk(config('filesystems.default'))->putFile(
                 'payment-proofs',
                 $request->file('proof_of_payment')
             );
@@ -457,7 +457,7 @@ class MemberFeeController extends Controller
 
             }
 
-            $proof = Storage::disk('public-bucket')->putFile(
+            Storage::disk(config('filesystems.default'))->putFile(
                 'payment-proofs',
                 $request->file('proof_of_payment')
             );
