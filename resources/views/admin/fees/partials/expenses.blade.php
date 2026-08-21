@@ -285,7 +285,7 @@
                                             data-first-name="{{ $expense->creator?->memberProfile?->first_name ?? '' }}"
                                             data-last-name="{{ $expense->creator?->memberProfile?->last_name ?? '' }}"
                                             data-id="{{ $expense->id }}"
-                                            data-attachment="{{ $expense->attachment ? Storage::disk('public')->url($expense->attachment) : '' }}">
+                                            data-attachment="{{ $expense->attachment ? asset('storage/' . $expense->attachment) : '' }}">
                                             View
                                         </button>
 
