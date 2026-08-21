@@ -465,21 +465,23 @@
                                 @else
                                     <button type="button"
                                         onclick="openPaymentModal(
-                                            @js($fee->id),
-                                            @js($fee->title),
-                                            @js($fee->description),
-                                            @js($fee->fee_type),
-                                            '{{ number_format($fee->amount, 2) }}',
-                                            @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
-                                            @js(route('member.fees.submit', $fee->id))
-                                        )"
-                                        class="w-32 rounded-lg
-                                               bg-[#123f5e]
-                                               py-2.5
-                                               text-sm
-                                               font-semibold
-                                               text-white
-                                               hover:bg-[#0f3650]">
+            @js($fee->id),
+            @js($fee->title),
+            @js($fee->description),
+            @js($fee->fee_type),
+            @js(number_format($fee->amount, 2)),
+            @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
+            @js(route('member.fees.submit', $fee->id)),
+            @js($fee->payment && $fee->payment->proof_of_payment ? Storage::disk(config('filesystems.default'))->url($fee->payment->proof_of_payment) : null)
+        )"
+                                        class="w-full rounded-lg
+               bg-[#123f5e]
+               py-2
+               text-[10px]
+               font-semibold
+               text-white
+               transition
+               hover:bg-[#0f3650]">
 
                                         Pay Now
 
@@ -663,22 +665,23 @@
                             @else
                                 <button type="button"
                                     onclick="openPaymentModal(
-                                        @js($fee->id),
-                                        @js($fee->title),
-                                        @js($fee->description),
-                                        @js($fee->fee_type),
-                                        '{{ number_format($fee->amount, 2) }}',
-                                        @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
-                                        @js(route('member.fees.submit', $fee->id))
-                                    )"
+            @js($fee->id),
+            @js($fee->title),
+            @js($fee->description),
+            @js($fee->fee_type),
+            @js(number_format($fee->amount, 2)),
+            @js(\Carbon\Carbon::parse($fee->due_date)->format('F d, Y')),
+            @js(route('member.fees.submit', $fee->id)),
+            @js($fee->payment && $fee->payment->proof_of_payment ? Storage::disk(config('filesystems.default'))->url($fee->payment->proof_of_payment) : null)
+        )"
                                     class="w-full rounded-lg
-                                           bg-[#123f5e]
-                                           py-2
-                                           text-[10px]
-                                           font-semibold
-                                           text-white
-                                           transition
-                                           hover:bg-[#0f3650]">
+               bg-[#123f5e]
+               py-2
+               text-[10px]
+               font-semibold
+               text-white
+               transition
+               hover:bg-[#0f3650]">
 
                                     Pay Now
 
@@ -775,74 +778,192 @@
     </div>
 
 
-    @push('scripts')
-        <script>
-            function openPaymentModal(
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const proofInput =
+                document.getElementById('proofInput');
+
+            const selectedFileName =
+                document.getElementById('selectedFileName');
+
+            const attachmentStatus =
+                document.getElementById('attachmentStatus');
+
+            const uploadTime =
+                document.getElementById('uploadTime');
+
+
+            function resetAttachmentStatus() {
+
+                if (selectedFileName) {
+
+                    selectedFileName.textContent =
+                        'Click to choose a receipt';
+
+                }
+
+                if (attachmentStatus) {
+
+                    attachmentStatus.classList.remove('flex');
+
+                    attachmentStatus.classList.add('hidden');
+
+                }
+
+                if (uploadTime) {
+
+                    uploadTime.textContent = '';
+
+                }
+
+            }
+
+
+            if (proofInput) {
+
+                proofInput.addEventListener('change', function() {
+
+                    if (this.files && this.files.length > 0) {
+
+                        const file =
+                            this.files[0];
+
+                        selectedFileName.textContent =
+                            file.name;
+
+                        attachmentStatus.classList.remove('hidden');
+
+                        attachmentStatus.classList.add('flex');
+
+                        uploadTime.textContent =
+                            'File selected';
+
+                    } else {
+
+                        resetAttachmentStatus();
+
+                    }
+
+                });
+
+            }
+
+
+            window.openPaymentModal = function(
                 id,
                 title,
                 description,
                 type,
                 amount,
                 dueDate,
-                action
+                action,
+                existingAttachment = null
             ) {
 
-                document.getElementById('feeTitle').textContent = title;
+                document.getElementById('feeTitleHeading').textContent =
+                    title;
 
-                document.getElementById('feeAmount').textContent = '₱' + amount;
+                document.getElementById('feeTitle').textContent =
+                    title;
 
-                document.getElementById('feeType').textContent = type;
+                document.getElementById('feeDescription').textContent =
+                    description;
 
-                document.getElementById('feeDueDate').textContent = dueDate;
+                document.getElementById('feeType').textContent =
+                    type;
 
-                document.getElementById('feeDescription').textContent = description;
+                document.getElementById('feeAmount').textContent =
+                    '₱' + amount;
 
-                document.getElementById('paymentForm').action = action;
+                document.getElementById('feeDueDate').textContent =
+                    dueDate;
 
-                document.getElementById('paymentModal').classList.remove('hidden');
-
-                document.getElementById('paymentModal').classList.add('flex');
-
-                document.body.classList.add('overflow-hidden');
-
-            }
+                document.getElementById('paymentForm').action =
+                    action;
 
 
-            function closePaymentModal() {
+                const attachmentIndicator =
+                    document.getElementById(
+                        'existingAttachmentIndicator'
+                    );
+
+                const attachmentLink =
+                    document.getElementById(
+                        'existingAttachmentLink'
+                    );
+
+
+                if (existingAttachment) {
+
+                    attachmentIndicator.classList.remove('hidden');
+
+                    attachmentLink.href =
+                        existingAttachment;
+
+                } else {
+
+                    attachmentIndicator.classList.add('hidden');
+
+                    attachmentLink.href =
+                        '#';
+
+                }
+
 
                 document.getElementById('paymentForm').reset();
 
-                document.getElementById('paymentModal').classList.remove('flex');
-
-                document.getElementById('paymentModal').classList.add('hidden');
-
-                document.body.classList.remove('overflow-hidden');
-
-            }
+                resetAttachmentStatus();
 
 
-            function openReceiptModal(image) {
+                document.getElementById('paymentModal')
+                    .classList.remove('hidden');
 
-                document.getElementById('receiptImage').src = image;
+                document.getElementById('paymentModal')
+                    .classList.add('flex');
 
-                document.getElementById('receiptModal').classList.remove('hidden');
-
-                document.getElementById('receiptModal').classList.add('flex');
-
-                document.body.classList.add('overflow-hidden');
-
-            }
+            };
 
 
-            function closeReceiptModal() {
+            window.closePaymentModal = function() {
 
-                document.getElementById('receiptModal').classList.remove('flex');
+                document.getElementById('paymentForm').reset();
 
-                document.getElementById('receiptModal').classList.add('hidden');
+                resetAttachmentStatus();
 
-                document.body.classList.remove('overflow-hidden');
 
-            }
+                document.getElementById('paymentModal')
+                    .classList.remove('flex');
+
+                document.getElementById('paymentModal')
+                    .classList.add('hidden');
+
+            };
+
+
+            window.openReceiptModal = function(image) {
+
+                document.getElementById('receiptImage').src =
+                    image;
+
+                document.getElementById('receiptModal')
+                    .classList.remove('hidden');
+
+                document.getElementById('receiptModal')
+                    .classList.add('flex');
+
+            };
+
+
+            window.closeReceiptModal = function() {
+
+                document.getElementById('receiptModal')
+                    .classList.remove('flex');
+
+                document.getElementById('receiptModal')
+                    .classList.add('hidden');
+
+            };
 
 
             document.addEventListener('click', function(event) {
@@ -881,16 +1002,20 @@
                         document.getElementById('receiptModal');
 
 
-                    if (paymentModal &&
-                        paymentModal.classList.contains('flex')) {
+                    if (
+                        paymentModal &&
+                        paymentModal.classList.contains('flex')
+                    ) {
 
                         closePaymentModal();
 
                     }
 
 
-                    if (receiptModal &&
-                        receiptModal.classList.contains('flex')) {
+                    if (
+                        receiptModal &&
+                        receiptModal.classList.contains('flex')
+                    ) {
 
                         closeReceiptModal();
 
@@ -899,7 +1024,8 @@
                 }
 
             });
-        </script>
-    @endpush
+
+        });
+    </script>
 
 @endsection

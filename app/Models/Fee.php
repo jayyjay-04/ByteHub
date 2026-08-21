@@ -34,7 +34,10 @@ class Fee extends Model
 
     public function creator()
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(
+            User::class,
+            'created_by'
+        );
     }
 
     public function payments()
@@ -42,6 +45,17 @@ class Fee extends Model
         return $this->hasMany(
             MembershipPayment::class,
             'fee_id'
+        );
+    }
+
+    public function payment()
+    {
+        return $this->hasOne(
+            MembershipPayment::class,
+            'fee_id'
+        )->where(
+            'user_id',
+            auth()->id()
         );
     }
 

@@ -1,53 +1,127 @@
 <script>
-    function openPaymentModal(id, title, description, type, amount, dueDate, action) {
-        document.getElementById('feeTitleHeading').textContent = title;
+    const proofInput =
+        document.getElementById('proofInput');
 
-        document.getElementById('feeTitle').textContent = title;
+    const selectedFileName =
+        document.getElementById('selectedFileName');
 
-        document.getElementById('feeDescription').textContent = description;
+    const attachmentStatus =
+        document.getElementById('attachmentStatus');
 
-        document.getElementById('feeType').textContent = type;
+    const uploadTime =
+        document.getElementById('uploadTime');
 
-        document.getElementById('feeAmount').textContent = '₱' + amount;
 
-        document.getElementById('feeDueDate').textContent = dueDate;
+    function resetAttachmentStatus() {
 
-        document.getElementById('paymentForm').action = action;
+        if (selectedFileName) {
 
-        document.getElementById('paymentModal').classList.remove('hidden');
+            selectedFileName.textContent =
+                'Click to choose a receipt';
 
-        document.getElementById('paymentModal').classList.add('flex');
+        }
+
+        if (attachmentStatus) {
+
+            attachmentStatus.classList.remove('flex');
+
+            attachmentStatus.classList.add('hidden');
+
+        }
+
+        if (uploadTime) {
+
+            uploadTime.textContent = '';
+
+        }
+
     }
+
+
+    function openPaymentModal(
+        id,
+        title,
+        description,
+        type,
+        amount,
+        dueDate,
+        action,
+        existingAttachment = null
+    ) {
+
+        document.getElementById('feeTitleHeading').textContent =
+            title;
+
+        document.getElementById('feeTitle').textContent =
+            title;
+
+        document.getElementById('feeDescription').textContent =
+            description;
+
+        document.getElementById('feeType').textContent =
+            type;
+
+        document.getElementById('feeAmount').textContent =
+            '₱' + amount;
+
+        document.getElementById('feeDueDate').textContent =
+            dueDate;
+
+        document.getElementById('paymentForm').action =
+            action;
+
+
+        const attachmentIndicator =
+            document.getElementById('existingAttachmentIndicator');
+
+        const attachmentLink =
+            document.getElementById('existingAttachmentLink');
+
+
+        if (existingAttachment) {
+
+            attachmentIndicator.classList.remove('hidden');
+
+            attachmentLink.href =
+                existingAttachment;
+
+        } else {
+
+            attachmentIndicator.classList.add('hidden');
+
+            attachmentLink.href =
+                '#';
+
+        }
+
+
+        resetAttachmentStatus();
+
+
+        document.getElementById('paymentModal')
+            .classList.remove('hidden');
+
+        document.getElementById('paymentModal')
+            .classList.add('flex');
+
+    }
+
 
     function closePaymentModal() {
+
         document.getElementById('paymentForm').reset();
 
-        document.getElementById('paymentModal').classList.remove('flex');
+        resetAttachmentStatus();
 
-        document.getElementById('paymentModal').classList.add('hidden');
+
+        document.getElementById('paymentModal')
+            .classList.remove('flex');
+
+        document.getElementById('paymentModal')
+            .classList.add('hidden');
+
     }
 
-    document.addEventListener('click', function(event) {
-        const modal = document.getElementById('paymentModal');
-
-        if (event.target === modal) {
-            closePaymentModal();
-        }
-    });
-
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-            closePaymentModal();
-        }
-    });
-</script>
-
-<script>
-    const proofInput = document.getElementById('proofInput');
-
-    const selectedFileName = document.getElementById('selectedFileName');
-
-    const uploadTime = document.getElementById('uploadTime');
 
     if (proofInput) {
 
@@ -55,7 +129,18 @@
 
             if (this.files.length > 0) {
 
-                selectedFileName.textContent = this.files[0].name;
+                const file =
+                    this.files[0];
+
+
+                selectedFileName.textContent =
+                    file.name;
+
+
+                attachmentStatus.classList.remove('hidden');
+
+                attachmentStatus.classList.add('flex');
+
 
                 uploadTime.textContent =
                     'Selected: ' +
@@ -63,14 +148,48 @@
 
             } else {
 
-                selectedFileName.textContent =
-                    'Click to select your receipt';
-
-                uploadTime.textContent = '';
+                resetAttachmentStatus();
 
             }
 
         });
 
     }
+
+
+    document.addEventListener('click', function(event) {
+
+        const modal =
+            document.getElementById('paymentModal');
+
+
+        if (event.target === modal) {
+
+            closePaymentModal();
+
+        }
+
+    });
+
+
+    document.addEventListener('keydown', function(event) {
+
+        if (event.key === 'Escape') {
+
+            const modal =
+                document.getElementById('paymentModal');
+
+
+            if (
+                modal &&
+                modal.classList.contains('flex')
+            ) {
+
+                closePaymentModal();
+
+            }
+
+        }
+
+    });
 </script>
