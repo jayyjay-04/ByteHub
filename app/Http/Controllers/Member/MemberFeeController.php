@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Fee;
 use App\Models\MembershipPayment;
+use App\Models\PaymentQr;
 use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use App\Models\PaymentQr;
 
 class MemberFeeController extends Controller
 {
@@ -113,13 +113,13 @@ class MemberFeeController extends Controller
             ->latest()
             ->get();
 
-            $paymentQr = PaymentQr::first();
+        $paymentQr = PaymentQr::first();
 
         return view('member.fees.index', compact(
-    'dueFees',
-    'paymentHistory',
-    'paymentQr'
-));
+            'dueFees',
+            'paymentHistory',
+            'paymentQr'
+        ));
     }
 
     /*
@@ -374,7 +374,7 @@ class MemberFeeController extends Controller
 
             $event = Event::findOrFail($eventId);
 
-            Storage::disk(config('filesystems.default'))->putFile(
+            $proof = Storage::disk(config('filesystems.default'))->putFile(
                 'payment-proofs',
                 $request->file('proof_of_payment')
             );
@@ -457,7 +457,7 @@ class MemberFeeController extends Controller
 
             }
 
-            Storage::disk(config('filesystems.default'))->putFile(
+            $proof = Storage::disk(config('filesystems.default'))->putFile(
                 'payment-proofs',
                 $request->file('proof_of_payment')
             );
