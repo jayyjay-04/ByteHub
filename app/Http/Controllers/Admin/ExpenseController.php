@@ -22,7 +22,12 @@ class ExpenseController extends Controller
             'amount' => 'required|numeric|min:0',
             'expense_date' => 'required|date',
             'description' => 'nullable|string',
-            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'attachment' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:5120',
+            ],
         ]);
 
         $attachment = null;
@@ -72,7 +77,12 @@ class ExpenseController extends Controller
             'expense_date' => 'required|date',
             'description' => 'nullable|string',
             'status' => 'required|in:pending,approved,rejected',
-            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'attachment' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:5120',
+            ],
         ]);
 
         $attachment = $expense->attachment;
@@ -100,6 +110,50 @@ class ExpenseController extends Controller
             ->with(
                 'success',
                 'Expense updated successfully.'
+            );
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| Approve Expense
+|--------------------------------------------------------------------------
+*/
+
+    public function approve(Expense $expense)
+    {
+        $expense->update([
+            'status' => 'approved',
+        ]);
+
+        return redirect()
+            ->route('admin.fees.index', [
+                'tab' => 'expenses',
+            ])
+            ->with(
+                'success',
+                'Expense approved successfully.'
+            );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Reject Expense
+    |--------------------------------------------------------------------------
+    */
+
+    public function reject(Expense $expense)
+    {
+        $expense->update([
+            'status' => 'rejected',
+        ]);
+
+        return redirect()
+            ->route('admin.fees.index', [
+                'tab' => 'expenses',
+            ])
+            ->with(
+                'success',
+                'Expense rejected successfully.'
             );
     }
 

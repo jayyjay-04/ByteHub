@@ -45,7 +45,10 @@ class FeeManagementController extends Controller
             'rejected'
         )->count();
 
-        $totalExpenses = Expense::sum('amount');
+        $totalExpenses = Expense::where(
+            'status',
+            'approved'
+        )->sum('amount');
 
         $query = MembershipPayment::with(
             'user.memberProfile'

@@ -143,6 +143,7 @@
                 </div>
 
                 <!-- ATTACHMENT -->
+
                 <div class="border-t border-[#cfd9e5] pt-3">
 
                     <h3 class="text-[13px] font-semibold text-gray-700 mb-2">
@@ -153,10 +154,12 @@
 
                     <label id="expenseUploadBox"
                         class="relative block w-full h-[70px]
-                        border-2 border-dashed border-gray-300
-                        rounded-lg bg-[#dfe7ee]
-                        hover:bg-[#d8e1e8]
-                        cursor-pointer overflow-hidden">
+        border-2 border-dashed border-gray-300
+        rounded-lg bg-[#dfe7ee]
+        hover:bg-[#d8e1e8]
+        cursor-pointer overflow-hidden">
+
+                        <!-- DEFAULT PLACEHOLDER -->
 
                         <div id="expenseUploadPlaceholder"
                             class="absolute inset-0 flex flex-col items-center justify-center">
@@ -177,13 +180,44 @@
 
                             <p class="text-[9px] text-gray-500">
 
-                                PNG, JPEG or PDF (Max 5MB)
+                                PNG, JPG, JPEG or WEBP only (Max 5MB)
 
                             </p>
 
                         </div>
 
-                        <input type="file" name="attachment" class="absolute inset-0 opacity-0 cursor-pointer">
+                        <!-- SELECTED FILE INDICATOR -->
+
+                        <div id="expenseFileSelected"
+                            class="hidden absolute inset-0 flex items-center justify-center gap-2 px-4 bg-green-50">
+
+                            <svg class="w-5 h-5 text-green-600 shrink-0" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7" />
+
+                            </svg>
+
+                            <div class="min-w-0">
+
+                                <p class="text-[10px] font-semibold text-green-700">
+
+                                    File selected
+
+                                </p>
+
+                                <p id="expenseFileName" class="text-[9px] text-gray-600 truncate max-w-[500px]">
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <input id="expenseAttachment" type="file" name="attachment"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            class="absolute inset-0 opacity-0 cursor-pointer">
 
                     </label>
 
@@ -220,6 +254,95 @@
         document
             .getElementById('addExpenseModal')
             .classList.add('hidden');
+
+    }
+
+
+    const expenseAttachment =
+        document.getElementById('expenseAttachment');
+
+    const expenseUploadPlaceholder =
+        document.getElementById('expenseUploadPlaceholder');
+
+    const expenseFileSelected =
+        document.getElementById('expenseFileSelected');
+
+    const expenseFileName =
+        document.getElementById('expenseFileName');
+
+
+    if (expenseAttachment) {
+
+        expenseAttachment.addEventListener('change', function() {
+
+            const file = this.files[0];
+
+
+            if (!file) {
+
+                expenseUploadPlaceholder.classList.remove('hidden');
+
+                expenseFileSelected.classList.add('hidden');
+
+                expenseFileName.textContent = '';
+
+                return;
+
+            }
+
+
+            const allowedTypes = [
+
+                'image/jpeg',
+
+                'image/png',
+
+                'image/webp'
+
+            ];
+
+
+            if (!allowedTypes.includes(file.type)) {
+
+                alert('Only JPG, JPEG, PNG, and WEBP image files are allowed.');
+
+                this.value = '';
+
+                expenseUploadPlaceholder.classList.remove('hidden');
+
+                expenseFileSelected.classList.add('hidden');
+
+                expenseFileName.textContent = '';
+
+                return;
+
+            }
+
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                alert('The image must not exceed 5MB.');
+
+                this.value = '';
+
+                expenseUploadPlaceholder.classList.remove('hidden');
+
+                expenseFileSelected.classList.add('hidden');
+
+                expenseFileName.textContent = '';
+
+                return;
+
+            }
+
+
+            expenseFileName.textContent = file.name;
+
+            expenseUploadPlaceholder.classList.add('hidden');
+
+            expenseFileSelected.classList.remove('hidden');
+
+        });
 
     }
 </script>

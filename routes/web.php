@@ -202,15 +202,37 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
         [FeeManagementController::class, 'destroy']
     )->name('fees.destroy');
 
-    // Expense Management
+    // Expense Routes
+
     Route::get(
         '/expenses/reports/generate',
         [ExpenseReportController::class, 'generate']
     )->name('expenses.reports.generate');
-    Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
-    Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
-    Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
-    Route::get('/expenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
+
+    Route::post(
+        '/expenses/{expense}/approve',
+        [ExpenseController::class, 'approve']
+    )->name('expenses.approve');
+
+    Route::post(
+        '/expenses/{expense}/reject',
+        [ExpenseController::class, 'reject']
+    )->name('expenses.reject');
+
+    Route::post(
+        '/expenses',
+        [ExpenseController::class, 'store']
+    )->name('expenses.store');
+
+    Route::put(
+        '/expenses/{expense}',
+        [ExpenseController::class, 'update']
+    )->name('expenses.update');
+
+    Route::delete(
+        '/expenses/{expense}',
+        [ExpenseController::class, 'destroy']
+    )->name('expenses.destroy');
 
     // Payment QR Management
     Route::post('/payment-qr/update', [PaymentQrController::class, 'update'])->name('payment-qr.update');
