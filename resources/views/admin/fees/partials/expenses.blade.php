@@ -75,57 +75,116 @@
 
     <div class="p-4 border-b flex-shrink-0">
 
-        <div class="flex flex-wrap items-center gap-3">
+        <form method="GET" action="{{ route('admin.fees.index') }}">
 
-            <div class="relative">
+            <input type="hidden" name="tab" value="expenses">
 
-                <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
-                    class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+            <div class="flex flex-wrap items-center gap-3">
 
-                <input type="text" name="search" placeholder="Search expenses..."
-                    class="h-10 w-64 border rounded-lg pl-11 pr-4 text-sm">
+                <!-- SEARCH -->
+
+                <div class="relative">
+
+                    <img src="{{ asset('Images/event-mngt-imgs/search (1).png') }}" alt="Search"
+                        class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
+
+                    <input type="text" name="search" value="{{ request('search') }}"
+                        placeholder="Search expenses..." class="h-10 w-64 border rounded-lg pl-11 pr-4 text-sm">
+
+                </div>
+
+
+                <!-- CATEGORY -->
+
+                <select name="category" class="h-10 w-40 border rounded-lg px-3 text-sm">
+
+                    <option value="">All Category</option>
+
+                    <option value="Event" {{ request('category') == 'Event' ? 'selected' : '' }}>
+                        Event
+                    </option>
+
+                    <option value="Equipment" {{ request('category') == 'Equipment' ? 'selected' : '' }}>
+                        Equipment
+                    </option>
+
+                    <option value="Marketing" {{ request('category') == 'Marketing' ? 'selected' : '' }}>
+                        Marketing
+                    </option>
+
+                    <option value="Transportation" {{ request('category') == 'Transportation' ? 'selected' : '' }}>
+                        Transportation
+                    </option>
+
+                    <option value="Food" {{ request('category') == 'Food' ? 'selected' : '' }}>
+                        Food
+                    </option>
+
+                    <option value="Printing" {{ request('category') == 'Printing' ? 'selected' : '' }}>
+                        Printing
+                    </option>
+
+                    <option value="Miscellaneous" {{ request('category') == 'Miscellaneous' ? 'selected' : '' }}>
+                        Miscellaneous
+                    </option>
+
+                </select>
+
+
+                <!-- STATUS -->
+
+                <select name="status" class="h-10 w-36 border rounded-lg px-3 text-sm">
+
+                    <option value="">All Status</option>
+
+                    <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>
+                        Approved
+                    </option>
+
+                    <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>
+                        Pending
+                    </option>
+
+                    <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>
+                        Rejected
+                    </option>
+
+                </select>
+
+
+                <!-- FROM DATE -->
+
+                <input type="date" name="date_from" value="{{ request('date_from') }}"
+                    class="h-10 border rounded-lg px-3 text-sm">
+
+
+                <!-- TO DATE -->
+
+                <input type="date" name="date_to" value="{{ request('date_to') }}"
+                    class="h-10 border rounded-lg px-3 text-sm">
+
+
+                <!-- APPLY FILTERS -->
+
+                <button type="submit" class="h-10 px-4 bg-[#123f5e] text-white rounded-lg text-sm">
+
+                    Apply
+
+                </button>
+
+
+                <!-- ADD EXPENSE -->
+
+                <button type="button" onclick="document.getElementById('addExpenseModal').classList.remove('hidden')"
+                    class="ml-auto h-10 px-4 bg-[#123f5e] hover:bg-[#0f3650] text-white rounded-lg text-sm transition">
+
+                    + Add Expense
+
+                </button>
 
             </div>
 
-
-            <select name="category" class="h-10 w-40 border rounded-lg px-3 text-sm">
-
-                <option value="">All Category</option>
-                <option value="Event">Event</option>
-                <option value="Equipment">Equipment</option>
-                <option value="Marketing">Marketing</option>
-                <option value="Transportation">Transportation</option>
-                <option value="Food">Food</option>
-                <option value="Printing">Printing</option>
-                <option value="Miscellaneous">Miscellaneous</option>
-
-            </select>
-
-
-            <select name="status" class="h-10 w-36 border rounded-lg px-3 text-sm">
-
-                <option value="">All Status</option>
-                <option value="approved">Approved</option>
-                <option value="pending">Pending</option>
-                <option value="rejected">Rejected</option>
-
-            </select>
-
-
-            <input type="date" class="h-10 border rounded-lg px-3 text-sm">
-
-
-            <input type="date" class="h-10 border rounded-lg px-3 text-sm">
-
-
-            <button type="button" onclick="document.getElementById('addExpenseModal').classList.remove('hidden')"
-                class="ml-auto h-10 px-4 bg-[#123f5e] text-white rounded-lg text-sm">
-
-                + Add Expense
-
-            </button>
-
-        </div>
+        </form>
 
     </div>
 
@@ -285,7 +344,7 @@
                                             data-first-name="{{ $expense->creator?->memberProfile?->first_name ?? '' }}"
                                             data-last-name="{{ $expense->creator?->memberProfile?->last_name ?? '' }}"
                                             data-id="{{ $expense->id }}"
-                                            data-attachment="{{ $expense->attachment ? asset('storage/' . $expense->attachment) : '' }}">
+                                            data-attachment="{{ $expense->attachment ? Storage::disk(config('filesystems.default'))->url($expense->attachment) : '' }}">
                                             View
                                         </button>
 
