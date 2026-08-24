@@ -344,8 +344,10 @@
                                             data-first-name="{{ $expense->creator?->memberProfile?->first_name ?? '' }}"
                                             data-last-name="{{ $expense->creator?->memberProfile?->last_name ?? '' }}"
                                             data-id="{{ $expense->id }}"
-                                            data-attachment="{{ $expense->attachment ? Storage::disk(config('filesystems.default'))->url($expense->attachment) : '' }}">
+                                            data-attachment="{{ $expense->attachment ? asset('storage/' . $expense->attachment) : '' }}">
+
                                             View
+
                                         </button>
 
 
@@ -819,45 +821,29 @@
 
 
         const receiptImage =
-            document.getElementById(
-                'expenseReceiptImage'
-            );
-
+            document.getElementById('expenseReceiptImage');
 
         const noReceipt =
-            document.getElementById(
-                'noExpenseReceipt'
-            );
-
+            document.getElementById('noExpenseReceipt');
 
         currentExpenseReceipt =
-            attachment;
-
+            attachment || null;
 
         if (attachment) {
 
-            receiptImage.src =
-                attachment;
+            receiptImage.src = attachment;
 
-            receiptImage.classList.remove(
-                'hidden'
-            );
+            receiptImage.classList.remove('hidden');
 
-            noReceipt.classList.add(
-                'hidden'
-            );
+            noReceipt.classList.add('hidden');
 
         } else {
 
             receiptImage.src = '';
 
-            receiptImage.classList.add(
-                'hidden'
-            );
+            receiptImage.classList.add('hidden');
 
-            noReceipt.classList.remove(
-                'hidden'
-            );
+            noReceipt.classList.remove('hidden');
 
         }
 
