@@ -79,9 +79,12 @@
 
                 </div>
 
-                <p id="passwordStrength" class="text-xs mt-2 text-gray-500"></p>
+                <!-- PASSWORD REQUIREMENTS -->
+
+                <p id="passwordRequirement" class="text-xs mt-2"></p>
 
             </div>
+
 
             <!-- CONFIRM PASSWORD -->
 
@@ -181,111 +184,136 @@
 </form>
 
 <script>
-    const sendBtn = document.getElementById('sendOtpBtn');
+    /*
+    |--------------------------------------------------------------------------
+    | OTP ELEMENTS
+    |--------------------------------------------------------------------------
+    */
 
-    const verifyBtn = document.getElementById('verifyOtpBtn');
+    const sendBtn =
+        document.getElementById('sendOtpBtn');
 
-    const nextBtn = document.getElementById('nextBtn');
+    const verifyBtn =
+        document.getElementById('verifyOtpBtn');
 
-    const email = document.getElementById('email');
+    const nextBtn =
+        document.getElementById('nextBtn');
 
-    const otp = document.getElementById('otp');
+    const email =
+        document.getElementById('email');
 
-    const message = document.getElementById('otpMessage');
+    const otp =
+        document.getElementById('otp');
+
+    const message =
+        document.getElementById('otpMessage');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | OTP - SEND
+    |--------------------------------------------------------------------------
+    */
 
     sendBtn.addEventListener('click', async function() {
 
         message.innerHTML = '';
 
-        const response = await fetch("{{ route('register.send-otp') }}", {
+        const response = await fetch(
+            "{{ route('register.send-otp') }}", {
+                method: "POST",
 
-            method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                },
 
-            headers: {
+                body: JSON.stringify({
+                    email: email.value
+                })
+            }
+        );
 
-                "Content-Type": "application/json",
+        const data =
+            await response.json();
 
-                "X-CSRF-TOKEN": "{{ csrf_token() }}"
-
-            },
-
-            body: JSON.stringify({
-
-                email: email.value
-
-            })
-
-        });
-
-        const data = await response.json();
-
-        message.innerHTML = data.message;
+        message.innerHTML =
+            data.message;
 
         if (data.success) {
 
-            message.className = "mt-2 text-green-600 text-sm";
+            message.className =
+                "mt-2 text-green-600 text-sm";
 
             let seconds = 60;
 
             sendBtn.disabled = true;
 
-            const timer = setInterval(function() {
+            const timer =
+                setInterval(function() {
 
-                sendBtn.innerHTML = "Resend (" + seconds + ")";
+                    sendBtn.innerHTML =
+                        "Resend (" + seconds + ")";
 
-                seconds--;
+                    seconds--;
 
-                if (seconds < 0) {
+                    if (seconds < 0) {
 
-                    clearInterval(timer);
+                        clearInterval(timer);
 
-                    sendBtn.disabled = false;
+                        sendBtn.disabled = false;
 
-                    sendBtn.innerHTML = "Send OTP";
+                        sendBtn.innerHTML =
+                            "Send OTP";
 
-                }
+                    }
 
-            }, 1000);
+                }, 1000);
 
         } else {
 
-            message.className = "mt-2 text-red-600 text-sm";
+            message.className =
+                "mt-2 text-red-600 text-sm";
 
         }
 
     });
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | OTP - VERIFY
+    |--------------------------------------------------------------------------
+    */
+
     verifyBtn.addEventListener('click', async function() {
 
-        const response = await fetch("{{ route('register.verify-otp') }}", {
+        const response = await fetch(
+            "{{ route('register.verify-otp') }}", {
+                method: "POST",
 
-            method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                },
 
-            headers: {
+                body: JSON.stringify({
+                    email: email.value,
+                    otp: otp.value
+                })
+            }
+        );
 
-                "Content-Type": "application/json",
-
-                "X-CSRF-TOKEN": "{{ csrf_token() }}"
-
-            },
-
-            body: JSON.stringify({
-
-                email: email.value,
-
-                otp: otp.value
-
-            })
-
-        });
-
-        const data = await response.json();
+        const data =
+            await response.json();
 
         if (data.success) {
 
-            message.innerHTML = "Email verified successfully.";
+            message.innerHTML =
+                "Email verified successfully.";
 
-            message.className = "mt-2 text-green-600 text-sm";
+            message.className =
+                "mt-2 text-green-600 text-sm";
 
             nextBtn.disabled = false;
 
@@ -299,23 +327,50 @@
 
         } else {
 
-            message.innerHTML = data.message;
+            message.innerHTML =
+                data.message;
 
-            message.className = "mt-2 text-red-600 text-sm";
+            message.className =
+                "mt-2 text-red-600 text-sm";
 
         }
 
     });
 
-    const username = document.getElementById('username');
 
-    const password = document.getElementById('password');
+    /*
+    |--------------------------------------------------------------------------
+    | ELEMENTS
+    |--------------------------------------------------------------------------
+    */
 
-    const confirmPassword = document.getElementById('password_confirmation');
+    const username =
+        document.getElementById('username');
 
-    const passwordIcon = document.getElementById('passwordIcon');
+    const password =
+        document.getElementById('password');
 
-    const confirmPasswordIcon = document.getElementById('confirmPasswordIcon');
+    const confirmPassword =
+        document.getElementById('password_confirmation');
+
+    const passwordIcon =
+        document.getElementById('passwordIcon');
+
+    const confirmPasswordIcon =
+        document.getElementById('confirmPasswordIcon');
+
+    const passwordRequirement =
+        document.getElementById('passwordRequirement');
+
+    const passwordMatch =
+        document.getElementById('passwordMatch');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PASSWORD ICONS
+    |--------------------------------------------------------------------------
+    */
 
     const showPasswordIcon =
         "{{ asset('Images/Auth/show_password.png') }}";
@@ -324,99 +379,344 @@
         "{{ asset('Images/Auth/hide_password.png') }}";
 
 
-    document.getElementById('togglePassword').onclick = function() {
+    /*
+    |--------------------------------------------------------------------------
+    | SHOW / HIDE PASSWORD
+    |--------------------------------------------------------------------------
+    */
 
-        if (password.type === 'password') {
+    document.getElementById('togglePassword').onclick =
+        function() {
 
-            password.type = 'text';
+            if (password.type === 'password') {
 
-            passwordIcon.src = hidePasswordIcon;
+                password.type = 'text';
 
-            passwordIcon.alt = 'Hide Password';
+                passwordIcon.src =
+                    hidePasswordIcon;
 
-        } else {
+                passwordIcon.alt =
+                    'Hide Password';
 
-            password.type = 'password';
+            } else {
 
-            passwordIcon.src = showPasswordIcon;
+                password.type = 'password';
 
-            passwordIcon.alt = 'Show Password';
+                passwordIcon.src =
+                    showPasswordIcon;
 
-        }
+                passwordIcon.alt =
+                    'Show Password';
 
-    };
+            }
+
+        };
 
 
-    document.getElementById('toggleConfirmPassword').onclick = function() {
+    /*
+    |--------------------------------------------------------------------------
+    | SHOW / HIDE CONFIRM PASSWORD
+    |--------------------------------------------------------------------------
+    */
 
-        if (confirmPassword.type === 'password') {
+    document.getElementById('toggleConfirmPassword').onclick =
+        function() {
 
-            confirmPassword.type = 'text';
+            if (confirmPassword.type === 'password') {
 
-            confirmPasswordIcon.src = hidePasswordIcon;
+                confirmPassword.type = 'text';
 
-            confirmPasswordIcon.alt = 'Hide Password';
+                confirmPasswordIcon.src =
+                    hidePasswordIcon;
 
-        } else {
+                confirmPasswordIcon.alt =
+                    'Hide Password';
 
-            confirmPassword.type = 'password';
+            } else {
 
-            confirmPasswordIcon.src = showPasswordIcon;
+                confirmPassword.type = 'password';
 
-            confirmPasswordIcon.alt = 'Show Password';
+                confirmPasswordIcon.src =
+                    showPasswordIcon;
 
-        }
+                confirmPasswordIcon.alt =
+                    'Show Password';
 
-    };
+            }
+
+        };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | USERNAME
+    |--------------------------------------------------------------------------
+    */
 
     username.addEventListener('input', function() {
 
-        this.value = this.value.replace(/[^a-zA-Z0-9._]/g, '');
+        this.value =
+            this.value.replace(
+                /[^a-zA-Z0-9._]/g,
+                ''
+            );
 
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PASSWORD REQUIREMENT CHECK
+    |--------------------------------------------------------------------------
+    */
+
+    function checkPasswordRequirements() {
+
+        const value =
+            password.value;
+
+        const missingRequirements = [];
+
+
+        /*
+        |----------------------------------------------------------------------
+        | LENGTH
+        |----------------------------------------------------------------------
+        */
+
+        if (value.length < 8) {
+
+            missingRequirements.push(
+                'at least 8 characters'
+            );
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | UPPERCASE
+        |----------------------------------------------------------------------
+        */
+
+        if (!/[A-Z]/.test(value)) {
+
+            missingRequirements.push(
+                '1 uppercase letter'
+            );
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | LOWERCASE
+        |----------------------------------------------------------------------
+        */
+
+        if (!/[a-z]/.test(value)) {
+
+            missingRequirements.push(
+                '1 lowercase letter'
+            );
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | NUMBER
+        |----------------------------------------------------------------------
+        */
+
+        if (!/[0-9]/.test(value)) {
+
+            missingRequirements.push(
+                '1 number'
+            );
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | SPECIAL CHARACTER
+        |----------------------------------------------------------------------
+        */
+
+        if (!/[@$!%*?&^#()_\-+=]/.test(value)) {
+
+            missingRequirements.push(
+                '1 special character'
+            );
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | EMPTY PASSWORD
+        |----------------------------------------------------------------------
+        */
+
+        if (!value) {
+
+            passwordRequirement.innerHTML =
+                '';
+
+            passwordRequirement.className =
+                'text-xs mt-2';
+
+            return;
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | PASSWORD IS VALID
+        |----------------------------------------------------------------------
+        */
+
+        if (missingRequirements.length === 0) {
+
+            passwordRequirement.innerHTML =
+                'Strong password';
+
+            passwordRequirement.className =
+                'text-xs mt-2 text-green-600';
+
+            return;
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | PASSWORD IS MISSING REQUIREMENTS
+        |----------------------------------------------------------------------
+        */
+
+        passwordRequirement.innerHTML =
+            'Needs ' +
+            missingRequirements.join(', ');
+
+        passwordRequirement.className =
+            'text-xs mt-2 text-red-600';
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PASSWORD MATCH
+    |--------------------------------------------------------------------------
+    */
+
+    function checkPasswordMatch() {
+
+        const passwordValue =
+            password.value;
+
+        const confirmValue =
+            confirmPassword.value;
+
+
+        /*
+        |----------------------------------------------------------------------
+        | EMPTY CONFIRM PASSWORD
+        |----------------------------------------------------------------------
+        */
+
+        if (!confirmValue) {
+
+            passwordMatch.innerHTML =
+                '';
+
+            passwordMatch.classList.remove(
+                'text-green-600',
+                'text-red-600'
+            );
+
+            return;
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | PASSWORDS MATCH
+        |----------------------------------------------------------------------
+        */
+
+        if (passwordValue === confirmValue) {
+
+            passwordMatch.innerHTML =
+                'Passwords match';
+
+            passwordMatch.classList.remove(
+                'text-red-600'
+            );
+
+            passwordMatch.classList.add(
+                'text-green-600'
+            );
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | PASSWORDS DO NOT MATCH
+        |----------------------------------------------------------------------
+        */
+        else {
+
+            passwordMatch.innerHTML =
+                'Passwords do not match';
+
+            passwordMatch.classList.remove(
+                'text-green-600'
+            );
+
+            passwordMatch.classList.add(
+                'text-red-600'
+            );
+
+        }
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PASSWORD INPUT
+    |--------------------------------------------------------------------------
+    */
 
     password.addEventListener('input', function() {
 
-        const value = this.value;
+        checkPasswordRequirements();
 
-        const strong =
-            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()_\-+=])[A-Za-z\d@$!%*?&^#()_\-+=]{8,}$/.test(
-                value);
-
-        if (strong) {
-
-            passwordStrength.innerHTML = 'Strong password';
-
-            passwordStrength.className = 'text-xs mt-2 text-green-600';
-
-        } else {
-
-            passwordStrength.innerHTML =
-                'Minimum 8 characters with uppercase, lowercase, number and special character';
-
-            passwordStrength.className = 'text-xs mt-2 text-red-600';
-
-        }
+        checkPasswordMatch();
 
     });
 
-    confirmPassword.addEventListener('input', function() {
 
-        if (password.value === confirmPassword.value) {
+    /*
+    |--------------------------------------------------------------------------
+    | CONFIRM PASSWORD INPUT
+    |--------------------------------------------------------------------------
+    */
 
-            passwordMatch.innerHTML = 'Passwords match';
+    confirmPassword.addEventListener(
+        'input',
+        function() {
 
-            passwordMatch.className = 'text-xs mt-2 text-green-600';
-
-        } else {
-
-            passwordMatch.innerHTML = 'Passwords do not match';
-
-            passwordMatch.className = 'text-xs mt-2 text-red-600';
+            checkPasswordMatch();
 
         }
-
-    });
+    );
 </script>
 
 @endsection

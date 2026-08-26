@@ -297,7 +297,7 @@ class RegistrationController extends Controller
                 'required',
                 'file',
                 'mimes:jpg,jpeg,png,pdf',
-                'max:2048',
+                'max:25600',
             ],
 
             'agreement' => [
@@ -306,17 +306,41 @@ class RegistrationController extends Controller
 
         ]);
 
-        DB::transaction(function () use ($request, $validated) {
+        $personal = session('registration.personal');
+        $emergency = session('registration.emergency');
+        $account = session('registration.account');
 
-            $personal = session('registration.personal');
-            $emergency = session('registration.emergency');
-            $account = session('registration.account');
+        if (! $personal || ! $emergency || ! $account) {
 
-            if (! $personal || ! $emergency || ! $account) {
-                abort(403, 'Registration session has expired. Please register again.');
-            }
+            return redirect()
+                ->route('register.step1')
+                ->withErrors([
+                    'registration' => 'Your registration session has expired. Please register again.',
+                ]);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Registration Records
+        |--------------------------------------------------------------------------
+        */
+
+        $registration = DB::transaction(function () use (
+            $request,
+            $validated,
+            $personal,
+            $emergency,
+            $account
+        ) {
 
             $fee = Fee::findOrFail($validated['fee_id']);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Upload Proof of Payment
+            |--------------------------------------------------------------------------
+            */
 
             $proofPath = null;
 
@@ -330,6 +354,12 @@ class RegistrationController extends Controller
                     );
 
             }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create User
+            |--------------------------------------------------------------------------
+            */
 
             $user = User::create([
 
@@ -346,6 +376,12 @@ class RegistrationController extends Controller
                 'status' => 'pending',
 
             ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create Member Profile
+            |--------------------------------------------------------------------------
+            */
 
             $memberProfile = MemberProfile::create([
 
@@ -371,6 +407,12 @@ class RegistrationController extends Controller
 
             ]);
 
+            /*
+            |--------------------------------------------------------------------------
+            | Create Emergency Contact
+            |--------------------------------------------------------------------------
+            */
+
             EmergencyContact::create([
 
                 'user_id' => $user->id,
@@ -390,6 +432,12 @@ class RegistrationController extends Controller
                 'street_address' => $emergency['street_address'],
 
             ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create Membership Payment
+            |--------------------------------------------------------------------------
+            */
 
             MembershipPayment::create([
 
@@ -415,11 +463,29 @@ class RegistrationController extends Controller
 
             ]);
 
+            return [
+                'user' => $user,
+                'memberProfile' => $memberProfile,
+            ];
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Notify Administrators
+        |--------------------------------------------------------------------------
+        |
+        | Keep this OUTSIDE the database transaction.
+        | A notification failure should not make a valid registration fail.
+        |
+        */
+
+        try {
+
             NotificationService::notifyAdmins(
 
                 'New Membership Application',
 
-                $memberProfile->fullName().
+                $registration['memberProfile']->fullName().
                     ' submitted a membership application.',
 
                 'membership',
@@ -428,15 +494,31 @@ class RegistrationController extends Controller
 
             );
 
-        });
+        } catch (\Throwable $e) {
+
+            report($e);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Clear Registration Session
+        |--------------------------------------------------------------------------
+        */
 
         session()->forget('registration');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Redirect To Login
+        |--------------------------------------------------------------------------
+        */
 
         return redirect()
             ->route('login')
             ->with(
                 'success',
-                'Registration submitted successfully.'
+                'Registration successful. Your membership application is now pending approval.'
             );
     }
 

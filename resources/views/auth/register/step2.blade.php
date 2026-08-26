@@ -45,7 +45,7 @@
 
                 <input type="text" name="relationship"
                     value="{{ old('relationship', session('registration.emergency.relationship')) }}"
-                    placeholder="e.g., Gaurdian" class="w-full border border-gray-400 rounded px-3 py-2 text-sm"
+                    placeholder="e.g., Guardian" class="w-full border border-gray-400 rounded px-3 py-2 text-sm"
                     required>
 
             </div>
@@ -188,6 +188,289 @@
             this.value = this.value.slice(0, 11);
 
         }
+
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const password =
+            document.getElementById('password');
+
+        const passwordConfirmation =
+            document.getElementById('password_confirmation');
+
+
+        const reqLength =
+            document.getElementById('reqLength');
+
+        const reqUppercase =
+            document.getElementById('reqUppercase');
+
+        const reqLowercase =
+            document.getElementById('reqLowercase');
+
+        const reqNumber =
+            document.getElementById('reqNumber');
+
+        const reqSpecial =
+            document.getElementById('reqSpecial');
+
+
+        const passwordMatch =
+            document.getElementById('passwordMatch');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PASSWORD REQUIREMENTS
+        |--------------------------------------------------------------------------
+        */
+
+        function updateRequirement(element, valid) {
+
+            if (valid) {
+
+                element.classList.remove(
+                    'text-gray-500',
+                    'text-red-500'
+                );
+
+                element.classList.add(
+                    'text-green-600'
+                );
+
+            } else {
+
+                element.classList.remove(
+                    'text-green-600'
+                );
+
+                element.classList.add(
+                    'text-gray-500'
+                );
+
+            }
+
+        }
+
+
+        function checkPasswordRequirements() {
+
+            const value =
+                password.value;
+
+
+            updateRequirement(
+                reqLength,
+                value.length >= 8
+            );
+
+
+            updateRequirement(
+                reqUppercase,
+                /[A-Z]/.test(value)
+            );
+
+
+            updateRequirement(
+                reqLowercase,
+                /[a-z]/.test(value)
+            );
+
+
+            updateRequirement(
+                reqNumber,
+                /[0-9]/.test(value)
+            );
+
+
+            updateRequirement(
+                reqSpecial,
+                /[^A-Za-z0-9]/.test(value)
+            );
+
+        }
+
+
+        password.addEventListener(
+            'input',
+            function() {
+
+                checkPasswordRequirements();
+
+                checkPasswordMatch();
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PASSWORD MATCH
+        |--------------------------------------------------------------------------
+        */
+
+        function checkPasswordMatch() {
+
+            const passwordValue =
+                password.value;
+
+            const confirmationValue =
+                passwordConfirmation.value;
+
+
+            if (!confirmationValue) {
+
+                passwordMatch.textContent = '';
+
+                passwordMatch.classList.remove(
+                    'text-green-600',
+                    'text-red-500'
+                );
+
+                return;
+
+            }
+
+
+            if (
+                passwordValue === confirmationValue
+            ) {
+
+                passwordMatch.textContent =
+                    'Passwords match.';
+
+                passwordMatch.classList.remove(
+                    'text-red-500'
+                );
+
+                passwordMatch.classList.add(
+                    'text-green-600'
+                );
+
+            } else {
+
+                passwordMatch.textContent =
+                    'Passwords do not match.';
+
+                passwordMatch.classList.remove(
+                    'text-green-600'
+                );
+
+                passwordMatch.classList.add(
+                    'text-red-500'
+                );
+
+            }
+
+        }
+
+
+        passwordConfirmation.addEventListener(
+            'input',
+            checkPasswordMatch
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SHOW / HIDE PASSWORD
+        |--------------------------------------------------------------------------
+        */
+
+        const togglePassword =
+            document.getElementById('togglePassword');
+
+        const passwordIcon =
+            document.getElementById('passwordIcon');
+
+
+        togglePassword.addEventListener(
+            'click',
+            function() {
+
+                if (
+                    password.type === 'password'
+                ) {
+
+                    password.type = 'text';
+
+                    passwordIcon.src =
+                        "{{ asset('Images/Auth/hide_password.png') }}";
+
+                    passwordIcon.alt =
+                        'Hide Password';
+
+                } else {
+
+                    password.type = 'password';
+
+                    passwordIcon.src =
+                        "{{ asset('Images/Auth/show_password.png') }}";
+
+                    passwordIcon.alt =
+                        'Show Password';
+
+                }
+
+            }
+        );
+
+
+        const toggleConfirmPassword =
+            document.getElementById(
+                'toggleConfirmPassword'
+            );
+
+        const confirmPasswordIcon =
+            document.getElementById(
+                'confirmPasswordIcon'
+            );
+
+
+        toggleConfirmPassword.addEventListener(
+            'click',
+            function() {
+
+                if (
+                    passwordConfirmation.type === 'password'
+                ) {
+
+                    passwordConfirmation.type =
+                        'text';
+
+                    confirmPasswordIcon.src =
+                        "{{ asset('Images/Auth/hide_password.png') }}";
+
+                    confirmPasswordIcon.alt =
+                        'Hide Password';
+
+                } else {
+
+                    passwordConfirmation.type =
+                        'password';
+
+                    confirmPasswordIcon.src =
+                        "{{ asset('Images/Auth/show_password.png') }}";
+
+                    confirmPasswordIcon.alt =
+                        'Show Password';
+
+                }
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | INITIAL STATE
+        |--------------------------------------------------------------------------
+        */
+
+        checkPasswordRequirements();
 
     });
 </script>
