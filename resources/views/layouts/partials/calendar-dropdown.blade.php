@@ -1,4 +1,6 @@
 @php
+    use Illuminate\Support\Facades\Storage;
+
     $calendarEventsData = $calendarEvents->map(function ($event) {
         return [
             'id' => $event->id,
@@ -6,7 +8,7 @@
             'date' => $event->event_date,
             'time' => \Carbon\Carbon::parse($event->event_time)->format('g:i A'),
             'venue' => $event->venue,
-            'poster' => $event->poster,
+            'poster' => $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : null,
         ];
     });
 @endphp
