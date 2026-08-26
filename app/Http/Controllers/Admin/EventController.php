@@ -156,13 +156,6 @@ class EventController extends Controller
                         'event-posters',
                         $request->file('poster')
                     );
-
-                dd([
-                    'default_disk' => config('filesystems.default'),
-                    'poster_path' => $posterPath,
-                    'poster_url' => Storage::disk(config('filesystems.default'))->url($posterPath),
-                    'exists' => Storage::disk(config('filesystems.default'))->exists($posterPath),
-                ]);
             }
 
             $event = Event::create([
