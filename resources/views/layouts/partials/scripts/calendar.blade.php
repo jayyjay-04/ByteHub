@@ -504,25 +504,26 @@
 
 
                 item.innerHTML = `
-                    <img
-                        src="${event.poster
-                            ? '/storage/' + event.poster
-                            : '/Images/events-imgs/events-banner.png'}"
-                        class="h-10 w-10 shrink-0 rounded-lg object-cover"
-                    >
+    <img
+        src="${event.poster
+            ? event.poster
+            : '/Images/events-imgs/events-banner.png'}"
+        alt="${event.title}"
+        class="h-10 w-10 shrink-0 rounded-lg object-cover"
+    >
 
-                    <div class="min-w-0 flex-1">
+    <div class="min-w-0 flex-1">
 
-                        <p class="truncate text-xs font-medium text-gray-800">
-                            ${event.title}
-                        </p>
+        <p class="truncate text-xs font-medium text-gray-800">
+            ${event.title}
+        </p>
 
-                        <p class="text-[10px] text-gray-500">
-                            ${event.time}
-                        </p>
+        <p class="text-[10px] text-gray-500">
+            ${event.time}
+        </p>
 
-                    </div>
-                `;
+    </div>
+`;
 
 
                 item.addEventListener('click', () => {

@@ -8,7 +8,7 @@
             'date' => $event->event_date,
             'time' => \Carbon\Carbon::parse($event->event_time)->format('g:i A'),
             'venue' => $event->venue,
-            'poster' => $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : null,
+            'poster' => $event->poster ? Storage::disk('public-bucket')->url($event->poster) : null,
         ];
     });
 @endphp
