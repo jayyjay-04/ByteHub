@@ -129,7 +129,7 @@ class EventController extends Controller
                 'before_or_equal:'.now()->addYears(4)->toDateString(),
             ],
             'event_time' => 'required',
-            'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:25600',
             'registration_required' => 'required',
             'event_fee' => 'nullable|numeric|min:0',
 
@@ -156,6 +156,13 @@ class EventController extends Controller
                         'event-posters',
                         $request->file('poster')
                     );
+
+                dd([
+                    'default_disk' => config('filesystems.default'),
+                    'poster_path' => $posterPath,
+                    'poster_url' => Storage::disk(config('filesystems.default'))->url($posterPath),
+                    'exists' => Storage::disk(config('filesystems.default'))->exists($posterPath),
+                ]);
             }
 
             $event = Event::create([
@@ -236,7 +243,7 @@ class EventController extends Controller
             'venue' => 'required|string|max:255',
             'event_date' => 'required|date|after_or_equal:today',
             'event_time' => 'required',
-            'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:25600',
             'registration_required' => 'required',
             'event_fee' => 'nullable|numeric|min:0',
 
