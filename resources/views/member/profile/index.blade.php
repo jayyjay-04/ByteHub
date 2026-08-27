@@ -18,9 +18,11 @@
 
             <div class="mt-1 flex items-center gap-2 text-xs text-gray-500 sm:text-sm">
 
-                <span>
+                <a href="{{ route('forums.index') }}" class="hover:text-[#123f5e] hover:underline transition">
+
                     Home
-                </span>
+
+                </a>
 
                 <span>
                     &gt;
