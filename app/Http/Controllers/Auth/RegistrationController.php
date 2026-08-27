@@ -320,6 +320,21 @@ class RegistrationController extends Controller
 
         }
 
+        if (MemberProfile::where(
+            'student_number',
+            $personal['student_number']
+        )->exists()) {
+
+            session()->forget('registration');
+
+            return redirect()
+                ->route('register.step1')
+                ->withErrors([
+                    'student_number' => 'This student number is already registered.',
+                ]);
+
+        }
+
         /*
         |--------------------------------------------------------------------------
         | Create Registration Records
