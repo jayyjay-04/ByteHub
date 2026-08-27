@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ExpenseController extends Controller
 {
@@ -34,8 +35,11 @@ class ExpenseController extends Controller
 
         if ($request->hasFile('attachment')) {
 
-            $attachment = $request->file('attachment')
-                ->store('expense-files', 'public');
+            $attachment = Storage::disk(config('filesystems.default'))
+                ->putFile(
+                    'expense-files',
+                    $request->file('attachment')
+                );
         }
 
         Expense::create([
@@ -89,8 +93,17 @@ class ExpenseController extends Controller
 
         if ($request->hasFile('attachment')) {
 
-            $attachment = $request->file('attachment')
-                ->store('expense-files', 'public');
+            if ($expense->attachment) {
+
+                Storage::disk(config('filesystems.default'))
+                    ->delete($expense->attachment);
+            }
+
+            $attachment = Storage::disk(config('filesystems.default'))
+                ->putFile(
+                    'expense-files',
+                    $request->file('attachment')
+                );
         }
 
         $expense->update([
@@ -114,10 +127,10 @@ class ExpenseController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Approve Expense
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Approve Expense
+    |--------------------------------------------------------------------------
+    */
 
     public function approve(Expense $expense)
     {
@@ -165,6 +178,12 @@ class ExpenseController extends Controller
 
     public function destroy(Expense $expense)
     {
+        if ($expense->attachment) {
+
+            Storage::disk(config('filesystems.default'))
+                ->delete($expense->attachment);
+        }
+
         $expense->delete();
 
         return redirect()

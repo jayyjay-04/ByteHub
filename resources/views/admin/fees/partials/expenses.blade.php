@@ -341,7 +341,7 @@
         @js($expense->status),
         @js($expense->expense_date),
         @js(($expense->creator?->memberProfile?->first_name ?? '') . ' ' . ($expense->creator?->memberProfile?->last_name ?? '')),
-        @js($expense->attachment ? Storage::disk('public-bucket')->url($expense->attachment) : '')
+        @js($expense->attachment ? Storage::disk(config('filesystems.default'))->temporaryUrl($expense->attachment, now()->addMinutes(10)) : '')
     )"
                                             class="h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50">
 
@@ -367,15 +367,15 @@
 
                                             <button
                                                 onclick="openExpenseEditModal(
-    '{{ $expense->id }}',
-    '{{ addslashes($expense->title) }}',
-    '{{ $expense->category }}',
-    '{{ $expense->amount }}',
-    '{{ $expense->expense_date }}',
-    '{{ $expense->status }}',
-    '{{ addslashes($expense->description) }}',
-    '{{ $expense->attachment ? Storage::disk('public-bucket')->temporaryUrl($expense->attachment, now()->addMinutes(10)) : '' }}'
-)"
+        '{{ $expense->id }}',
+        '{{ addslashes($expense->title) }}',
+        '{{ $expense->category }}',
+        '{{ $expense->amount }}',
+        '{{ $expense->expense_date }}',
+        '{{ $expense->status }}',
+        '{{ addslashes($expense->description) }}',
+        '{{ $expense->attachment ? Storage::disk(config('filesystems.default'))->temporaryUrl($expense->attachment, now()->addMinutes(10)) : '' }}'
+    )"
                                                 class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
 
                                                 Edit Expense
