@@ -1,3 +1,8 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
+
 <!-- EXPENSE DETAILS MODAL -->
 
 <div id="expenseDetailsModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3">
@@ -23,7 +28,6 @@
 
         <div class="grid grid-cols-1 gap-3 p-4 md:grid-cols-2">
 
-            <!-- EXPENSE DETAILS -->
 
             <div class="overflow-hidden rounded border border-[#5c7180]">
 
