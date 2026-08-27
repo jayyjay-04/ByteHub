@@ -59,92 +59,89 @@ class ProfileController extends Controller
     }
 
     public function updatePersonal(Request $request)
-{
-    $request->validate([
-        'full_name' => 'required|string|max:255',
-        'username' => 'required|string|min:4|max:30',
-        'mobile_number' => 'required|regex:/^09\d{9}$/',
-        'address' => 'required|string|max:255',
-        'date_of_birth' => 'required|date',
-        'gender' => 'required|in:Male,Female',
-    ]);
-
-    $user = auth()->user();
-
-    $profile = $user->memberProfile;
-
-    if (! $profile) {
-        return back()->withErrors([
-            'profile' => 'Member profile not found.',
+    {
+        $request->validate([
+            'full_name' => 'required|string|max:255',
+            'username' => 'required|string|min:4|max:30',
+            'mobile_number' => 'required|regex:/^09\d{9}$/',
+            'address' => 'required|string|max:255',
+            'date_of_birth' => 'required|date',
+            'gender' => 'required|in:Male,Female',
         ]);
+
+        $user = auth()->user();
+
+        $profile = $user->memberProfile;
+
+        if (! $profile) {
+            return back()->withErrors([
+                'profile' => 'Member profile not found.',
+            ]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Split Full Name
+        |--------------------------------------------------------------------------
+        */
+
+        $parts = preg_split(
+            '/\s+/',
+            trim($request->full_name),
+            3
+        );
+
+        $profile->first_name =
+            $parts[0] ?? $profile->first_name;
+
+        $profile->middle_name =
+            $parts[1] ?? '';
+
+        $profile->last_name =
+            $parts[2] ?? $profile->last_name;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Personal Information
+        |--------------------------------------------------------------------------
+        */
+
+        $profile->mobile_number =
+            $request->mobile_number;
+
+        $profile->address =
+            $request->address;
+
+        $profile->date_of_birth =
+            $request->date_of_birth;
+
+        $profile->gender =
+            $request->gender;
+
+        $profile->save();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Username
+        |--------------------------------------------------------------------------
+        */
+
+        $user->username =
+            $request->username;
+
+        $user->save();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Return
+        |--------------------------------------------------------------------------
+        */
+
+        return back()->with(
+            'success',
+            'Personal information updated successfully.'
+        );
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Split Full Name
-    |--------------------------------------------------------------------------
-    */
-
-    $parts = preg_split(
-        '/\s+/',
-        trim($request->full_name),
-        3
-    );
-
-    $profile->first_name =
-        $parts[0] ?? $profile->first_name;
-
-    $profile->middle_name =
-        $parts[1] ?? '';
-
-    $profile->last_name =
-        $parts[2] ?? $profile->last_name;
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Update Personal Information
-    |--------------------------------------------------------------------------
-    */
-
-    $profile->mobile_number =
-        $request->mobile_number;
-
-    $profile->address =
-        $request->address;
-
-    $profile->date_of_birth =
-        $request->date_of_birth;
-
-    $profile->gender =
-        $request->gender;
-
-    $profile->save();
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Update Username
-    |--------------------------------------------------------------------------
-    */
-
-    $user->username =
-        $request->username;
-
-    $user->save();
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Return
-    |--------------------------------------------------------------------------
-    */
-
-    return back()->with(
-        'success',
-        'Personal information updated successfully.'
-    );
-}
 
     public function updateEmergency(Request $request)
     {
