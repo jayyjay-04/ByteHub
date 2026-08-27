@@ -297,7 +297,7 @@ class RegistrationController extends Controller
                 'required',
                 'file',
                 'mimes:jpg,jpeg,png,pdf',
-                'max:25600',
+                'max:5120',
             ],
 
             'agreement' => [

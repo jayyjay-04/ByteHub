@@ -217,63 +217,177 @@
 
     sendBtn.addEventListener('click', async function() {
 
-        message.innerHTML = '';
+        /*
+        |----------------------------------------------------------------------
+        | PREVENT MULTIPLE CLICKS
+        |----------------------------------------------------------------------
+        */
 
-        const response = await fetch(
-            "{{ route('register.send-otp') }}", {
-                method: "POST",
+        if (sendBtn.disabled) {
+            return;
+        }
 
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
-                },
 
-                body: JSON.stringify({
-                    email: email.value
-                })
-            }
-        );
+        /*
+        |----------------------------------------------------------------------
+        | REQUIRE EMAIL
+        |----------------------------------------------------------------------
+        */
 
-        const data =
-            await response.json();
+        if (!email.value.trim()) {
 
-        message.innerHTML =
-            data.message;
-
-        if (data.success) {
+            message.innerHTML =
+                'Please enter your email address first.';
 
             message.className =
-                "mt-2 text-green-600 text-sm";
+                'mt-2 text-red-600 text-sm';
+
+            email.focus();
+
+            return;
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | DISABLE IMMEDIATELY
+        |----------------------------------------------------------------------
+        */
+
+        sendBtn.disabled = true;
+
+        sendBtn.innerHTML =
+            'Sending...';
+
+        message.innerHTML =
+            '';
+
+
+        try {
+
+            const response = await fetch(
+                "{{ route('register.send-otp') }}", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                        "Accept": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        email: email.value.trim()
+                    })
+                }
+            );
+
+
+            const data =
+                await response.json().catch(() => ({}));
+
+
+            /*
+            |----------------------------------------------------------------------
+            | REQUEST FAILED
+            |----------------------------------------------------------------------
+            */
+
+            if (!response.ok || !data.success) {
+
+                sendBtn.disabled = false;
+
+                sendBtn.innerHTML =
+                    'Send OTP';
+
+                message.innerHTML =
+                    data.message ??
+                    'Unable to send OTP.';
+
+                message.className =
+                    'mt-2 text-red-600 text-sm';
+
+                return;
+
+            }
+
+
+            /*
+            |----------------------------------------------------------------------
+            | OTP SENT SUCCESSFULLY
+            |----------------------------------------------------------------------
+            */
+
+            message.innerHTML =
+                data.message ??
+                'OTP sent successfully.';
+
+            message.className =
+                'mt-2 text-green-600 text-sm';
+
+
+            /*
+            |----------------------------------------------------------------------
+            | 60 SECOND COOLDOWN
+            |----------------------------------------------------------------------
+            */
 
             let seconds = 60;
 
             sendBtn.disabled = true;
 
+            sendBtn.innerHTML =
+                'Resend (' + seconds + ')';
+
+
             const timer =
                 setInterval(function() {
 
-                    sendBtn.innerHTML =
-                        "Resend (" + seconds + ")";
-
                     seconds--;
 
-                    if (seconds < 0) {
+
+                    if (seconds > 0) {
+
+                        sendBtn.innerHTML =
+                            'Resend (' + seconds + ')';
+
+                    } else {
 
                         clearInterval(timer);
 
                         sendBtn.disabled = false;
 
                         sendBtn.innerHTML =
-                            "Send OTP";
+                            'Send OTP';
 
                     }
 
                 }, 1000);
 
-        } else {
+
+        } catch (error) {
+
+            /*
+            |----------------------------------------------------------------------
+            | NETWORK ERROR
+            |----------------------------------------------------------------------
+            */
+
+            sendBtn.disabled = false;
+
+            sendBtn.innerHTML =
+                'Send OTP';
+
+            message.innerHTML =
+                'Unable to connect to the server. Please try again.';
 
             message.className =
-                "mt-2 text-red-600 text-sm";
+                'mt-2 text-red-600 text-sm';
+
+            console.error(
+                'OTP send error:',
+                error
+            );
 
         }
 
@@ -288,50 +402,138 @@
 
     verifyBtn.addEventListener('click', async function() {
 
-        const response = await fetch(
-            "{{ route('register.verify-otp') }}", {
-                method: "POST",
+        /*
+        |----------------------------------------------------------------------
+        | REQUIRE OTP
+        |----------------------------------------------------------------------
+        */
 
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
-                },
+        if (!otp.value.trim()) {
 
-                body: JSON.stringify({
-                    email: email.value,
-                    otp: otp.value
-                })
+            message.innerHTML =
+                'Please enter the OTP first.';
+
+            message.className =
+                'mt-2 text-red-600 text-sm';
+
+            otp.focus();
+
+            return;
+
+        }
+
+
+        /*
+        |----------------------------------------------------------------------
+        | DISABLE VERIFY BUTTON
+        |----------------------------------------------------------------------
+        */
+
+        verifyBtn.disabled = true;
+
+        verifyBtn.innerHTML =
+            'Verifying...';
+
+
+        try {
+
+            const response = await fetch(
+                "{{ route('register.verify-otp') }}", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                        "Accept": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        email: email.value.trim(),
+                        otp: otp.value.trim()
+                    })
+                }
+            );
+
+
+            const data =
+                await response.json().catch(() => ({}));
+
+
+            /*
+            |----------------------------------------------------------------------
+            | OTP VERIFIED
+            |----------------------------------------------------------------------
+            */
+
+            if (response.ok && data.success) {
+
+                message.innerHTML =
+                    'Email verified successfully.';
+
+                message.className =
+                    'mt-2 text-green-600 text-sm';
+
+                nextBtn.disabled =
+                    false;
+
+                email.readOnly =
+                    true;
+
+                sendBtn.disabled =
+                    true;
+
+                verifyBtn.disabled =
+                    true;
+
+                verifyBtn.innerHTML =
+                    'Verified';
+
+                otp.readOnly =
+                    true;
+
+                return;
+
             }
-        );
 
-        const data =
-            await response.json();
 
-        if (data.success) {
+            /*
+            |----------------------------------------------------------------------
+            | INVALID OTP
+            |----------------------------------------------------------------------
+            */
 
-            message.innerHTML =
-                "Email verified successfully.";
+            verifyBtn.disabled =
+                false;
 
-            message.className =
-                "mt-2 text-green-600 text-sm";
-
-            nextBtn.disabled = false;
-
-            email.readOnly = true;
-
-            sendBtn.disabled = true;
-
-            verifyBtn.disabled = true;
-
-            otp.readOnly = true;
-
-        } else {
+            verifyBtn.innerHTML =
+                'Verify OTP';
 
             message.innerHTML =
-                data.message;
+                data.message ??
+                'Invalid OTP.';
 
             message.className =
-                "mt-2 text-red-600 text-sm";
+                'mt-2 text-red-600 text-sm';
+
+
+        } catch (error) {
+
+            verifyBtn.disabled =
+                false;
+
+            verifyBtn.innerHTML =
+                'Verify OTP';
+
+            message.innerHTML =
+                'Unable to connect to the server. Please try again.';
+
+            message.className =
+                'mt-2 text-red-600 text-sm';
+
+            console.error(
+                'OTP verification error:',
+                error
+            );
 
         }
 
@@ -340,7 +542,7 @@
 
     /*
     |--------------------------------------------------------------------------
-    | ELEMENTS
+    | OTHER ELEMENTS
     |--------------------------------------------------------------------------
     */
 
@@ -390,7 +592,8 @@
 
             if (password.type === 'password') {
 
-                password.type = 'text';
+                password.type =
+                    'text';
 
                 passwordIcon.src =
                     hidePasswordIcon;
@@ -400,7 +603,8 @@
 
             } else {
 
-                password.type = 'password';
+                password.type =
+                    'password';
 
                 passwordIcon.src =
                     showPasswordIcon;
@@ -424,7 +628,8 @@
 
             if (confirmPassword.type === 'password') {
 
-                confirmPassword.type = 'text';
+                confirmPassword.type =
+                    'text';
 
                 confirmPasswordIcon.src =
                     hidePasswordIcon;
@@ -434,7 +639,8 @@
 
             } else {
 
-                confirmPassword.type = 'password';
+                confirmPassword.type =
+                    'password';
 
                 confirmPasswordIcon.src =
                     showPasswordIcon;
@@ -466,7 +672,7 @@
 
     /*
     |--------------------------------------------------------------------------
-    | PASSWORD REQUIREMENT CHECK
+    | PASSWORD REQUIREMENTS
     |--------------------------------------------------------------------------
     */
 
@@ -478,12 +684,6 @@
         const missingRequirements = [];
 
 
-        /*
-        |----------------------------------------------------------------------
-        | LENGTH
-        |----------------------------------------------------------------------
-        */
-
         if (value.length < 8) {
 
             missingRequirements.push(
@@ -492,12 +692,6 @@
 
         }
 
-
-        /*
-        |----------------------------------------------------------------------
-        | UPPERCASE
-        |----------------------------------------------------------------------
-        */
 
         if (!/[A-Z]/.test(value)) {
 
@@ -508,12 +702,6 @@
         }
 
 
-        /*
-        |----------------------------------------------------------------------
-        | LOWERCASE
-        |----------------------------------------------------------------------
-        */
-
         if (!/[a-z]/.test(value)) {
 
             missingRequirements.push(
@@ -522,12 +710,6 @@
 
         }
 
-
-        /*
-        |----------------------------------------------------------------------
-        | NUMBER
-        |----------------------------------------------------------------------
-        */
 
         if (!/[0-9]/.test(value)) {
 
@@ -538,12 +720,6 @@
         }
 
 
-        /*
-        |----------------------------------------------------------------------
-        | SPECIAL CHARACTER
-        |----------------------------------------------------------------------
-        */
-
         if (!/[@$!%*?&^#()_\-+=]/.test(value)) {
 
             missingRequirements.push(
@@ -552,12 +728,6 @@
 
         }
 
-
-        /*
-        |----------------------------------------------------------------------
-        | EMPTY PASSWORD
-        |----------------------------------------------------------------------
-        */
 
         if (!value) {
 
@@ -572,12 +742,6 @@
         }
 
 
-        /*
-        |----------------------------------------------------------------------
-        | PASSWORD IS VALID
-        |----------------------------------------------------------------------
-        */
-
         if (missingRequirements.length === 0) {
 
             passwordRequirement.innerHTML =
@@ -590,12 +754,6 @@
 
         }
 
-
-        /*
-        |----------------------------------------------------------------------
-        | PASSWORD IS MISSING REQUIREMENTS
-        |----------------------------------------------------------------------
-        */
 
         passwordRequirement.innerHTML =
             'Needs ' +
@@ -622,12 +780,6 @@
             confirmPassword.value;
 
 
-        /*
-        |----------------------------------------------------------------------
-        | EMPTY CONFIRM PASSWORD
-        |----------------------------------------------------------------------
-        */
-
         if (!confirmValue) {
 
             passwordMatch.innerHTML =
@@ -643,12 +795,6 @@
         }
 
 
-        /*
-        |----------------------------------------------------------------------
-        | PASSWORDS MATCH
-        |----------------------------------------------------------------------
-        */
-
         if (passwordValue === confirmValue) {
 
             passwordMatch.innerHTML =
@@ -662,15 +808,7 @@
                 'text-green-600'
             );
 
-        }
-
-
-        /*
-        |----------------------------------------------------------------------
-        | PASSWORDS DO NOT MATCH
-        |----------------------------------------------------------------------
-        */
-        else {
+        } else {
 
             passwordMatch.innerHTML =
                 'Passwords do not match';

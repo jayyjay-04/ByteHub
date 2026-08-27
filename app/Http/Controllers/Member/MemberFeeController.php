@@ -310,7 +310,7 @@ class MemberFeeController extends Controller
                 'required',
                 'image',
                 'mimes:jpg,jpeg,png',
-                'max:25600',
+                'max:5120',
             ],
 
             'remarks' => [
