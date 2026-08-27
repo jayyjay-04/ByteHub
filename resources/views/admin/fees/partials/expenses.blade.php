@@ -257,26 +257,6 @@
                     <tbody>
 
                         @forelse($expenses as $expense)
-                            @php
-                                $expenseData = [
-                                    'id' => $expense->id,
-                                    'title' => $expense->title,
-                                    'description' => $expense->description,
-                                    'category' => $expense->category,
-                                    'amount' => $expense->amount,
-                                    'expense_date' => $expense->expense_date,
-                                    'status' => $expense->status,
-                                    'first_name' => $expense->creator?->memberProfile?->first_name ?? '',
-                                    'last_name' => $expense->creator?->memberProfile?->last_name ?? '',
-                                    'attachment' => $expense->attachment
-                                        ? Storage::disk('public-bucket')->temporaryUrl(
-                                            $expense->attachment,
-                                            now()->addMinutes(10),
-                                        )
-                                        : null,
-                                ];
-                            @endphp
-
                             <tr class="border-b border-[#d6dde5] hover:bg-gray-50 h-[54px]">
 
                                 <td class="px-4 py-3">
@@ -352,9 +332,21 @@
                                         <!-- VIEW BUTTON -->
 
                                         <button type="button"
-                                            class="expense-view-button h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50"
-                                            data-expense="{{ json_encode($expenseData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}">
+                                            onclick="openExpenseDetailsModal(
+        @js($expense->id),
+        @js($expense->title),
+        @js($expense->description),
+        @js($expense->category),
+        @js($expense->amount),
+        @js($expense->status),
+        @js($expense->expense_date),
+        @js(($expense->creator?->memberProfile?->first_name ?? '') . ' ' . ($expense->creator?->memberProfile?->last_name ?? '')),
+        @js($expense->attachment ? Storage::disk('public-bucket')->url($expense->attachment) : '')
+    )"
+                                            class="h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50">
+
                                             View
+
                                         </button>
 
 

@@ -1,56 +1,66 @@
-@php
-    use Illuminate\Support\Facades\Storage;
-@endphp
-
-
 <!-- EXPENSE DETAILS MODAL -->
 
-<div id="expenseDetailsModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3">
+<div id="expenseDetailsModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-[60] p-3">
 
-    <div class="w-full max-w-[760px] rounded-xl bg-white shadow-xl">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl scale-90">
 
         <!-- HEADER -->
 
-        <div class="border-b border-gray-300 px-5 py-3">
+        <div class="px-7 pt-6">
 
-            <h2 class="text-[15px] font-semibold text-gray-800">
+            <h2 class="text-2xl font-semibold text-gray-800">
+
                 Expense Details
+
             </h2>
 
-            <p class="mt-0.5 text-[10px] text-gray-500">
+            <p class="text-sm text-gray-500 mt-1">
+
                 View expense details and receipt.
+
             </p>
+
+            <div class="border-b border-gray-300 mt-4"></div>
 
         </div>
 
 
         <!-- CONTENT -->
 
-        <div class="grid grid-cols-1 gap-3 p-4 md:grid-cols-2">
+        <div class="p-7">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 
 
-            <div class="overflow-hidden rounded border border-[#5c7180]">
+                <!-- EXPENSE INFORMATION -->
 
-                <div class="bg-[#456377] px-3 py-2">
+                <div class="border border-gray-500 rounded-md overflow-hidden">
 
-                    <h3 class="text-[11px] font-semibold text-white">
-                        Expense Details
-                    </h3>
+                    <!-- BLUE HEADER -->
 
-                </div>
+                    <div class="bg-[#5c7180] border-b border-gray-400 px-4 py-3">
 
+                        <span class="text-sm font-semibold text-white">
 
-                <div class="text-[10px]">
+                            Expense Information
+
+                        </span>
+
+                    </div>
+
 
                     <!-- TITLE -->
 
-                    <div class="grid grid-cols-2 border-b border-gray-300">
+                    <div class="grid grid-cols-2 border-b">
 
-                        <div class="bg-gray-100 px-3 py-1.5 text-gray-500">
-                            Title
+                        <div class="px-3 py-2 text-sm text-gray-500">
+
+                            Expense Title
+
                         </div>
 
-                        <div id="expenseDetailsTitle" class="px-3 py-1.5 font-semibold text-gray-700">
+                        <div id="expenseDetailsTitle" class="px-3 py-2 text-sm font-semibold text-right">
+
                         </div>
 
                     </div>
@@ -58,13 +68,16 @@
 
                     <!-- DESCRIPTION -->
 
-                    <div class="grid grid-cols-2 border-b border-gray-300">
+                    <div class="grid grid-cols-2 border-b">
 
-                        <div class="bg-gray-100 px-3 py-1.5 text-gray-500">
+                        <div class="px-3 py-2 text-sm text-gray-500">
+
                             Description
+
                         </div>
 
-                        <div id="expenseDetailsDescription" class="px-3 py-1.5 font-semibold text-gray-700">
+                        <div id="expenseDetailsDescription" class="px-3 py-2 text-sm font-semibold text-right">
+
                         </div>
 
                     </div>
@@ -72,13 +85,16 @@
 
                     <!-- CATEGORY -->
 
-                    <div class="grid grid-cols-2 border-b border-gray-300">
+                    <div class="grid grid-cols-2 border-b">
 
-                        <div class="bg-gray-100 px-3 py-1.5 text-gray-500">
+                        <div class="px-3 py-2 text-sm text-gray-500">
+
                             Category
+
                         </div>
 
-                        <div id="expenseDetailsCategory" class="px-3 py-1.5 font-semibold text-gray-700">
+                        <div id="expenseDetailsCategory" class="px-3 py-2 text-sm font-semibold text-right">
+
                         </div>
 
                     </div>
@@ -86,13 +102,16 @@
 
                     <!-- AMOUNT -->
 
-                    <div class="grid grid-cols-2 border-b border-gray-300">
+                    <div class="grid grid-cols-2 border-b">
 
-                        <div class="bg-gray-100 px-3 py-1.5 text-gray-500">
+                        <div class="px-3 py-2 text-sm text-gray-500">
+
                             Amount
+
                         </div>
 
-                        <div id="expenseDetailsAmount" class="px-3 py-1.5 font-semibold text-gray-700">
+                        <div id="expenseDetailsAmount" class="px-3 py-2 text-sm font-semibold text-right">
+
                         </div>
 
                     </div>
@@ -100,13 +119,16 @@
 
                     <!-- STATUS -->
 
-                    <div class="grid grid-cols-2 border-b border-gray-300">
+                    <div class="grid grid-cols-2 border-b">
 
-                        <div class="bg-gray-100 px-3 py-1.5 text-gray-500">
+                        <div class="px-3 py-2 text-sm text-gray-500">
+
                             Status
+
                         </div>
 
-                        <div id="expenseDetailsStatus" class="px-3 py-1.5 font-semibold">
+                        <div id="expenseDetailsStatus" class="px-3 py-2 text-sm font-semibold text-right">
+
                         </div>
 
                     </div>
@@ -114,13 +136,16 @@
 
                     <!-- RECORDED BY -->
 
-                    <div class="grid grid-cols-2 border-b border-gray-300">
+                    <div class="grid grid-cols-2 border-b">
 
-                        <div class="bg-gray-100 px-3 py-1.5 text-gray-500">
+                        <div class="px-3 py-2 text-sm text-gray-500">
+
                             Recorded By
+
                         </div>
 
-                        <div id="expenseDetailsRecordedBy" class="px-3 py-1.5 font-semibold text-gray-700">
+                        <div id="expenseDetailsRecordedBy" class="px-3 py-2 text-sm font-semibold text-right">
+
                         </div>
 
                     </div>
@@ -128,13 +153,16 @@
 
                     <!-- REFERENCE -->
 
-                    <div class="grid grid-cols-2 border-b border-gray-300">
+                    <div class="grid grid-cols-2 border-b">
 
-                        <div class="bg-gray-100 px-3 py-1.5 text-gray-500">
+                        <div class="px-3 py-2 text-sm text-gray-500">
+
                             Reference Number
+
                         </div>
 
-                        <div id="expenseDetailsReference" class="px-3 py-1.5 font-semibold text-gray-700">
+                        <div id="expenseDetailsReference" class="px-3 py-2 text-sm font-semibold text-right">
+
                         </div>
 
                     </div>
@@ -144,52 +172,73 @@
 
                     <div class="grid grid-cols-2">
 
-                        <div class="bg-gray-100 px-3 py-1.5 text-gray-500">
+                        <div class="px-3 py-2 text-sm text-gray-500">
+
                             Expense Date
+
                         </div>
 
-                        <div id="expenseDetailsDate" class="px-3 py-1.5 font-semibold text-gray-700">
+                        <div id="expenseDetailsDate" class="px-3 py-2 text-sm font-semibold text-right">
+
                         </div>
 
                     </div>
 
                 </div>
 
-            </div>
 
+                <!-- EXPENSE RECEIPT -->
 
-            <!-- EXPENSE RECEIPT -->
+                <div class="border border-gray-500 rounded-md overflow-hidden">
 
-            <div class="overflow-hidden rounded border border-[#5c7180]">
+                    <!-- BLUE HEADER -->
 
-                <div class="bg-[#456377] px-3 py-2">
+                    <div class="bg-[#5c7180] border-b border-gray-400 px-4 py-3">
 
-                    <h3 class="text-[11px] font-semibold text-white">
-                        Expense Receipt
-                    </h3>
+                        <span class="text-sm font-semibold text-white">
 
-                </div>
+                            Expense Receipt
 
-
-                <div class="p-3">
-
-                    <div
-                        class="flex h-[250px] items-center justify-center overflow-hidden rounded border border-gray-200 bg-gray-100">
-
-                        <img id="expenseReceiptImage" src="" alt="Expense Receipt"
-                            class="hidden h-full w-full object-contain">
-
-                        <p id="noExpenseReceipt" class="text-[11px] text-gray-400">
-                            No receipt uploaded.
-                        </p>
+                        </span>
 
                     </div>
 
 
-                    <button type="button" id="viewExpenseReceiptButton" onclick="viewFullExpenseReceipt()"
-                        class="mt-2 w-full rounded bg-[#133A50] py-1.5 text-[10px] text-white hover:bg-[#0d2b3c]">
-                        View Receipt
-                    </button>
+                    <!-- RECEIPT AREA -->
+
+                    <div class="p-4">
+
+                        <div
+                            class="flex items-center justify-center
+                            h-[270px]
+                            rounded border border-gray-200
+                            bg-gray-100 overflow-hidden">
+
+                            <img id="expenseReceiptImage" src="" alt="Expense Receipt"
+                                class="hidden max-h-full max-w-full object-contain">
+
+                            <p id="noExpenseReceipt" class="text-sm text-gray-400">
+
+                                No receipt uploaded.
+
+                            </p>
+
+                        </div>
+
+
+                        <!-- VIEW RECEIPT -->
+
+                        <button type="button" id="viewExpenseReceiptButton" onclick="viewFullExpenseReceipt()"
+                            class="hidden mt-3 w-full rounded-lg
+                            bg-[#133A50]
+                            py-2 text-sm text-white
+                            hover:bg-[#0d2b3c]">
+
+                            Click the image to enlarge
+
+                        </button>
+
+                    </div>
 
                 </div>
 
@@ -200,27 +249,45 @@
 
         <!-- FOOTER -->
 
-        <div class="flex items-center justify-between border-t px-5 py-3">
+        <div class="px-7 pb-6 flex items-center justify-between">
+
+
+            <!-- APPROVE / REJECT -->
 
             <div class="flex gap-2">
 
                 <button type="button" id="approveExpenseButton" onclick="approveCurrentExpense()"
-                    class="rounded bg-[#3f8067] px-5 py-1.5 text-[11px] text-white">
+                    class="px-6 py-2 rounded-lg
+                    bg-[#3f8067]
+                    text-white text-sm
+                    hover:bg-[#326b54]">
+
                     Approve
+
                 </button>
 
 
                 <button type="button" id="rejectExpenseButton" onclick="rejectCurrentExpense()"
-                    class="rounded bg-[#a34f4f] px-5 py-1.5 text-[11px] text-white">
+                    class="px-6 py-2 rounded-lg
+                    bg-[#a34f4f]
+                    text-white text-sm
+                    hover:bg-[#893f3f]">
+
                     Reject
+
                 </button>
 
             </div>
 
 
+            <!-- CLOSE -->
+
             <button type="button" onclick="closeExpenseDetailsModal()"
-                class="rounded border border-gray-400 px-5 py-1.5 text-[11px] hover:bg-gray-50">
+                class="px-8 py-2 border rounded-md
+                hover:bg-gray-100">
+
                 Close
+
             </button>
 
         </div>
@@ -232,18 +299,25 @@
 
 <!-- FULL RECEIPT MODAL -->
 
-<div id="fullExpenseReceiptModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-5">
+<div id="fullExpenseReceiptModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-[70] p-5">
 
     <div class="relative max-h-full max-w-4xl">
 
         <button type="button" onclick="closeFullExpenseReceipt()"
-            class="absolute -right-3 -top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg text-gray-700 shadow">
+            class="absolute -right-3 -top-3 z-10
+            flex h-8 w-8
+            items-center justify-center
+            rounded-full bg-white
+            text-lg text-gray-700 shadow">
+
             ×
+
         </button>
 
 
         <img id="fullExpenseReceiptImage" src="" alt="Full Expense Receipt"
-            class="max-h-[85vh] max-w-full rounded-lg bg-white object-contain">
+            class="max-h-[85vh] max-w-full
+            rounded-lg bg-white object-contain">
 
     </div>
 
@@ -275,21 +349,32 @@
     |--------------------------------------------------------------------------
     */
 
-    let currentExpenseReceipt = null;
-
     let currentExpenseId = null;
+
+    let currentExpenseReceipt = null;
 
 
     /*
     |--------------------------------------------------------------------------
-    | OPEN EXPENSE DETAILS MODAL
+    | OPEN EXPENSE MODAL
     |--------------------------------------------------------------------------
     */
 
-    function openExpenseDetailsModal(expense) {
+    function openExpenseDetailsModal(
+        id,
+        title,
+        description,
+        category,
+        amount,
+        status,
+        expenseDate,
+        recordedBy,
+        attachment
+    ) {
 
-        currentExpenseId =
-            expense.id;
+        currentExpenseId = id;
+
+        currentExpenseReceipt = attachment || null;
 
 
         /*
@@ -301,7 +386,7 @@
         document.getElementById(
                 'expenseDetailsTitle'
             ).textContent =
-            expense.title || '-';
+            title || '-';
 
 
         /*
@@ -313,7 +398,7 @@
         document.getElementById(
                 'expenseDetailsDescription'
             ).textContent =
-            expense.description || '-';
+            description || '-';
 
 
         /*
@@ -325,7 +410,7 @@
         document.getElementById(
                 'expenseDetailsCategory'
             ).textContent =
-            expense.category || '-';
+            category || '-';
 
 
         /*
@@ -338,7 +423,7 @@
                 'expenseDetailsAmount'
             ).textContent =
             '₱' +
-            Number(expense.amount).toLocaleString(
+            Number(amount || 0).toLocaleString(
                 'en-PH', {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
@@ -359,23 +444,23 @@
 
 
         statusElement.textContent =
-            expense.status ?
-            expense.status.charAt(0).toUpperCase() +
-            expense.status.slice(1) :
+            status ?
+            status.charAt(0).toUpperCase() +
+            status.slice(1) :
             '-';
 
 
         statusElement.className =
-            'px-3 py-1.5 font-semibold';
+            'px-3 py-2 text-sm font-semibold text-right';
 
 
-        if (expense.status === 'approved') {
+        if (status === 'approved') {
 
             statusElement.classList.add(
                 'text-green-700'
             );
 
-        } else if (expense.status === 'pending') {
+        } else if (status === 'pending') {
 
             statusElement.classList.add(
                 'text-yellow-700'
@@ -399,11 +484,7 @@
         document.getElementById(
                 'expenseDetailsRecordedBy'
             ).textContent =
-            (
-                (expense.first_name || '') +
-                ' ' +
-                (expense.last_name || '')
-            ).trim() || '-';
+            recordedBy?.trim() || '-';
 
 
         /*
@@ -415,21 +496,19 @@
         document.getElementById(
                 'expenseDetailsReference'
             ).textContent =
-            '#' + expense.id;
+            '#' + id;
 
 
         /*
         |--------------------------------------------------------------------------
-        | DATE
+        | EXPENSE DATE
         |--------------------------------------------------------------------------
         */
 
-        if (expense.expense_date) {
+        if (expenseDate) {
 
             const date =
-                new Date(
-                    expense.expense_date
-                );
+                new Date(expenseDate);
 
 
             document.getElementById(
@@ -437,7 +516,7 @@
                 ).textContent =
                 date.toLocaleDateString(
                     'en-US', {
-                        month: 'long',
+                        month: 'short',
                         day: 'numeric',
                         year: 'numeric'
                     }
@@ -477,16 +556,6 @@
             );
 
 
-        currentExpenseReceipt =
-            expense.attachment || null;
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | RECEIPT EXISTS
-        |--------------------------------------------------------------------------
-        */
-
         if (currentExpenseReceipt) {
 
             receiptImage.src =
@@ -507,15 +576,7 @@
                 'hidden'
             );
 
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | NO RECEIPT
-        |--------------------------------------------------------------------------
-        */
-        else {
+        } else {
 
             receiptImage.src =
                 '';
@@ -560,7 +621,7 @@
             );
 
 
-        if (expense.status === 'approved') {
+        if (status === 'approved') {
 
             approveButton.classList.add(
                 'hidden'
@@ -570,7 +631,7 @@
                 'hidden'
             );
 
-        } else if (expense.status === 'rejected') {
+        } else if (status === 'rejected') {
 
             approveButton.classList.remove(
                 'hidden'
@@ -599,10 +660,19 @@
         |--------------------------------------------------------------------------
         */
 
-        document.getElementById(
-            'expenseDetailsModal'
-        ).classList.remove(
+        const modal =
+            document.getElementById(
+                'expenseDetailsModal'
+            );
+
+
+        modal.classList.remove(
             'hidden'
+        );
+
+
+        modal.classList.add(
+            'flex'
         );
 
     }
@@ -610,15 +680,24 @@
 
     /*
     |--------------------------------------------------------------------------
-    | CLOSE DETAILS MODAL
+    | CLOSE EXPENSE MODAL
     |--------------------------------------------------------------------------
     */
 
     function closeExpenseDetailsModal() {
 
-        document.getElementById(
-            'expenseDetailsModal'
-        ).classList.add(
+        const modal =
+            document.getElementById(
+                'expenseDetailsModal'
+            );
+
+
+        modal.classList.remove(
+            'flex'
+        );
+
+
+        modal.classList.add(
             'hidden'
         );
 
@@ -646,10 +725,19 @@
             currentExpenseReceipt;
 
 
-        document.getElementById(
-            'fullExpenseReceiptModal'
-        ).classList.remove(
+        const modal =
+            document.getElementById(
+                'fullExpenseReceiptModal'
+            );
+
+
+        modal.classList.remove(
             'hidden'
+        );
+
+
+        modal.classList.add(
+            'flex'
         );
 
     }
@@ -663,9 +751,18 @@
 
     function closeFullExpenseReceipt() {
 
-        document.getElementById(
-            'fullExpenseReceiptModal'
-        ).classList.add(
+        const modal =
+            document.getElementById(
+                'fullExpenseReceiptModal'
+            );
+
+
+        modal.classList.remove(
+            'flex'
+        );
+
+
+        modal.classList.add(
             'hidden'
         );
 
@@ -701,9 +798,9 @@
 
 
         form.action =
-            '/admin/expenses/' +
+            "{{ url('/admin/expenses') }}/" +
             currentExpenseId +
-            '/approve';
+            "/approve";
 
 
         form.submit();
@@ -740,9 +837,9 @@
 
 
         form.action =
-            '/admin/expenses/' +
+            "{{ url('/admin/expenses') }}/" +
             currentExpenseId +
-            '/reject';
+            "/reject";
 
 
         form.submit();
@@ -752,36 +849,80 @@
 
     /*
     |--------------------------------------------------------------------------
-    | VIEW BUTTON
+    | CLOSE BY CLICKING OUTSIDE
+    |--------------------------------------------------------------------------
+    */
+
+    window.addEventListener(
+        'click',
+        function(event) {
+
+            const modal =
+                document.getElementById(
+                    'expenseDetailsModal'
+                );
+
+
+            if (event.target === modal) {
+
+                closeExpenseDetailsModal();
+
+            }
+
+
+            const receiptModal =
+                document.getElementById(
+                    'fullExpenseReceiptModal'
+                );
+
+
+            if (event.target === receiptModal) {
+
+                closeFullExpenseReceipt();
+
+            }
+
+        }
+    );
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ESCAPE KEY
     |--------------------------------------------------------------------------
     */
 
     document.addEventListener(
-        'click',
+        'keydown',
         function(event) {
 
-            const button =
-                event.target.closest(
-                    '.expense-view-button'
-                );
-
-
-            if (!button) {
+            if (event.key !== 'Escape') {
 
                 return;
 
             }
 
 
-            const expense =
-                JSON.parse(
-                    button.dataset.expense
+            const receiptModal =
+                document.getElementById(
+                    'fullExpenseReceiptModal'
                 );
 
 
-            openExpenseDetailsModal(
-                expense
-            );
+            if (
+                !receiptModal.classList.contains(
+                    'hidden'
+                )
+            ) {
+
+                closeFullExpenseReceipt();
+
+                return;
+
+            }
+
+
+            closeExpenseDetailsModal();
 
         }
     );
