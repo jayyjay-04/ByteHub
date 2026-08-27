@@ -36,8 +36,6 @@ return [
 
             'endpoint' => env('AWS_ENDPOINT'),
 
-            'url' => env('AWS_URL'),
-
             'visibility' => 'public',
 
             'use_path_style_endpoint' => env(
