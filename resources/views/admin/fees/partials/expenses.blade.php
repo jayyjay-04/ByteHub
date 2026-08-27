@@ -445,3 +445,68 @@
     @include('admin.fees.modals.expense-details-modal')
 
 </div>
+
+<script>
+    function toggleExpenseMenu(expenseId) {
+
+        const menu = document.getElementById(
+            'expense-menu-' + expenseId
+        );
+
+        if (!menu) {
+
+            return;
+
+        }
+
+        document
+            .querySelectorAll('[id^="expense-menu-"]')
+            .forEach(function(otherMenu) {
+
+                if (otherMenu !== menu) {
+
+                    otherMenu.classList.add('hidden');
+
+                }
+
+            });
+
+        menu.classList.toggle('hidden');
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLOSE EXPENSE MENU WHEN CLICKING OUTSIDE
+    |--------------------------------------------------------------------------
+    */
+
+    document.addEventListener(
+        'click',
+        function(event) {
+
+            if (
+                event.target.closest(
+                    '[id^="expense-menu-"]'
+                ) ||
+                event.target.closest(
+                    'button[onclick^="toggleExpenseMenu"]'
+                )
+            ) {
+
+                return;
+
+            }
+
+            document
+                .querySelectorAll('[id^="expense-menu-"]')
+                .forEach(function(menu) {
+
+                    menu.classList.add('hidden');
+
+                });
+
+        }
+    );
+</script>
