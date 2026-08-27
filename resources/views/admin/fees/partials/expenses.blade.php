@@ -269,7 +269,10 @@
                                     'first_name' => $expense->creator?->memberProfile?->first_name ?? '',
                                     'last_name' => $expense->creator?->memberProfile?->last_name ?? '',
                                     'attachment' => $expense->attachment
-                                        ? Storage::disk('public-bucket')->url($expense->attachment)
+                                        ? Storage::disk('public-bucket')->temporaryUrl(
+                                            $expense->attachment,
+                                            now()->addMinutes(10),
+                                        )
                                         : null,
                                 ];
                             @endphp
@@ -379,7 +382,7 @@
     '{{ $expense->expense_date }}',
     '{{ $expense->status }}',
     '{{ addslashes($expense->description) }}',
-    '{{ $expense->attachment ? Storage::disk('public-bucket')->url($expense->attachment) : '' }}'
+    '{{ $expense->attachment ? Storage::disk('public-bucket')->temporaryUrl($expense->attachment, now()->addMinutes(10)) : '' }}'
 )"
                                                 class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
 
