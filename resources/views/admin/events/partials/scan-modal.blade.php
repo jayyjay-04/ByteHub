@@ -84,224 +84,268 @@
 
 <script>
     let selectedEventId = null;
-
     let html5QrCode = null;
-
     let scanLocked = false;
+    let scannerRunning = false;
+
 
     /*
     |--------------------------------------------------------------------------
-    | Open Scanner Modal
+    | OPEN SCANNER MODAL
     |--------------------------------------------------------------------------
     */
 
-    function openQrScannerModal(
-
-        eventId,
-
-        eventTitle
-
-    ) {
+    function openQrScannerModal(eventId, eventTitle) {
 
         selectedEventId = eventId;
-
         scanLocked = false;
 
-        document.getElementById(
+        document.getElementById('scanEventTitle').innerText =
+            eventTitle;
 
-            "scanEventTitle"
+        document.getElementById('scanStatus').innerText =
+            'Starting camera...';
 
-        ).innerText = eventTitle;
+        document.getElementById('nextScanBtn').classList.add('hidden');
 
-        document.getElementById(
+        document.getElementById('qrScannerModal')
+            .classList.remove('hidden');
 
-            "scanStatus"
 
-        ).innerText = "Waiting for scan...";
+        /*
+        |--------------------------------------------------------------------------
+        | START CAMERA
+        |--------------------------------------------------------------------------
+        */
 
-        document.getElementById(
+        setTimeout(function() {
 
-            "nextScanBtn"
+            startQrScanner();
 
-        ).classList.add(
-
-            "hidden"
-
-        );
-
-        document.getElementById(
-
-            "qrScannerModal"
-
-        ).classList.remove(
-
-            "hidden"
-
-        );
-
-        startQrScanner();
+        }, 300);
 
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Close Scanner Modal
-    |--------------------------------------------------------------------------
-    */
-
-    function closeQrScannerModal() {
-
-        document.getElementById(
-
-            "qrScannerModal"
-
-        ).classList.add(
-
-            "hidden"
-
-        );
-
-        scanLocked = false;
-
-        document.getElementById(
-
-            "nextScanBtn"
-
-        ).classList.add(
-
-            "hidden"
-
-        );
-
-        if (html5QrCode) {
-
-            html5QrCode.stop()
-
-                .then(() => {
-
-                    html5QrCode.clear();
-
-                    html5QrCode = null;
-
-                })
-
-                .catch(
-
-                    err => console.log(err)
-
-                );
-
-        }
-
-    }
 
     /*
     |--------------------------------------------------------------------------
-    | Start Camera Scanner
+    | START QR SCANNER
     |--------------------------------------------------------------------------
     */
 
     function startQrScanner() {
 
-        if (html5QrCode) {
+        /*
+        |--------------------------------------------------------------------------
+        | CHECK LIBRARY
+        |--------------------------------------------------------------------------
+        */
+
+        if (typeof Html5Qrcode === 'undefined') {
+
+            console.error(
+                'Html5Qrcode library is not loaded.'
+            );
+
+            document.getElementById('scanStatus').innerText =
+                'QR scanner library failed to load.';
 
             return;
 
         }
 
-        html5QrCode = new Html5Qrcode("qr-reader");
+
+        /*
+        |--------------------------------------------------------------------------
+        | PREVENT DUPLICATE SCANNER
+        |--------------------------------------------------------------------------
+        */
+
+        if (scannerRunning) {
+
+            return;
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CLEAR OLD SCANNER
+        |--------------------------------------------------------------------------
+        */
+
+        const reader =
+            document.getElementById('qr-reader');
+
+        reader.innerHTML = '';
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CREATE SCANNER
+        |--------------------------------------------------------------------------
+        */
+
+        html5QrCode =
+            new Html5Qrcode('qr-reader');
+
+
+        document.getElementById('scanStatus').innerText =
+            'Requesting camera access...';
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | GET CAMERAS
+        |--------------------------------------------------------------------------
+        */
 
         Html5Qrcode.getCameras()
 
-            .then(cameras => {
+            .then(function(cameras) {
+
+                console.log(
+                    'Available cameras:',
+                    cameras
+                );
+
 
                 if (!cameras || cameras.length === 0) {
 
-                    document.getElementById(
-
-                        "scanStatus"
-
-                    ).innerText = "No camera found.";
+                    document.getElementById('scanStatus').innerText =
+                        'No camera found on this device.';
 
                     return;
 
                 }
 
-                let cameraId = cameras[0].id;
 
-                const rearCamera = cameras.find(camera =>
+                /*
+                |--------------------------------------------------------------------------
+                | SELECT CAMERA
+                |--------------------------------------------------------------------------
+                */
 
-                    camera.label.toLowerCase().includes("back") ||
-                    camera.label.toLowerCase().includes("rear") ||
-                    camera.label.toLowerCase().includes("environment")
+                let cameraId =
+                    cameras[0].id;
 
-                );
+
+                const rearCamera =
+                    cameras.find(function(camera) {
+
+                        const label =
+                            (camera.label || '').toLowerCase();
+
+                        return (
+                            label.includes('back') ||
+                            label.includes('rear') ||
+                            label.includes('environment')
+                        );
+
+                    });
+
 
                 if (rearCamera) {
 
-                    cameraId = rearCamera.id;
+                    cameraId =
+                        rearCamera.id;
 
                 }
 
-                html5QrCode.start(
+
+                console.log(
+                    'Selected camera:',
+                    cameraId
+                );
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | START CAMERA
+                |--------------------------------------------------------------------------
+                */
+
+                return html5QrCode.start(
 
                     cameraId,
 
                     {
-
-                        fps: 15,
+                        fps: 10,
 
                         qrbox: {
-
                             width: 210,
-
                             height: 210
-
                         },
 
                         aspectRatio: 1,
 
-                        disableFlip: false,
-
-                        experimentalFeatures: {
-
-                            useBarCodeDetectorIfSupported: true
-
-                        }
+                        disableFlip: false
 
                     },
 
-                    onScanSuccess
+                    function(decodedText) {
+
+                        onScanSuccess(
+                            decodedText
+                        );
+
+                    },
+
+                    function(errorMessage) {
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | QR NOT FOUND
+                        |--------------------------------------------------------------------------
+                        |
+                        | This is normal while the camera is scanning.
+                        |
+                        */
+
+                    }
 
                 );
 
             })
 
-            .catch(error => {
+            .then(function() {
 
-                console.log(error);
+                scannerRunning = true;
 
-                document.getElementById(
+                document.getElementById('scanStatus').innerText =
+                    'Waiting for scan...';
 
-                    "scanStatus"
+                console.log(
+                    'QR scanner started successfully.'
+                );
 
-                ).innerText = "Unable to access camera.";
+            })
+
+            .catch(function(error) {
+
+                scannerRunning = false;
+
+                console.error(
+                    'QR scanner error:',
+                    error
+                );
+
+
+                document.getElementById('scanStatus').innerText =
+                    'Unable to access camera. Check camera permission.';
 
             });
 
     }
 
+
     /*
     |--------------------------------------------------------------------------
-    | QR Detected
+    | QR DETECTED
     |--------------------------------------------------------------------------
     */
 
-    function onScanSuccess(
-
-        decodedText
-
-    ) {
+    function onScanSuccess(decodedText) {
 
         if (scanLocked) {
 
@@ -309,47 +353,41 @@
 
         }
 
+
         scanLocked = true;
 
-        document.getElementById(
 
-            "scanStatus"
+        document.getElementById('scanStatus').innerText =
+            'QR detected. Recording attendance...';
 
-        ).innerText = "QR detected. Recording attendance...";
 
         submitAttendance(
-
             decodedText
-
         );
 
     }
 
+
     /*
     |--------------------------------------------------------------------------
-    | Send Attendance To Laravel
+    | SUBMIT ATTENDANCE
     |--------------------------------------------------------------------------
     */
 
-    function submitAttendance(
-
-        qrToken
-
-    ) {
+    function submitAttendance(qrToken) {
 
         fetch(
+                "{{ route('admin.attendance.scan') }}", {
 
-                "{{ route('admin.attendance.scan') }}",
-
-                {
-
-                    method: "POST",
+                    method: 'POST',
 
                     headers: {
 
-                        "Content-Type": "application/json",
+                        'Content-Type': 'application/json',
 
-                        "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                        'Accept': 'application/json',
+
+                        'X-CSRF-TOKEN': "{{ csrf_token() }}"
 
                     },
 
@@ -365,55 +403,54 @@
 
             )
 
-            .then(
+            .then(function(response) {
 
-                response => response.json()
+                if (!response.ok) {
 
-            )
-
-            .then(
-
-                data => {
-
-                    document.getElementById(
-
-                        "scanStatus"
-
-                    ).innerText = data.message;
-
-                    document.getElementById(
-
-                        "nextScanBtn"
-
-                    ).classList.remove(
-
-                        "hidden"
-
+                    throw new Error(
+                        'HTTP error: ' +
+                        response.status
                     );
 
                 }
 
-            )
+                return response.json();
 
-            .catch(
+            })
 
-                error => {
+            .then(function(data) {
 
-                    document.getElementById(
+                document.getElementById('scanStatus').innerText =
+                    data.message || 'Attendance recorded.';
 
-                        "scanStatus"
+                document.getElementById('nextScanBtn')
+                    .classList
+                    .remove('hidden');
 
-                    ).innerText = "Scan failed.";
+            })
 
-                }
+            .catch(function(error) {
 
-            );
+                console.error(
+                    'Attendance error:',
+                    error
+                );
+
+                document.getElementById('scanStatus').innerText =
+                    'Scan failed. Please try again.';
+
+                document.getElementById('nextScanBtn')
+                    .classList
+                    .remove('hidden');
+
+            });
 
     }
 
+
     /*
     |--------------------------------------------------------------------------
-    | Unlock Scanner For Next Scan
+    | NEXT SCAN
     |--------------------------------------------------------------------------
     */
 
@@ -421,21 +458,75 @@
 
         scanLocked = false;
 
-        document.getElementById(
+        document.getElementById('scanStatus').innerText =
+            'Waiting for scan...';
 
-            "scanStatus"
+        document.getElementById('nextScanBtn')
+            .classList
+            .add('hidden');
 
-        ).innerText = "Waiting for scan...";
+    }
 
-        document.getElementById(
 
-            "nextScanBtn"
+    /*
+    |--------------------------------------------------------------------------
+    | CLOSE SCANNER
+    |--------------------------------------------------------------------------
+    */
 
-        ).classList.add(
+    function closeQrScannerModal() {
 
-            "hidden"
+        document.getElementById('qrScannerModal')
+            .classList
+            .add('hidden');
 
-        );
+
+        scanLocked = false;
+
+
+        document.getElementById('nextScanBtn')
+            .classList
+            .add('hidden');
+
+
+        if (html5QrCode && scannerRunning) {
+
+            html5QrCode.stop()
+
+                .then(function() {
+
+                    console.log(
+                        'QR scanner stopped.'
+                    );
+
+                    html5QrCode.clear();
+
+                    html5QrCode = null;
+
+                    scannerRunning = false;
+
+                })
+
+                .catch(function(error) {
+
+                    console.error(
+                        'Error stopping scanner:',
+                        error
+                    );
+
+                    html5QrCode = null;
+
+                    scannerRunning = false;
+
+                });
+
+        } else {
+
+            html5QrCode = null;
+
+            scannerRunning = false;
+
+        }
 
     }
 </script>
