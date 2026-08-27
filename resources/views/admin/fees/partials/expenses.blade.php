@@ -335,19 +335,21 @@
 
                                         <button type="button"
                                             class="expense-view-button h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50"
-                                            data-title="{{ $expense->title }}"
-                                            data-description="{{ $expense->description }}"
-                                            data-category="{{ $expense->category }}"
-                                            data-amount="{{ $expense->amount }}"
-                                            data-expense-date="{{ $expense->expense_date }}"
-                                            data-status="{{ $expense->status }}"
-                                            data-first-name="{{ $expense->creator?->memberProfile?->first_name ?? '' }}"
-                                            data-last-name="{{ $expense->creator?->memberProfile?->last_name ?? '' }}"
-                                            data-id="{{ $expense->id }}"
-                                            data-attachment="{{ $expense->attachment ? asset('storage/' . $expense->attachment) : '' }}">
-
+                                            data-expense='@json([
+                                                'id' => $expense->id,
+                                                'title' => $expense->title,
+                                                'description' => $expense->description,
+                                                'category' => $expense->category,
+                                                'amount' => $expense->amount,
+                                                'expense_date' => $expense->expense_date,
+                                                'status' => $expense->status,
+                                                'first_name' => $expense->creator?->memberProfile?->first_name ?? '',
+                                                'last_name' => $expense->creator?->memberProfile?->last_name ?? '',
+                                                'attachment' => $expense->attachment
+                                                    ? Storage::disk(config('filesystems.default'))->url($expense->attachment)
+                                                    : null,
+                                            ])'>
                                             View
-
                                         </button>
 
 
@@ -718,35 +720,24 @@
     let currentExpenseId = null;
 
 
-    function openExpenseDetailsModal(
-        title,
-        description,
-        category,
-        amount,
-        expenseDate,
-        status,
-        firstName,
-        lastName,
-        id,
-        attachment
-    ) {
+    function openExpenseDetailsModal(expense) {
 
-        currentExpenseId = id;
+        currentExpenseId = expense.id;
 
         document.getElementById(
             'expenseDetailsTitle'
-        ).textContent = description || '-';
+        ).textContent = expense.description || '-';
 
 
         document.getElementById(
             'expenseDetailsCategory'
-        ).textContent = category || '-';
+        ).textContent = expense.category || '-';
 
 
         document.getElementById(
                 'expenseDetailsAmount'
             ).textContent =
-            '₱' + Number(amount).toLocaleString(
+            '₱' + Number(expense.amount).toLocaleString(
                 'en-PH', {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
@@ -759,24 +750,25 @@
                 'expenseDetailsStatus'
             );
 
+
         statusElement.textContent =
-            status ?
-            status.charAt(0).toUpperCase() +
-            status.slice(1) :
+            expense.status ?
+            expense.status.charAt(0).toUpperCase() +
+            expense.status.slice(1) :
             '-';
 
 
         statusElement.className =
-            'px-3 py-1.5 font-semibold ';
+            'px-3 py-1.5 font-semibold';
 
 
-        if (status === 'approved') {
+        if (expense.status === 'approved') {
 
             statusElement.classList.add(
                 'text-green-700'
             );
 
-        } else if (status === 'pending') {
+        } else if (expense.status === 'pending') {
 
             statusElement.classList.add(
                 'text-yellow-700'
@@ -794,18 +786,21 @@
         document.getElementById(
                 'expenseDetailsRecordedBy'
             ).textContent =
-            (firstName + ' ' + lastName).trim() || '-';
+            (
+                (expense.first_name || '') +
+                ' ' +
+                (expense.last_name || '')
+            ).trim() || '-';
 
 
         document.getElementById(
                 'expenseDetailsReference'
             ).textContent =
-            '#' + id;
+            '#' + expense.id;
 
 
-        const date = new Date(
-            expenseDate
-        );
+        const date =
+            new Date(expense.expense_date);
 
 
         document.getElementById(
@@ -821,29 +816,48 @@
 
 
         const receiptImage =
-            document.getElementById('expenseReceiptImage');
+            document.getElementById(
+                'expenseReceiptImage'
+            );
+
 
         const noReceipt =
-            document.getElementById('noExpenseReceipt');
+            document.getElementById(
+                'noExpenseReceipt'
+            );
+
 
         currentExpenseReceipt =
-            attachment || null;
+            expense.attachment || null;
 
-        if (attachment) {
 
-            receiptImage.src = attachment;
+        if (expense.attachment) {
 
-            receiptImage.classList.remove('hidden');
+            receiptImage.src =
+                expense.attachment;
 
-            noReceipt.classList.add('hidden');
+            receiptImage.classList.remove(
+                'hidden'
+            );
+
+            noReceipt.classList.add(
+                'hidden'
+            );
 
         } else {
 
             receiptImage.src = '';
 
-            receiptImage.classList.add('hidden');
+            receiptImage.classList.add(
+                'hidden'
+            );
 
-            noReceipt.classList.remove('hidden');
+            noReceipt.textContent =
+                'No receipt uploaded.';
+
+            noReceipt.classList.remove(
+                'hidden'
+            );
 
         }
 
@@ -943,28 +957,19 @@
 
     });
 
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('click', function(event) {
 
-        document.querySelectorAll('.expense-view-button').forEach(function(button) {
+        const button = event.target.closest('.expense-view-button');
 
-            button.addEventListener('click', function() {
+        if (!button) {
+            return;
+        }
 
-                openExpenseDetailsModal(
-                    this.dataset.title,
-                    this.dataset.description,
-                    this.dataset.category,
-                    this.dataset.amount,
-                    this.dataset.expenseDate,
-                    this.dataset.status,
-                    this.dataset.firstName,
-                    this.dataset.lastName,
-                    this.dataset.id,
-                    this.dataset.attachment || null
-                );
+        const expense = JSON.parse(
+            button.dataset.expense
+        );
 
-            });
-
-        });
+        openExpenseDetailsModal(expense);
 
     });
 
