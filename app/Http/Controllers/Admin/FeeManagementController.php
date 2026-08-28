@@ -245,11 +245,11 @@ class FeeManagementController extends Controller
 
     public function approve(MembershipPayment $payment)
     {
-        if ($payment->payment_status === 'approved') {
+        if ($payment->payment_status !== 'pending') {
 
             return back()->with(
                 'error',
-                'Payment is already approved.'
+                'Only pending payments can be approved.'
             );
 
         }
@@ -494,6 +494,18 @@ class FeeManagementController extends Controller
         Request $request,
         MembershipPayment $payment
     ) {
+
+        if (
+            $payment->payment_status === 'rejected' &&
+            $request->payment_status === 'approved'
+        ) {
+
+            return back()->with(
+                'error',
+                'Rejected payments cannot be approved. The applicant must resubmit the payment first.'
+            );
+
+        }
         $request->validate([
 
             'fee_type' => 'required|in:membership,event,merchandise,organization_dues,other',
