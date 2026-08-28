@@ -83,18 +83,36 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Applicants cannot access the system yet
+//
+// Rejected applicants are allowed to return to Step 4
+// and submit a new payment.
 
-        if ($user->role === 'applicant') {
+if ($user->role === 'applicant') {
 
-            Auth::logout();
+    $hasRejectedMembershipPayment = \App\Models\MembershipPayment::where(
+        'user_id',
+        $user->id
+    )
+        ->where('fee_type', 'membership')
+        ->where('payment_status', 'rejected')
+        ->latest()
+        ->exists();
 
-            return back()->withErrors([
+    if ($hasRejectedMembershipPayment) {
 
-                'login' => 'Your membership application is still pending approval.',
+        return redirect()->route('register.step4');
 
-            ]);
+    }
 
-        }
+    Auth::logout();
+
+    return back()->withErrors([
+
+        'login' => 'Your membership application is still pending approval.',
+
+    ]);
+
+}
 
         // Default fallback
 

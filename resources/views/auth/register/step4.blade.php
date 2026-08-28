@@ -1,9 +1,13 @@
     @extends('layouts.registration')
 
-    @section('page-title', 'Complete Payment')
+    @section('page-title', isset($rejectedPayment) ? 'Resubmit Payment' : 'Complete Payment')
 
     @section('page-subtitle')
-        Please scan the QR code below to make a payment and upload your proof of payment.
+        @if (isset($rejectedPayment))
+            Your previous payment was rejected. Please review the reason below and submit a new payment.
+        @else
+            Please scan the QR code below to make a payment and upload your proof of payment.
+        @endif
     @endsection
 
     @section('progress')
@@ -11,6 +15,35 @@
     @endsection
 
     @section('content')
+        @if (isset($rejectedPayment))
+            <div class="mb-6 rounded-lg border border-red-300 bg-red-50 p-4">
+
+                <h3 class="text-sm font-bold text-red-800">
+                    Payment Rejected
+                </h3>
+
+                <p class="mt-1 text-xs text-red-700">
+                    Your previous membership payment was rejected by the administrator.
+                </p>
+
+                <div class="mt-3 rounded-md border border-red-200 bg-white p-3">
+
+                    <p class="text-xs font-semibold text-gray-700">
+                        Rejection Reason
+                    </p>
+
+                    <p class="mt-1 text-sm text-gray-600">
+                        {{ $rejectedPayment->rejection_reason ?: 'No rejection reason was provided.' }}
+                    </p>
+
+                </div>
+
+                <p class="mt-3 text-xs text-gray-500">
+                    Please correct the issue and upload a new proof of payment below.
+                </p>
+
+            </div>
+        @endif
 
         <form method="POST" action="{{ route('register.complete') }}" enctype="multipart/form-data">
 
@@ -265,14 +298,27 @@
 
                     <div class="flex gap-3 mt-8">
 
-                        <a href="{{ route('register.step3') }}"
-                            class="w-[120px] text-center border border-[#163f5c] text-[#163f5c] py-2 rounded-md font-medium">
-                            Back
-                        </a>
+                        @if (isset($rejectedPayment))
+                            <a href="{{ route('login') }}"
+                                class="w-[120px] text-center border border-[#163f5c] text-[#163f5c] py-2 rounded-md font-medium">
+                                Back
+                            </a>
+                        @else
+                            <a href="{{ route('register.step3') }}"
+                                class="w-[120px] text-center border border-[#163f5c] text-[#163f5c] py-2 rounded-md font-medium">
+                                Back
+                            </a>
+                        @endif
 
                         <button type="submit" id="registerBtn" disabled
                             class="w-[160px] py-2 rounded-md text-white bg-gray-400 cursor-not-allowed font-medium">
-                            Register
+
+                            @if (isset($rejectedPayment))
+                                Resubmit Payment
+                            @else
+                                Register
+                            @endif
+
                         </button>
 
                     </div>

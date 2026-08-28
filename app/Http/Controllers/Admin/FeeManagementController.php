@@ -439,7 +439,7 @@ class FeeManagementController extends Controller
 
         } catch (\Throwable $e) {
 
-            \Log::error(
+            Log::error(
                 'Payment rejection email failed.',
                 [
                     'payment_id' => $payment->id,

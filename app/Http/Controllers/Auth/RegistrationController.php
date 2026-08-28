@@ -236,34 +236,84 @@ class RegistrationController extends Controller
     */
 
     public function showStep4()
-    {
+{
+    /*
+    |--------------------------------------------------------------------------
+    | Check For Rejected Applicant
+    |--------------------------------------------------------------------------
+    */
+
+    $rejectedPayment = null;
+
+    if (auth()->check()) {
+
+        $rejectedPayment = MembershipPayment::where(
+            'user_id',
+            auth()->id()
+        )
+            ->where('fee_type', 'membership')
+            ->where('payment_status', 'rejected')
+            ->latest()
+            ->first();
+
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Normal Registration
+    |--------------------------------------------------------------------------
+    */
+
+    if (! $rejectedPayment) {
+
         if (! $this->hasPersonalStep()) {
+
             return redirect()->route('register.step1');
+
         }
 
         if (! session()->has('registration.emergency')) {
+
             return redirect()->route('register.step2');
+
         }
 
         if (! session()->has('registration.account')) {
+
             return redirect()->route('register.step3');
+
         }
 
-        $paymentQr = PaymentQr::first();
-
-        $membershipFees = Fee::where('fee_type', 'membership')
-            ->where('status', 'open')
-            ->orderBy('amount')
-            ->get();
-
-        return view(
-            'auth.register.step4',
-            compact(
-                'paymentQr',
-                'membershipFees'
-            )
-        );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payment Information
+    |--------------------------------------------------------------------------
+    */
+
+    $paymentQr = PaymentQr::first();
+
+    $membershipFees = Fee::where(
+        'fee_type',
+        'membership'
+    )
+        ->where(
+            'status',
+            'open'
+        )
+        ->orderBy('amount')
+        ->get();
+
+    return view(
+        'auth.register.step4',
+        compact(
+            'paymentQr',
+            'membershipFees',
+            'rejectedPayment'
+        )
+    );
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -273,6 +323,175 @@ class RegistrationController extends Controller
 
     public function completeRegistration(Request $request)
     {
+
+    /*
+|--------------------------------------------------------------------------
+| Rejected Applicant Resubmission
+|--------------------------------------------------------------------------
+*/
+
+if (auth()->check()) {
+
+    $rejectedPayment = MembershipPayment::where(
+        'user_id',
+        auth()->id()
+    )
+        ->where('fee_type', 'membership')
+        ->where('payment_status', 'rejected')
+        ->latest()
+        ->first();
+
+    if ($rejectedPayment) {
+
+        $validated = $request->validate([
+
+            'fee_id' => [
+                'required',
+                'exists:fees,id',
+            ],
+
+            'payment_method' => [
+                'required',
+                'in:online,cash',
+            ],
+
+            'reference_number' => [
+                'nullable',
+                'string',
+                'max:255',
+                'required_if:payment_method,online',
+                'unique:membership_payments,reference_number,' . $rejectedPayment->id,
+            ],
+
+            'proof_of_payment' => [
+                'required',
+                'file',
+                'mimes:jpg,jpeg,png,pdf',
+                'max:5120',
+            ],
+
+            'agreement' => [
+                'accepted',
+            ],
+
+        ]);
+
+        $fee = Fee::findOrFail($validated['fee_id']);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Upload New Proof
+        |--------------------------------------------------------------------------
+        */
+
+        $proofPath = null;
+
+if ($request->hasFile('proof_of_payment')) {
+
+    $proofPath = $request
+        ->file('proof_of_payment')
+        ->store(
+            'payment_proofs',
+            'public-bucket'
+        );
+
+}
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Existing Payment
+        |--------------------------------------------------------------------------
+        */
+
+        $rejectedPayment->update([
+
+            'fee_id' => $fee->id,
+
+            'amount' => $fee->amount,
+
+            'fee_type' => $fee->fee_type,
+
+            'payment_title' => $fee->title,
+
+            'payment_method' => $validated['payment_method'],
+
+            'reference_number' => $validated['payment_method'] === 'online'
+                ? $validated['reference_number']
+                : null,
+
+            'proof_of_payment' => $proofPath,
+
+            'payment_status' => 'pending',
+
+            'rejection_reason' => null,
+
+            'approved_by' => null,
+
+            'approved_at' => null,
+
+            'membership_started_at' => null,
+
+            'membership_expires_at' => null,
+
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Keep Account Pending
+        |--------------------------------------------------------------------------
+        */
+
+        auth()->user()->update([
+
+            'role' => 'applicant',
+
+            'status' => 'pending',
+
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Notify Administrators
+        |--------------------------------------------------------------------------
+        */
+
+        try {
+
+            NotificationService::notifyAdmins(
+
+                'Membership Payment Resubmitted',
+
+                auth()->user()->memberProfile->fullName().
+                    ' resubmitted a membership payment for review.',
+
+                'membership',
+
+                route('admin.members.index')
+
+            );
+
+        } catch (\Throwable $e) {
+
+            report($e);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Log Applicant Out
+        |--------------------------------------------------------------------------
+        */
+
+        auth()->logout();
+
+        return redirect()
+            ->route('login')
+            ->with(
+                'success',
+                'Your new payment has been submitted and is now pending approval.'
+            );
+    }
+}
         $validated = $request->validate([
 
             'fee_id' => [
