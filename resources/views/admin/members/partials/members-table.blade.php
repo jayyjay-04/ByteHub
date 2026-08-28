@@ -44,10 +44,43 @@
 
             </thead>
 
+
             <tbody>
 
                 @foreach ($members as $member)
+                    @php
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Officer Restrictions
+                        |--------------------------------------------------------------------------
+                        */
+
+                        $restricted =
+                            auth()->user()->role === 'officer' && in_array($member->user->role, ['admin', 'officer']);
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Latest Payment
+                        |--------------------------------------------------------------------------
+                        */
+
+                        $latestPayment = $member->user->payments->sortByDesc('created_at')->first();
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Applicant Payment
+                        |--------------------------------------------------------------------------
+                        */
+
+                        $hasApplicantPayment =
+                            $member->user->role === 'applicant' && $member->user->payments->isNotEmpty();
+
+                    @endphp
+
+
                     <tr class="border-b border-[#d6dde5] hover:bg-gray-50 h-[52px]">
+
 
                         <!-- NAME -->
 
@@ -58,6 +91,7 @@
 
                         </td>
 
+
                         <!-- EMAIL -->
 
                         <td class="px-3 py-3 text-gray-600 text-[11px]">
@@ -65,6 +99,7 @@
                             {{ $member->user->email }}
 
                         </td>
+
 
                         <!-- STUDENT ID -->
 
@@ -74,13 +109,15 @@
 
                         </td>
 
-                        <!-- YEAR -->
+
+                        <!-- YEAR LEVEL -->
 
                         <td class="px-3 py-3">
 
                             {{ $member->year_level }}
 
                         </td>
+
 
                         <!-- SECTION -->
 
@@ -89,6 +126,7 @@
                             {{ $member->section }}
 
                         </td>
+
 
                         <!-- ROLE -->
 
@@ -130,6 +168,7 @@
 
                         </td>
 
+
                         <!-- STATUS -->
 
                         <td class="px-3 py-3">
@@ -170,110 +209,134 @@
 
                         </td>
 
+
                         <!-- ACTIONS -->
 
                         <td class="px-3 py-3">
 
-                            @php
+                            <div class="flex items-center justify-center gap-4">
 
-                                $restricted =
-                                    auth()->user()->role === 'officer' &&
-                                    in_array($member->user->role, ['admin', 'officer']);
 
-                            @endphp
+                                <!-- VIEW DETAILS -->
 
-                            <div class="flex items-center justify-center gap-2">
-
-                                <!-- VIEW ALWAYS ALLOWED -->
-
-                                <button
+                                <button type="button"
                                     onclick="openMemberModal(
-@js($member->first_name . ' ' . $member->last_name),
-@js($member->student_number),
-'{{ $member->user->email }}',
-'{{ $member->mobile_number ?? 'N/A' }}',
-'{{ $member->facebook_link ?? 'N/A' }}',
-'{{ $member->emergencyContact->guardian_name ?? 'N/A' }}',
-'{{ $member->emergencyContact->contact_number ?? 'N/A' }}',
-@js($member->emergencyContact ? $member->emergencyContact->street_address . ', ' . $member->emergencyContact->barangay . ', ' . $member->emergencyContact->city . ', ' . $member->emergencyContact->province : 'N/A'),
-'{{ $member->course ?? 'N/A' }}',
-'{{ $member->year_level ?? 'N/A' }}',
-'{{ $member->section ?? 'N/A' }}',
-'{{ $member->user->role }}',
-'{{ $member->user->status }}',
-'{{ $member->created_at->format('F d, Y h:i A') }}',
-'{{ $member->membership_id ?? 'Not Assigned Yet' }}'
-)"
-                                    class="hover:opacity-80 transition">
+                                        @js($member->first_name . ' ' . $member->last_name),
+                                        @js($member->student_number),
+                                        '{{ $member->user->email }}',
+                                        '{{ $member->mobile_number ?? 'N/A' }}',
+                                        '{{ $member->facebook_link ?? 'N/A' }}',
+                                        '{{ $member->emergencyContact->guardian_name ?? 'N/A' }}',
+                                        '{{ $member->emergencyContact->contact_number ?? 'N/A' }}',
+                                        @js($member->emergencyContact ? $member->emergencyContact->street_address . ', ' . $member->emergencyContact->barangay . ', ' . $member->emergencyContact->city . ', ' . $member->emergencyContact->province : 'N/A'),
+                                        '{{ $member->course ?? 'N/A' }}',
+                                        '{{ $member->year_level ?? 'N/A' }}',
+                                        '{{ $member->section ?? 'N/A' }}',
+                                        '{{ $member->user->role }}',
+                                        '{{ $member->user->status }}',
+                                        '{{ $member->created_at->format('F d, Y h:i A') }}',
+                                        '{{ $member->membership_id ?? 'Not Assigned Yet' }}'
+                                    )"
+                                    class="flex items-center justify-center transition hover:opacity-70"
+                                    title="View Details" aria-label="View Details">
 
-                                    <img src="{{ asset('Images/member-mngt-imgs/view.png') }}"
-                                        class="w-4 h-4 object-contain">
-
-                                </button>
-
-
-                                <!-- EDIT ALWAYS AVAILABLE -->
-
-                                <button
-                                    onclick="openEditMemberModal(
-    '{{ $member->id }}',
-    '{{ $member->first_name }}',
-    '{{ $member->middle_name }}',
-    '{{ $member->last_name }}',
-    '{{ $member->student_number }}',
-    '{{ $member->mobile_number }}',
-    '{{ $member->facebook_link }}',
-    '{{ $member->course }}',
-    '{{ $member->year_level }}',
-    '{{ $member->section }}',
-    '{{ $member->user->status }}',
-    '{{ $member->user->role }}'
-)"
-                                    class="hover:opacity-80 transition">
-
-                                    <img src="{{ asset('Images/member-mngt-imgs/pencil.png') }}"
-                                        class="w-4 h-4 object-contain">
+                                    <img src="{{ asset('Images/member-mngt-imgs/view.png') }}" alt="View Details"
+                                        class="w-5 h-5 object-contain">
 
                                 </button>
+
+
+                                <!-- MANAGE MEMBERS -->
 
                                 @if (!$restricted)
-                                    <!-- MENU -->
+                                    <button type="button"
+                                        onclick="openEditMemberModal(
+                                            '{{ $member->id }}',
+                                            '{{ $member->first_name }}',
+                                            '{{ $member->middle_name }}',
+                                            '{{ $member->last_name }}',
+                                            '{{ $member->student_number }}',
+                                            '{{ $member->mobile_number }}',
+                                            '{{ $member->facebook_link }}',
+                                            '{{ $member->course }}',
+                                            '{{ $member->year_level }}',
+                                            '{{ $member->section }}',
+                                            '{{ $member->user->status }}',
+                                            '{{ $member->user->role }}'
+                                        )"
+                                        class="flex items-center justify-center transition hover:opacity-70"
+                                        title="Manage Members" aria-label="Manage Members">
 
-                                    <div class="relative">
+                                        <img src="{{ asset('Images/member-mngt-imgs/mem_profile_settings.png') }}"
+                                            alt="Manage Members" class="w-5 h-5 object-contain">
 
-                                        <button onclick="toggleMemberMenu({{ $member->id }})"
-                                            class="hover:opacity-80 transition">
+                                    </button>
+                                @endif
 
-                                            <img src="{{ asset('Images/member-mngt-imgs/dots.png') }}"
-                                                class="w-4 h-4 object-contain">
+
+                                <!-- ARCHIVE -->
+
+                                @if (!$restricted)
+                                    <form action="{{ route('admin.members.destroy', $member->id) }}" method="POST"
+                                        class="flex items-center"
+                                        onsubmit="return confirm('Archive this user? The account can still be restored or permanently deleted later.')">
+
+                                        @csrf
+
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                            class="flex items-center justify-center transition hover:opacity-70"
+                                            title="Archive" aria-label="Archive">
+
+                                            <img src="{{ asset('Images/member-mngt-imgs/Archive.png') }}"
+                                                alt="Archive" class="w-5 h-5 object-contain">
 
                                         </button>
 
-                                        <div id="member-menu-{{ $member->id }}"
-                                            class="hidden absolute right-0 top-full mt-2 w-40 bg-white border rounded-lg shadow-lg z-50"
-                                            data-menu>
-
-                                            <form action="{{ route('admin.members.destroy', $member->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Archive this user? The account can still be restored or permanently deleted later.')">
-
-                                                @csrf
-
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                    class="block w-full text-left px-3 py-2 text-xs text-red-600 hover:bg-gray-100">
-
-                                                    Archive User
-
-                                                </button>
-
-                                            </form>
-
-                                        </div>
-
-                                    </div>
+                                    </form>
                                 @endif
+
+
+                                <!-- VIEW PAYMENT / RECEIPT SHORTCUT -->
+
+                                @if ($hasApplicantPayment && $latestPayment)
+                                    @php
+
+                                        $proofUrl = null;
+
+                                        if ($latestPayment->proof_of_payment) {
+                                            $proofUrl = \Illuminate\Support\Facades\Storage::disk(
+                                                config('filesystems.default'),
+                                            )->url($latestPayment->proof_of_payment);
+                                        }
+
+                                    @endphp
+
+
+                                    <button type="button"
+                                        onclick='openPaymentModal(
+                                            @json($latestPayment->id),
+                                            @json(($member->first_name ?? 'Unknown') . ' ' . ($member->last_name ?? '')),
+                                            @json($latestPayment->fee_type),
+                                            @json($latestPayment->payment_title),
+                                            @json($latestPayment->amount),
+                                            @json($latestPayment->payment_method),
+                                            @json($latestPayment->reference_number),
+                                            @json($latestPayment->created_at ? $latestPayment->created_at->format('M d, Y h:i A') : ''),
+                                            @json($latestPayment->approved_at ? $latestPayment->approved_at->format('M d, Y h:i A') : ''),
+                                            @json($latestPayment->approver?->username ?? ''),
+                                            @json($proofUrl)
+                                        )'
+                                        class="flex items-center justify-center transition hover:opacity-70"
+                                        title="View Receipt" aria-label="View Receipt">
+
+                                        <img src="{{ asset('Images/member-mngt-imgs/payment_shortcut.png') }}"
+                                            alt="View Receipt" class="w-5 h-5 object-contain">
+
+                                    </button>
+                                @endif
+
 
                             </div>
 
@@ -289,50 +352,3 @@
     </div>
 
 </div>
-
-
-<script>
-    function toggleMemberMenu(memberId) {
-
-        document.querySelectorAll('[data-menu]').forEach(menu => {
-
-            menu.classList.add('hidden');
-            menu.classList.remove('top-full', 'mt-2', 'bottom-full', 'mb-2');
-
-        });
-
-        const menu = document.getElementById('member-menu-' + memberId);
-
-        menu.classList.remove('hidden');
-
-        const rect = menu.parentElement.getBoundingClientRect();
-
-        const menuHeight = 60; // Archive button + padding
-
-        if (window.innerHeight - rect.bottom < menuHeight) {
-
-            menu.classList.add('bottom-full', 'mb-2');
-
-        } else {
-
-            menu.classList.add('top-full', 'mt-2');
-
-        }
-
-    }
-
-    document.addEventListener('click', function(event) {
-
-        if (!event.target.closest('.relative')) {
-
-            document.querySelectorAll('[data-menu]').forEach(menu => {
-
-                menu.classList.add('hidden');
-                menu.classList.remove('top-full', 'mt-2', 'bottom-full', 'mb-2');
-
-            });
-
-        }
-
-    });
-</script>

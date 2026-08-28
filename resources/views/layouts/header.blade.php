@@ -41,7 +41,7 @@
         <!-- ANNOUNCEMENT -->
         <div class="relative">
 
-            <button id="announcementButton" type="button" aria-label="Announcements"
+            <button id="announcementButton" type="button" aria-label="Announcements" title="Announcements"
                 class="flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-gray-100">
 
                 <img id="announcementIcon" src="{{ asset('Images/header-imgs/announcement_unselected.png') }}"
@@ -146,7 +146,13 @@
                                 <button type="button"
                                     class="readAnnouncementBtn text-xs font-medium text-[#123f5e] hover:underline"
                                     data-title="{{ $announcement->title }}" data-body="{{ $announcement->body }}"
-                                    data-author="{{ $announcement->creator?->memberProfile?->first_name ?? ($announcement->creator?->username ?? 'Unknown') }} {{ $announcement->creator?->memberProfile?->last_name ?? '' }}"
+                                    data-author="{{ $announcement->creator?->role === 'admin'
+                                        ? ($announcement->creator?->adminProfile?->first_name ?? '') .
+                                            ' ' .
+                                            ($announcement->creator?->adminProfile?->last_name ?? '')
+                                        : ($announcement->creator?->memberProfile?->first_name ?? ($announcement->creator?->username ?? 'Unknown')) .
+                                            ' ' .
+                                            ($announcement->creator?->memberProfile?->last_name ?? '') }}"
                                     data-date="{{ $announcement->created_at->format('F d, Y') }}"
                                     data-views="{{ $announcement->views }}" data-image="{{ $announcementImageUrl }}"
                                     data-attachment="{{ $announcementAttachmentUrl }}">
@@ -193,7 +199,7 @@
         <!-- CALENDAR -->
         <div class="relative">
 
-            <button id="calendarBtn" type="button" aria-label="Calendar"
+            <button id="calendarBtn" type="button" aria-label="Calendar" title="Calendar"
                 class="flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-gray-100">
 
                 <img id="calendarIcon" src="{{ asset('Images/header-imgs/calendar_unselected.png') }}" alt="Calendar"
@@ -209,7 +215,7 @@
         <!-- NOTIFICATION -->
         <div class="relative">
 
-            <button id="notificationButton" type="button" aria-label="Notifications"
+            <button id="notificationButton" type="button" aria-label="Notifications" title="Notifications"
                 class="relative flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-gray-100">
 
                 <img src="{{ asset('Images/header-imgs/notification_unselected.png') }}" alt="Notifications"
@@ -335,10 +341,17 @@
         <!-- PROFILE -->
         <div class="relative">
 
-            <button id="profileButton" type="button" aria-label="Profile menu"
+            <button id="profileButton" type="button" aria-label="Profile menu" title="Profile"
                 class="flex h-9 w-9 items-center justify-center rounded-full bg-[#123f5e] text-sm font-semibold text-white">
 
-                {{ strtoupper(substr(auth()->user()?->memberProfile?->first_name ?? 'J', 0, 1)) }}{{ strtoupper(substr(auth()->user()?->memberProfile?->last_name ?? 'L', 0, 1)) }}
+                @php
+                    $headerUser = auth()->user();
+
+                    $headerProfile =
+                        $headerUser->role === 'admin' ? $headerUser->adminProfile : $headerUser->memberProfile;
+                @endphp
+
+                {{ strtoupper(substr($headerProfile?->first_name ?? ($headerUser->username ?? 'U'), 0, 1)) }}{{ strtoupper(substr($headerProfile?->last_name ?? '', 0, 1)) }}
 
             </button>
 
@@ -347,24 +360,26 @@
             <div id="profileMenu"
                 class="hidden absolute right-0 mt-3 w-[calc(100vw-1.5rem)] max-w-[240px] overflow-hidden rounded-xl border bg-white py-2 shadow-lg z-50 sm:w-60">
 
-                <!-- MY PROFILE -->
-                <a href="{{ route('member.profile.index') }}"
-                    class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
+                @if ($headerUser->role !== 'admin')
+                    <!-- MY PROFILE -->
+                    <a href="{{ route('member.profile.index') }}"
+                        class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
 
-                    <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
 
-                        <path
-                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
 
-                    </svg>
+                        </svg>
 
-                    My Profile
+                        My Profile
 
-                </a>
+                    </a>
+                @endif
 
 
                 <!-- ACCOUNT SETTINGS -->
-                <a href="{{ route('member.account-settings.index') }}"
+                <a href="{{ $headerUser->role === 'admin' ? route('admin.account-settings.index') : route('member.account-settings.index') }}"
                     class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
 
                     <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
@@ -416,10 +431,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                                                                                                                                                    |--------------------------------------------------------------------------
-                                                                                                                                                    | Header Dropdown Helper
-                                                                                                                                                    |--------------------------------------------------------------------------
-                                                                                                                                                    */
+                                                                                                                                                                                        |--------------------------------------------------------------------------
+                                                                                                                                                                                        | Header Dropdown Helper
+                                                                                                                                                                                        |--------------------------------------------------------------------------
+                                                                                                                                                                                        */
 
         function closeAllHeaderDropdowns() {
 

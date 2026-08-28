@@ -325,35 +325,39 @@
                                 </td>
 
 
+                                <!-- ACTIONS -->
+
                                 <td class="px-4 py-3 text-center">
 
-                                    <div class="relative inline-block">
+                                    <div class="relative inline-flex items-center justify-center gap-3">
 
-                                        <!-- VIEW BUTTON -->
+                                        <!-- VIEW DETAILS -->
 
-                                        <button type="button"
+                                        <button type="button" title="View Details" aria-label="View Details"
                                             onclick="openExpenseDetailsModal(
-        @js($expense->id),
-        @js($expense->title),
-        @js($expense->description),
-        @js($expense->category),
-        @js($expense->amount),
-        @js($expense->status),
-        @js($expense->expense_date),
-        @js(($expense->creator?->memberProfile?->first_name ?? '') . ' ' . ($expense->creator?->memberProfile?->last_name ?? '')),
-        @js($expense->attachment ? Storage::disk(config('filesystems.default'))->temporaryUrl($expense->attachment, now()->addMinutes(10)) : '')
-    )"
-                                            class="h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50">
+                @js($expense->id),
+                @js($expense->title),
+                @js($expense->description),
+                @js($expense->category),
+                @js($expense->amount),
+                @js($expense->status),
+                @js($expense->expense_date),
+                @js(($expense->creator?->memberProfile?->first_name ?? '') . ' ' . ($expense->creator?->memberProfile?->last_name ?? '')),
+                @js($expense->attachment ? Storage::disk(config('filesystems.default'))->temporaryUrl($expense->attachment, now()->addMinutes(10)) : '')
+            )"
+                                            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition">
 
-                                            View
+                                            <img src="{{ asset('Images/member-mngt-imgs/view.png') }}"
+                                                alt="View Details" class="w-5 h-5 object-contain">
 
                                         </button>
 
 
-                                        <!-- 3 DOTS -->
+                                        <!-- 3 DOTS / MORE -->
 
-                                        <button onclick="toggleExpenseMenu('{{ $expense->id }}')"
-                                            class="ml-1 h-7 w-7 hover:bg-gray-50">
+                                        <button type="button" onclick="toggleExpenseMenu('{{ $expense->id }}')"
+                                            title="More" aria-label="More"
+                                            class="h-8 w-8 flex items-center justify-center rounded-lg text-lg hover:bg-gray-100 transition">
 
                                             ⋮
 
@@ -363,19 +367,21 @@
                                         <!-- DROPDOWN -->
 
                                         <div id="expense-menu-{{ $expense->id }}"
-                                            class="hidden absolute right-0 mt-1 w-36 bg-white border rounded-lg shadow-lg z-50">
+                                            class="hidden absolute right-0 top-full mt-1 w-36 bg-white border rounded-lg shadow-lg z-50">
 
                                             <button
                                                 onclick="openExpenseEditModal(
-        '{{ $expense->id }}',
-        '{{ addslashes($expense->title) }}',
-        '{{ $expense->category }}',
-        '{{ $expense->amount }}',
-        '{{ $expense->expense_date }}',
-        '{{ $expense->status }}',
-        '{{ addslashes($expense->description) }}',
-        '{{ $expense->attachment ? Storage::disk(config('filesystems.default'))->temporaryUrl($expense->attachment, now()->addMinutes(10)) : '' }}'
-    )"
+                    '{{ $expense->id }}',
+                    '{{ addslashes($expense->title) }}',
+                    '{{ $expense->category }}',
+                    '{{ $expense->amount }}',
+                    '{{ $expense->expense_date }}',
+                    '{{ $expense->status }}',
+                    '{{ addslashes($expense->description) }}',
+                    '{{ $expense->attachment
+                        ? Storage::disk(config('filesystems.default'))->temporaryUrl($expense->attachment, now()->addMinutes(10))
+                        : '' }}'
+                )"
                                                 class="block w-full text-left px-4 py-2 text-xs hover:bg-gray-100">
 
                                                 Edit Expense
@@ -387,6 +393,7 @@
                                                 method="POST" onsubmit="return confirm('Delete expense record?')">
 
                                                 @csrf
+
                                                 @method('DELETE')
 
                                                 <button type="submit"
@@ -431,12 +438,18 @@
 
         <div class="p-4 flex justify-end flex-shrink-0 border-t">
 
-            <button type="button" onclick="openExpenseReportModal()"
-                class="h-10 px-5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm">
+            <a href="{{ route(
+                'admin.expenses.reports.generate',
+                array_merge(request()->only(['search', 'category', 'status', 'date_from', 'date_to']), [
+                    'report_type' => 'expenses',
+                ]),
+            ) }}"
+                target="_blank" rel="noopener"
+                class="h-10 px-5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm inline-flex items-center">
 
                 Generate Report
 
-            </button>
+            </a>
 
         </div>
 

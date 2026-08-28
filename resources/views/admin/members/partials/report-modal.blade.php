@@ -30,7 +30,7 @@
 
                         <option value="complete">
 
-                            Complete Member List
+                            Member List
 
                         </option>
 

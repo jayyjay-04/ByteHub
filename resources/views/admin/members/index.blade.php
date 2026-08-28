@@ -220,12 +220,12 @@
 
                         </button>
 
-                        <button type="button" onclick="openReportModal()"
-                            class="h-10 whitespace-nowrap rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
+                        <a href="{{ route('admin.members.reports.generate', request()->except('page')) }}" target="_blank"
+                            class="flex h-10 items-center whitespace-nowrap rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
 
                             Create Report
 
-                        </button>
+                        </a>
 
                     </div>
 
@@ -262,56 +262,11 @@
 
         @include('admin.members.partials.view-member-modal')
 
-        <!-- Report Modal -->
-
-        @include('admin.members.partials.report-modal')
-
         <!-- Archived Modal -->
 
         @include('admin.members.partials.archived-members-modal')
 
     </div>
-
-    <script>
-        function openReportModal() {
-
-            document.getElementById('reportModal').classList.remove('hidden');
-
-        }
-
-        function closeReportModal() {
-
-            document.getElementById('reportModal').classList.add('hidden');
-
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-
-            const reportType = document.getElementById('reportType');
-            const registrationFilter = document.getElementById('registrationFilter');
-
-            if (!reportType) return;
-
-            function toggleFilter() {
-
-                if (reportType.value === 'registration') {
-
-                    registrationFilter.classList.remove('hidden');
-
-                } else {
-
-                    registrationFilter.classList.add('hidden');
-
-                }
-
-            }
-
-            toggleFilter();
-
-            reportType.addEventListener('change', toggleFilter);
-
-        });
-    </script>
 
     <script>
         function openArchivedModal() {

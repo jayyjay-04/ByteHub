@@ -56,7 +56,7 @@
                 <!-- REPORT -->
 
                 @if (!$isOwner)
-                    <button type="button" onclick="openReportModal('post', {{ $post->id }})"
+                    <button type="button" onclick="openReportModal('post', {{ $post->id }})" title="Report"
                         class="mt-0.5 text-red-500 transition hover:text-red-600">
 
                         <img src="{{ asset('Images/Member-Side/Forums/r_flag.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
@@ -71,7 +71,7 @@
                 @if ($isOwner || in_array(auth()->user()->role, ['admin', 'officer']))
                     <div class="relative">
 
-                        <button type="button" onclick="togglePostMenu({{ $post->id }})"
+                        <button type="button" onclick="togglePostMenu({{ $post->id }})" title="More Actions"
                             class="flex h-7 w-7 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700">
 
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24"
@@ -231,7 +231,7 @@
 
             <!-- COMMENTS -->
 
-            <a href="{{ route('forums.show', $post) }}"
+            <a href="{{ route('forums.show', $post) }}" title="Comments"
                 class="flex min-w-0 items-center gap-2 text-gray-500 transition hover:text-[#123f5e]">
 
                 <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
@@ -248,10 +248,11 @@
 
             <!-- EXPAND -->
 
-            <a href="{{ route('forums.show', $post) }}" class="shrink-0 text-gray-500 transition hover:text-[#123f5e]">
+            <a href="{{ route('forums.show', $post) }}" title="View Full Size"
+                class="shrink-0 text-gray-500 transition hover:text-[#123f5e]">
 
                 <img src="{{ asset('Images/Member-Side/Forums/expand_ic.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
-                    alt="Open discussion">
+                    alt="View Full Size">
 
             </a>
 

@@ -215,10 +215,6 @@
 
         @include('admin.fees.modals.edit-expense-modal')
 
-        @include('admin.fees.modals.report-modal')
-
-        @include('admin.fees.modals.expense-report-modal')
-
         <script>
             document.addEventListener('DOMContentLoaded', function() {
 
@@ -244,41 +240,6 @@
 
             });
         </script>
-
-        <script>
-            function openFeeReportModal() {
-
-                document
-                    .getElementById('feeReportModal')
-                    .classList.remove('hidden');
-
-            }
-
-            function closeFeeReportModal() {
-
-                document
-                    .getElementById('feeReportModal')
-                    .classList.add('hidden');
-
-            }
-
-            function openExpenseReportModal() {
-
-                document
-                    .getElementById('expenseReportModal')
-                    .classList.remove('hidden');
-
-            }
-
-            function closeExpenseReportModal() {
-
-                document
-                    .getElementById('expenseReportModal')
-                    .classList.add('hidden');
-
-            }
-        </script>
-
 
     </div>
 

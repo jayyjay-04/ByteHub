@@ -375,10 +375,6 @@
     function openReportModal() {
 
         document
-            .getElementById("reportEventId")
-            .value = currentEventId;
-
-        document
             .getElementById("reportForm")
             .action = "/admin/events/" + currentEventId + "/report";
 

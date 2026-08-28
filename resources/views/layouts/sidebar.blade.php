@@ -15,12 +15,21 @@
     <!-- PROFILE -->
     <div class="sidebar-content p-5">
 
+        @php
+            $sidebarUser = auth()->user();
+
+            $sidebarProfile = in_array($sidebarUser->role, ['admin', 'officer'])
+                ? $sidebarUser->adminProfile
+                : $sidebarUser->memberProfile;
+        @endphp
+
         <div>
 
             <h3 class="font-semibold text-gray-800 leading-tight">
 
-                {{ auth()->user()->memberProfile->first_name ?? '' }}
-                {{ auth()->user()->memberProfile->last_name ?? '' }}
+                {{ $sidebarProfile?->first_name ?? $sidebarUser->username }}
+
+                {{ $sidebarProfile?->last_name ?? '' }}
 
             </h3>
 
@@ -28,7 +37,7 @@
 
                 <span class="rounded bg-[#5f7489] px-3 py-1 text-[10px] text-white">
 
-                    {{ ucfirst(auth()->user()->role) }}
+                    {{ ucfirst($sidebarUser->role) }}
 
                 </span>
 
@@ -36,15 +45,22 @@
 
             <div class="mt-4 space-y-1 text-xs text-gray-500">
 
-                <p>
-                    Student Number:
-                    {{ auth()->user()->memberProfile->student_number ?? 'N/A' }}
-                </p>
+                @if (in_array($sidebarUser->role, ['admin', 'officer']))
+                    <p>
+                        Email:
+                        {{ $sidebarUser->email }}
+                    </p>
+                @else
+                    <p>
+                        Student Number:
+                        {{ $sidebarProfile?->student_number ?? 'N/A' }}
+                    </p>
 
-                <p>
-                    Membership ID:
-                    {{ auth()->user()->memberProfile->membership_id ?? 'Not Assigned Yet' }}
-                </p>
+                    <p>
+                        Membership ID:
+                        {{ $sidebarProfile?->membership_id ?? 'Not Assigned Yet' }}
+                    </p>
+                @endif
 
             </div>
 

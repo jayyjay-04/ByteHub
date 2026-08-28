@@ -1,27 +1,29 @@
 <div id="editMemberModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
 
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-[760px]">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-[420px]">
 
         <!-- HEADER -->
-        <div class="flex justify-between items-start px-4 py-3">
+
+        <div class="flex justify-between items-start px-5 py-4 border-b">
 
             <div>
 
                 <h2 class="text-[18px] font-bold text-gray-800">
 
-                    Edit Member Information
+                    Manage Member
 
                 </h2>
 
                 <p class="text-[11px] text-gray-500 mt-0.5">
 
-                    View member information and manage account settings.
+                    Manage the member's account role and status.
 
                 </p>
 
             </div>
 
-            <button onclick="closeEditMemberModal()" class="text-red-500 text-2xl leading-none">
+            <button type="button" onclick="closeEditMemberModal()"
+                class="text-red-500 text-2xl leading-none hover:text-red-600">
 
                 ×
 
@@ -29,185 +31,42 @@
 
         </div>
 
+
         <!-- FORM -->
+
         <form id="editMemberForm" method="POST">
 
             @csrf
+
             @method('PUT')
 
-            <div class="px-4 pb-4">
-
-                <!-- MEMBER INFORMATION -->
-                <div class="border-t border-[#cfd9e5] pt-3">
-
-                    <h3 class="font-semibold text-[13px] text-gray-800 mb-2">
-
-                        Member Information
-
-                    </h3>
-
-                    <div class="grid grid-cols-2 gap-x-4 gap-y-2.5">
-
-                        <!-- FIRST NAME -->
-                        <div>
-
-                            <label class="block text-[11px] mb-1">
-
-                                First Name
-
-                            </label>
-
-                            <input id="editFirstName" name="first_name" readonly
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
-
-                        </div>
-
-                        <!-- MIDDLE NAME -->
-                        <div>
-
-                            <label class="block text-[11px] mb-1">
-
-                                Middle Name
-
-                            </label>
-
-                            <input id="editMiddleName" name="middle_name"
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
-
-                        </div>
-
-                        <!-- LAST NAME -->
-                        <div>
-
-                            <label class="block text-[11px] mb-1">
-
-                                Last Name
-
-                            </label>
-
-                            <input id="editLastName" name="last_name"
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
-
-                        </div>
-
-                        <!-- STUDENT NUMBER -->
-                        <div>
-
-                            <label class="block text-[11px] mb-1">
-
-                                Student Number
-
-                            </label>
-
-                            <input id="editStudentNumber" name="student_number" readonly
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
-
-                        </div>
-
-                        <!-- MOBILE -->
-                        <div>
-
-                            <label class="block text-[11px] mb-1">
-
-                                Mobile Number
-
-                            </label>
-
-                            <input id="editMobileNumber" name="mobile_number" maxlength="11"
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
-
-                        </div>
-
-                        <!-- FACEBOOK -->
-                        <div>
-
-                            <label class="block text-[11px] mb-1">
-
-                                Facebook Link
-
-                            </label>
-
-                            <input id="editFacebookLink" name="facebook_link"
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
-
-                        </div>
-
-                        <!-- PROGRAM -->
-                        <div>
-
-                            <label class="block text-[11px] mb-1">
-
-                                Program
-
-                            </label>
-
-                            <input id="editCourse" name="course"
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
-
-                        </div>
-
-                        <!-- YEAR LEVEL -->
-                        <div>
-
-                            <label class="block text-[11px] mb-1">
-
-                                Year Level
-
-                            </label>
-
-                            <select id="editYearLevel" name="year_level" disabled
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
-
-                                <option>1st Year</option>
-                                <option>2nd Year</option>
-                                <option>3rd Year</option>
-                                <option>4th Year</option>
-
-                            </select>
-
-                        </div>
-
-                        <!-- SECTION -->
-                        <div>
-
-                            <label class="block text-[11px] mb-1">
-
-                                Section
-
-                            </label>
-
-                            <input id="editSection" name="section"
-                                class="w-full bg-gray-100 border rounded-md px-3 py-1 text-[12px] cursor-not-allowed">
-
-                        </div>
-
-                    </div>
-
-                </div>
+            <div class="px-5 py-5">
 
                 <!-- MEMBER SETTINGS -->
-                <div class="border-t border-[#cfd9e5] mt-5 pt-3">
 
-                    <h3 class="font-semibold text-[13px] text-gray-800 mb-2">
+                <div>
+
+                    <h3 class="font-semibold text-[13px] text-gray-800 mb-3">
 
                         Member Settings
 
                     </h3>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-4">
 
                         <!-- ROLE -->
+
                         @if (auth()->user()->role === 'admin')
                             <div>
 
-                                <label class="block text-[11px] mb-1">
+                                <label for="editRole" class="block text-[11px] mb-1">
 
                                     Position
 
                                 </label>
 
                                 <select id="editRole" name="role"
-                                    class="w-full border rounded-md px-3 py-1 text-[12px]">
+                                    class="w-full border rounded-md px-3 py-2 text-[12px]">
 
                                     <option value="officer">
 
@@ -230,7 +89,26 @@
                                 </select>
 
                             </div>
+                        @else
+                            <div>
+
+                                <label class="block text-[11px] mb-1">
+
+                                    Position
+
+                                </label>
+
+                                <div class="w-full bg-gray-100 border rounded-md px-3 py-2 text-[12px] text-gray-500">
+
+                                    Only administrators can change account roles.
+
+                                </div>
+
+                            </div>
                         @endif
+
+
+                        <!-- ACCOUNT STATUS -->
 
                         <div>
 
@@ -241,7 +119,7 @@
                             </label>
 
                             <button type="button" id="toggleSuspendBtn" onclick="toggleSuspendStatus()"
-                                class="w-full border rounded-md px-3 py-1 text-[12px] bg-red-50 text-red-700 border-red-300 hover:bg-red-100 transition">
+                                class="w-full border rounded-md px-3 py-2 text-[12px] bg-red-50 text-red-700 border-red-300 hover:bg-red-100 transition">
 
                                 Suspend Account
 
@@ -253,16 +131,19 @@
 
                     </div>
 
-                    <!-- SAVE BUTTON -->
-                    <div class="flex justify-end mt-4">
+                </div>
 
-                        <button type="submit" class="bg-[#123f5e] text-white px-5 py-1.5 rounded-md text-[11px]">
 
-                            Save Changes
+                <!-- SAVE BUTTON -->
 
-                        </button>
+                <div class="flex justify-end mt-5">
 
-                    </div>
+                    <button type="submit"
+                        class="bg-[#123f5e] text-white px-5 py-2 rounded-md text-[11px] hover:bg-[#0f3650] transition">
+
+                        Save Changes
+
+                    </button>
 
                 </div>
 
@@ -276,23 +157,10 @@
 
 
 <script>
-    document
-        .getElementById('editMobileNumber')
-        .addEventListener('input', function() {
-
-            this.value = this.value.replace(/\D/g, '');
-
-            if (this.value.length > 11) {
-
-                this.value = this.value.slice(0, 11);
-
-            }
-
-        });
-
-
     let currentStatus = 'active';
+
     let currentRole = 'member';
+
 
     function openEditMemberModal(
 
@@ -311,21 +179,25 @@
 
     ) {
 
+        /*
+        |--------------------------------------------------------------------------
+        | Form Action
+        |--------------------------------------------------------------------------
+        */
+
         document
             .getElementById('editMemberForm')
             .action = '/admin/members/' + id;
 
-        document.getElementById('editFirstName').value = firstName;
-        document.getElementById('editMiddleName').value = middleName;
-        document.getElementById('editLastName').value = lastName;
-        document.getElementById('editStudentNumber').value = studentNumber;
-        document.getElementById('editMobileNumber').value = mobileNumber;
-        document.getElementById('editFacebookLink').value = facebookLink;
-        document.getElementById('editCourse').value = course;
-        document.getElementById('editYearLevel').value = yearLevel;
-        document.getElementById('editSection').value = section;
 
-        const roleField = document.getElementById('editRole');
+        /*
+        |--------------------------------------------------------------------------
+        | Current Role
+        |--------------------------------------------------------------------------
+        */
+
+        const roleField =
+            document.getElementById('editRole');
 
         if (roleField) {
 
@@ -333,7 +205,7 @@
 
             currentRole = role;
 
-            roleField.disabled = (status === 'suspended');
+            roleField.disabled = false;
 
             roleField.onchange = function() {
 
@@ -343,65 +215,170 @@
 
         }
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Current Status
+        |--------------------------------------------------------------------------
+        */
+
         currentStatus = status;
 
-        document.getElementById('editStatus').value = status;
+        document
+            .getElementById('editStatus')
+            .value = status;
+
 
         updateSuspendButton();
 
-        document
-            .getElementById('editMemberModal')
-            .classList.remove('hidden');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Open Modal
+        |--------------------------------------------------------------------------
+        */
+
+        const modal =
+            document.getElementById('editMemberModal');
+
+        modal.classList.remove('hidden');
+
+        modal.classList.add('flex');
+
+        document.body.classList.add('overflow-hidden');
 
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Suspend / Unsuspend
+    |--------------------------------------------------------------------------
+    */
+
     function updateSuspendButton() {
 
-        const btn = document.getElementById('toggleSuspendBtn');
+        const btn =
+            document.getElementById('toggleSuspendBtn');
+
 
         if (currentStatus === 'suspended') {
 
-            btn.textContent = 'Unsuspend Account';
+            btn.textContent =
+                'Unsuspend Account';
 
             btn.className =
-                'w-full border rounded-md px-3 py-1 text-[12px] bg-green-50 text-green-700 border-green-300 hover:bg-green-100 transition';
+                'w-full border rounded-md px-3 py-2 text-[12px] bg-green-50 text-green-700 border-green-300 hover:bg-green-100 transition';
 
         } else {
 
-            btn.textContent = 'Suspend Account';
+            btn.textContent =
+                'Suspend Account';
 
             btn.className =
-                'w-full border rounded-md px-3 py-1 text-[12px] bg-red-50 text-red-700 border-red-300 hover:bg-red-100 transition';
+                'w-full border rounded-md px-3 py-2 text-[12px] bg-red-50 text-red-700 border-red-300 hover:bg-red-100 transition';
 
         }
 
     }
+
 
     function toggleSuspendStatus() {
 
         if (currentStatus === 'suspended') {
 
-            currentStatus = currentRole === 'applicant' ?
+            currentStatus =
+                currentRole === 'applicant' ?
                 'pending' :
                 'active';
 
         } else {
 
-            currentStatus = 'suspended';
+            currentStatus =
+                'suspended';
 
         }
 
-        document.getElementById('editStatus').value = currentStatus;
+
+        document
+            .getElementById('editStatus')
+            .value = currentStatus;
+
 
         updateSuspendButton();
 
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Close Modal
+    |--------------------------------------------------------------------------
+    */
+
     function closeEditMemberModal() {
 
-        document
-            .getElementById('editMemberModal')
-            .classList.add('hidden');
+        const modal =
+            document.getElementById('editMemberModal');
+
+        modal.classList.remove('flex');
+
+        modal.classList.add('hidden');
+
+        document.body.classList.remove('overflow-hidden');
 
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Close When Clicking Outside
+    |--------------------------------------------------------------------------
+    */
+
+    document.addEventListener('click', function(event) {
+
+        const modal =
+            document.getElementById('editMemberModal');
+
+        if (
+            modal &&
+            event.target === modal
+        ) {
+
+            closeEditMemberModal();
+
+        }
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Escape Key
+    |--------------------------------------------------------------------------
+    */
+
+    document.addEventListener('keydown', function(event) {
+
+        if (event.key !== 'Escape') {
+
+            return;
+
+        }
+
+
+        const modal =
+            document.getElementById('editMemberModal');
+
+        if (
+            modal &&
+            modal.classList.contains('flex')
+        ) {
+
+            closeEditMemberModal();
+
+        }
+
+    });
 </script>

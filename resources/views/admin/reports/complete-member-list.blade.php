@@ -2,9 +2,10 @@
 <html>
 
 <head>
+
     <meta charset="utf-8">
 
-    <title>Complete Member List</title>
+    <title>Member Report</title>
 
     <style>
         body {
@@ -21,7 +22,7 @@
 
         .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .header h2 {
@@ -35,7 +36,41 @@
 
         .header p {
             margin-top: 6px;
+            font-size: 10px;
+        }
+
+        .filters {
+            border: 1px solid #999;
+            padding: 8px 10px;
+            margin-bottom: 15px;
+        }
+
+        .filters-title {
+            font-weight: bold;
             font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .filter-row {
+            width: 100%;
+        }
+
+        .filter {
+            display: inline-block;
+            width: 18%;
+            margin-right: 1%;
+            vertical-align: top;
+        }
+
+        .filter-label {
+            font-size: 8px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .filter-value {
+            font-size: 9px;
+            font-weight: bold;
         }
 
         table {
@@ -47,7 +82,7 @@
         td {
             border: 1px solid #444;
             padding: 6px;
-            font-size: 10px;
+            font-size: 9px;
             vertical-align: middle;
         }
 
@@ -64,23 +99,127 @@
         .text-center {
             text-align: center;
         }
+
+        .summary {
+            margin-top: 10px;
+            font-size: 10px;
+            text-align: right;
+        }
     </style>
 
 </head>
 
 <body>
 
+    <!-- HEADER -->
+
     <div class="header">
 
-        <h2>CS-BYTE Organization</h2>
+        <h2>
+            CS-BYTE Organization
+        </h2>
 
-        <h3>Complete Member List</h3>
+        <h3>
+            Member Report
+        </h3>
 
         <p>
-            Generated on {{ now()->format('F d, Y h:i A') }}
+            As of {{ now()->format('F d, Y h:i A') }}
         </p>
 
     </div>
+
+
+    <!-- APPLIED FILTERS -->
+
+    <div class="filters">
+
+        <div class="filters-title">
+            Applied Filters
+        </div>
+
+        <div class="filter-row">
+
+            <!-- SEARCH -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    Search
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['search'] ?: 'All' }}
+                </div>
+
+            </div>
+
+
+            <!-- YEAR LEVEL -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    Year Level
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['year_level'] ?: 'All' }}
+                </div>
+
+            </div>
+
+
+            <!-- SECTION -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    Section
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['section'] ?: 'All' }}
+                </div>
+
+            </div>
+
+
+            <!-- ROLE -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    Role
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['role'] ? ucfirst($filters['role']) : 'All' }}
+                </div>
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    Status
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['status'] ? ucfirst($filters['status']) : 'All' }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MEMBER TABLE -->
 
     <table>
 
@@ -100,8 +239,6 @@
 
                 <th>Mobile</th>
 
-                <th>Course</th>
-
                 <th>Year</th>
 
                 <th>Section</th>
@@ -119,71 +256,93 @@
             @forelse($members as $member)
                 <tr>
 
+                    <!-- NUMBER -->
+
                     <td class="text-center">
 
                         {{ $loop->iteration }}
 
                     </td>
 
-                    <td>
 
-                        {{ $member->memberProfile->membership_id ?? '-' }}
-
-                    </td>
+                    <!-- MEMBERSHIP ID -->
 
                     <td>
 
-                        {{ $member->memberProfile->student_number ?? '-' }}
+                        {{ $member->membership_id ?? '-' }}
 
                     </td>
+
+
+                    <!-- STUDENT NUMBER -->
 
                     <td>
 
-                        {{ $member->memberProfile->last_name ?? '' }},
-                        {{ $member->memberProfile->first_name ?? '' }}
-                        {{ $member->memberProfile->middle_name ?? '' }}
+                        {{ $member->student_number ?? '-' }}
 
                     </td>
+
+
+                    <!-- FULL NAME -->
 
                     <td>
 
-                        {{ $member->email }}
+                        {{ $member->last_name ?? '' }},
+                        {{ $member->first_name ?? '' }}
+                        {{ $member->middle_name ?? '' }}
 
                     </td>
+
+
+                    <!-- EMAIL -->
 
                     <td>
 
-                        {{ $member->memberProfile->mobile_number ?? '-' }}
+                        {{ $member->user->email ?? '-' }}
 
                     </td>
+
+
+                    <!-- MOBILE -->
 
                     <td>
 
-                        {{ $member->memberProfile->course ?? '-' }}
+                        {{ $member->mobile_number ?? '-' }}
 
                     </td>
+
+                    <!-- YEAR -->
 
                     <td class="text-center">
 
-                        {{ $member->memberProfile->year_level ?? '-' }}
+                        {{ $member->year_level ?? '-' }}
 
                     </td>
 
+
+                    <!-- SECTION -->
+
                     <td class="text-center">
 
-                        {{ $member->memberProfile->section ?? '-' }}
+                        {{ $member->section ?? '-' }}
 
                     </td>
 
+
+                    <!-- ROLE -->
+
                     <td class="text-center">
 
-                        {{ ucfirst($member->role) }}
+                        {{ $member->user ? ucfirst($member->user->role) : '-' }}
 
                     </td>
 
+
+                    <!-- STATUS -->
+
                     <td class="text-center">
 
-                        {{ ucfirst($member->status) }}
+                        {{ $member->user ? ucfirst($member->user->status) : '-' }}
 
                     </td>
 
@@ -193,9 +352,9 @@
 
                 <tr>
 
-                    <td colspan="11" class="text-center">
+                    <td colspan="10" class="text-center">
 
-                        No members found.
+                        No members found matching the selected filters.
 
                     </td>
 
@@ -205,6 +364,16 @@
         </tbody>
 
     </table>
+
+
+    <!-- SUMMARY -->
+
+    <div class="summary">
+
+        Total Records:
+        <strong>{{ $members->count() }}</strong>
+
+    </div>
 
 </body>
 

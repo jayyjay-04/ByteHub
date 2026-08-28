@@ -23,7 +23,17 @@ class ForumCategorySeeder extends Seeder
 
             [
                 'name' => 'Technology',
-                'description' => 'Technology and programming discussions',
+                'description' => 'Technology discussions',
+            ],
+
+            [
+                'name' => 'Programming',
+                'description' => 'Programming and software development discussions',
+            ],
+
+            [
+                'name' => 'Others',
+                'description' => 'Other discussions that do not fit the available categories',
             ],
 
         ];

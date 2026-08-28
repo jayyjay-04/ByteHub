@@ -43,6 +43,11 @@ class User extends Authenticatable
         return $this->hasOne(MemberProfile::class);
     }
 
+    public function adminProfile()
+    {
+        return $this->hasOne(AdminProfile::class);
+    }
+
     public function emergencyContact()
     {
         return $this->hasOne(EmergencyContact::class);

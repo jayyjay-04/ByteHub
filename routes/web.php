@@ -113,6 +113,16 @@ Route::middleware(['auth', 'account.status'])->group(function () {
 
 Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('admin')->name('admin.')->group(function () {
 
+    // Admin Account Settings
+    Route::get('/account-settings', [App\Http\Controllers\Admin\ProfileController::class, 'accountSettings'])
+        ->name('account-settings.index');
+
+    Route::patch('/account-settings/personal', [App\Http\Controllers\Admin\ProfileController::class, 'updatePersonal'])
+        ->name('account-settings.personal');
+
+    Route::patch('/account-settings/password', [App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])
+        ->name('account-settings.password');
+
     // Forum Moderation
     Route::prefix('forums')->name('forums.')->group(function () {
         Route::get('/moderation', [ForumModerationController::class, 'index'])->name('moderation');
@@ -238,6 +248,7 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     Route::post('/payment-qr/update', [PaymentQrController::class, 'update'])->name('payment-qr.update');
 
     // Event Management
+
     Route::get(
         '/events/archived',
         [EventController::class, 'archived']
@@ -269,7 +280,7 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     Route::get(
         '/events/{event}/report',
         [EventController::class, 'report']
-    )->name('admin.events.report');
+    )->name('events.report');
 
     // Attendance Management
     Route::post('/attendance/mark', [AttendanceController::class, 'markAttendance'])->name('attendance.mark');

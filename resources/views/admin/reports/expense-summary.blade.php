@@ -85,7 +85,7 @@
 
         <p>
 
-            Generated on {{ now()->format('F d, Y h:i A') }}
+            As of {{ now()->format('F d, Y h:i A') }}
 
         </p>
 

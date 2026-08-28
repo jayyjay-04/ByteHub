@@ -1,101 +1,89 @@
-<div id="expenseReportModal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+<div id="expenseReportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40">
 
-    <div class="bg-white rounded-xl shadow-xl w-[500px] p-6">
+    <div class="w-[500px] rounded-xl bg-white p-6 shadow-xl">
 
         <h2 class="text-2xl font-bold text-gray-800">
-
             Generate Expense Report
-
         </h2>
 
-        <p class="text-sm text-gray-500 mt-1 mb-6">
-
-            Select the report you want to generate.
-
+        <p class="mt-1 mb-6 text-sm text-gray-500">
+            Generate a report using the filters currently applied to the expense records.
         </p>
 
         <form method="GET" action="{{ route('admin.expenses.reports.generate') }}" target="_blank">
 
-            <div class="space-y-5">
+            <input type="hidden" name="report_type" value="expense-records">
 
-                <div>
+            {{-- Current Search Filter --}}
+            <input type="hidden" name="search" value="{{ request('search') }}">
 
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+            {{-- Current Category Filter --}}
+            <input type="hidden" name="category" value="{{ request('category') }}">
 
-                        Report Type
+            {{-- Current Status Filter --}}
+            <input type="hidden" name="status" value="{{ request('status') }}">
 
-                    </label>
+            {{-- Current Date Filters --}}
+            <input type="hidden" name="date_from" value="{{ request('date_from') }}">
 
-                    <select id="expenseReportType" name="report_type" class="w-full border rounded-lg px-3 py-2">
+            <input type="hidden" name="date_to" value="{{ request('date_to') }}">
 
-                        <option value="expense-records">
+            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
 
-                            Expense Records Report
+                <p class="text-sm font-medium text-gray-700">
+                    Current Filters
+                </p>
 
-                        </option>
+                <div class="mt-3 space-y-2 text-xs text-gray-500">
 
-                        <option value="expense-summary">
+                    <div>
+                        <span class="font-medium text-gray-700">
+                            Search:
+                        </span>
 
-                            Expense Summary Report
+                        {{ request('search') ?: 'All' }}
+                    </div>
 
-                        </option>
+                    <div>
+                        <span class="font-medium text-gray-700">
+                            Category:
+                        </span>
 
-                    </select>
+                        {{ request('category') ?: 'All' }}
+                    </div>
 
-                </div>
+                    <div>
+                        <span class="font-medium text-gray-700">
+                            Status:
+                        </span>
 
-                <div id="expenseStatusFilter">
+                        {{ request('status') ? ucfirst(request('status')) : 'All' }}
+                    </div>
 
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    @if (request('date_from') || request('date_to'))
+                        <div>
+                            <span class="font-medium text-gray-700">
+                                Date:
+                            </span>
 
-                        Expense Status
-
-                    </label>
-
-                    <select name="status" class="w-full border rounded-lg px-3 py-2">
-
-                        <option value="all">
-
-                            All
-
-                        </option>
-
-                        <option value="approved">
-
-                            Approved
-
-                        </option>
-
-                        <option value="pending">
-
-                            Pending
-
-                        </option>
-
-                        <option value="rejected">
-
-                            Rejected
-
-                        </option>
-
-                    </select>
+                            {{ request('date_from') ?: 'Any' }}
+                            -
+                            {{ request('date_to') ?: 'Any' }}
+                        </div>
+                    @endif
 
                 </div>
 
             </div>
 
-            <div class="flex justify-end gap-3 mt-8">
+            <div class="mt-8 flex justify-end gap-3">
 
-                <button type="button" onclick="closeExpenseReportModal()" class="px-5 py-2 border rounded-lg">
-
+                <button type="button" onclick="closeExpenseReportModal()" class="rounded-lg border px-5 py-2">
                     Cancel
-
                 </button>
 
-                <button type="submit" class="px-5 py-2 bg-[#123f5e] text-white rounded-lg">
-
+                <button type="submit" class="rounded-lg bg-[#123f5e] px-5 py-2 text-white">
                     Generate
-
                 </button>
 
             </div>
@@ -105,34 +93,3 @@
     </div>
 
 </div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-
-        const reportType = document.getElementById('expenseReportType');
-
-        const statusFilter = document.getElementById('expenseStatusFilter');
-
-        function toggleExpenseFilters() {
-
-            if (reportType.value === 'expense-records') {
-
-                statusFilter.classList.remove('hidden');
-
-            } else {
-
-                statusFilter.classList.add('hidden');
-
-            }
-
-        }
-
-        toggleExpenseFilters();
-
-        reportType.addEventListener(
-            'change',
-            toggleExpenseFilters
-        );
-
-    });
-</script>

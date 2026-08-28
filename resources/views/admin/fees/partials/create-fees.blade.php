@@ -303,23 +303,23 @@
 
                                 <td class="px-4 py-3">
 
-                                    <div class="flex items-center justify-center gap-2">
+                                    <div class="flex items-center justify-center gap-4">
 
-                                        <!-- VIEW -->
+                                        <!-- VIEW DETAILS -->
 
-                                        <button type="button" title="View"
+                                        <button type="button" title="View Details" aria-label="View Details"
                                             onclick="openViewFeeModal(
-    @js($fee->title),
-    @js($fee->description),
-    @js(ucfirst($fee->fee_type)),
-    '₱{{ number_format($fee->amount, 2) }}',
-    '{{ $fee->due_date->format('F d, Y') }}',
-    '{{ ucfirst($fee->status) }}',
-    '{{ $fee->created_at->format('F d, Y') }}',
-    @js(optional(optional($fee->creator)->memberProfile)->first_name ?? 'Unknown'),
-    @js(ucfirst(optional($fee->creator)->role ?? 'Unknown'))
-)"
-                                            class="w-9 h-9 rounded-lg border border-gray-200 hover:bg-gray-100 flex items-center justify-center">
+                @js($fee->title),
+                @js($fee->description),
+                @js(ucfirst($fee->fee_type)),
+                '₱{{ number_format($fee->amount, 2) }}',
+                '{{ $fee->due_date->format('F d, Y') }}',
+                '{{ ucfirst($fee->status) }}',
+                '{{ $fee->created_at->format('F d, Y') }}',
+                @js(optional(optional($fee->creator)->memberProfile)->first_name ?? 'Unknown'),
+                @js(ucfirst(optional($fee->creator)->role ?? 'Unknown'))
+            )"
+                                            class="w-8 h-8 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
 
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#123f5e]"
                                                 fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -334,9 +334,10 @@
 
                                         </button>
 
-                                        <!-- EDIT -->
 
-                                        <button type="button" title="Edit"
+                                        <!-- EDIT FEE -->
+
+                                        <button type="button" title="Edit Fee" aria-label="Edit Fee"
                                             onclick="openEditFeeModal(
                 {{ $fee->id }},
                 @js($fee->title),
@@ -346,7 +347,7 @@
                 '{{ $fee->due_date->format('Y-m-d') }}',
                 '{{ $fee->status }}'
             )"
-                                            class="w-9 h-9 rounded-lg border border-gray-200 hover:bg-gray-100 flex items-center justify-center">
+                                            class="w-8 h-8 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
 
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600"
                                                 fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -358,16 +359,18 @@
 
                                         </button>
 
-                                        <!-- ARCHIVE -->
+
+                                        <!-- ARCHIVE FEE -->
 
                                         <form action="{{ route('admin.fees.record.archive', $fee) }}" method="POST"
                                             onsubmit="return confirm('Archive this fee?')">
 
                                             @csrf
+
                                             @method('PATCH')
 
-                                            <button type="submit" title="Archive"
-                                                class="w-9 h-9 rounded-lg border border-gray-200 hover:bg-gray-100 flex items-center justify-center">
+                                            <button type="submit" title="Archive Fee" aria-label="Archive Fee"
+                                                class="w-8 h-8 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
 
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600"
                                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -5,7 +5,7 @@
 
     <meta charset="utf-8">
 
-    <title>Expense Records Report</title>
+    <title>Expense Report</title>
 
     <style>
         body {
@@ -22,7 +22,7 @@
 
         .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .header h2 {
@@ -36,8 +36,54 @@
 
         .header p {
             margin-top: 6px;
-            font-size: 11px;
+            font-size: 10px;
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | APPLIED FILTERS
+        |--------------------------------------------------------------------------
+        */
+
+        .filters {
+            border: 1px solid #999;
+            padding: 8px 10px;
+            margin-bottom: 15px;
+        }
+
+        .filters-title {
+            font-weight: bold;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .filter-row {
+            width: 100%;
+        }
+
+        .filter {
+            display: inline-block;
+            width: 18%;
+            margin-right: 1%;
+            vertical-align: top;
+        }
+
+        .filter-label {
+            font-size: 8px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .filter-value {
+            font-size: 9px;
+            font-weight: bold;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | TABLE
+        |--------------------------------------------------------------------------
+        */
 
         table {
             width: 100%;
@@ -48,16 +94,34 @@
         td {
             border: 1px solid #444;
             padding: 6px;
-            font-size: 10px;
+            font-size: 9px;
+            vertical-align: middle;
         }
 
         th {
             background: #e5e7eb;
+            font-weight: bold;
             text-align: center;
+        }
+
+        td {
+            text-align: left;
         }
 
         .text-center {
             text-align: center;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | SUMMARY
+        |--------------------------------------------------------------------------
+        */
+
+        .summary {
+            margin-top: 10px;
+            font-size: 10px;
+            text-align: right;
         }
     </style>
 
@@ -65,26 +129,115 @@
 
 <body>
 
+    <!-- HEADER -->
+
     <div class="header">
 
-        <h2>CS-BYTE Organization</h2>
+        <h2>
+            CS-BYTE Organization
+        </h2>
 
-        <h3>Expense Records Report</h3>
-
-        <p>
-
-            Status:
-            {{ $status }}
-
-        </p>
+        <h3>
+            Expense Report
+        </h3>
 
         <p>
-
-            Generated on {{ now()->format('F d, Y h:i A') }}
-
+            As of {{ now()->format('F d, Y h:i A') }}
         </p>
 
     </div>
+
+
+    <!-- APPLIED FILTERS -->
+
+    <div class="filters">
+
+        <div class="filters-title">
+            Applied Filters
+        </div>
+
+        <div class="filter-row">
+
+            <!-- SEARCH -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    Search
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['search'] ?? 'All' }}
+                </div>
+
+            </div>
+
+
+            <!-- CATEGORY -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    Category
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['category'] ?? 'All' }}
+                </div>
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    Status
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['status'] ?? 'All' }}
+                </div>
+
+            </div>
+
+
+            <!-- FROM DATE -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    From Date
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['date_from'] ?? 'All' }}
+                </div>
+
+            </div>
+
+
+            <!-- TO DATE -->
+
+            <div class="filter">
+
+                <div class="filter-label">
+                    To Date
+                </div>
+
+                <div class="filter-value">
+                    {{ $filters['date_to'] ?? 'All' }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXPENSE TABLE -->
 
     <table>
 
@@ -95,6 +248,8 @@
                 <th>#</th>
 
                 <th>Date</th>
+
+                <th>Title</th>
 
                 <th>Description</th>
 
@@ -115,11 +270,16 @@
             @forelse($expenses as $expense)
                 <tr>
 
+                    <!-- NUMBER -->
+
                     <td class="text-center">
 
                         {{ $loop->iteration }}
 
                     </td>
+
+
+                    <!-- DATE -->
 
                     <td class="text-center">
 
@@ -127,11 +287,26 @@
 
                     </td>
 
+
+                    <!-- TITLE -->
+
+                    <td>
+
+                        {{ $expense->title }}
+
+                    </td>
+
+
+                    <!-- DESCRIPTION -->
+
                     <td>
 
                         {{ $expense->description }}
 
                     </td>
+
+
+                    <!-- CATEGORY -->
 
                     <td>
 
@@ -139,17 +314,28 @@
 
                     </td>
 
+
+                    <!-- AMOUNT -->
+
                     <td class="text-center">
 
                         ₱{{ number_format($expense->amount, 2) }}
 
                     </td>
 
+
+                    <!-- RECORDED BY -->
+
                     <td>
 
-                        {{ $expense->creator->memberProfile->fullName() ?? '-' }}
+                        {{ $expense->creator?->memberProfile?->first_name ?? '' }}
+
+                        {{ $expense->creator?->memberProfile?->last_name ?? '' }}
 
                     </td>
+
+
+                    <!-- STATUS -->
 
                     <td class="text-center">
 
@@ -163,9 +349,9 @@
 
                 <tr>
 
-                    <td colspan="7" class="text-center">
+                    <td colspan="8" class="text-center">
 
-                        No expense records found.
+                        No expenses found matching the selected filters.
 
                     </td>
 
@@ -175,6 +361,19 @@
         </tbody>
 
     </table>
+
+
+    <!-- SUMMARY -->
+
+    <div class="summary">
+
+        Total Records:
+
+        <strong>
+            {{ $expenses->count() }}
+        </strong>
+
+    </div>
 
 </body>
 

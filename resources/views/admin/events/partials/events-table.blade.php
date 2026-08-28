@@ -171,119 +171,102 @@
 
                                 <td class="px-4 py-3">
 
-                                    <div class="flex items-center justify-center gap-2">
+                                    <div class="flex items-center justify-center gap-4">
 
-                                        <!-- View Participants -->
+                                        <!-- VIEW PARTICIPANTS -->
 
-                                        <button
+                                        <button type="button"
                                             onclick="openParticipantsModal(
-
-            {{ $event->id }},
-
-            '{{ $event->title }}',
-
-            '{{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}',
-
-            '{{ $event->isFreeEvent() ? 'Free Event' : '₱' . $event->event_fee }}',
-
-            '{{ $event->participantSlots() }}'
-
-        )"
+                {{ $event->id }},
+                '{{ $event->title }}',
+                '{{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}',
+                '{{ $event->isFreeEvent() ? 'Free Event' : '₱' . $event->event_fee }}',
+                '{{ $event->participantSlots() }}'
+            )"
                                             class="w-8 h-8 rounded-lg hover:bg-blue-50 transition flex items-center justify-center"
-                                            title="View Participants">
+                                            title="View Participants" aria-label="View Participants">
 
                                             <img src="{{ asset('Images/event-mngt-imgs/group.png') }}"
-                                                alt="Participants" class="w-5 h-5 object-contain">
+                                                alt="View Participants" class="w-5 h-5 object-contain">
 
                                         </button>
 
-                                        <!-- Edit Event -->
+
+                                        <!-- EDIT EVENT -->
 
                                         @if ($event->event_status !== 'finished')
-                                            <button
+                                            <button type="button"
                                                 onclick="openEditModal(
-                                            
-
-                '{{ $event->id }}',
-
-                @js($event->title),
-
-                @js($event->description),
-
-                @js($event->venue),
-
-                '{{ $event->event_date }}',
-
-                '{{ $event->event_time }}',
-
-                '{{ $event->registration_required }}',
-
-                '{{ $event->event_fee }}',
-
-                '{{ $event->max_participants }}',
-
-                '{{ $event->registration_deadline }}',
-
-                '{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}'
-
-            )"
+                    '{{ $event->id }}',
+                    @js($event->title),
+                    @js($event->description),
+                    @js($event->venue),
+                    '{{ $event->event_date }}',
+                    '{{ $event->event_time }}',
+                    '{{ $event->registration_required }}',
+                    '{{ $event->event_fee }}',
+                    '{{ $event->max_participants }}',
+                    '{{ $event->registration_deadline }}',
+                    '{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}'
+                )"
                                                 class="w-8 h-8 rounded-lg hover:bg-green-50 transition flex items-center justify-center"
-                                                title="Edit Event">
+                                                title="Edit Event" aria-label="Edit Event">
 
                                                 <img src="{{ asset('Images/event-mngt-imgs/pencil.png') }}"
-                                                    alt="Edit" class="w-5 h-5 object-contain">
+                                                    alt="Edit Event" class="w-5 h-5 object-contain">
 
                                             </button>
                                         @else
-                                            <button disabled
+                                            <button type="button" disabled
                                                 class="w-8 h-8 rounded-lg bg-gray-50 cursor-not-allowed flex items-center justify-center opacity-50"
-                                                title="Finished events cannot be edited">
+                                                title="Finished events cannot be edited"
+                                                aria-label="Finished events cannot be edited">
 
                                                 <img src="{{ asset('Images/event-mngt-imgs/pencil.png') }}"
-                                                    alt="Edit" class="w-5 h-5 object-contain opacity-40">
+                                                    alt="Edit Event" class="w-5 h-5 object-contain opacity-40">
 
                                             </button>
                                         @endif
 
-                                        <!-- QR -->
+
+                                        <!-- SCAN ATTENDANCE -->
 
                                         @if ($event->event_status === 'present')
-                                            <button
+                                            <button type="button"
                                                 onclick="openQrScannerModal(
-
-                '{{ $event->id }}',
-
-                '{{ $event->title }}'
-
-            )"
+                    '{{ $event->id }}',
+                    '{{ $event->title }}'
+                )"
                                                 class="w-8 h-8 rounded-lg hover:bg-yellow-50 transition flex items-center justify-center"
-                                                title="Scan Attendance">
+                                                title="Scan Attendance" aria-label="Scan Attendance">
 
                                                 <img src="{{ asset('Images/event-mngt-imgs/scanner.png') }}"
-                                                    alt="Scanner" class="w-5 h-5 object-contain">
+                                                    alt="Scan Attendance" class="w-5 h-5 object-contain">
 
                                             </button>
                                         @else
-                                            <button disabled
+                                            <button type="button" disabled
                                                 class="w-8 h-8 rounded-lg bg-gray-50 cursor-not-allowed flex items-center justify-center opacity-50"
-                                                title="Attendance only available when event is on-going">
+                                                title="Attendance only available when event is on-going"
+                                                aria-label="Attendance only available when event is on-going">
 
                                                 <img src="{{ asset('Images/event-mngt-imgs/scanner.png') }}"
-                                                    alt="Scanner" class="w-5 h-5 object-contain opacity-40">
+                                                    alt="Scan Attendance" class="w-5 h-5 object-contain opacity-40">
 
                                             </button>
                                         @endif
 
-                                        <!-- MORE -->
+
+                                        <!-- MORE ACTIONS -->
 
                                         <div class="relative">
 
                                             <button type="button" onclick="toggleDropdown('{{ $event->id }}')"
-                                                class="w-7 h-7 flex items-center justify-center text-sm"
-                                                title="More Actions">
+                                                class="w-8 h-8 rounded-lg hover:bg-gray-100 transition flex items-center justify-center"
+                                                title="More Actions" aria-label="More Actions">
 
                                                 <img src="{{ asset('Images/event-mngt-imgs/dots.png') }}"
-                                                    alt="More" class="w-5 h-5 object-contain">
+                                                    alt="More Actions" class="w-5 h-5 object-contain">
 
                                             </button>
 
@@ -297,7 +280,6 @@
                                                         method="POST">
 
                                                         @csrf
-
                                                         @method('PATCH')
 
                                                         <button type="submit"
@@ -317,7 +299,6 @@
                                                         method="POST">
 
                                                         @csrf
-
                                                         @method('PATCH')
 
                                                         <button type="submit"
@@ -333,26 +314,16 @@
 
                                                 <button type="button"
                                                     onclick="openEventDetailsModal(
-
-                @js($event->title),
-
-                @js($event->description),
-
-                @js($event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : ''),
-
-                @js(\Carbon\Carbon::parse($event->event_date)->format('F d, Y')),
-
-                @js(\Carbon\Carbon::parse($event->event_time)->format('h:i A')),
-
-                @js($event->venue),
-
-                @js($event->participantSlots()),
-
-                @js($event->registration_required ? ucfirst($event->registration_status) : 'Open Attendance'),
-
-                @js(ucfirst($event->event_status))
-
-            )"
+                        @js($event->title),
+                        @js($event->description),
+                        @js($event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : ''),
+                        @js(\Carbon\Carbon::parse($event->event_date)->format('F d, Y')),
+                        @js(\Carbon\Carbon::parse($event->event_time)->format('h:i A')),
+                        @js($event->venue),
+                        @js($event->participantSlots()),
+                        @js($event->registration_required ? ucfirst($event->registration_status) : 'Open Attendance'),
+                        @js(ucfirst($event->event_status))
+                    )"
                                                     class="block w-full text-left px-4 py-2 text-xs hover:bg-blue-50">
 
                                                     View Details
@@ -365,7 +336,6 @@
                                                     onsubmit="return confirm('Archive this event? It can still be restored or permanently deleted later.')">
 
                                                     @csrf
-
                                                     @method('DELETE')
 
                                                     <button type="submit"

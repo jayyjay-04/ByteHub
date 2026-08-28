@@ -72,7 +72,7 @@
                     <select id="editForumCategory" name="forum_category_id" required
                         class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#123f5e] focus:ring-2 focus:ring-[#123f5e]/20">
 
-                        @foreach ($categories as $category)
+                        @foreach ($categories->sortBy(fn($category) => strtolower($category->name) === 'others' ? 1 : 0) as $category)
                             <option value="{{ $category->id }}">
 
                                 {{ $category->name }}

@@ -20,9 +20,15 @@
             margin: 0;
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | HEADER
+        |--------------------------------------------------------------------------
+        */
+
         .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .header h2 {
@@ -36,45 +42,87 @@
 
         .header p {
             margin-top: 6px;
-            font-size: 11px;
+            font-size: 10px;
         }
 
-        h4 {
-            margin-top: 20px;
-            margin-bottom: 8px;
-            font-size: 13px;
+        /*
+        |--------------------------------------------------------------------------
+        | SECTION
+        |--------------------------------------------------------------------------
+        */
+
+        .section-title {
+            margin: 18px 0 8px;
+            font-size: 12px;
+            font-weight: bold;
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | TABLE
+        |--------------------------------------------------------------------------
+        */
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
         }
 
         th,
         td {
             border: 1px solid #444;
             padding: 6px;
-            font-size: 10px;
+            font-size: 9px;
+            vertical-align: middle;
         }
 
         th {
             background: #e5e7eb;
+            font-weight: bold;
             text-align: center;
+        }
+
+        td {
+            text-align: left;
         }
 
         .text-center {
             text-align: center;
         }
 
-        .total {
+        /*
+        |--------------------------------------------------------------------------
+        | CATEGORY TOTAL
+        |--------------------------------------------------------------------------
+        */
+
+        .category-total {
             text-align: right;
+            font-size: 10px;
             font-weight: bold;
             margin-bottom: 12px;
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | GRAND TOTAL
+        |--------------------------------------------------------------------------
+        */
+
         .grand-total {
-            margin-top: 20px;
+            margin-top: 18px;
+            border: 1px solid #999;
+            padding: 8px 10px;
+        }
+
+        .grand-total-title {
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .grand-total-value {
             font-size: 13px;
             font-weight: bold;
             text-align: right;
@@ -85,19 +133,24 @@
 
 <body>
 
+    <!-- HEADER -->
+
     <div class="header">
 
-        <h2>CS-BYTE Organization</h2>
+        <h2>
+            CS-BYTE Organization
+        </h2>
 
-        <h3>Categorized Fee Transaction Report</h3>
+        <h3>
+            Categorized Fee Transaction Report
+        </h3>
 
         <p>
-
             Generated on {{ now()->format('F d, Y h:i A') }}
-
         </p>
 
     </div>
+
 
     @php
 
@@ -109,100 +162,287 @@
 
     @endphp
 
-    @foreach ([
-        'Membership Fees' => $membership,
-        'Event Fees' => $event,
-        'Merchandise Fees' => $merchandise,
-    ] as $title => $records)
-        <h4>{{ $title }}</h4>
 
-        <table>
+    <!-- MEMBERSHIP FEES -->
 
-            <thead>
+    <div class="section-title">
+        Membership Fees
+    </div>
 
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>#</th>
+
+                <th>Membership ID</th>
+
+                <th>Student No.</th>
+
+                <th>Member</th>
+
+                <th>Fee</th>
+
+                <th>Amount</th>
+
+                <th>Date Paid</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            @forelse($membership as $payment)
                 <tr>
 
-                    <th>#</th>
+                    <td class="text-center">
+                        {{ $loop->iteration }}
+                    </td>
 
-                    <th>Member</th>
+                    <td>
+                        {{ $payment->user->memberProfile->membership_id ?? '-' }}
+                    </td>
 
-                    <th>Fee</th>
+                    <td>
+                        {{ $payment->user->memberProfile->student_number ?? '-' }}
+                    </td>
 
-                    <th>Amount</th>
+                    <td>
+                        {{ $payment->user->memberProfile->last_name ?? '' }},
+                        {{ $payment->user->memberProfile->first_name ?? '' }}
+                    </td>
 
-                    <th>Date Paid</th>
+                    <td>
+                        {{ $payment->payment_title }}
+                    </td>
+
+                    <td class="text-center">
+                        ₱{{ number_format($payment->amount, 2) }}
+                    </td>
+
+                    <td class="text-center">
+                        {{ optional($payment->approved_at)->format('F d, Y') ?? '-' }}
+                    </td>
 
                 </tr>
 
-            </thead>
+            @empty
 
-            <tbody>
+                <tr>
 
-                @forelse($records as $payment)
-                    <tr>
+                    <td colspan="7" class="text-center">
+                        No membership fee records found.
+                    </td>
 
-                        <td class="text-center">
+                </tr>
+            @endforelse
 
-                            {{ $loop->iteration }}
+        </tbody>
 
-                        </td>
+    </table>
 
-                        <td>
+    <div class="category-total">
 
-                            {{ $payment->user->memberProfile->last_name ?? '' }},
-                            {{ $payment->user->memberProfile->first_name ?? '' }}
+        Total Membership Fees:
+        ₱{{ number_format($membership->sum('amount'), 2) }}
 
-                        </td>
+    </div>
 
-                        <td>
 
-                            {{ $payment->payment_title }}
+    <!-- EVENT FEES -->
 
-                        </td>
+    <div class="section-title">
+        Event Fees
+    </div>
 
-                        <td class="text-center">
+    <table>
 
-                            ₱{{ number_format($payment->amount, 2) }}
+        <thead>
 
-                        </td>
+            <tr>
 
-                        <td class="text-center">
+                <th>#</th>
 
-                            {{ optional($payment->approved_at)->format('F d, Y') }}
+                <th>Membership ID</th>
 
-                        </td>
+                <th>Student No.</th>
 
-                    </tr>
+                <th>Member</th>
 
-                @empty
+                <th>Fee</th>
 
-                    <tr>
+                <th>Amount</th>
 
-                        <td colspan="5" class="text-center">
+                <th>Date Paid</th>
 
-                            No records found.
+            </tr>
 
-                        </td>
+        </thead>
 
-                    </tr>
-                @endforelse
+        <tbody>
 
-            </tbody>
+            @forelse($event as $payment)
+                <tr>
 
-        </table>
+                    <td class="text-center">
+                        {{ $loop->iteration }}
+                    </td>
 
-        <div class="total">
+                    <td>
+                        {{ $payment->user->memberProfile->membership_id ?? '-' }}
+                    </td>
 
-            Total {{ $title }}:
-            ₱{{ number_format($records->sum('amount'), 2) }}
+                    <td>
+                        {{ $payment->user->memberProfile->student_number ?? '-' }}
+                    </td>
 
-        </div>
-    @endforeach
+                    <td>
+                        {{ $payment->user->memberProfile->last_name ?? '' }},
+                        {{ $payment->user->memberProfile->first_name ?? '' }}
+                    </td>
+
+                    <td>
+                        {{ $payment->payment_title }}
+                    </td>
+
+                    <td class="text-center">
+                        ₱{{ number_format($payment->amount, 2) }}
+                    </td>
+
+                    <td class="text-center">
+                        {{ optional($payment->approved_at)->format('F d, Y') ?? '-' }}
+                    </td>
+
+                </tr>
+
+            @empty
+
+                <tr>
+
+                    <td colspan="7" class="text-center">
+                        No event fee records found.
+                    </td>
+
+                </tr>
+            @endforelse
+
+        </tbody>
+
+    </table>
+
+    <div class="category-total">
+
+        Total Event Fees:
+        ₱{{ number_format($event->sum('amount'), 2) }}
+
+    </div>
+
+
+    <!-- MERCHANDISE FEES -->
+
+    <div class="section-title">
+        Merchandise Fees
+    </div>
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>#</th>
+
+                <th>Membership ID</th>
+
+                <th>Student No.</th>
+
+                <th>Member</th>
+
+                <th>Fee</th>
+
+                <th>Amount</th>
+
+                <th>Date Paid</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            @forelse($merchandise as $payment)
+                <tr>
+
+                    <td class="text-center">
+                        {{ $loop->iteration }}
+                    </td>
+
+                    <td>
+                        {{ $payment->user->memberProfile->membership_id ?? '-' }}
+                    </td>
+
+                    <td>
+                        {{ $payment->user->memberProfile->student_number ?? '-' }}
+                    </td>
+
+                    <td>
+                        {{ $payment->user->memberProfile->last_name ?? '' }},
+                        {{ $payment->user->memberProfile->first_name ?? '' }}
+                    </td>
+
+                    <td>
+                        {{ $payment->payment_title }}
+                    </td>
+
+                    <td class="text-center">
+                        ₱{{ number_format($payment->amount, 2) }}
+                    </td>
+
+                    <td class="text-center">
+                        {{ optional($payment->approved_at)->format('F d, Y') ?? '-' }}
+                    </td>
+
+                </tr>
+
+            @empty
+
+                <tr>
+
+                    <td colspan="7" class="text-center">
+                        No merchandise fee records found.
+                    </td>
+
+                </tr>
+            @endforelse
+
+        </tbody>
+
+    </table>
+
+    <div class="category-total">
+
+        Total Merchandise Fees:
+        ₱{{ number_format($merchandise->sum('amount'), 2) }}
+
+    </div>
+
+
+    <!-- GRAND TOTAL -->
 
     <div class="grand-total">
 
-        Grand Total Collection:
-        ₱{{ number_format($payments->sum('amount'), 2) }}
+        <div class="grand-total-title">
+            Grand Total Collection
+        </div>
+
+        <div class="grand-total-value">
+
+            ₱{{ number_format($payments->sum('amount'), 2) }}
+
+        </div>
 
     </div>
 

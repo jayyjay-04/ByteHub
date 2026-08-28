@@ -78,7 +78,7 @@
 
     <div class="p-4 border-b flex-shrink-0">
 
-        <form method="GET">
+        <form method="GET" id="paymentFilterForm">
 
             <input type="hidden" name="tab" value="payments">
 
@@ -169,8 +169,9 @@
 
                 <!-- EXPORT -->
 
-                <button type="button" onclick="openFeeReportModal()"
-                    class="h-10 px-5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm ml-auto">
+                <button type="submit" form="paymentFilterForm" formaction="{{ route('admin.fees.reports.generate') }}"
+                    formmethod="GET" formtarget="_blank" name="report_type" value="payments"
+                    class="ml-auto h-10 rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
 
                     Generate Report
 
@@ -335,84 +336,76 @@
 
                                 <td class="px-4 py-3">
 
-                                    <div class="relative">
+                                    <div class="flex items-center justify-center gap-4">
 
-                                        <div class="flex items-center justify-center gap-2">
+                                        @php
+                                            $proofUrl = null;
 
-                                            @php
-                                                $proofUrl = null;
-
-                                                if ($payment->proof_of_payment) {
-                                                    $proofUrl = Storage::disk(config('filesystems.default'))->url(
-                                                        $payment->proof_of_payment,
-                                                    );
-                                                }
-                                            @endphp
-
-                                            <button type="button"
-                                                onclick='openPaymentModal(
-        @json($payment->id),
-        @json(
-            ($payment->user?->memberProfile?->first_name ?? 'Unknown') .
-                ' ' .
-                ($payment->user?->memberProfile?->last_name ?? '')),
-        @json($payment->fee_type),
-        @json($payment->payment_title),
-        @json($payment->amount),
-        @json($payment->payment_method),
-        @json($payment->reference_number),
-        @json($payment->created_at->format('M d, Y h:i A')),
-        @json($payment->approved_at ? $payment->approved_at->format('M d, Y h:i A') : ''),
-        @json($payment->approver?->username ?? ''),
-        @json($proofUrl)
-    )'
-                                                class="h-7 px-3 border border-[#133A50] rounded text-[11px] hover:bg-gray-50">
-
-                                                View
-
-                                            </button>
+                                            if ($payment->proof_of_payment) {
+                                                $proofUrl = Storage::disk(config('filesystems.default'))->url(
+                                                    $payment->proof_of_payment,
+                                                );
+                                            }
+                                        @endphp
 
 
-                                            <button onclick="toggleMenu({{ $payment->id }})"
-                                                class="w-7 h-7 flex items-center justify-center text-sm">
+                                        <!-- VIEW DETAILS -->
 
-                                                ⋮
+                                        <button type="button" title="View Details" aria-label="View Details"
+                                            onclick='openPaymentModal(
+                @json($payment->id),
+                @json(
+                    ($payment->user?->memberProfile?->first_name ?? 'Unknown') .
+                        ' ' .
+                        ($payment->user?->memberProfile?->last_name ?? '')),
+                @json($payment->fee_type),
+                @json($payment->payment_title),
+                @json($payment->amount),
+                @json($payment->payment_method),
+                @json($payment->reference_number),
+                @json($payment->created_at->format('M d, Y h:i A')),
+                @json($payment->approved_at ? $payment->approved_at->format('M d, Y h:i A') : ''),
+                @json($payment->approver?->username ?? ''),
+                @json($proofUrl)
+            )'
+                                            class="h-8 px-3 border border-[#133A50] rounded-lg text-[11px] hover:bg-gray-50 transition">
 
-                                            </button>
+                                            View
 
-                                        </div>
+                                        </button>
 
 
-                                        <div id="menu-{{ $payment->id }}"
-                                            class="hidden absolute right-0 mt-2 w-44 bg-white border rounded-lg shadow-lg z-50">
+                                        <!-- DELETE RECORD -->
 
-                                            @if ($payment->payment_status !== 'approved')
-                                                <form action="{{ route('admin.fees.destroy', $payment) }}"
-                                                    method="POST"
-                                                    onsubmit="return confirm('Delete this payment record?')">
+                                        @if ($payment->payment_status !== 'approved')
+                                            <form action="{{ route('admin.fees.destroy', $payment) }}" method="POST"
+                                                onsubmit="return confirm('Delete this payment record?')">
 
-                                                    @csrf
+                                                @csrf
 
-                                                    @method('DELETE')
+                                                @method('DELETE')
 
-                                                    <button type="submit"
-                                                        class="block w-full px-4 py-2 text-left text-xs text-red-600 hover:bg-gray-100">
+                                                <button type="submit" title="Delete Record" aria-label="Delete Record"
+                                                    class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 transition">
 
-                                                        Delete Record
-
-                                                    </button>
-
-                                                </form>
-                                            @else
-                                                <button type="button" disabled
-                                                    class="block w-full cursor-not-allowed px-4 py-2 text-left text-xs text-gray-400 bg-gray-50">
-
-                                                    Delete Record
+                                                    <img src="{{ asset('Images/member-mngt-imgs/Archive.png') }}"
+                                                        alt="Delete Record" class="w-5 h-5 object-contain">
 
                                                 </button>
-                                            @endif
 
-                                        </div>
+                                            </form>
+                                        @else
+                                            <!-- DELETE DISABLED FOR APPROVED PAYMENTS -->
+
+                                            <button type="button" title="Delete Record" aria-label="Delete Record"
+                                                disabled
+                                                class="w-8 h-8 flex items-center justify-center rounded-lg cursor-not-allowed">
+
+                                                <img src="{{ asset('Images/member-mngt-imgs/Archive.png') }}"
+                                                    alt="Delete Record" class="w-5 h-5 object-contain opacity-40">
+
+                                            </button>
+                                        @endif
 
                                     </div>
 
@@ -484,22 +477,4 @@
             }
 
         });
-    </script>
-
-    <script>
-        function openFeeReportModal() {
-
-            document
-                .getElementById('feeReportModal')
-                .classList.remove('hidden');
-
-        }
-
-        function closeFeeReportModal() {
-
-            document
-                .getElementById('feeReportModal')
-                .classList.add('hidden');
-
-        }
     </script>

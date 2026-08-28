@@ -6,134 +6,474 @@ use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use App\Models\MembershipPayment;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class FeeReportController extends Controller
 {
     public function generate(Request $request)
     {
-        switch ($request->report_type) {
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Records Report
+        |--------------------------------------------------------------------------
+        |
+        | The report uses the exact filters currently available
+        | in the Fee Payments table.
+        |
+        */
+
+        if ($request->report_type === 'payments') {
+
+            $query = MembershipPayment::with([
+                'user.memberProfile',
+                'fee',
+                'approver.memberProfile',
+            ]);
 
             /*
             |--------------------------------------------------------------------------
-            | Member Payment Status Report
+            | Search Member
             |--------------------------------------------------------------------------
             */
 
-            case 'payment-status':
+            if ($request->filled('search')) {
 
-                $query = MembershipPayment::with([
+                $search = $request->search;
+
+                $query->whereHas(
                     'user.memberProfile',
-                    'fee',
-                ]);
+                    function ($q) use ($search) {
 
-                if ($request->payment_status === 'paid') {
+                        $q->where(
+                            'first_name',
+                            'like',
+                            "%{$search}%"
+                        )->orWhere(
+                            'last_name',
+                            'like',
+                            "%{$search}%"
+                        )->orWhere(
+                            'student_number',
+                            'like',
+                            "%{$search}%"
+                        );
 
-                    $query->where('payment_status', 'approved');
+                    }
+                );
+            }
 
-                } elseif ($request->payment_status === 'unpaid') {
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Fee Type
+            |--------------------------------------------------------------------------
+            */
 
-                    $query->where('payment_status', 'pending');
+            if ($request->filled('type')) {
 
-                }
+                $query->where(
+                    'fee_type',
+                    $request->type
+                );
+            }
 
-                $payments = $query->orderBy('created_at', 'desc')->get();
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Payment Status
+            |--------------------------------------------------------------------------
+            */
 
-                $pdf = Pdf::loadView(
-                    'admin.reports.member-payment-status',
-                    [
-                        'payments' => $payments,
-                        'paymentStatus' => ucfirst(
-                            $request->payment_status ?? 'All'
-                        ),
-                    ]
-                )->setPaper('a4', 'landscape');
+            if ($request->filled('status')) {
 
-                return $pdf->stream('Member_Payment_Status_Report.pdf');
-
-                /*
-                |--------------------------------------------------------------------------
-                | Categorized Fee Transaction Report
-                |--------------------------------------------------------------------------
-                */
-
-            case 'categorized-transactions':
-
-                $payments = MembershipPayment::with([
-                    'user.memberProfile',
-                    'fee',
-                ])
-                    ->where('payment_status', 'approved')
-                    ->orderBy('fee_type')
-                    ->get();
-
-                $pdf = Pdf::loadView(
-                    'admin.reports.categorized-fee-transactions',
-                    [
-                        'payments' => $payments,
-                    ]
-                )->setPaper('a4', 'landscape');
-
-                return $pdf->stream('Categorized_Fee_Transaction_Report.pdf');
-
-                /*
-                |--------------------------------------------------------------------------
-                | Financial Summary Report
-                |--------------------------------------------------------------------------
-                */
-
-            case 'financial-summary':
-
-                $approvedPayments = MembershipPayment::where(
+                $query->where(
                     'payment_status',
-                    'approved'
+                    $request->status
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Keep Same Default Ordering As Table
+            |--------------------------------------------------------------------------
+            */
+
+            $payments = $query
+                ->latest()
+                ->get();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Applied Filters
+            |--------------------------------------------------------------------------
+            */
+
+            $filters = [
+
+                'search' => $request->search ?: 'All',
+
+                'type' => match ($request->type) {
+
+                    'membership' => 'Membership Fee',
+
+                    'event' => 'Event Fee',
+
+                    'merchandise' => 'Merchandise Fee',
+
+                    default => 'All',
+
+                },
+
+                'status' => match ($request->status) {
+
+                    'pending' => 'Pending',
+
+                    'approved' => 'Verified',
+
+                    'rejected' => 'Rejected',
+
+                    default => 'All',
+
+                },
+
+            ];
+
+            /*
+            |--------------------------------------------------------------------------
+            | Generate PDF
+            |--------------------------------------------------------------------------
+            */
+
+            $pdf = Pdf::loadView(
+                'admin.reports.member-payment-status',
+                [
+                    'payments' => $payments,
+                    'filters' => $filters,
+                ]
+            )->setPaper(
+                'a4',
+                'landscape'
+            );
+
+            return $pdf->stream(
+                'Fee_Payment_Report.pdf'
+            );
+        }
+
+        /*
+|--------------------------------------------------------------------------
+| Expense Records Report
+|--------------------------------------------------------------------------
+|
+| The report uses the exact filters currently available
+| in the Expenses table.
+|
+*/
+
+        if ($request->report_type === 'expenses') {
+
+            $query = Expense::with(
+                'creator.memberProfile'
+            );
+
+            /*
+            |--------------------------------------------------------------------------
+            | Search Expense
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('search')) {
+
+                $search = $request->search;
+
+                $query->where(function ($q) use ($search) {
+
+                    $q->where(
+                        'title',
+                        'like',
+                        "%{$search}%"
+                    )
+                        ->orWhere(
+                            'description',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhere(
+                            'category',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhereHas(
+                            'creator.memberProfile',
+                            function ($q) use ($search) {
+
+                                $q->where(
+                                    'first_name',
+                                    'like',
+                                    "%{$search}%"
+                                )
+                                    ->orWhere(
+                                        'last_name',
+                                        'like',
+                                        "%{$search}%"
+                                    );
+
+                            }
+                        );
+
+                });
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Expense Category
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('category')) {
+
+                $query->where(
+                    'category',
+                    $request->category
                 );
 
-                $membershipTotal = (clone $approvedPayments)
-                    ->where('fee_type', 'membership')
-                    ->sum('amount');
+            }
 
-                $eventTotal = (clone $approvedPayments)
-                    ->where('fee_type', 'event')
-                    ->sum('amount');
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Expense Status
+            |--------------------------------------------------------------------------
+            */
 
-                $merchandiseTotal = (clone $approvedPayments)
-                    ->where('fee_type', 'merchandise')
-                    ->sum('amount');
+            if ($request->filled('status')) {
 
-                $expensesTotal = Expense::sum('amount');
+                $query->where(
+                    'status',
+                    $request->status
+                );
 
-                $pdf = Pdf::loadView(
-                    'admin.reports.financial-summary',
-                    [
-                        'membershipTotal' => $membershipTotal,
-                        'eventTotal' => $eventTotal,
-                        'merchandiseTotal' => $merchandiseTotal,
-                        'totalCollected' => $membershipTotal +
-                            $eventTotal +
-                            $merchandiseTotal,
-                        'expensesTotal' => $expensesTotal,
-                        'remainingBalance' => ($membershipTotal +
-                                $eventTotal +
-                                $merchandiseTotal) -
-                            $expensesTotal,
-                        'approvedCount' => MembershipPayment::where(
-                            'payment_status',
-                            'approved'
-                        )->count(),
-                        'pendingCount' => MembershipPayment::where(
-                            'payment_status',
-                            'pending'
-                        )->count(),
-                        'rejectedCount' => MembershipPayment::where(
-                            'payment_status',
-                            'rejected'
-                        )->count(),
-                        'expenseCount' => Expense::count(),
-                    ]
-                )->setPaper('a4', 'landscape');
+            }
 
-                return $pdf->stream('Financial_Summary_Report.pdf');
+            /*
+            |--------------------------------------------------------------------------
+            | Filter From Date
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('date_from')) {
+
+                $query->whereDate(
+                    'expense_date',
+                    '>=',
+                    $request->date_from
+                );
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Filter To Date
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('date_to')) {
+
+                $query->whereDate(
+                    'expense_date',
+                    '<=',
+                    $request->date_to
+                );
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Keep Same Default Ordering As Table
+            |--------------------------------------------------------------------------
+            */
+
+            $expenses = $query
+                ->latest('expense_date')
+                ->get();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Applied Filters
+            |--------------------------------------------------------------------------
+            */
+
+            $filters = [
+
+                'search' => $request->search ?: 'All',
+
+                'category' => $request->category ?: 'All',
+
+                'status' => match ($request->status) {
+
+                    'pending' => 'Pending',
+
+                    'approved' => 'Approved',
+
+                    'rejected' => 'Rejected',
+
+                    default => 'All',
+
+                },
+
+                'date_from' => $request->date_from
+                    ? Carbon::parse(
+                        $request->date_from
+                    )->format('F d, Y')
+                    : 'All',
+
+                'date_to' => $request->date_to
+                    ? Carbon::parse(
+                        $request->date_to
+                    )->format('F d, Y')
+                    : 'All',
+
+            ];
+
+            /*
+            |--------------------------------------------------------------------------
+            | Generate PDF
+            |--------------------------------------------------------------------------
+            */
+
+            $pdf = Pdf::loadView(
+                'admin.reports.expense-records',
+                [
+                    'expenses' => $expenses,
+                    'filters' => $filters,
+                ]
+            )->setPaper(
+                'a4',
+                'landscape'
+            );
+
+            return $pdf->stream(
+                'Expense_Records_Report.pdf'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Categorized Fee Transaction Report
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->report_type === 'categorized-transactions') {
+
+            $payments = MembershipPayment::with([
+                'user.memberProfile',
+                'fee',
+            ])
+                ->where(
+                    'payment_status',
+                    'approved'
+                )
+                ->orderBy(
+                    'fee_type'
+                )
+                ->get();
+
+            $pdf = Pdf::loadView(
+                'admin.reports.categorized-fee-transactions',
+                [
+                    'payments' => $payments,
+                ]
+            )->setPaper(
+                'a4',
+                'landscape'
+            );
+
+            return $pdf->stream(
+                'Categorized_Fee_Transaction_Report.pdf'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Financial Summary Report
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->report_type === 'financial-summary') {
+
+            $approvedPayments = MembershipPayment::where(
+                'payment_status',
+                'approved'
+            );
+
+            $membershipTotal = (clone $approvedPayments)
+                ->where(
+                    'fee_type',
+                    'membership'
+                )
+                ->sum('amount');
+
+            $eventTotal = (clone $approvedPayments)
+                ->where(
+                    'fee_type',
+                    'event'
+                )
+                ->sum('amount');
+
+            $merchandiseTotal = (clone $approvedPayments)
+                ->where(
+                    'fee_type',
+                    'merchandise'
+                )
+                ->sum('amount');
+
+            $expensesTotal = Expense::sum('amount');
+
+            $totalCollected =
+                $membershipTotal +
+                $eventTotal +
+                $merchandiseTotal;
+
+            $pdf = Pdf::loadView(
+                'admin.reports.financial-summary',
+                [
+                    'membershipTotal' => $membershipTotal,
+
+                    'eventTotal' => $eventTotal,
+
+                    'merchandiseTotal' => $merchandiseTotal,
+
+                    'totalCollected' => $totalCollected,
+
+                    'expensesTotal' => $expensesTotal,
+
+                    'remainingBalance' => $totalCollected -
+                        $expensesTotal,
+
+                    'approvedCount' => MembershipPayment::where(
+                        'payment_status',
+                        'approved'
+                    )->count(),
+
+                    'pendingCount' => MembershipPayment::where(
+                        'payment_status',
+                        'pending'
+                    )->count(),
+
+                    'rejectedCount' => MembershipPayment::where(
+                        'payment_status',
+                        'rejected'
+                    )->count(),
+
+                    'expenseCount' => Expense::count(),
+                ]
+            )->setPaper(
+                'a4',
+                'landscape'
+            );
+
+            return $pdf->stream(
+                'Financial_Summary_Report.pdf'
+            );
         }
 
         return back();

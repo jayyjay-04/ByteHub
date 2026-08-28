@@ -13,77 +13,187 @@
 
     <style>
         body {
+
             font-family: DejaVu Sans, sans-serif;
+
             font-size: 11px;
+
             color: #222;
+
         }
+
 
         h2,
         h3,
         p {
+
             margin: 0;
+
         }
+
 
         .header {
+
             text-align: center;
-            margin-bottom: 20px;
+
+            margin-bottom: 18px;
+
         }
+
 
         .header h2 {
+
             font-size: 18px;
+
         }
+
 
         .header h3 {
+
             font-size: 15px;
+
             margin-top: 4px;
+
         }
+
 
         .header p {
+
             margin-top: 6px;
-            font-size: 11px;
+
+            font-size: 10px;
+
         }
+
 
         .details {
-            margin-bottom: 18px;
-            line-height: 1.8;
+
+            border: 1px solid #999;
+
+            padding: 8px 10px;
+
+            margin-bottom: 15px;
+
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
+
+        .details-title {
+
+            font-weight: bold;
+
+            font-size: 11px;
+
+            margin-bottom: 6px;
+
         }
+
+
+        .details-row {
+
+            width: 100%;
+
+        }
+
+
+        .detail {
+
+            display: inline-block;
+
+            width: 22%;
+
+            margin-right: 2%;
+
+            vertical-align: top;
+
+        }
+
+
+        .detail-label {
+
+            font-size: 8px;
+
+            color: #666;
+
+            margin-bottom: 2px;
+
+        }
+
+
+        .detail-value {
+
+            font-size: 9px;
+
+            font-weight: bold;
+
+        }
+
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+
+        }
+
 
         th,
         td {
+
             border: 1px solid #444;
+
             padding: 6px;
-            font-size: 10px;
+
+            font-size: 9px;
+
             vertical-align: middle;
+
         }
+
 
         th {
+
             background: #e5e7eb;
+
             font-weight: bold;
+
             text-align: center;
+
         }
+
 
         td {
+
             text-align: left;
+
         }
+
 
         .text-center {
+
             text-align: center;
+
         }
 
+
         .summary {
-            margin-top: 18px;
-            line-height: 1.8;
+
+            margin-top: 12px;
+
+            font-size: 10px;
+
+            text-align: right;
+
         }
     </style>
 
 </head>
 
+
 <body>
+
+
+    <!-- HEADER -->
 
     <div class="header">
 
@@ -93,11 +203,13 @@
 
         </h2>
 
+
         <h3>
 
             {{ $type === 'attendance' ? 'Event Attendance Report' : 'Event Participant List' }}
 
         </h3>
+
 
         <p>
 
@@ -107,41 +219,107 @@
 
     </div>
 
+
+    <!-- EVENT DETAILS -->
+
     <div class="details">
 
-        <p>
+        <div class="details-title">
 
-            <strong>Event:</strong>
+            Event Details
 
-            {{ $event->title }}
+        </div>
 
-        </p>
 
-        <p>
+        <div class="details-row">
 
-            <strong>Date:</strong>
 
-            {{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}
+            <!-- EVENT -->
 
-        </p>
+            <div class="detail">
 
-        <p>
+                <div class="detail-label">
 
-            <strong>Venue:</strong>
+                    Event
 
-            {{ $event->venue }}
+                </div>
 
-        </p>
+                <div class="detail-value">
 
-        <p>
+                    {{ $event->title }}
 
-            <strong>Event Fee:</strong>
+                </div>
 
-            ₱{{ number_format($event->event_fee ?? 0, 2) }}
+            </div>
 
-        </p>
+
+            <!-- DATE -->
+
+            <div class="detail">
+
+                <div class="detail-label">
+
+                    Date
+
+                </div>
+
+                <div class="detail-value">
+
+                    {{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}
+
+                </div>
+
+            </div>
+
+
+            <!-- VENUE -->
+
+            <div class="detail">
+
+                <div class="detail-label">
+
+                    Venue
+
+                </div>
+
+                <div class="detail-value">
+
+                    {{ $event->venue }}
+
+                </div>
+
+            </div>
+
+
+            <!-- EVENT FEE -->
+
+            <div class="detail">
+
+                <div class="detail-label">
+
+                    Event Fee
+
+                </div>
+
+                <div class="detail-value">
+
+                    @if ($event->event_fee && $event->event_fee > 0)
+                        ₱{{ number_format($event->event_fee, 2) }}
+                    @else
+                        Free
+                    @endif
+
+                </div>
+
+            </div>
+
+
+        </div>
 
     </div>
+
+
+    <!-- PARTICIPANT TABLE -->
 
     <table>
 
@@ -169,10 +347,14 @@
 
         </thead>
 
+
         <tbody>
 
             @forelse($participants as $participant)
                 <tr>
+
+
+                    <!-- NUMBER -->
 
                     <td class="text-center">
 
@@ -180,31 +362,50 @@
 
                     </td>
 
+
+                    <!-- MEMBERSHIP ID -->
+
                     <td>
 
                         {{ $participant['membership_id'] ?? '-' }}
 
                     </td>
 
+
+                    <!-- STUDENT NUMBER -->
+
                     <td>
 
-                        {{ $participant['student_number'] }}
+                        {{ $participant['student_number'] ?? '-' }}
 
                     </td>
 
+
+                    <!-- FULL NAME -->
+
                     <td>
 
-                        {{ $participant['name'] }}
+                        {{ $participant['name'] ?? '-' }}
 
                     </td>
 
-                    <td>
 
-                        {{ $participant['date']->format('F d, Y') }}
+                    <!-- REGISTERED DATE -->
+
+                    <td class="text-center">
+
+                        @if (isset($participant['date']) && $participant['date'])
+                            {{ $participant['date']->format('F d, Y') }}
+                        @else
+                            -
+                        @endif
 
                     </td>
 
-                    <td>
+
+                    <!-- RECORDED DATE -->
+
+                    <td class="text-center">
 
                         @if (isset($participant['recorded_date']) && $participant['recorded_date'])
                             {{ $participant['recorded_date']->format('F d, Y') }}
@@ -214,15 +415,28 @@
 
                     </td>
 
-                    <td>
-                        {{ $participant['recorded_time'] ? $participant['recorded_time']->format('h:i A') : '-' }}
-                    </td>
+
+                    <!-- RECORDED TIME -->
 
                     <td class="text-center">
 
-                        {{ ucfirst($participant['status']) }}
+                        @if (isset($participant['recorded_time']) && $participant['recorded_time'])
+                            {{ $participant['recorded_time']->format('h:i A') }}
+                        @else
+                            -
+                        @endif
 
                     </td>
+
+
+                    <!-- STATUS -->
+
+                    <td class="text-center">
+
+                        {{ ucfirst($participant['status'] ?? '-') }}
+
+                    </td>
+
 
                 </tr>
 
@@ -243,9 +457,13 @@
 
     </table>
 
-    @if ($type === 'attendance')
-        <div class="summary">
 
+    <!-- SUMMARY -->
+
+    <div class="summary">
+
+
+        @if ($type === 'attendance')
             <p>
 
                 <strong>Total Registered:</strong>
@@ -253,6 +471,7 @@
                 {{ $participants->count() }}
 
             </p>
+
 
             <p>
 
@@ -262,6 +481,7 @@
 
             </p>
 
+
             <p>
 
                 <strong>Total Absent:</strong>
@@ -269,9 +489,19 @@
                 {{ $participants->where('status', 'absent')->count() }}
 
             </p>
+        @else
+            <p>
 
-        </div>
-    @endif
+                <strong>Total Participants:</strong>
+
+                {{ $participants->count() }}
+
+            </p>
+        @endif
+
+
+    </div>
+
 
 </body>
 

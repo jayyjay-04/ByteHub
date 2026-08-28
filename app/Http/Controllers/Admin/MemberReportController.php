@@ -3,54 +3,191 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\MemberProfile;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class MemberReportController extends Controller
 {
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Member Report
+    |--------------------------------------------------------------------------
+    |
+    | The report uses the same filters currently applied to the
+    | Members Management table.
+    |
+    */
+
     public function generate(Request $request)
     {
-        if ($request->report_type === 'complete') {
+        /*
+        |--------------------------------------------------------------------------
+        | Base Query
+        |--------------------------------------------------------------------------
+        */
 
-            $members = User::with('memberProfile')
-                ->whereIn('role', ['member', 'officer', 'admin'])
-                ->get()
-                ->sortBy(fn ($user) => $user->memberProfile->last_name ?? '');
+        $query = MemberProfile::with([
+            'user',
+            'emergencyContact',
+        ]);
 
-            $pdf = Pdf::loadView('admin.reports.complete-member-list', [
-                'members' => $members,
-            ])->setPaper('a4', 'landscape');
+        /*
+        |--------------------------------------------------------------------------
+        | Search
+        |--------------------------------------------------------------------------
+        */
 
-            return $pdf->stream('Complete_Member_List.pdf');
+        if ($request->filled('search')) {
+
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+
+                $q->where(
+                    'first_name',
+                    'like',
+                    "%{$search}%"
+                )
+                    ->orWhere(
+                        'last_name',
+                        'like',
+                        "%{$search}%"
+                    )
+                    ->orWhere(
+                        'student_number',
+                        'like',
+                        "%{$search}%"
+                    )
+                    ->orWhereHas('user', function ($user) use ($search) {
+
+                        $user->where(
+                            'email',
+                            'like',
+                            "%{$search}%"
+                        );
+
+                    });
+
+            });
+
         }
 
-        if ($request->report_type === 'registration') {
+        /*
+        |--------------------------------------------------------------------------
+        | Year Level
+        |--------------------------------------------------------------------------
+        */
 
-            $query = User::with('memberProfile')
-                ->whereIn('role', ['member', 'officer', 'admin']);
+        if ($request->filled('year_level')) {
 
-            if ($request->registration_status === 'valid') {
+            $query->where(
+                'year_level',
+                $request->year_level
+            );
 
-                $query->where('status', 'active');
-
-            } else {
-
-                $query->where('status', 'expired');
-
-            }
-
-            $members = $query->get()
-                ->sortBy(fn ($user) => $user->memberProfile->last_name ?? '');
-
-            $pdf = Pdf::loadView('admin.reports.member-registration-status', [
-                'members' => $members,
-                'registrationStatus' => ucfirst($request->registration_status),
-            ])->setPaper('a4', 'landscape');
-
-            return $pdf->stream('Member_Registration_Status_Report.pdf');
         }
 
-        return back();
+        /*
+        |--------------------------------------------------------------------------
+        | Section
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('section')) {
+
+            $query->where(
+                'section',
+                $request->section
+            );
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Status
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('status')) {
+
+            $query->whereHas('user', function ($q) use ($request) {
+
+                $q->where(
+                    'status',
+                    $request->status
+                );
+
+            });
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Role
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('role')) {
+
+            $query->whereHas('user', function ($q) use ($request) {
+
+                $q->where(
+                    'role',
+                    $request->role
+                );
+
+            });
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Get All Matching Members
+        |--------------------------------------------------------------------------
+        |
+        | Do NOT paginate the report.
+        |
+        | If the table has 37 matching members across 4 pages,
+        | the report must contain all 37 members.
+        |
+        */
+
+        $members = $query
+            ->latest()
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Generate PDF
+        |--------------------------------------------------------------------------
+        */
+
+        $pdf = Pdf::loadView(
+            'admin.reports.complete-member-list',
+            [
+                'members' => $members,
+                'filters' => [
+                    'search' => $request->search,
+                    'year_level' => $request->year_level,
+                    'section' => $request->section,
+                    'status' => $request->status,
+                    'role' => $request->role,
+                ],
+            ]
+        )->setPaper(
+            'a4',
+            'landscape'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Report Filename
+        |--------------------------------------------------------------------------
+        */
+
+        return $pdf->stream(
+            'Member_Report.pdf'
+        );
     }
 }

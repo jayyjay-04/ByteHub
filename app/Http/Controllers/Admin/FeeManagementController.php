@@ -196,9 +196,113 @@ class FeeManagementController extends Controller
             ->latest('deleted_at')
             ->get();
 
-        $expenses = Expense::with(
-            'creator'
-        )->latest()->get();
+        /*
+|--------------------------------------------------------------------------
+| Expense Records
+|--------------------------------------------------------------------------
+*/
+
+        $expenseQuery = Expense::with(
+            'creator.memberProfile'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Search Expense
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('search')) {
+
+            $search = $request->search;
+
+            $expenseQuery->where(function ($q) use ($search) {
+
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('category', 'like', "%{$search}%")
+                    ->orWhereHas('creator.memberProfile', function ($q) use ($search) {
+
+                        $q->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('last_name', 'like', "%{$search}%");
+
+                    });
+
+            });
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Expense Category
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('category')) {
+
+            $expenseQuery->where(
+                'category',
+                $request->category
+            );
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Expense Status
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('status')) {
+
+            $expenseQuery->where(
+                'status',
+                $request->status
+            );
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Expense Date From
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('date_from')) {
+
+            $expenseQuery->whereDate(
+                'expense_date',
+                '>=',
+                $request->date_from
+            );
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Expense Date To
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('date_to')) {
+
+            $expenseQuery->whereDate(
+                'expense_date',
+                '<=',
+                $request->date_to
+            );
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Expense Sorting
+        |--------------------------------------------------------------------------
+        */
+
+        $expenses = $expenseQuery
+            ->latest('expense_date')
+            ->get();
 
         $paymentQr = PaymentQr::first();
 
