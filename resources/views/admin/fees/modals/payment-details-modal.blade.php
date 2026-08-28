@@ -304,7 +304,7 @@
 
                     @csrf
 
-                    <button type="submit"
+                    <button type="button" onclick="openRejectReasonModal()"
                         class="min-w-20 rounded-md bg-[#914944] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#793d39]">
 
                         Reject
@@ -329,6 +329,104 @@
 
 </div>
 
+<!-- REJECTION REASON MODAL -->
+
+<div id="rejectReasonModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-3">
+
+    <div class="w-full max-w-md rounded-xl bg-white shadow-2xl">
+
+        <!-- HEADER -->
+
+        <div class="px-5 pt-4">
+
+            <div class="flex items-start justify-between">
+
+                <div>
+
+                    <h2 class="text-lg font-bold text-gray-800">
+
+                        Reject Payment
+
+                    </h2>
+
+                    <p class="mt-0.5 text-xs text-gray-500">
+
+                        Please provide a reason for rejecting this payment.
+
+                    </p>
+
+                </div>
+
+                <button type="button" onclick="closeRejectReasonModal()"
+                    class="text-2xl leading-none text-gray-400 transition hover:text-red-500">
+
+                    ×
+
+                </button>
+
+            </div>
+
+            <div class="mt-3 border-b border-gray-300"></div>
+
+        </div>
+
+
+        <!-- FORM -->
+
+        <div class="px-5 py-4">
+
+            <label for="rejectionReason" class="mb-1 block text-xs font-semibold text-gray-700">
+
+                Rejection Reason
+
+            </label>
+
+            <textarea id="rejectionReason" rows="4" maxlength="1000"
+                placeholder="Enter the reason for rejecting this payment..."
+                class="w-full resize-none rounded-md border border-gray-300 px-3 py-2 text-xs text-gray-700 outline-none transition focus:border-[#123f5e] focus:ring-1 focus:ring-[#123f5e]"></textarea>
+
+            <div class="mt-1 flex justify-between">
+
+                <p id="rejectionReasonError" class="hidden text-[11px] text-red-600">
+
+                    A rejection reason is required.
+
+                </p>
+
+                <p class="ml-auto text-[10px] text-gray-400">
+
+                    Maximum 1000 characters
+
+                </p>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+
+            <div class="mt-4 flex justify-end gap-2">
+
+                <button type="button" onclick="closeRejectReasonModal()"
+                    class="rounded-md border border-gray-400 bg-white px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100">
+
+                    Cancel
+
+                </button>
+
+                <button type="button" onclick="submitRejection()"
+                    class="rounded-md bg-[#914944] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#793d39]">
+
+                    Confirm Rejection
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
 <script>
     function openPaymentModal(
@@ -504,4 +602,96 @@
         }
 
     });
+
+    function openRejectReasonModal() {
+
+        const modal =
+            document.getElementById('rejectReasonModal');
+
+        const textarea =
+            document.getElementById('rejectionReason');
+
+        const error =
+            document.getElementById('rejectionReasonError');
+
+        textarea.value = '';
+
+        error.classList.add('hidden');
+
+        modal.classList.remove('hidden');
+
+        modal.classList.add('flex');
+
+        textarea.focus();
+    }
+
+
+    function closeRejectReasonModal() {
+
+        const modal =
+            document.getElementById('rejectReasonModal');
+
+        modal.classList.remove('flex');
+
+        modal.classList.add('hidden');
+
+    }
+
+
+    function submitRejection() {
+
+        const textarea =
+            document.getElementById('rejectionReason');
+
+        const error =
+            document.getElementById('rejectionReasonError');
+
+        const reason =
+            textarea.value.trim();
+
+        if (!reason) {
+
+            error.classList.remove('hidden');
+
+            textarea.focus();
+
+            return;
+
+        }
+
+        error.classList.add('hidden');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Add Rejection Reason To Form
+        |--------------------------------------------------------------------------
+        */
+
+        const rejectForm =
+            document.getElementById('rejectForm');
+
+        let reasonInput =
+            document.getElementById('rejectionReasonInput');
+
+        if (!reasonInput) {
+
+            reasonInput =
+                document.createElement('input');
+
+            reasonInput.type = 'hidden';
+
+            reasonInput.name = 'rejection_reason';
+
+            reasonInput.id = 'rejectionReasonInput';
+
+            rejectForm.appendChild(reasonInput);
+
+        }
+
+        reasonInput.value = reason;
+
+        closeRejectReasonModal();
+
+        rejectForm.submit();
+    }
 </script>

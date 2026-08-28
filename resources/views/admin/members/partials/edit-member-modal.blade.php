@@ -209,12 +209,6 @@
                                 <select id="editRole" name="role"
                                     class="w-full border rounded-md px-3 py-1 text-[12px]">
 
-                                    <option value="admin">
-
-                                        Admin
-
-                                    </option>
-
                                     <option value="officer">
 
                                         Officer

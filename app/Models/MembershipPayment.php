@@ -26,6 +26,7 @@ class MembershipPayment extends Model
         'approved_by',
         'approved_at',
         'remarks',
+        'rejection_reason',
     ];
 
     protected $casts = [

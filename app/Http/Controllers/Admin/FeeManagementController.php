@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PaymentApprovedMail;
+use App\Mail\PaymentRejectedMail;
 use App\Models\Expense;
 use App\Models\Fee;
 use App\Models\MemberProfile;
@@ -12,6 +14,7 @@ use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -303,6 +306,25 @@ class FeeManagementController extends Controller
 
             );
 
+            try {
+
+                Mail::to($payment->user->email)->send(
+                    new PaymentApprovedMail($payment)
+                );
+
+            } catch (\Throwable $e) {
+
+                \Log::error(
+                    'Payment approval email failed.',
+                    [
+                        'payment_id' => $payment->id,
+                        'user_id' => $payment->user_id,
+                        'error' => $e->getMessage(),
+                    ]
+                );
+
+            }
+
         });
 
         return redirect()
@@ -318,8 +340,30 @@ class FeeManagementController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function reject(MembershipPayment $payment)
-    {
+    public function reject(
+        Request $request,
+        MembershipPayment $payment
+    ) {
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Rejection Reason
+        |--------------------------------------------------------------------------
+        */
+
+        $request->validate([
+            'rejection_reason' => [
+                'required',
+                'string',
+                'max:1000',
+            ],
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Duplicate Rejection
+        |--------------------------------------------------------------------------
+        */
+
         if ($payment->payment_status === 'rejected') {
 
             return back()->with(
@@ -329,6 +373,12 @@ class FeeManagementController extends Controller
 
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Reject Payment
+        |--------------------------------------------------------------------------
+        */
+
         $payment->update([
 
             'payment_status' => 'rejected',
@@ -337,7 +387,15 @@ class FeeManagementController extends Controller
 
             'approved_at' => null,
 
+            'rejection_reason' => $request->rejection_reason,
+
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Reset Membership Applicant
+        |--------------------------------------------------------------------------
+        */
 
         if ($payment->fee_type === 'membership') {
 
@@ -351,19 +409,46 @@ class FeeManagementController extends Controller
 
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Notify Member
+        |--------------------------------------------------------------------------
+        */
+
         NotificationService::notifyUser(
 
             $payment->user_id,
 
             'Payment Rejected',
 
-            'Your '.ucfirst($payment->fee_type).' payment has been rejected.',
+            'Your '.ucfirst($payment->fee_type).
+                ' payment has been rejected. Reason: '.
+                $request->rejection_reason,
 
             'payment',
 
             route('member.fees.index')
 
         );
+
+        try {
+
+            Mail::to($payment->user->email)->send(
+                new PaymentRejectedMail($payment)
+            );
+
+        } catch (\Throwable $e) {
+
+            \Log::error(
+                'Payment rejection email failed.',
+                [
+                    'payment_id' => $payment->id,
+                    'user_id' => $payment->user_id,
+                    'error' => $e->getMessage(),
+                ]
+            );
+
+        }
 
         return redirect()
             ->route('admin.fees.index')
@@ -372,6 +457,7 @@ class FeeManagementController extends Controller
                 'Payment rejected successfully.'
             );
     }
+
     /*
     |--------------------------------------------------------------------------
     | Delete Payment
@@ -418,7 +504,22 @@ class FeeManagementController extends Controller
 
             'remarks' => 'nullable|string',
 
+            'rejection_reason' => 'nullable|string|max:1000',
+
         ]);
+
+        if (
+            $request->payment_status === 'rejected' &&
+            ! $request->filled('rejection_reason')
+        ) {
+
+            return back()
+                ->withErrors([
+                    'rejection_reason' => 'A rejection reason is required.',
+                ])
+                ->withInput();
+
+        }
 
         $payment->update([
 
@@ -429,6 +530,8 @@ class FeeManagementController extends Controller
             'payment_status' => $request->payment_status,
 
             'remarks' => $request->remarks,
+
+            'rejection_reason' => $request->rejection_reason,
 
         ]);
 
@@ -504,7 +607,9 @@ class FeeManagementController extends Controller
 
                 'Payment Rejected',
 
-                'Your '.ucfirst($payment->fee_type).' payment has been rejected.',
+                'Your '.ucfirst($payment->fee_type).
+    ' payment has been rejected. Reason: '.
+    $request->rejection_reason,
 
                 'payment',
 

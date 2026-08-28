@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\MemberProfile;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -224,6 +225,7 @@ class MemberController extends Controller
         $request->validate([
 
             'status' => 'nullable|in:active,pending,suspended,expired',
+
             'role' => 'nullable|in:admin,officer,member,applicant',
 
         ]);
@@ -264,28 +266,91 @@ class MemberController extends Controller
             );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Changes To The Only Administrator
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $member->user->role === 'admin' &&
+            $request->filled('role') &&
+            $request->role !== 'admin'
+        ) {
+
+            return back()->with(
+                'error',
+                'The administrator account cannot be changed to another role.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Suspending The Only Administrator
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $member->user->role === 'admin' &&
+            $request->filled('status') &&
+            $request->status === 'suspended'
+        ) {
+
+            return back()->with(
+                'error',
+                'The administrator account cannot be suspended.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Creating A Second Administrator
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            auth()->user()->role === 'admin' &&
+            $request->filled('role') &&
+            $request->role === 'admin' &&
+            $member->user->role !== 'admin' &&
+            User::where('role', 'admin')->exists()
+        ) {
+
+            return back()->with(
+                'error',
+                'Only one administrator account is allowed in the system.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Member
+        |--------------------------------------------------------------------------
+        */
+
         DB::transaction(function () use ($request, $member) {
 
-            /*
-|--------------------------------------------------------------------------
-| Sync Role Based On Status
-|--------------------------------------------------------------------------
-*/
-
             $newRole = $member->user->role;
+
             $newStatus = $member->user->status;
+
+            /*
+            |--------------------------------------------------------------------------
+            | Update Requested Status
+            |--------------------------------------------------------------------------
+            */
 
             if ($request->filled('status')) {
 
                 $newStatus = $request->status;
 
-                if ($newStatus === 'suspended') {
-
-                    $newRole = 'applicant';
-
-                }
-
             }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Update Requested Role
+            |--------------------------------------------------------------------------
+            */
 
             if (
                 auth()->user()->role === 'admin' &&
@@ -294,21 +359,26 @@ class MemberController extends Controller
 
                 $newRole = $request->role;
 
-                if ($newRole === 'applicant') {
+            }
 
-                    $newStatus = 'pending';
+            /*
+            |--------------------------------------------------------------------------
+            | Keep Role And Status Consistent
+            |--------------------------------------------------------------------------
+            */
 
-                } elseif ($newRole === 'member') {
+            if ($newRole === 'applicant') {
 
-                    if ($newStatus === 'pending') {
-
-                        $newStatus = 'active';
-
-                    }
-
-                }
+                $newStatus = 'pending';
 
             }
+
+            if ($newRole === 'member' && $newStatus === 'pending') {
+
+                $newStatus = 'active';
+
+            }
+
             /*
             |--------------------------------------------------------------------------
             | Update User Table
@@ -323,11 +393,6 @@ class MemberController extends Controller
 
             ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | Sync Payment Table
-            |--------------------------------------------------------------------------
-            */
         });
 
         return redirect()
@@ -419,6 +484,15 @@ class MemberController extends Controller
 
         }
 
+        if ($member->user->role === 'admin') {
+
+            return back()->with(
+                'error',
+                'The administrator account cannot be suspended.'
+            );
+
+        }
+
         $member->user->update([
 
             'status' => 'suspended',
@@ -493,6 +567,7 @@ class MemberController extends Controller
         $member->user->update([
 
             'role' => 'member',
+
             'status' => 'active',
 
         ]);
