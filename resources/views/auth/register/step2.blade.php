@@ -167,17 +167,43 @@
     const relationship = document.querySelector('[name="relationship"]');
     const contactNumber = document.querySelector('[name="contact_number"]');
 
+    const province = document.querySelector('[name="province"]');
+    const city = document.querySelector('[name="city"]');
+    const barangay = document.querySelector('[name="barangay"]');
+    const streetAddress = document.querySelector('[name="street_address"]');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Guardian Name
+    |--------------------------------------------------------------------------
+    */
+
     guardianName.addEventListener('input', function() {
 
-        this.value = this.value.replace(/[^a-zA-Z\s'-]/g, '');
+        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
 
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relationship
+    |--------------------------------------------------------------------------
+    */
 
     relationship.addEventListener('input', function() {
 
-        this.value = this.value.replace(/[^a-zA-Z\s]/g, '');
+        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
 
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Contact Number
+    |--------------------------------------------------------------------------
+    */
 
     contactNumber.addEventListener('input', function() {
 
@@ -188,6 +214,58 @@
             this.value = this.value.slice(0, 11);
 
         }
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Province
+    |--------------------------------------------------------------------------
+    */
+
+    province.addEventListener('input', function() {
+
+        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | City / Municipality
+    |--------------------------------------------------------------------------
+    */
+
+    city.addEventListener('input', function() {
+
+        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Barangay
+    |--------------------------------------------------------------------------
+    */
+
+    barangay.addEventListener('input', function() {
+
+        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | House No. / Street / Purok
+    |--------------------------------------------------------------------------
+    */
+
+    streetAddress.addEventListener('input', function() {
+
+        this.value = this.value.replace(/[^a-zA-Z0-9\s.,'\/#-]/g, '');
 
     });
 </script>
