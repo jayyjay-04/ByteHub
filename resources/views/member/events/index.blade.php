@@ -133,7 +133,7 @@
                 <p class="text-center text-gray-500">
 
                     Membership ID:
-                    {{ $memberProfile->membership_id }}
+                    {{ $memberProfile?->membership_id ?? 'Not Assigned Yet' }}
 
                 </p>
 

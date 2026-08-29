@@ -34,11 +34,10 @@
 
                     </label>
 
-                    <input type="text" value="{{ $memberProfile->membership_id }}" readonly
+                    <input type="text" value="{{ $memberProfile?->membership_id ?? 'Not Assigned Yet' }}" readonly
                         class="w-full border rounded-lg px-4 py-3 bg-gray-100">
 
-                    <input type="hidden" name="membership_id" value="{{ $memberProfile->membership_id }}">
-
+                    <input type="hidden" name="membership_id" value="{{ $memberProfile?->membership_id ?? '' }}">
                 </div>
 
                 <div>
@@ -49,7 +48,7 @@
 
                     </label>
 
-                    <input type="text" value="{{ $memberProfile->fullName() }}" readonly
+                    <input type="text" value="{{ $memberProfile?->fullName() ?? auth()->user()->username }}" readonly
                         class="w-full border rounded-lg px-4 py-3 bg-gray-100">
 
                 </div>
