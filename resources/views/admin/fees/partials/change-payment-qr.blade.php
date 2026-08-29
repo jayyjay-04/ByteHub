@@ -1,5 +1,6 @@
 @php
     $tab = request('tab', 'payments');
+    $hasPaymentQr = $paymentQr && $paymentQr->qr_code;
 @endphp
 
 <div class="bg-white rounded-xl shadow border h-full flex flex-col overflow-hidden">
@@ -38,7 +39,7 @@
                 class="px-5 py-3 text-sm font-medium
                 {{ $tab == 'qr' ? 'border-b-2 border-[#123f5e] text-[#123f5e]' : 'text-gray-500 hover:text-[#123f5e]' }}">
 
-                Change Payment QR
+                Payment QR Code
 
             </a>
 
@@ -62,13 +63,13 @@
 
                 <h2 class="font-semibold text-sm text-gray-800">
 
-                    Payment QR Settings
+                    Payment QR Code
 
                 </h2>
 
                 <p class="text-xs text-gray-500 mt-1">
 
-                    Update QR code and payment contact information.
+                    Manage the QR code and payment contact information used for member payments.
 
                 </p>
 
@@ -91,16 +92,25 @@
 
                         <h3 class="font-medium text-blue-700 text-sm">
 
-                            Payment QR Information
+                            Payment QR Code Information
 
                         </h3>
 
-                        <p class="text-xs text-blue-600 mt-1 leading-relaxed">
+                        @if ($hasPaymentQr)
+                            <p class="text-xs text-blue-600 mt-1 leading-relaxed">
 
-                            Upload a new QR code for member payments.
-                            This replaces the currently active payment QR.
+                                A payment QR code is currently active.
+                                Upload a new QR code to replace the current one.
 
-                        </p>
+                            </p>
+                        @else
+                            <p class="text-xs text-blue-600 mt-1 leading-relaxed">
+
+                                No payment QR code has been uploaded yet.
+                                Upload a QR code to enable member payments.
+
+                            </p>
+                        @endif
 
                     </div>
 
@@ -115,7 +125,7 @@
 
                 <label class="block text-sm font-medium text-gray-700 mb-2">
 
-                    Upload New QR Code
+                    {{ $hasPaymentQr ? 'Change Payment QR Code' : 'Upload Payment QR Code' }}
 
                 </label>
 
@@ -128,8 +138,10 @@
                     cursor-pointer overflow-hidden">
 
 
+                    <!-- PLACEHOLDER -->
+
                     <div id="uploadPlaceholder"
-                        class="absolute inset-0 flex flex-col items-center justify-center {{ $paymentQr && $paymentQr->qr_code ? 'hidden' : '' }}">
+                        class="absolute inset-0 flex flex-col items-center justify-center {{ $hasPaymentQr ? 'hidden' : '' }}">
 
                         <svg class="w-10 h-10 text-[#123f5e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 
@@ -140,7 +152,7 @@
 
                         <p class="mt-3 text-sm font-medium text-gray-700">
 
-                            Click to upload QR code
+                            {{ $hasPaymentQr ? 'Click to change QR code' : 'Click to upload QR code' }}
 
                         </p>
 
@@ -153,10 +165,13 @@
                     </div>
 
 
-                    <img id="qrPreviewImage"
-                        src="{{ $paymentQr && $paymentQr->qr_code ? Storage::url($paymentQr->qr_code) : '' }}"
-                        class="{{ $paymentQr && $paymentQr->qr_code ? '' : 'hidden' }} w-full h-full object-contain p-4">
+                    <!-- CURRENT / PREVIEW QR -->
 
+                    <img id="qrPreviewImage" src="{{ $hasPaymentQr ? Storage::url($paymentQr->qr_code) : '' }}"
+                        class="{{ $hasPaymentQr ? '' : 'hidden' }} w-full h-full object-contain p-4">
+
+
+                    <!-- FILE INPUT -->
 
                     <input id="qrInput" type="file" name="qr_code" accept="image/*"
                         class="absolute inset-0 opacity-0 cursor-pointer">
@@ -210,7 +225,7 @@
                     class="h-10 px-5 bg-[#123f5e] hover:bg-[#102f40]
                     text-white rounded-lg text-sm">
 
-                    Save Changes
+                    {{ $hasPaymentQr ? 'Update Payment QR Code' : 'Upload Payment QR Code' }}
 
                 </button>
 
@@ -236,12 +251,19 @@
             document.getElementById('uploadPlaceholder');
 
 
+        if (!qrInput || !previewImage || !uploadPlaceholder) {
+            return;
+        }
+
+
         qrInput.addEventListener('change', function(e) {
 
             const file =
                 e.target.files[0];
 
-            if (!file) return;
+            if (!file) {
+                return;
+            }
 
 
             const reader =
@@ -253,11 +275,13 @@
                 previewImage.src =
                     event.target.result;
 
-                uploadPlaceholder
-                    .classList.add('hidden');
+                uploadPlaceholder.classList.add(
+                    'hidden'
+                );
 
-                previewImage
-                    .classList.remove('hidden');
+                previewImage.classList.remove(
+                    'hidden'
+                );
 
             };
 

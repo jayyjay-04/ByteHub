@@ -244,9 +244,6 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
         [ExpenseController::class, 'destroy']
     )->name('expenses.destroy');
 
-    // Payment QR Management
-    Route::post('/payment-qr/update', [PaymentQrController::class, 'update'])->name('payment-qr.update');
-
     // Event Management
 
     Route::get(
@@ -296,6 +293,24 @@ Route::middleware(['auth', 'account.status', 'role:admin,officer'])->prefix('adm
     Route::get('/members/reports/generate', [MemberReportController::class, 'generate'])
         ->name('members.reports.generate');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Admin-Only Payment QR Management
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'account.status', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::post(
+            '/payment-qr/update',
+            [PaymentQrController::class, 'update']
+        )->name('payment-qr.update');
+
+    });
 
 /*
 |--------------------------------------------------------------------------
