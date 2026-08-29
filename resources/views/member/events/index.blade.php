@@ -2,6 +2,8 @@
 
 @php
     use Illuminate\Support\Facades\Storage;
+
+    $memberProfile = auth()->user()->memberProfile;
 @endphp
 
 @section('title', 'Events')
@@ -78,7 +80,7 @@
                     <div id="qrPreview"
                         class="flex w-[110px] flex-col items-center rounded-lg bg-white p-1.5 shadow-lg cursor-pointer transition hover:scale-105 sm:w-[130px] sm:rounded-xl sm:p-2 lg:w-[160px] lg:p-3">
 
-                        @if ($memberProfile->qr_code_path)
+                        @if ($memberProfile?->qr_code_path)
                             <img src="{{ Storage::disk(config('filesystems.default'))->url($memberProfile->qr_code_path) }}"
                                 alt="QR Code" class="h-[70px] w-[70px] object-contain sm:h-24 sm:w-24 lg:h-32 lg:w-32">
                         @else
@@ -117,14 +119,14 @@
 
                 </button>
 
-                @if ($memberProfile->qr_code_path)
+                @if ($memberProfile?->qr_code_path)
                     <img src="{{ Storage::disk(config('filesystems.default'))->url($memberProfile->qr_code_path) }}"
                         class="w-96 h-96 object-contain">
                 @endif
 
                 <p class="mt-4 text-center font-semibold text-lg">
 
-                    {{ $memberProfile->fullName() }}
+                    {{ $memberProfile?->fullName() ?? auth()->user()->username }}
 
                 </p>
 

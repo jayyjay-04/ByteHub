@@ -29,6 +29,14 @@ class MemberEventController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | Calendar Event ID
+        |--------------------------------------------------------------------------
+        */
+
+        $openEventId = $request->input('openEvent');
+
+        /*
+        |--------------------------------------------------------------------------
         | Main Events Query
         |--------------------------------------------------------------------------
         */
@@ -60,12 +68,13 @@ class MemberEventController extends Controller
                     'title',
                     'like',
                     '%'.$request->search.'%'
-                )
-                    ->orWhere(
-                        'venue',
-                        'like',
-                        '%'.$request->search.'%'
-                    );
+                );
+
+                $q->orWhere(
+                    'venue',
+                    'like',
+                    '%'.$request->search.'%'
+                );
 
             });
 
@@ -73,30 +82,31 @@ class MemberEventController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Calendar Event Shortcut
+        | Calendar Event
         |--------------------------------------------------------------------------
         |
-        | If the calendar sends an event ID through ?openEvent=ID,
-        | load that specific event regardless of its status.
+        | If an event was selected from the calendar, load that
+        | specific event regardless of whether it is upcoming,
+        | present, or finished.
         |
         */
 
-        if ($request->filled('openEvent')) {
+        if ($openEventId) {
 
             $query->where(
                 'id',
-                $request->openEvent
+                $openEventId
             );
 
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Normal Event Status Filter
+        | Normal Status Filter
         |--------------------------------------------------------------------------
         |
-        | Only apply the normal Upcoming/Present/Finished filter
-        | when there is no calendar event being opened.
+        | Only apply the normal status filter when the user
+        | is NOT opening an event from the calendar.
         |
         */
 
@@ -164,9 +174,9 @@ class MemberEventController extends Controller
                     'venue' => $event->venue,
 
                     'poster' => $event->poster
-                        ? asset(
-                            'storage/'.$event->poster
-                        )
+                        ? Storage::disk(
+                            config('filesystems.default')
+                        )->url($event->poster)
                         : null,
 
                 ];
@@ -179,11 +189,12 @@ class MemberEventController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $memberProfile = auth()->user()->memberProfile;
+        $memberProfile =
+            auth()->user()->memberProfile;
 
         /*
         |--------------------------------------------------------------------------
-        | Events View
+        | Return View
         |--------------------------------------------------------------------------
         */
 
