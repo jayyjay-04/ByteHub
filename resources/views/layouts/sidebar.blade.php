@@ -238,28 +238,6 @@
             </a>
         @endif
 
-
-        <!-- ========================= -->
-        <!-- FAQS - EVERYONE -->
-        <!-- ========================= -->
-
-        <div class="mt-3 border-t border-gray-200"></div>
-
-        <a href="#"
-            class="mt-3 flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
-        {{ request()->routeIs('admin.faqs.*')
-            ? 'bg-[#123f5e] text-white shadow-sm'
-            : 'text-[#5f7489] hover:bg-gray-100' }}">
-
-            <img src="{{ asset('Images/sidebar-imgs/menu.png') }}" alt="FAQs"
-                class="h-4 w-4 shrink-0 object-contain">
-
-            <span>
-                FAQs
-            </span>
-
-        </a>
-
     </nav>
 
 

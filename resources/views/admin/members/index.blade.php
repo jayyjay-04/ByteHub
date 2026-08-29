@@ -193,9 +193,9 @@
 
                         </option>
 
-                        <option value="expired" {{ request('status') == 'expired' ? 'selected' : '' }}>
+                        <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>
 
-                            Expired
+                            Inactive
 
                         </option>
 

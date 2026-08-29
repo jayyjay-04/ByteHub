@@ -1,94 +1,574 @@
 <script>
-    /*
-    |--------------------------------------------------------------------------
-    | Create Meeting Modal
-    |--------------------------------------------------------------------------
-    */
+    (function() {
 
-    const createMeetingModal = document.getElementById('createMeetingModal');
+        /*
+        |--------------------------------------------------------------------------
+        | Management Tabs
+        |--------------------------------------------------------------------------
+        */
 
-    function openCreateMeetingModal() {
-        createMeetingModal.classList.remove('hidden');
-        createMeetingModal.classList.add('flex');
-    }
+        window.switchManagementTab = function(tab) {
 
-    function closeCreateMeetingModal() {
-        createMeetingModal.classList.add('hidden');
-        createMeetingModal.classList.remove('flex');
-    }
+            const meetingsTab =
+                document.getElementById('meetingsManagementTab');
 
-    createMeetingModal?.addEventListener('click', function(e) {
+            const announcementsTab =
+                document.getElementById('announcementsManagementTab');
 
-        if (e.target === createMeetingModal) {
+            const meetingsButton =
+                document.getElementById('meetingsTabButton');
 
-            closeCreateMeetingModal();
+            const announcementsButton =
+                document.getElementById('announcementsTabButton');
 
-        }
+            if (
+                !meetingsTab ||
+                !announcementsTab ||
+                !meetingsButton ||
+                !announcementsButton
+            ) {
+                console.error('Management tab elements were not found.');
+                return;
+            }
 
-    });
+            if (tab === 'meetings') {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Edit Meeting Modal
-    |--------------------------------------------------------------------------
-    */
+                meetingsTab.classList.remove('hidden');
+                announcementsTab.classList.add('hidden');
 
-    const editMeetingModal = document.getElementById('editMeetingModal');
+                meetingsButton.classList.add(
+                    'bg-[#123f5e]',
+                    'text-white'
+                );
 
-    const editMeetingForm = document.getElementById('editMeetingForm');
+                meetingsButton.classList.remove(
+                    'text-gray-500'
+                );
 
-    function openEditMeetingModal(
-        id,
-        title,
-        link,
-        description,
-        postFor,
-        meetingDate,
-        meetingTime,
-        endTime
-    ) {
+                announcementsButton.classList.remove(
+                    'bg-[#123f5e]',
+                    'text-white'
+                );
 
-        document.getElementById('editMeetingTitle').value = title ?? '';
+                announcementsButton.classList.add(
+                    'text-gray-500'
+                );
 
-        document.getElementById('editMeetingLink').value = link ?? '';
+            } else if (tab === 'announcements') {
 
-        document.getElementById('editMeetingDescription').value = description ?? '';
+                meetingsTab.classList.add('hidden');
+                announcementsTab.classList.remove('hidden');
 
-        document.getElementById('editPostFor').value = postFor ?? 'officer';
+                announcementsButton.classList.add(
+                    'bg-[#123f5e]',
+                    'text-white'
+                );
 
-        document.getElementById('editMeetingDate').value = meetingDate ?? '';
+                announcementsButton.classList.remove(
+                    'text-gray-500'
+                );
 
-        document.getElementById('editMeetingTime').value = meetingTime ?
-            meetingTime.substring(0, 5) :
-            '';
+                meetingsButton.classList.remove(
+                    'bg-[#123f5e]',
+                    'text-white'
+                );
 
-        document.getElementById('editEndTime').value = endTime ?
-            endTime.substring(0, 5) :
-            '';
+                meetingsButton.classList.add(
+                    'text-gray-500'
+                );
 
-        editMeetingForm.action = `/admin/meetings/${id}`;
+            }
+        };
 
-        editMeetingModal.classList.remove('hidden');
 
-        editMeetingModal.classList.add('flex');
+        /*
+        |--------------------------------------------------------------------------
+        | Create Meeting Modal
+        |--------------------------------------------------------------------------
+        */
 
-    }
+        const createMeetingModal =
+            document.getElementById('createMeetingModal');
 
-    function closeEditMeetingModal() {
 
-        editMeetingModal.classList.add('hidden');
+        window.openCreateMeetingModal = function() {
 
-        editMeetingModal.classList.remove('flex');
+            const modal =
+                document.getElementById('createMeetingModal');
 
-    }
+            console.log(
+                'Create Meeting button clicked.'
+            );
 
-    editMeetingModal?.addEventListener('click', function(e) {
+            console.log(
+                'Modal:',
+                modal
+            );
 
-        if (e.target === editMeetingModal) {
+            if (!modal) {
 
-            closeEditMeetingModal();
+                console.error(
+                    'ERROR: #createMeetingModal does not exist on this page.'
+                );
 
-        }
+                return;
+            }
 
-    });
+            modal.classList.remove('hidden');
+
+            modal.classList.add('flex');
+
+        };
+
+
+        window.closeCreateMeetingModal = function() {
+
+            if (!createMeetingModal) {
+                return;
+            }
+
+            createMeetingModal.classList.add('hidden');
+
+            createMeetingModal.classList.remove('flex');
+        };
+
+
+        createMeetingModal?.addEventListener(
+            'click',
+            function(e) {
+
+                if (e.target === createMeetingModal) {
+
+                    window.closeCreateMeetingModal();
+
+                }
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Edit Meeting Modal
+        |--------------------------------------------------------------------------
+        */
+
+        const editMeetingModal =
+            document.getElementById('editMeetingModal');
+
+        const editMeetingForm =
+            document.getElementById('editMeetingForm');
+
+
+        window.openEditMeetingModal = function(
+            id,
+            title,
+            link,
+            description,
+            postFor,
+            meetingDate,
+            meetingTime,
+            endTime
+        ) {
+
+            const titleInput =
+                document.getElementById('editMeetingTitle');
+
+            const linkInput =
+                document.getElementById('editMeetingLink');
+
+            const descriptionInput =
+                document.getElementById('editMeetingDescription');
+
+            const postForInput =
+                document.getElementById('editPostFor');
+
+            const dateInput =
+                document.getElementById('editMeetingDate');
+
+            const timeInput =
+                document.getElementById('editMeetingTime');
+
+            const endTimeInput =
+                document.getElementById('editEndTime');
+
+
+            if (titleInput) {
+
+                titleInput.value =
+                    title ?? '';
+
+            }
+
+            if (linkInput) {
+
+                linkInput.value =
+                    link ?? '';
+
+            }
+
+            if (descriptionInput) {
+
+                descriptionInput.value =
+                    description ?? '';
+
+            }
+
+            if (postForInput) {
+
+                postForInput.value =
+                    postFor ?? 'officer';
+
+            }
+
+            if (dateInput) {
+
+                dateInput.value =
+                    meetingDate ?? '';
+
+            }
+
+            if (timeInput) {
+
+                timeInput.value =
+                    meetingTime ?
+                    meetingTime.substring(0, 5) :
+                    '';
+
+            }
+
+            if (endTimeInput) {
+
+                endTimeInput.value =
+                    endTime ?
+                    endTime.substring(0, 5) :
+                    '';
+
+            }
+
+            if (editMeetingForm) {
+
+                editMeetingForm.action =
+                    `/admin/meetings/${id}`;
+
+            }
+
+            if (editMeetingModal) {
+
+                editMeetingModal.classList.remove(
+                    'hidden'
+                );
+
+                editMeetingModal.classList.add(
+                    'flex'
+                );
+
+            }
+
+        };
+
+
+        window.closeEditMeetingModal = function() {
+
+            if (!editMeetingModal) {
+                return;
+            }
+
+            editMeetingModal.classList.add(
+                'hidden'
+            );
+
+            editMeetingModal.classList.remove(
+                'flex'
+            );
+
+        };
+
+
+        editMeetingModal?.addEventListener(
+            'click',
+            function(e) {
+
+                if (e.target === editMeetingModal) {
+
+                    window.closeEditMeetingModal();
+
+                }
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Announcement Modal
+        |--------------------------------------------------------------------------
+        */
+
+        const managementCreateAnnouncementModal =
+            document.getElementById(
+                'createAnnouncementModal'
+            );
+
+        const managementCreateAnnouncementForm =
+            document.getElementById(
+                'createAnnouncementForm'
+            );
+
+
+        window.openCreateAnnouncementModal = function() {
+
+            const modal =
+                document.getElementById('createAnnouncementModal');
+
+            console.log(
+                'Create Announcement button clicked.'
+            );
+
+            console.log(
+                'Modal:',
+                modal
+            );
+
+            if (!modal) {
+
+                console.error(
+                    'ERROR: #createAnnouncementModal does not exist on this page.'
+                );
+
+                return;
+            }
+
+            modal.classList.remove('hidden');
+
+            modal.classList.add('flex');
+
+        };
+
+
+        window.closeCreateAnnouncementModal = function() {
+
+            if (!managementCreateAnnouncementModal) {
+                return;
+            }
+
+            managementCreateAnnouncementModal.classList.add(
+                'hidden'
+            );
+
+            managementCreateAnnouncementModal.classList.remove(
+                'flex'
+            );
+
+            managementCreateAnnouncementForm?.reset();
+
+        };
+
+
+        document
+            .getElementById('closeCreateAnnouncement')
+            ?.addEventListener(
+                'click',
+                function() {
+
+                    window.closeCreateAnnouncementModal();
+
+                }
+            );
+
+
+        document
+            .getElementById('cancelCreateAnnouncement')
+            ?.addEventListener(
+                'click',
+                function() {
+
+                    window.closeCreateAnnouncementModal();
+
+                }
+            );
+
+
+        managementCreateAnnouncementModal?.addEventListener(
+            'click',
+            function(e) {
+
+                if (
+                    e.target ===
+                    managementCreateAnnouncementModal
+                ) {
+
+                    window.closeCreateAnnouncementModal();
+
+                }
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Edit Announcement Modal
+        |--------------------------------------------------------------------------
+        */
+
+        const managementEditAnnouncementModal =
+            document.getElementById(
+                'editAnnouncementModal'
+            );
+
+        const managementEditAnnouncementForm =
+            document.getElementById(
+                'editAnnouncementForm'
+            );
+
+        const managementEditTitle =
+            document.getElementById(
+                'editTitle'
+            );
+
+        const managementEditCategory =
+            document.getElementById(
+                'editCategory'
+            );
+
+        const managementEditBody =
+            document.getElementById(
+                'editBody'
+            );
+
+        const managementEditPinned =
+            document.getElementById(
+                'editPinned'
+            );
+
+
+        document
+            .querySelectorAll('.editAnnouncementBtn')
+            .forEach(function(button) {
+
+                button.addEventListener(
+                    'click',
+                    function() {
+
+                        if (managementEditAnnouncementForm) {
+
+                            managementEditAnnouncementForm.action =
+                                `/announcements/${this.dataset.id}`;
+
+                        }
+
+                        if (managementEditTitle) {
+
+                            managementEditTitle.value =
+                                this.dataset.title ?? '';
+
+                        }
+
+                        if (managementEditCategory) {
+
+                            managementEditCategory.value =
+                                this.dataset.category ?? '';
+
+                        }
+
+                        if (managementEditBody) {
+
+                            managementEditBody.value =
+                                this.dataset.body ?? '';
+
+                        }
+
+                        if (managementEditPinned) {
+
+                            managementEditPinned.checked =
+                                this.dataset.pinned === '1';
+
+                        }
+
+                        if (managementEditAnnouncementModal) {
+
+                            managementEditAnnouncementModal.classList.remove(
+                                'hidden'
+                            );
+
+                            managementEditAnnouncementModal.classList.add(
+                                'flex'
+                            );
+
+                        }
+
+                    }
+                );
+
+            });
+
+
+        document
+            .getElementById('closeEditAnnouncement')
+            ?.addEventListener(
+                'click',
+                function() {
+
+                    if (managementEditAnnouncementModal) {
+
+                        managementEditAnnouncementModal.classList.add(
+                            'hidden'
+                        );
+
+                        managementEditAnnouncementModal.classList.remove(
+                            'flex'
+                        );
+
+                    }
+
+                }
+            );
+
+
+        document
+            .getElementById('cancelEditAnnouncement')
+            ?.addEventListener(
+                'click',
+                function() {
+
+                    if (managementEditAnnouncementModal) {
+
+                        managementEditAnnouncementModal.classList.add(
+                            'hidden'
+                        );
+
+                        managementEditAnnouncementModal.classList.remove(
+                            'flex'
+                        );
+
+                    }
+
+                }
+            );
+
+
+        managementEditAnnouncementModal?.addEventListener(
+            'click',
+            function(e) {
+
+                if (
+                    e.target ===
+                    managementEditAnnouncementModal
+                ) {
+
+                    managementEditAnnouncementModal.classList.add(
+                        'hidden'
+                    );
+
+                    managementEditAnnouncementModal.classList.remove(
+                        'flex'
+                    );
+
+                }
+
+            }
+        );
+
+    })();
 </script>

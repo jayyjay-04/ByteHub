@@ -60,7 +60,7 @@
 
                         </option>
 
-                        <option value="expired">
+                        <option value="inactive">
 
                             Expired Registration
 

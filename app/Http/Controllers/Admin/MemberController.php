@@ -224,7 +224,7 @@ class MemberController extends Controller
     {
         $request->validate([
 
-            'status' => 'nullable|in:active,pending,suspended,expired',
+            'status' => 'nullable|in:active,pending,suspended,inactive',
 
             'role' => 'nullable|in:admin,officer,member,applicant',
 

@@ -61,15 +61,6 @@
                         Announcements
                     </h2>
 
-                    @if (in_array(auth()->user()->role, ['admin', 'officer']))
-                        <button id="openCreateAnnouncement" type="button" aria-label="Create announcement"
-                            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#123f5e] text-lg text-white hover:bg-[#0f3650]">
-
-                            +
-
-                        </button>
-                    @endif
-
                 </div>
 
                 <!-- ANNOUNCEMENT LIST -->
@@ -145,14 +136,21 @@
 
                                 <button type="button"
                                     class="readAnnouncementBtn text-xs font-medium text-[#123f5e] hover:underline"
-                                    data-title="{{ $announcement->title }}" data-body="{{ $announcement->body }}"
+                                    data-id="{{ $announcement->id }}" data-title="{{ $announcement->title }}"
+                                    data-body="{{ $announcement->body }}"
+                                    data-category="{{ $announcement->category }}"
+                                    data-pinned="{{ $announcement->pinned ? '1' : '0' }}"
                                     data-author="{{ $announcement->creator?->role === 'admin'
-                                        ? ($announcement->creator?->adminProfile?->first_name ?? '') .
-                                            ' ' .
-                                            ($announcement->creator?->adminProfile?->last_name ?? '')
-                                        : ($announcement->creator?->memberProfile?->first_name ?? ($announcement->creator?->username ?? 'Unknown')) .
-                                            ' ' .
-                                            ($announcement->creator?->memberProfile?->last_name ?? '') }}"
+                                        ? trim(
+                                            ($announcement->creator?->adminProfile?->first_name ?? '') .
+                                                ' ' .
+                                                ($announcement->creator?->adminProfile?->last_name ?? ''),
+                                        )
+                                        : trim(
+                                            ($announcement->creator?->memberProfile?->first_name ?? ($announcement->creator?->username ?? 'Unknown')) .
+                                                ' ' .
+                                                ($announcement->creator?->memberProfile?->last_name ?? ''),
+                                        ) }}"
                                     data-date="{{ $announcement->created_at->format('F d, Y') }}"
                                     data-views="{{ $announcement->views }}" data-image="{{ $announcementImageUrl }}"
                                     data-attachment="{{ $announcementAttachmentUrl }}">
@@ -162,23 +160,6 @@
                                 </button>
 
                             </div>
-
-                            @if (in_array(auth()->user()->role, ['admin', 'officer']))
-                                <div class="mt-2">
-
-                                    <button type="button"
-                                        class="editAnnouncementBtn text-xs font-medium text-[#123f5e] hover:underline"
-                                        data-id="{{ $announcement->id }}" data-title="{{ $announcement->title }}"
-                                        data-body="{{ $announcement->body }}"
-                                        data-category="{{ $announcement->category }}"
-                                        data-pinned="{{ $announcement->pinned ? 1 : 0 }}">
-
-                                        Edit
-
-                                    </button>
-
-                                </div>
-                            @endif
 
                         </div>
 
@@ -424,17 +405,15 @@
 
     <!-- ANNOUNCEMENT MODALS -->
     @include('layouts.partials.announcement-modal')
-    @include('layouts.partials.create-announcement-modal')
-    @include('layouts.partials.edit-announcement-modal')
 
 
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                                                                                                                                                                                        |--------------------------------------------------------------------------
-                                                                                                                                                                                        | Header Dropdown Helper
-                                                                                                                                                                                        |--------------------------------------------------------------------------
-                                                                                                                                                                                        */
+                                                                                                                                                                                                        |--------------------------------------------------------------------------
+                                                                                                                                                                                                        | Header Dropdown Helper
+                                                                                                                                                                                                        |--------------------------------------------------------------------------
+                                                                                                                                                                                                        */
 
         function closeAllHeaderDropdowns() {
 

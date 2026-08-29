@@ -36,14 +36,14 @@ class DashboardController extends Controller
                 );
         }
 
-        if ($user->status === 'expired') {
+        if ($user->status === 'inactive') {
 
             auth()->logout();
 
             return redirect('/')
                 ->with(
                     'error',
-                    'Your membership has expired.'
+                    'Your membership is inactive.'
                 );
         }
 

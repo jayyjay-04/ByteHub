@@ -3,7 +3,7 @@
     @section('page-title', 'Membership Renewal')
 
     @section('page-subtitle')
-        Your membership has expired. Please renew your membership by uploading your new proof of payment.
+        Your membership is inactive. Please renew your membership by uploading your new proof of payment.
     @endsection
 
     @section('content')

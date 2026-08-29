@@ -65,7 +65,7 @@
                         Suspended
 
                     </span>
-                @elseif ($user->status == 'expired')
+                @elseif ($user->status == 'inactive')
                     <span
                         class="inline-flex items-center rounded-full bg-gray-100 text-gray-700 px-3 py-1 text-xs font-semibold">
 

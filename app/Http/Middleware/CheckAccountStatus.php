@@ -49,11 +49,11 @@ class CheckAccountStatus
 
         /*
 |--------------------------------------------------------------------------
-| Redirect Expired Members to Renewal
+| Redirect Inactive Members to Renewal
 |--------------------------------------------------------------------------
 */
 
-        if ($user->status === 'expired') {
+        if ($user->status === 'inactive') {
 
             $hasPendingRenewal = MembershipPayment::where('user_id', $user->id)
                 ->where('fee_type', 'membership')
@@ -85,7 +85,7 @@ class CheckAccountStatus
                     ->route('member.renew.index')
                     ->with(
                         'error',
-                        'Your membership has expired. Please renew your membership to continue.'
+                        'Your membership is inactive. Please renew your membership to continue.'
                     );
 
             }

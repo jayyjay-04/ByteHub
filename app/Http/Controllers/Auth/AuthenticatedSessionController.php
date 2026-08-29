@@ -52,7 +52,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        if ($user->status === 'expired') {
+        if ($user->status === 'inactive') {
 
             return redirect()->route('member.renew.index');
 

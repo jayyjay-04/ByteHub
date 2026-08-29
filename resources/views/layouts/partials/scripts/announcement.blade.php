@@ -1,9 +1,9 @@
 <script>
     /*
-|--------------------------------------------------------------------------
-| Elements
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Elements
+    |--------------------------------------------------------------------------
+    */
 
     const announcementButton = document.getElementById("announcementButton");
     const announcementDropdown = document.getElementById("announcementDropdown");
@@ -23,6 +23,7 @@
     const announcementDate = document.getElementById("announcementModalDate");
     const announcementViews = document.getElementById("announcementModalViews");
     const announcementPinned = document.getElementById("announcementPinned");
+    const announcementCategory = document.getElementById("announcementCategory");
 
     const announcementImage = document.getElementById("announcementModalImage");
     const announcementPlaceholder = document.getElementById("announcementPlaceholder");
@@ -66,7 +67,8 @@
 
         e.stopPropagation();
 
-        const isHidden = announcementDropdown.classList.contains("hidden");
+        const isHidden =
+            announcementDropdown.classList.contains("hidden");
 
         closeAllHeaderDropdowns();
 
@@ -102,23 +104,29 @@
 
         e.stopPropagation();
 
-        announcementDropdown.classList.add("hidden");
+        announcementDropdown?.classList.add("hidden");
 
-        createAnnouncementModal.classList.remove("hidden");
+        createAnnouncementModal?.classList.remove("hidden");
 
     });
 
     function closeCreateModal() {
 
-        createAnnouncementModal.classList.add("hidden");
+        createAnnouncementModal?.classList.add("hidden");
 
         createAnnouncementForm?.reset();
 
     }
 
-    closeCreateAnnouncement?.addEventListener("click", closeCreateModal);
+    closeCreateAnnouncement?.addEventListener(
+        "click",
+        closeCreateModal
+    );
 
-    cancelCreateAnnouncement?.addEventListener("click", closeCreateModal);
+    cancelCreateAnnouncement?.addEventListener(
+        "click",
+        closeCreateModal
+    );
 
     createAnnouncementModal?.addEventListener("click", function(e) {
 
@@ -136,147 +144,364 @@
     |--------------------------------------------------------------------------
     */
 
-    document.querySelectorAll(".readAnnouncementBtn").forEach(function(button) {
+    document
+        .querySelectorAll(".readAnnouncementBtn")
+        .forEach(function(button) {
 
-        button.addEventListener("click", function() {
+            button.addEventListener("click", function(e) {
 
-            announcementTitle.textContent = this.dataset.title;
-            announcementBody.innerHTML = this.dataset.body;
-            let body = this.dataset.body;
+                e.preventDefault();
 
-            body = body.replace(/\n/g, "<br>");
+                e.stopPropagation();
 
-            body = body.replace(
+                /*
+                |--------------------------------------------------------------------------
+                | Title
+                |--------------------------------------------------------------------------
+                */
 
-                /(https?:\/\/[^\s<]+)/g,
+                if (announcementTitle) {
 
-                '<a href="$1" target="_blank" class="text-blue-600 underline hover:text-blue-800">$1</a>'
+                    announcementTitle.textContent =
+                        this.dataset.title || "";
 
-            );
+                }
 
+                /*
+                |--------------------------------------------------------------------------
+                | Body
+                |--------------------------------------------------------------------------
+                */
 
+                if (announcementBody) {
 
-            announcementBody.innerHTML = body;
+                    let body =
+                        this.dataset.body || "";
 
-            announcementBody.innerHTML = body;
-            announcementAuthor.textContent = this.dataset.author;
-            announcementDate.textContent = this.dataset.date;
-            announcementViews.textContent = this.dataset.views + " Views";
-
-            if (this.dataset.pinned === "1") {
-
-                announcementPinned.classList.remove("hidden");
-
-            } else {
-
-                announcementPinned.classList.add("hidden");
-
-            }
-
-            announcementCategory.textContent = this.dataset.category;
-
-            announcementCategory.className =
-                "rounded-full px-3 py-1 text-xs font-semibold ";
-
-            switch (this.dataset.category) {
-
-                case "important":
-                    announcementCategory.className +=
-                        "bg-red-100 text-red-700";
-                    break;
-
-                case "event":
-                    announcementCategory.className +=
-                        "bg-green-100 text-green-700";
-                    break;
-
-                case "meeting":
-                    announcementCategory.className +=
-                        "bg-blue-100 text-blue-700";
-                    break;
-
-                case "fees":
-                    announcementCategory.className +=
-                        "bg-yellow-100 text-yellow-700";
-                    break;
-
-                default:
-                    announcementCategory.className +=
-                        "bg-gray-100 text-gray-700";
-            }
-
-            if (this.dataset.image) {
-
-                const imageUrl = this.dataset.image;
-
-                announcementImage.src = imageUrl;
-
-                announcementImage.onerror = function() {
-
-                    console.error(
-                        "Announcement image failed to load:",
-                        imageUrl
+                    body = body.replace(
+                        /\n/g,
+                        "<br>"
                     );
 
-                    announcementImage.classList.add("hidden");
+                    body = body.replace(
+                        /(https?:\/\/[^\s<]+)/g,
+                        '<a href="$1" target="_blank" class="text-blue-600 underline hover:text-blue-800">$1</a>'
+                    );
 
-                    announcementPlaceholder.classList.remove("hidden");
+                    announcementBody.innerHTML =
+                        body;
 
-                };
+                }
 
-                announcementImage.onload = function() {
+                /*
+                |--------------------------------------------------------------------------
+                | Author
+                |--------------------------------------------------------------------------
+                */
 
-                    announcementImage.classList.remove("hidden");
+                if (announcementAuthor) {
 
-                    announcementPlaceholder.classList.add("hidden");
+                    announcementAuthor.textContent =
+                        this.dataset.author || "";
 
-                };
+                }
 
-            } else {
+                /*
+                |--------------------------------------------------------------------------
+                | Date
+                |--------------------------------------------------------------------------
+                */
 
-                announcementImage.removeAttribute("src");
+                if (announcementDate) {
 
-                announcementImage.classList.add("hidden");
+                    announcementDate.textContent =
+                        this.dataset.date || "";
 
-                announcementPlaceholder.classList.remove("hidden");
+                }
 
-            }
+                /*
+                |--------------------------------------------------------------------------
+                | Views
+                |--------------------------------------------------------------------------
+                */
 
-            if (this.dataset.attachment) {
+                if (announcementViews) {
 
-                announcementAttachment.href = this.dataset.attachment;
+                    announcementViews.textContent =
+                        (this.dataset.views || "0") +
+                        " Views";
 
-                attachmentContainer.classList.remove("hidden");
+                }
 
-            } else {
+                /*
+                |--------------------------------------------------------------------------
+                | Pinned
+                |--------------------------------------------------------------------------
+                */
 
-                attachmentContainer.classList.add("hidden");
+                if (announcementPinned) {
 
-            }
+                    if (this.dataset.pinned === "1") {
 
-            announcementDropdown.classList.add("hidden");
+                        announcementPinned.classList.remove(
+                            "hidden"
+                        );
 
-            announcementModal.classList.remove("hidden");
+                    } else {
+
+                        announcementPinned.classList.add(
+                            "hidden"
+                        );
+
+                    }
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Category
+                |--------------------------------------------------------------------------
+                */
+
+                if (announcementCategory) {
+
+                    const category =
+                        this.dataset.category || "";
+
+                    announcementCategory.textContent =
+                        category ?
+                        category.charAt(0).toUpperCase() +
+                        category.slice(1) :
+                        "";
+
+                    announcementCategory.className =
+                        "rounded-full px-3 py-1 text-xs font-semibold ";
+
+                    switch (category) {
+
+                        case "important":
+
+                            announcementCategory.className +=
+                                "bg-red-100 text-red-700";
+
+                            break;
+
+                        case "event":
+
+                            announcementCategory.className +=
+                                "bg-green-100 text-green-700";
+
+                            break;
+
+                        case "meeting":
+
+                            announcementCategory.className +=
+                                "bg-blue-100 text-blue-700";
+
+                            break;
+
+                        case "fees":
+
+                            announcementCategory.className +=
+                                "bg-yellow-100 text-yellow-700";
+
+                            break;
+
+                        default:
+
+                            announcementCategory.className +=
+                                "bg-gray-100 text-gray-700";
+
+                            break;
+
+                    }
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Cover Image
+                |--------------------------------------------------------------------------
+                */
+
+                const imageUrl =
+                    this.dataset.image || "";
+
+                if (
+                    announcementImage &&
+                    announcementPlaceholder
+                ) {
+
+                    announcementImage.onerror =
+                        function() {
+
+                            console.error(
+                                "Announcement image failed to load:",
+                                imageUrl
+                            );
+
+                            announcementImage.classList.add(
+                                "hidden"
+                            );
+
+                            announcementPlaceholder.classList.remove(
+                                "hidden"
+                            );
+
+                        };
+
+                    announcementImage.onload =
+                        function() {
+
+                            announcementImage.classList.remove(
+                                "hidden"
+                            );
+
+                            announcementPlaceholder.classList.add(
+                                "hidden"
+                            );
+
+                        };
+
+                    if (imageUrl) {
+
+                        announcementImage.src =
+                            imageUrl;
+
+                    } else {
+
+                        announcementImage.removeAttribute(
+                            "src"
+                        );
+
+                        announcementImage.classList.add(
+                            "hidden"
+                        );
+
+                        announcementPlaceholder.classList.remove(
+                            "hidden"
+                        );
+
+                    }
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Attachment
+                |--------------------------------------------------------------------------
+                */
+
+                const attachmentUrl =
+                    this.dataset.attachment || "";
+
+                if (
+                    announcementAttachment &&
+                    attachmentContainer
+                ) {
+
+                    if (attachmentUrl) {
+
+                        announcementAttachment.href =
+                            attachmentUrl;
+
+                        attachmentContainer.classList.remove(
+                            "hidden"
+                        );
+
+                    } else {
+
+                        announcementAttachment.removeAttribute(
+                            "href"
+                        );
+
+                        attachmentContainer.classList.add(
+                            "hidden"
+                        );
+
+                    }
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Close Announcement Dropdown
+                |--------------------------------------------------------------------------
+                */
+
+                announcementDropdown?.classList.add(
+                    "hidden"
+                );
+
+                /*
+                |--------------------------------------------------------------------------
+                | Open Announcement Modal
+                |--------------------------------------------------------------------------
+                */
+
+                if (announcementModal) {
+
+                    announcementModal.classList.remove(
+                        "hidden"
+                    );
+
+                    announcementModal.classList.add(
+                        "flex"
+                    );
+
+                }
+
+            });
 
         });
 
-    });
+    /*
+    |--------------------------------------------------------------------------
+    | Close Announcement Modal
+    |--------------------------------------------------------------------------
+    */
 
-    document.getElementById("closeAnnouncementModal")?.addEventListener("click", function() {
+    document
+        .getElementById("closeAnnouncementModal")
+        ?.addEventListener(
+            "click",
+            function() {
 
-        announcementModal.classList.add("hidden");
+                announcementModal?.classList.add(
+                    "hidden"
+                );
 
-    });
+                announcementModal?.classList.remove(
+                    "flex"
+                );
 
-    announcementModal?.addEventListener("click", function(e) {
+            }
+        );
 
-        if (e.target === announcementModal) {
+    /*
+    |--------------------------------------------------------------------------
+    | Close Announcement Modal When Clicking Outside
+    |--------------------------------------------------------------------------
+    */
 
-            announcementModal.classList.add("hidden");
+    announcementModal?.addEventListener(
+        "click",
+        function(e) {
+
+            if (e.target === announcementModal) {
+
+                announcementModal.classList.add(
+                    "hidden"
+                );
+
+                announcementModal.classList.remove(
+                    "flex"
+                );
+
+            }
 
         }
-
-    });
+    );
 
     /*
     |--------------------------------------------------------------------------
@@ -284,48 +509,134 @@
     |--------------------------------------------------------------------------
     */
 
-    document.querySelectorAll(".editAnnouncementBtn").forEach(function(button) {
+    document
+        .querySelectorAll(".editAnnouncementBtn")
+        .forEach(function(button) {
 
-        button.addEventListener("click", function() {
+            button.addEventListener(
+                "click",
+                function() {
 
-            editAnnouncementForm.action = "/announcements/" + this.dataset.id;
+                    if (editAnnouncementForm) {
 
-            editTitle.value = this.dataset.title;
+                        editAnnouncementForm.action =
+                            "/announcements/" +
+                            this.dataset.id;
 
-            editCategory.value = this.dataset.category;
+                    }
 
-            editBody.value = this.dataset.body;
+                    if (editTitle) {
 
-            document.getElementById("editPinned").checked =
-                this.dataset.pinned === "1";
+                        editTitle.value =
+                            this.dataset.title || "";
 
-            announcementDropdown.classList.add("hidden");
+                    }
 
-            editAnnouncementModal.classList.remove("hidden");
+                    if (editCategory) {
+
+                        editCategory.value =
+                            this.dataset.category || "";
+
+                    }
+
+                    if (editBody) {
+
+                        editBody.value =
+                            this.dataset.body || "";
+
+                    }
+
+                    const editPinned =
+                        document.getElementById(
+                            "editPinned"
+                        );
+
+                    if (editPinned) {
+
+                        editPinned.checked =
+                            this.dataset.pinned === "1";
+
+                    }
+
+                    announcementDropdown?.classList.add(
+                        "hidden"
+                    );
+
+                    editAnnouncementModal?.classList.remove(
+                        "hidden"
+                    );
+
+                    editAnnouncementModal?.classList.add(
+                        "flex"
+                    );
+
+                }
+            );
 
         });
 
-    });
+    /*
+    |--------------------------------------------------------------------------
+    | Close Edit Announcement Modal
+    |--------------------------------------------------------------------------
+    */
 
-    document.getElementById("closeEditAnnouncement")?.addEventListener("click", function() {
+    document
+        .getElementById("closeEditAnnouncement")
+        ?.addEventListener(
+            "click",
+            function() {
 
-        editAnnouncementModal.classList.add("hidden");
+                editAnnouncementModal?.classList.add(
+                    "hidden"
+                );
 
-    });
+                editAnnouncementModal?.classList.remove(
+                    "flex"
+                );
 
-    document.getElementById("cancelEditAnnouncement")?.addEventListener("click", function() {
+            }
+        );
 
-        editAnnouncementModal.classList.add("hidden");
+    document
+        .getElementById("cancelEditAnnouncement")
+        ?.addEventListener(
+            "click",
+            function() {
 
-    });
+                editAnnouncementModal?.classList.add(
+                    "hidden"
+                );
 
-    editAnnouncementModal?.addEventListener("click", function(e) {
+                editAnnouncementModal?.classList.remove(
+                    "flex"
+                );
 
-        if (e.target === editAnnouncementModal) {
+            }
+        );
 
-            editAnnouncementModal.classList.add("hidden");
+    /*
+    |--------------------------------------------------------------------------
+    | Close Edit Modal When Clicking Outside
+    |--------------------------------------------------------------------------
+    */
+
+    editAnnouncementModal?.addEventListener(
+        "click",
+        function(e) {
+
+            if (e.target === editAnnouncementModal) {
+
+                editAnnouncementModal.classList.add(
+                    "hidden"
+                );
+
+                editAnnouncementModal.classList.remove(
+                    "flex"
+                );
+
+            }
 
         }
-
-    });
+    );
 </script>

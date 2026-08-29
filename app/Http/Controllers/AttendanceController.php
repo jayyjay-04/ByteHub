@@ -54,11 +54,11 @@ class AttendanceController extends Controller
 
         $user = $member->user;
 
-        if (in_array($user->status, ['expired', 'suspended', 'pending'])) {
+        if (in_array($user->status, ['inactive', 'suspended', 'pending'])) {
 
             $messages = [
 
-                'expired' => 'This member has an expired membership and cannot record attendance.',
+                'inactive' => 'This member is inactive and cannot record attendance.',
 
                 'suspended' => 'This member account is suspended and cannot record attendance.',
 

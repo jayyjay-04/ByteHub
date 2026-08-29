@@ -21,11 +21,11 @@ class ExpireMemberships extends Command
 
         foreach ($payments as $payment) {
 
-            if ($payment->user->status !== 'expired') {
+            if ($payment->user->status !== 'inactive') {
 
                 $payment->user->update([
 
-                    'status' => 'expired',
+                    'status' => 'inactive',
 
                 ]);
 
@@ -33,7 +33,7 @@ class ExpireMemberships extends Command
 
         }
 
-        $this->info($payments->count().' membership(s) expired.');
+        $this->info($payments->count().' membership(s) inactive.');
 
         return self::SUCCESS;
     }

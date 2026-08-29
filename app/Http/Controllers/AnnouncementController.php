@@ -381,4 +381,32 @@ class AnnouncementController extends Controller
 
         );
     }
+
+    /*
+|--------------------------------------------------------------------------
+| Toggle Pin
+|--------------------------------------------------------------------------
+*/
+
+    public function togglePin(Announcement $announcement)
+    {
+        abort_unless(
+            in_array(
+                Auth::user()->role,
+                ['admin', 'officer']
+            ),
+            403
+        );
+
+        $announcement->update([
+            'pinned' => ! $announcement->pinned,
+        ]);
+
+        return back()->with(
+            'success',
+            $announcement->pinned
+                ? 'Announcement pinned successfully.'
+                : 'Announcement unpinned successfully.'
+        );
+    }
 }

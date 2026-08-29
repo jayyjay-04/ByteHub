@@ -202,10 +202,10 @@
                                     </span>
                                 @break
 
-                                @case('expired')
+                                @case('inactive')
                                     <span class="px-2 py-[2px] text-[10px] rounded bg-gray-200 text-gray-700">
 
-                                        Expired
+                                        Inactive
 
                                     </span>
                                 @break
