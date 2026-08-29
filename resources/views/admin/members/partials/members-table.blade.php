@@ -310,7 +310,7 @@
                                         class="flex items-center justify-center transition hover:opacity-70"
                                         title="View Payment" aria-label="View Payment">
 
-                                        <img src="{{ asset('Images/member-mngt-imgs/payment_shortcut.png') }}"
+                                        <img src="{{ asset('Images/member-mngt-imgs/payment_shorcut.png') }}"
                                             alt="View Payment" class="w-5 h-5 object-contain">
 
                                     </a>
