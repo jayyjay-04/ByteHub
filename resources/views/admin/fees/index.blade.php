@@ -238,6 +238,56 @@
 
                 }
 
+
+                /*
+                |--------------------------------------------------------------------------
+                | Automatically Open Payment Modal
+                |--------------------------------------------------------------------------
+                */
+
+                @if (request('payment') && request('tab') === 'payments')
+
+                    @php
+                        $selectedPayment = $payments->firstWhere('id', request('payment'));
+
+                        $selectedProofUrl = null;
+
+                        if ($selectedPayment && $selectedPayment->proof_of_payment) {
+                            $selectedProofUrl = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'))->url($selectedPayment->proof_of_payment);
+                        }
+                    @endphp
+
+                    @if ($selectedPayment)
+
+                        openPaymentModal(
+                            @json($selectedPayment->id),
+
+                            @json(
+                                ($selectedPayment->user?->memberProfile?->first_name ?? 'Unknown') .
+                                    ' ' .
+                                    ($selectedPayment->user?->memberProfile?->last_name ?? '')),
+
+                            @json($selectedPayment->fee_type),
+
+                            @json($selectedPayment->payment_title),
+
+                            @json($selectedPayment->amount),
+
+                            @json($selectedPayment->payment_method),
+
+                            @json($selectedPayment->reference_number),
+
+                            @json($selectedPayment->created_at ? $selectedPayment->created_at->format('M d, Y h:i A') : ''),
+
+                            @json($selectedPayment->approved_at ? $selectedPayment->approved_at->format('M d, Y h:i A') : ''),
+
+                            @json($selectedPayment->approver?->username ?? ''),
+
+                            @json($selectedProofUrl)
+                        );
+                    @endif
+                @endif
+
             });
         </script>
 

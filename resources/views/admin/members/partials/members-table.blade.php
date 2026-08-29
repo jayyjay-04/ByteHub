@@ -74,7 +74,9 @@
                         */
 
                         $hasApplicantPayment =
-                            $member->user->role === 'applicant' && $member->user->payments->isNotEmpty();
+                            $member->user->role === 'applicant' &&
+                            $latestPayment &&
+                            $latestPayment->payment_status === 'pending';
 
                     @endphp
 
@@ -301,40 +303,17 @@
                                 <!-- VIEW PAYMENT / RECEIPT SHORTCUT -->
 
                                 @if ($hasApplicantPayment && $latestPayment)
-                                    @php
-
-                                        $proofUrl = null;
-
-                                        if ($latestPayment->proof_of_payment) {
-                                            $proofUrl = \Illuminate\Support\Facades\Storage::disk(
-                                                config('filesystems.default'),
-                                            )->url($latestPayment->proof_of_payment);
-                                        }
-
-                                    @endphp
-
-
-                                    <button type="button"
-                                        onclick='openPaymentModal(
-                                            @json($latestPayment->id),
-                                            @json(($member->first_name ?? 'Unknown') . ' ' . ($member->last_name ?? '')),
-                                            @json($latestPayment->fee_type),
-                                            @json($latestPayment->payment_title),
-                                            @json($latestPayment->amount),
-                                            @json($latestPayment->payment_method),
-                                            @json($latestPayment->reference_number),
-                                            @json($latestPayment->created_at ? $latestPayment->created_at->format('M d, Y h:i A') : ''),
-                                            @json($latestPayment->approved_at ? $latestPayment->approved_at->format('M d, Y h:i A') : ''),
-                                            @json($latestPayment->approver?->username ?? ''),
-                                            @json($proofUrl)
-                                        )'
+                                    <a href="{{ route('admin.fees.index', [
+                                        'tab' => 'payments',
+                                        'payment' => $latestPayment->id,
+                                    ]) }}"
                                         class="flex items-center justify-center transition hover:opacity-70"
-                                        title="View Receipt" aria-label="View Receipt">
+                                        title="View Payment" aria-label="View Payment">
 
                                         <img src="{{ asset('Images/member-mngt-imgs/payment_shortcut.png') }}"
-                                            alt="View Receipt" class="w-5 h-5 object-contain">
+                                            alt="View Payment" class="w-5 h-5 object-contain">
 
-                                    </button>
+                                    </a>
                                 @endif
 
 

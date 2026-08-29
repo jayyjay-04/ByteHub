@@ -53,9 +53,10 @@ class FeeManagementController extends Controller
             'approved'
         )->sum('amount');
 
-        $query = MembershipPayment::with(
-            'user.memberProfile'
-        );
+        $query = MembershipPayment::with([
+            'user.memberProfile',
+            'approver.memberProfile',
+        ]);
 
         /*
         |--------------------------------------------------------------------------
