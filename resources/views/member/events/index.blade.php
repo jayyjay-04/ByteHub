@@ -54,7 +54,7 @@
                         Good Day,
 
                         <span class="block sm:inline">
-                            {{ $memberProfile->fullName() }}
+                            {{ $memberProfile?->fullName() ?? auth()->user()->username }}
                         </span>
 
                     </h1>
@@ -209,6 +209,10 @@
     @include('member.events.partials.pre-register-modal')
 
     @push('scripts')
+        <script>
+            window.calendarOpenEventId = @json(request('openEvent'));
+        </script>
+
         @include('member.events.scripts.event-js')
     @endpush
 

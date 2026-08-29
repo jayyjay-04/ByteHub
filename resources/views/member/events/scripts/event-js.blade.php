@@ -375,29 +375,82 @@
 </script>
 
 <script>
-    // === CALENDAR AUTO-OPEN FIX ===
+    /*
+    |--------------------------------------------------------------------------
+    | CALENDAR EVENT AUTO-OPEN
+    |--------------------------------------------------------------------------
+    */
+
     document.addEventListener('DOMContentLoaded', () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const openEventId = urlParams.get('openEvent');
 
-        if (openEventId) {
-            // Give the carousel time to render
-            setTimeout(() => {
-                const targetBtn = document.querySelector(`.readMoreBtn[data-id="${openEventId}"]`);
+        const urlParams =
+            new URLSearchParams(window.location.search);
 
-                if (targetBtn) {
-                    targetBtn.click(); // Triggers your existing modal open logic
+        const openEventId =
+            urlParams.get('openEvent');
 
-                    // Optional: clean URL after opening
-                    // window.history.replaceState({}, document.title, window.location.pathname);
-                } else {
-                    console.log(
-                        'Event ID from calendar not found on this tab. Trying to show anyway...');
-                    // Fallback: If event is on a different tab (finished/present), 
-                    // you need to switch tabs. For now just alert:
-                    // window.location.href = `/member/events?status=upcoming&openEvent=${openEventId}`;
-                }
-            }, 400);
+
+        if (!openEventId) {
+
+            return;
+
         }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Wait For Event Cards
+        |--------------------------------------------------------------------------
+        */
+
+        setTimeout(() => {
+
+            const targetBtn =
+                document.querySelector(
+                    `.readMoreBtn[data-id="${openEventId}"]`
+                );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Event Found
+            |--------------------------------------------------------------------------
+            */
+
+            if (targetBtn) {
+
+                targetBtn.click();
+
+                /*
+                |--------------------------------------------------------------------------
+                | Remove openEvent From URL
+                |--------------------------------------------------------------------------
+                */
+
+                window.history.replaceState({},
+                    document.title,
+                    window.location.pathname +
+                    window.location.search
+                    .replace(/([?&])openEvent=[^&]*(&?)/, '$1')
+                    .replace(/[?&]$/, '')
+                );
+
+                return;
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Event Not Found
+            |--------------------------------------------------------------------------
+            */
+
+            console.log(
+                'Calendar event was not found on the current event list.'
+            );
+
+        }, 500);
+
     });
 </script>
