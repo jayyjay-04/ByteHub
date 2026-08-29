@@ -73,8 +73,8 @@
                         |--------------------------------------------------------------------------
                         */
 
-                        $hasApplicantPayment =
-                            $member->user->role === 'applicant' &&
+                        $hasPendingPayment =
+                            $member->user->status === 'pending' &&
                             $latestPayment &&
                             $latestPayment->payment_status === 'pending';
 
@@ -302,7 +302,7 @@
 
                                 <!-- VIEW PAYMENT / RECEIPT SHORTCUT -->
 
-                                @if ($hasApplicantPayment && $latestPayment)
+                                @if ($hasPendingPayment && $latestPayment)
                                     <a href="{{ route('admin.fees.index', [
                                         'tab' => 'payments',
                                         'payment' => $latestPayment->id,
