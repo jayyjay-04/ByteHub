@@ -60,23 +60,25 @@
                             auth()->user()->role === 'officer' && in_array($member->user->role, ['admin', 'officer']);
 
                         /*
-                        |--------------------------------------------------------------------------
-                        | Latest Payment
-                        |--------------------------------------------------------------------------
-                        */
+|--------------------------------------------------------------------------
+| Latest Payment
+|--------------------------------------------------------------------------
+*/
 
                         $latestPayment = $member->user->payments->sortByDesc('created_at')->first();
 
                         /*
-                        |--------------------------------------------------------------------------
-                        | Applicant Payment
-                        |--------------------------------------------------------------------------
-                        */
+|--------------------------------------------------------------------------
+| Applicant Payment
+|--------------------------------------------------------------------------
+*/
 
                         $hasPendingPayment =
                             $member->user->status === 'pending' &&
                             $latestPayment &&
                             $latestPayment->payment_status === 'pending';
+
+                        $isApplicant = $member->user->role === 'applicant';
 
                     @endphp
 
@@ -302,7 +304,7 @@
 
                                 <!-- VIEW PAYMENT / RECEIPT SHORTCUT -->
 
-                                @if ($hasPendingPayment && $latestPayment)
+                                @if ($isApplicant && $latestPayment)
                                     <a href="{{ route('admin.fees.index', [
                                         'tab' => 'payments',
                                         'payment' => $latestPayment->id,
@@ -314,6 +316,15 @@
                                             alt="View Payment" class="w-5 h-5 object-contain">
 
                                     </a>
+                                @else
+                                    <button type="button" disabled
+                                        class="flex items-center justify-center cursor-not-allowed opacity-30"
+                                        title="Payment Not Available" aria-label="Payment Not Available">
+
+                                        <img src="{{ asset('Images/member-mngt-imgs/payment_shorcut.png') }}"
+                                            alt="Payment Not Available" class="w-5 h-5 object-contain">
+
+                                    </button>
                                 @endif
 
 
