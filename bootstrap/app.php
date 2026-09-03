@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckAccountStatus;
+use App\Http\Middleware\OfficerPositionMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,11 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
 
         $middleware->alias([
-
             'role' => RoleMiddleware::class,
-
+            'officer.position' => OfficerPositionMiddleware::class,
             'account.status' => CheckAccountStatus::class,
-
         ]);
 
     })

@@ -11,8 +11,16 @@ use Illuminate\Http\Request;
 
 class FeeReportController extends Controller
 {
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Financial Report
+    |--------------------------------------------------------------------------
+    */
+
     public function generate(Request $request)
     {
+        $this->authorizeFinancialReports();
+
         /*
         |--------------------------------------------------------------------------
         | Payment Records Report
@@ -160,14 +168,14 @@ class FeeReportController extends Controller
         }
 
         /*
-|--------------------------------------------------------------------------
-| Expense Records Report
-|--------------------------------------------------------------------------
-|
-| The report uses the exact filters currently available
-| in the Expenses table.
-|
-*/
+        |--------------------------------------------------------------------------
+        | Expense Records Report
+        |--------------------------------------------------------------------------
+        |
+        | The report uses the exact filters currently available
+        | in the Expenses table.
+        |
+        */
 
         if ($request->report_type === 'expenses') {
 
@@ -221,7 +229,6 @@ class FeeReportController extends Controller
                         );
 
                 });
-
             }
 
             /*
@@ -236,7 +243,6 @@ class FeeReportController extends Controller
                     'category',
                     $request->category
                 );
-
             }
 
             /*
@@ -251,7 +257,6 @@ class FeeReportController extends Controller
                     'status',
                     $request->status
                 );
-
             }
 
             /*
@@ -267,7 +272,6 @@ class FeeReportController extends Controller
                     '>=',
                     $request->date_from
                 );
-
             }
 
             /*
@@ -283,7 +287,6 @@ class FeeReportController extends Controller
                     '<=',
                     $request->date_to
                 );
-
             }
 
             /*
@@ -362,7 +365,10 @@ class FeeReportController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($request->report_type === 'categorized-transactions') {
+        if (
+            $request->report_type ===
+            'categorized-transactions'
+        ) {
 
             $payments = MembershipPayment::with([
                 'user.memberProfile',
@@ -398,35 +404,43 @@ class FeeReportController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($request->report_type === 'financial-summary') {
+        if (
+            $request->report_type ===
+            'financial-summary'
+        ) {
 
-            $approvedPayments = MembershipPayment::where(
-                'payment_status',
-                'approved'
-            );
+            $approvedPayments =
+                MembershipPayment::where(
+                    'payment_status',
+                    'approved'
+                );
 
-            $membershipTotal = (clone $approvedPayments)
-                ->where(
-                    'fee_type',
-                    'membership'
-                )
-                ->sum('amount');
+            $membershipTotal =
+                (clone $approvedPayments)
+                    ->where(
+                        'fee_type',
+                        'membership'
+                    )
+                    ->sum('amount');
 
-            $eventTotal = (clone $approvedPayments)
-                ->where(
-                    'fee_type',
-                    'event'
-                )
-                ->sum('amount');
+            $eventTotal =
+                (clone $approvedPayments)
+                    ->where(
+                        'fee_type',
+                        'event'
+                    )
+                    ->sum('amount');
 
-            $merchandiseTotal = (clone $approvedPayments)
-                ->where(
-                    'fee_type',
-                    'merchandise'
-                )
-                ->sum('amount');
+            $merchandiseTotal =
+                (clone $approvedPayments)
+                    ->where(
+                        'fee_type',
+                        'merchandise'
+                    )
+                    ->sum('amount');
 
-            $expensesTotal = Expense::sum('amount');
+            $expensesTotal =
+                Expense::sum('amount');
 
             $totalCollected =
                 $membershipTotal +
@@ -477,5 +491,53 @@ class FeeReportController extends Controller
         }
 
         return back();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Financial Reports
+    |--------------------------------------------------------------------------
+    |
+    | Admin, President and Treasurer can generate financial reports.
+    |
+    */
+
+    private function authorizeFinancialReports(): void
+    {
+        $user = auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user->role === 'admin') {
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | President / Treasurer
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'treasurer',
+                ],
+                true
+            )
+        ) {
+
+            return;
+        }
+
+        abort(403);
     }
 }

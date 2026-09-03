@@ -9,24 +9,18 @@
             <div>
 
                 <h2 class="text-[18px] font-bold text-gray-800">
-
                     Manage Member
-
                 </h2>
 
                 <p class="text-[11px] text-gray-500 mt-0.5">
-
                     Manage the member's account role and status.
-
                 </p>
 
             </div>
 
             <button type="button" onclick="closeEditMemberModal()"
                 class="text-red-500 text-2xl leading-none hover:text-red-600">
-
                 ×
-
             </button>
 
         </div>
@@ -47,9 +41,7 @@
                 <div>
 
                     <h3 class="font-semibold text-[13px] text-gray-800 mb-3">
-
                         Member Settings
-
                     </h3>
 
                     <div class="space-y-4">
@@ -60,30 +52,22 @@
                             <div>
 
                                 <label for="editRole" class="block text-[11px] mb-1">
-
                                     Position
-
                                 </label>
 
                                 <select id="editRole" name="role"
                                     class="w-full border rounded-md px-3 py-2 text-[12px]">
 
                                     <option value="officer">
-
                                         Officer
-
                                     </option>
 
                                     <option value="member">
-
                                         Member
-
                                     </option>
 
                                     <option value="applicant">
-
                                         Applicant
-
                                     </option>
 
                                 </select>
@@ -93,16 +77,56 @@
                             <div>
 
                                 <label class="block text-[11px] mb-1">
-
                                     Position
-
                                 </label>
 
                                 <div class="w-full bg-gray-100 border rounded-md px-3 py-2 text-[12px] text-gray-500">
-
                                     Only administrators can change account roles.
-
                                 </div>
+
+                            </div>
+                        @endif
+
+
+                        <!-- OFFICER POSITION -->
+
+                        @if (auth()->user()->role === 'admin')
+                            <div id="officerPositionContainer" class="hidden">
+
+                                <label for="editOfficerPosition" class="block text-[11px] mb-1">
+
+                                    Officer Position
+
+                                </label>
+
+                                <select id="editOfficerPosition" name="officer_position"
+                                    class="w-full border rounded-md px-3 py-2 text-[12px]">
+
+                                    <option value="">
+                                        Select Officer Position
+                                    </option>
+
+                                    <option value="president">
+                                        President
+                                    </option>
+
+                                    <option value="vice_president_internal">
+                                        Vice President Internal
+                                    </option>
+
+                                    <option value="secretary">
+                                        Secretary
+                                    </option>
+
+                                    <option value="treasurer">
+                                        Treasurer
+                                    </option>
+
+                                    <option value="pro">
+                                        PRO
+                                    </option>
+
+                                </select>
 
                             </div>
                         @endif
@@ -113,9 +137,7 @@
                         <div>
 
                             <label class="block text-[11px] mb-1">
-
                                 Account Status
-
                             </label>
 
                             <button type="button" id="toggleSuspendBtn" onclick="toggleSuspendStatus()"
@@ -162,8 +184,13 @@
     let currentRole = 'member';
 
 
-    function openEditMemberModal(
+    /*
+    |--------------------------------------------------------------------------
+    | Open Edit Member Modal
+    |--------------------------------------------------------------------------
+    */
 
+    function openEditMemberModal(
         id,
         firstName,
         middleName,
@@ -175,8 +202,8 @@
         yearLevel,
         section,
         status,
-        role
-
+        role,
+        officerPosition
     ) {
 
         /*
@@ -211,9 +238,37 @@
 
                 currentRole = this.value;
 
+                updateOfficerPositionVisibility();
+
             };
 
         }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Current Officer Position
+        |--------------------------------------------------------------------------
+        */
+
+        const officerPositionField =
+            document.getElementById('editOfficerPosition');
+
+        if (officerPositionField) {
+
+            officerPositionField.value =
+                officerPosition || '';
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Show / Hide Officer Position
+        |--------------------------------------------------------------------------
+        */
+
+        updateOfficerPositionVisibility();
 
 
         /*
@@ -246,6 +301,46 @@
         modal.classList.add('flex');
 
         document.body.classList.add('overflow-hidden');
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Officer Position Visibility
+    |--------------------------------------------------------------------------
+    */
+
+    function updateOfficerPositionVisibility() {
+
+        const container =
+            document.getElementById('officerPositionContainer');
+
+        const positionField =
+            document.getElementById('editOfficerPosition');
+
+        if (!container || !positionField) {
+
+            return;
+
+        }
+
+
+        if (currentRole === 'officer') {
+
+            container.classList.remove('hidden');
+
+            positionField.disabled = false;
+
+        } else {
+
+            container.classList.add('hidden');
+
+            positionField.value = '';
+
+            positionField.disabled = true;
+
+        }
 
     }
 

@@ -49,7 +49,6 @@ class MemberController extends Controller
                     });
 
             });
-
         }
 
         /*
@@ -64,7 +63,6 @@ class MemberController extends Controller
                 'year_level',
                 $request->year_level
             );
-
         }
 
         if ($request->filled('section')) {
@@ -73,7 +71,6 @@ class MemberController extends Controller
                 'section',
                 $request->section
             );
-
         }
 
         if ($request->filled('status')) {
@@ -86,7 +83,6 @@ class MemberController extends Controller
                 );
 
             });
-
         }
 
         /*
@@ -105,7 +101,6 @@ class MemberController extends Controller
                 );
 
             });
-
         }
 
         $members = $query
@@ -147,12 +142,14 @@ class MemberController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Archive Member
+    | Archived Members
     |--------------------------------------------------------------------------
     */
 
     public function archived()
     {
+        $this->authorizeArchiveManagement();
+
         $members = MemberProfile::onlyTrashed()
             ->with('user')
             ->latest()
@@ -164,8 +161,16 @@ class MemberController extends Controller
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Restore Member
+    |--------------------------------------------------------------------------
+    */
+
     public function restore($id)
     {
+        $this->authorizeArchiveManagement();
+
         $member = MemberProfile::onlyTrashed()
             ->withTrashed()
             ->with('user')
@@ -185,8 +190,16 @@ class MemberController extends Controller
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Permanently Delete Member
+    |--------------------------------------------------------------------------
+    */
+
     public function forceDelete($id)
     {
+        $this->authorizePermanentDeletion();
+
         $member = MemberProfile::onlyTrashed()
             ->with([
                 'user',
@@ -228,6 +241,11 @@ class MemberController extends Controller
 
             'role' => 'nullable|in:admin,officer,member,applicant',
 
+            'officer_position' => [
+                'nullable',
+                'in:president,vice_president_internal,secretary,treasurer,pro',
+            ],
+
         ]);
 
         $member = MemberProfile::with([
@@ -237,17 +255,11 @@ class MemberController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Officer Restriction
+        | General Member Management Permission
         |--------------------------------------------------------------------------
         */
 
-        if ($this->officerRestricted($member)) {
-
-            return back()->with(
-                'error',
-                'You are not allowed to edit this account.'
-            );
-        }
+        $this->authorizeMemberManagement();
 
         /*
         |--------------------------------------------------------------------------
@@ -268,7 +280,70 @@ class MemberController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Prevent Changes To The Only Administrator
+        | Only Admin Can Assign Officer Positions
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            auth()->user()->role !== 'admin' &&
+            $request->filled('officer_position')
+        ) {
+
+            return back()->with(
+                'error',
+                'Only admins can assign officer positions.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Officer Position Validation
+        |--------------------------------------------------------------------------
+        |
+        | Officer positions can only belong to officer accounts.
+        |
+        */
+
+        $requestedRole = $request->filled('role')
+            ? $request->role
+            : $member->user->role;
+
+        if (
+            $request->filled('officer_position') &&
+            $requestedRole !== 'officer'
+        ) {
+
+            return back()->with(
+                'error',
+                'Officer positions can only be assigned to officer accounts.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Status Permission
+        |--------------------------------------------------------------------------
+        |
+        | Only Admin and President can suspend or otherwise perform
+        | restricted status management.
+        |
+        */
+
+        if (
+            $request->filled('status') &&
+            $request->status === 'suspended' &&
+            ! $this->canSuspendMembers()
+        ) {
+
+            return back()->with(
+                'error',
+                'Only admins and the president can suspend members.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Changes To Administrator
         |--------------------------------------------------------------------------
         */
 
@@ -286,7 +361,7 @@ class MemberController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Prevent Suspending The Only Administrator
+        | Prevent Suspending Administrator
         |--------------------------------------------------------------------------
         */
 
@@ -334,6 +409,9 @@ class MemberController extends Controller
 
             $newStatus = $member->user->status;
 
+            $newOfficerPosition =
+                $member->user->officer_position;
+
             /*
             |--------------------------------------------------------------------------
             | Update Requested Status
@@ -363,6 +441,52 @@ class MemberController extends Controller
 
             /*
             |--------------------------------------------------------------------------
+            | Update Requested Officer Position
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                auth()->user()->role === 'admin' &&
+                $newRole === 'officer' &&
+                $request->filled('officer_position')
+            ) {
+
+                $newOfficerPosition =
+                    $request->officer_position;
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Remove Officer Position From Non-Officers
+            |--------------------------------------------------------------------------
+            */
+
+            if ($newRole !== 'officer') {
+
+                $newOfficerPosition = null;
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Officer Accounts Must Have A Position
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                $newRole === 'officer' &&
+                empty($newOfficerPosition)
+            ) {
+
+                abort(
+                    422,
+                    'An officer position is required for officer accounts.'
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
             | Keep Role And Status Consistent
             |--------------------------------------------------------------------------
             */
@@ -373,7 +497,10 @@ class MemberController extends Controller
 
             }
 
-            if ($newRole === 'member' && $newStatus === 'pending') {
+            if (
+                $newRole === 'member' &&
+                $newStatus === 'pending'
+            ) {
 
                 $newStatus = 'active';
 
@@ -381,13 +508,15 @@ class MemberController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Update User Table
+            | Update User
             |--------------------------------------------------------------------------
             */
 
             $member->user->update([
 
                 'role' => $newRole,
+
+                'officer_position' => $newOfficerPosition,
 
                 'status' => $newStatus,
 
@@ -405,22 +534,16 @@ class MemberController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Delete Member
+    | Archive Member
     |--------------------------------------------------------------------------
     */
 
     public function destroy($id)
     {
-        $member = MemberProfile::with('user')->findOrFail($id);
+        $this->authorizeArchiveManagement();
 
-        if ($this->officerRestricted($member)) {
-
-            return back()->with(
-                'error',
-                'You cannot archive this account.'
-            );
-
-        }
+        $member = MemberProfile::with('user')
+            ->findOrFail($id);
 
         if ($member->user->id === auth()->id()) {
 
@@ -428,7 +551,6 @@ class MemberController extends Controller
                 'error',
                 'You cannot archive your own account.'
             );
-
         }
 
         if ($member->user->role === 'admin') {
@@ -437,7 +559,6 @@ class MemberController extends Controller
                 'error',
                 'Admin accounts cannot be archived.'
             );
-
         }
 
         DB::transaction(function () use ($member) {
@@ -464,16 +585,10 @@ class MemberController extends Controller
 
     public function suspend($id)
     {
-        $member = MemberProfile::with('user')->findOrFail($id);
+        $this->authorizeSuspendMembers();
 
-        if ($this->officerRestricted($member)) {
-
-            return back()->with(
-                'error',
-                'You cannot modify this account.'
-            );
-
-        }
+        $member = MemberProfile::with('user')
+            ->findOrFail($id);
 
         if ($member->user->id === auth()->id()) {
 
@@ -481,7 +596,6 @@ class MemberController extends Controller
                 'error',
                 'You cannot suspend your own account.'
             );
-
         }
 
         if ($member->user->role === 'admin') {
@@ -490,7 +604,6 @@ class MemberController extends Controller
                 'error',
                 'The administrator account cannot be suspended.'
             );
-
         }
 
         $member->user->update([
@@ -513,16 +626,10 @@ class MemberController extends Controller
 
     public function activate($id)
     {
-        $member = MemberProfile::with('user')->findOrFail($id);
+        $this->authorizeMemberManagement();
 
-        if ($this->officerRestricted($member)) {
-
-            return back()->with(
-                'error',
-                'You cannot modify this account.'
-            );
-
-        }
+        $member = MemberProfile::with('user')
+            ->findOrFail($id);
 
         if ($member->user->id === auth()->id()) {
 
@@ -530,7 +637,6 @@ class MemberController extends Controller
                 'error',
                 'You cannot modify your own account.'
             );
-
         }
 
         $member->user->update([
@@ -553,22 +659,18 @@ class MemberController extends Controller
 
     public function approve($id)
     {
-        $member = MemberProfile::with('user')->findOrFail($id);
+        $this->authorizeMemberManagement();
 
-        if ($this->officerRestricted($member)) {
-
-            return back()->with(
-                'error',
-                'You cannot modify this account.'
-            );
-
-        }
+        $member = MemberProfile::with('user')
+            ->findOrFail($id);
 
         $member->user->update([
 
             'role' => 'member',
 
             'status' => 'active',
+
+            'officer_position' => null,
 
         ]);
 
@@ -580,24 +682,107 @@ class MemberController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Officer Restriction Check
+    | Authorization: General Member Management
     |--------------------------------------------------------------------------
     */
 
-    private function officerRestricted($member)
+    private function authorizeMemberManagement(): void
     {
-        if (auth()->user()->role !== 'officer') {
+        $user = auth()->user();
 
-            return false;
+        if ($user->role === 'admin') {
+
+            return;
 
         }
 
-        return in_array(
-            $member->user->role,
-            [
-                'admin',
-                'officer',
-            ]
-        );
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'vice_president_internal',
+                    'secretary',
+                ],
+                true
+            )
+        ) {
+
+            return;
+
+        }
+
+        abort(403);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Suspend Members
+    |--------------------------------------------------------------------------
+    */
+
+    private function authorizeSuspendMembers(): void
+    {
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+
+            return;
+
+        }
+
+        if (
+            $user->role === 'officer' &&
+            $user->officer_position === 'president'
+        ) {
+
+            return;
+
+        }
+
+        abort(403);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Archive Management
+    |--------------------------------------------------------------------------
+    */
+
+    private function authorizeArchiveManagement(): void
+    {
+        $this->authorizeSuspendMembers();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Permanent Deletion
+    |--------------------------------------------------------------------------
+    */
+
+    private function authorizePermanentDeletion(): void
+    {
+        if (auth()->user()->role !== 'admin') {
+
+            abort(403);
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Can Suspend
+    |--------------------------------------------------------------------------
+    */
+
+    private function canSuspendMembers(): bool
+    {
+        $user = auth()->user();
+
+        return $user->role === 'admin'
+            || (
+                $user->role === 'officer' &&
+                $user->officer_position === 'president'
+            );
     }
 }

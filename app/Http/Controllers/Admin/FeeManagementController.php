@@ -28,6 +28,8 @@ class FeeManagementController extends Controller
 
     public function index(Request $request)
     {
+        $this->authorizeFinancialView();
+
         $totalCollected = MembershipPayment::where(
             'payment_status',
             'approved'
@@ -81,15 +83,16 @@ class FeeManagementController extends Controller
                         'like',
                         "%{$search}%"
                     );
+
                 }
             );
         }
 
         /*
-|--------------------------------------------------------------------------
-| Filter Fee Type
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | Filter Fee Type
+        |--------------------------------------------------------------------------
+        */
 
         if ($request->filled('type')) {
 
@@ -124,6 +127,7 @@ class FeeManagementController extends Controller
             case 'oldest':
 
                 $query->oldest();
+
                 break;
 
             case 'amount_desc':
@@ -132,6 +136,7 @@ class FeeManagementController extends Controller
                     'amount',
                     'desc'
                 );
+
                 break;
 
             case 'amount_asc':
@@ -140,52 +145,51 @@ class FeeManagementController extends Controller
                     'amount',
                     'asc'
                 );
+
                 break;
 
             default:
 
                 $query->latest();
+
                 break;
         }
 
         $payments = $query->get();
 
-        $feeQuery = Fee::with('creator.memberProfile');
-
         /*
         |--------------------------------------------------------------------------
-        | Search Fee
+        | Fee Records
         |--------------------------------------------------------------------------
         */
+
+        $feeQuery = Fee::with(
+            'creator.memberProfile'
+        );
 
         if ($request->filled('fee_search')) {
 
-            $feeQuery->where('title', 'like', '%'.$request->fee_search.'%');
-
+            $feeQuery->where(
+                'title',
+                'like',
+                '%'.$request->fee_search.'%'
+            );
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Fee Type
-        |--------------------------------------------------------------------------
-        */
 
         if ($request->filled('fee_type')) {
 
-            $feeQuery->where('fee_type', $request->fee_type);
-
+            $feeQuery->where(
+                'fee_type',
+                $request->fee_type
+            );
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Fee Status
-        |--------------------------------------------------------------------------
-        */
 
         if ($request->filled('fee_status')) {
 
-            $feeQuery->where('status', $request->fee_status);
-
+            $feeQuery->where(
+                'status',
+                $request->fee_status
+            );
         }
 
         $fees = $feeQuery
@@ -198,20 +202,14 @@ class FeeManagementController extends Controller
             ->get();
 
         /*
-|--------------------------------------------------------------------------
-| Expense Records
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | Expense Records
+        |--------------------------------------------------------------------------
+        */
 
         $expenseQuery = Expense::with(
             'creator.memberProfile'
         );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Search Expense
-        |--------------------------------------------------------------------------
-        */
 
         if ($request->filled('search')) {
 
@@ -219,25 +217,41 @@ class FeeManagementController extends Controller
 
             $expenseQuery->where(function ($q) use ($search) {
 
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhere('category', 'like', "%{$search}%")
-                    ->orWhereHas('creator.memberProfile', function ($q) use ($search) {
+                $q->where(
+                    'title',
+                    'like',
+                    "%{$search}%"
+                )
+                    ->orWhere(
+                        'description',
+                        'like',
+                        "%{$search}%"
+                    )
+                    ->orWhere(
+                        'category',
+                        'like',
+                        "%{$search}%"
+                    )
+                    ->orWhereHas(
+                        'creator.memberProfile',
+                        function ($q) use ($search) {
 
-                        $q->where('first_name', 'like', "%{$search}%")
-                            ->orWhere('last_name', 'like', "%{$search}%");
+                            $q->where(
+                                'first_name',
+                                'like',
+                                "%{$search}%"
+                            )
+                                ->orWhere(
+                                    'last_name',
+                                    'like',
+                                    "%{$search}%"
+                                );
 
-                    });
+                        }
+                    );
 
             });
-
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Expense Category
-        |--------------------------------------------------------------------------
-        */
 
         if ($request->filled('category')) {
 
@@ -245,14 +259,7 @@ class FeeManagementController extends Controller
                 'category',
                 $request->category
             );
-
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Expense Status
-        |--------------------------------------------------------------------------
-        */
 
         if ($request->filled('status')) {
 
@@ -260,14 +267,7 @@ class FeeManagementController extends Controller
                 'status',
                 $request->status
             );
-
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Expense Date From
-        |--------------------------------------------------------------------------
-        */
 
         if ($request->filled('date_from')) {
 
@@ -276,14 +276,7 @@ class FeeManagementController extends Controller
                 '>=',
                 $request->date_from
             );
-
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Filter Expense Date To
-        |--------------------------------------------------------------------------
-        */
 
         if ($request->filled('date_to')) {
 
@@ -292,14 +285,7 @@ class FeeManagementController extends Controller
                 '<=',
                 $request->date_to
             );
-
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Expense Sorting
-        |--------------------------------------------------------------------------
-        */
 
         $expenses = $expenseQuery
             ->latest('expense_date')
@@ -332,6 +318,8 @@ class FeeManagementController extends Controller
 
     public function show(MembershipPayment $payment)
     {
+        $this->authorizeFinancialView();
+
         $payment->load(
             'user.memberProfile'
         );
@@ -350,13 +338,14 @@ class FeeManagementController extends Controller
 
     public function approve(MembershipPayment $payment)
     {
+        $this->authorizeFinancialManagement();
+
         if ($payment->payment_status !== 'pending') {
 
             return back()->with(
                 'error',
                 'Only pending payments can be approved.'
             );
-
         }
 
         DB::transaction(function () use ($payment) {
@@ -375,7 +364,11 @@ class FeeManagementController extends Controller
 
                 $startDate = now();
 
-                $endDate = now()->copy()->addMonths($payment->fee->duration_months);
+                $endDate = now()
+                    ->copy()
+                    ->addMonths(
+                        $payment->fee->duration_months
+                    );
 
                 $payment->update([
 
@@ -393,8 +386,9 @@ class FeeManagementController extends Controller
 
                 ]);
 
-                $this->generateMembershipAssets($payment);
-
+                $this->generateMembershipAssets(
+                    $payment
+                );
             }
 
             NotificationService::notifyUser(
@@ -403,7 +397,9 @@ class FeeManagementController extends Controller
 
                 'Payment Approved',
 
-                'Your '.ucfirst($payment->fee_type).' payment has been approved.',
+                'Your '.
+                ucfirst($payment->fee_type).
+                ' payment has been approved.',
 
                 'payment',
 
@@ -413,8 +409,12 @@ class FeeManagementController extends Controller
 
             try {
 
-                Mail::to($payment->user->email)->send(
-                    new PaymentApprovedMail($payment)
+                Mail::to(
+                    $payment->user->email
+                )->send(
+                    new PaymentApprovedMail(
+                        $payment
+                    )
                 );
 
             } catch (\Throwable $e) {
@@ -423,13 +423,13 @@ class FeeManagementController extends Controller
                     'Payment approval email failed.',
                     [
                         'payment_id' => $payment->id,
+
                         'user_id' => $payment->user_id,
+
                         'error' => $e->getMessage(),
                     ]
                 );
-
             }
-
         });
 
         return redirect()
@@ -439,6 +439,7 @@ class FeeManagementController extends Controller
                 'Payment approved successfully.'
             );
     }
+
     /*
     |--------------------------------------------------------------------------
     | Reject Payment
@@ -449,6 +450,8 @@ class FeeManagementController extends Controller
         Request $request,
         MembershipPayment $payment
     ) {
+        $this->authorizeFinancialManagement();
+
         /*
         |--------------------------------------------------------------------------
         | Validate Rejection Reason
@@ -475,7 +478,6 @@ class FeeManagementController extends Controller
                 'error',
                 'Payment is already rejected.'
             );
-
         }
 
         /*
@@ -511,7 +513,6 @@ class FeeManagementController extends Controller
                 'status' => 'pending',
 
             ]);
-
         }
 
         /*
@@ -526,9 +527,10 @@ class FeeManagementController extends Controller
 
             'Payment Rejected',
 
-            'Your '.ucfirst($payment->fee_type).
-                ' payment has been rejected. Reason: '.
-                $request->rejection_reason,
+            'Your '.
+            ucfirst($payment->fee_type).
+            ' payment has been rejected. Reason: '.
+            $request->rejection_reason,
 
             'payment',
 
@@ -538,21 +540,26 @@ class FeeManagementController extends Controller
 
         try {
 
-            Mail::to($payment->user->email)->send(
-                new PaymentRejectedMail($payment)
+            Mail::to(
+                $payment->user->email
+            )->send(
+                new PaymentRejectedMail(
+                    $payment
+                )
             );
 
         } catch (\Throwable $e) {
 
-            Log::error(
+            \Log::error(
                 'Payment rejection email failed.',
                 [
                     'payment_id' => $payment->id,
+
                     'user_id' => $payment->user_id,
+
                     'error' => $e->getMessage(),
                 ]
             );
-
         }
 
         return redirect()
@@ -569,8 +576,11 @@ class FeeManagementController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function destroy(MembershipPayment $payment)
-    {
+    public function destroy(
+        MembershipPayment $payment
+    ) {
+        $this->authorizeFinancialManagement();
+
         if ($payment->payment_status === 'approved') {
 
             return back()->with(
@@ -599,6 +609,7 @@ class FeeManagementController extends Controller
         Request $request,
         MembershipPayment $payment
     ) {
+        $this->authorizeFinancialManagement();
 
         if (
             $payment->payment_status === 'rejected' &&
@@ -609,8 +620,8 @@ class FeeManagementController extends Controller
                 'error',
                 'Rejected payments cannot be approved. The applicant must resubmit the payment first.'
             );
-
         }
+
         $request->validate([
 
             'fee_type' => 'required|in:membership,event,merchandise,organization_dues,other',
@@ -635,7 +646,6 @@ class FeeManagementController extends Controller
                     'rejection_reason' => 'A rejection reason is required.',
                 ])
                 ->withInput();
-
         }
 
         $payment->update([
@@ -658,7 +668,9 @@ class FeeManagementController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($request->payment_status === 'approved') {
+        if (
+            $request->payment_status === 'approved'
+        ) {
 
             $payment->update([
 
@@ -668,11 +680,17 @@ class FeeManagementController extends Controller
 
             ]);
 
-            if ($payment->fee_type === 'membership') {
+            if (
+                $payment->fee_type === 'membership'
+            ) {
 
                 $startDate = now();
 
-                $endDate = now()->copy()->addMonths($payment->fee->duration_months);
+                $endDate = now()
+                    ->copy()
+                    ->addMonths(
+                        $payment->fee->duration_months
+                    );
 
                 $payment->update([
 
@@ -690,8 +708,9 @@ class FeeManagementController extends Controller
 
                 ]);
 
-                $this->generateMembershipAssets($payment);
-
+                $this->generateMembershipAssets(
+                    $payment
+                );
             }
 
             NotificationService::notifyUser(
@@ -700,7 +719,9 @@ class FeeManagementController extends Controller
 
                 'Payment Approved',
 
-                'Your '.ucfirst($payment->fee_type).' payment has been approved.',
+                'Your '.
+                ucfirst($payment->fee_type).
+                ' payment has been approved.',
 
                 'payment',
 
@@ -708,7 +729,9 @@ class FeeManagementController extends Controller
 
             );
 
-        } elseif ($request->payment_status === 'rejected') {
+        } elseif (
+            $request->payment_status === 'rejected'
+        ) {
 
             $payment->update([
 
@@ -724,9 +747,10 @@ class FeeManagementController extends Controller
 
                 'Payment Rejected',
 
-                'Your '.ucfirst($payment->fee_type).
-    ' payment has been rejected. Reason: '.
-    $request->rejection_reason,
+                'Your '.
+                ucfirst($payment->fee_type).
+                ' payment has been rejected. Reason: '.
+                $request->rejection_reason,
 
                 'payment',
 
@@ -734,7 +758,9 @@ class FeeManagementController extends Controller
 
             );
 
-            if ($payment->fee_type === 'membership') {
+            if (
+                $payment->fee_type === 'membership'
+            ) {
 
                 $payment->user->update([
 
@@ -743,9 +769,7 @@ class FeeManagementController extends Controller
                     'status' => 'pending',
 
                 ]);
-
             }
-
         }
 
         return redirect()
@@ -762,8 +786,11 @@ class FeeManagementController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function exportPayments(Request $request)
-    {
+    public function exportPayments(
+        Request $request
+    ) {
+        $this->authorizeFinancialView();
+
         $query = MembershipPayment::with(
             'user.memberProfile',
             'approver.memberProfile'
@@ -792,6 +819,7 @@ class FeeManagementController extends Controller
                         'like',
                         "%{$search}%"
                     );
+
                 }
             );
         }
@@ -853,13 +881,21 @@ class FeeManagementController extends Controller
             fputcsv($file, [
 
                 'Member Name',
+
                 'Student Number',
+
                 'Member ID',
+
                 'Fee Type',
+
                 'Amount',
+
                 'Payment Status',
+
                 'Date Submitted',
+
                 'Verified By',
+
                 'Verification Date',
 
             ]);
@@ -872,18 +908,26 @@ class FeeManagementController extends Controller
                     ' '.
                     ($payment->user->memberProfile->last_name ?? ''),
 
-                    $payment->user->memberProfile->student_number ?? 'N/A',
+                    $payment->user->memberProfile->student_number
+                        ?? 'N/A',
 
-                    $payment->user->memberProfile->membership_id ?? 'Not Assigned',
+                    $payment->user->memberProfile->membership_id
+                        ?? 'Not Assigned',
 
-                    ucfirst($payment->fee_type),
+                    ucfirst(
+                        $payment->fee_type
+                    ),
 
                     $payment->amount,
 
-                    ucfirst($payment->payment_status),
+                    ucfirst(
+                        $payment->payment_status
+                    ),
 
                     $payment->created_at
-                        ->format('Y-m-d H:i:s'),
+                        ->format(
+                            'Y-m-d H:i:s'
+                        ),
 
                     ($payment->approver->memberProfile->first_name ?? 'N/A').
                     ' '.
@@ -892,7 +936,9 @@ class FeeManagementController extends Controller
                     $payment->approved_at
                         ? Carbon::parse(
                             $payment->approved_at
-                        )->format('Y-m-d H:i:s')
+                        )->format(
+                            'Y-m-d H:i:s'
+                        )
                         : 'N/A',
 
                 ]);
@@ -909,10 +955,10 @@ class FeeManagementController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Generate Membership Assets
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Generate Membership Assets
+    |--------------------------------------------------------------------------
+    */
 
     private function generateMembershipAssets(
         MembershipPayment $payment
@@ -924,7 +970,6 @@ class FeeManagementController extends Controller
         if (! $memberProfile) {
 
             return;
-
         }
 
         /*
@@ -934,15 +979,12 @@ class FeeManagementController extends Controller
         */
 
         if (
-
             $memberProfile->membership_id &&
             $memberProfile->qr_token &&
             $memberProfile->qr_code_path
-
         ) {
 
             return;
-
         }
 
         /*
@@ -953,19 +995,28 @@ class FeeManagementController extends Controller
 
         if ($memberProfile->membership_id) {
 
-            $membershipId = $memberProfile->membership_id;
+            $membershipId =
+                $memberProfile->membership_id;
 
         } else {
 
-            $membershipId = MemberProfile::max('membership_id');
+            $membershipId =
+                MemberProfile::max(
+                    'membership_id'
+                );
 
-            $membershipId = $membershipId
+            $membershipId =
+                $membershipId
                 ? ((int) $membershipId + 1)
                 : 54101;
 
             while (
-                MemberProfile::where('membership_id', $membershipId)->exists()
+                MemberProfile::where(
+                    'membership_id',
+                    $membershipId
+                )->exists()
             ) {
+
                 $membershipId++;
             }
         }
@@ -976,7 +1027,8 @@ class FeeManagementController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $qrToken = 'BH-'.
+        $qrToken =
+            'BH-'.
             $membershipId.
             '-'.
             strtoupper(
@@ -994,20 +1046,22 @@ class FeeManagementController extends Controller
         | Generate QR Image
         |--------------------------------------------------------------------------
         */
+
         $qrImage = QrCode::format('svg')
             ->size(500)
             ->generate($qrToken);
 
-        $fileName = $membershipId.'.svg';
+        $fileName =
+            $membershipId.'.svg';
 
-        $filePath = 'member-qr/'.$fileName;
+        $filePath =
+            'member-qr/'.$fileName;
 
-        Storage::disk(config('filesystems.default'))->put(
-
+        Storage::disk(
+            config('filesystems.default')
+        )->put(
             $filePath,
-
             $qrImage
-
         );
 
         /*
@@ -1025,5 +1079,70 @@ class FeeManagementController extends Controller
             'qr_code_path' => $filePath,
 
         ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Financial Viewing
+    |--------------------------------------------------------------------------
+    |
+    | Admin, President and Treasurer have financial oversight access.
+    |
+    */
+
+    private function authorizeFinancialView(): void
+    {
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+
+            return;
+        }
+
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'treasurer',
+                ],
+                true
+            )
+        ) {
+
+            return;
+        }
+
+        abort(403);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Financial Management
+    |--------------------------------------------------------------------------
+    |
+    | Only Admin and Treasurer can modify financial records.
+    |
+    */
+
+    private function authorizeFinancialManagement(): void
+    {
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+
+            return;
+        }
+
+        if (
+            $user->role === 'officer' &&
+            $user->officer_position === 'treasurer'
+        ) {
+
+            return;
+        }
+
+        abort(403);
     }
 }

@@ -17,6 +17,8 @@ class FeeController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeFeeManagement();
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
@@ -32,6 +34,12 @@ class FeeController extends Controller
             'due_date' => 'required|date',
             'status' => 'required|in:open,closed',
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Membership Fee Rules
+        |--------------------------------------------------------------------------
+        */
 
         if ($validated['fee_type'] === 'membership') {
 
@@ -48,6 +56,12 @@ class FeeController extends Controller
 
         $fee = Fee::create($validated);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Notify Members
+        |--------------------------------------------------------------------------
+        */
+
         $type = ucfirst($fee->fee_type);
 
         NotificationService::notifyMembers(
@@ -63,7 +77,10 @@ class FeeController extends Controller
         );
 
         return redirect()
-            ->route('admin.fees.index', ['tab' => 'fees'])
+            ->route(
+                'admin.fees.index',
+                ['tab' => 'fees']
+            )
             ->with(
                 'success',
                 'Fee created successfully.'
@@ -78,6 +95,8 @@ class FeeController extends Controller
 
     public function show(Fee $fee)
     {
+        $this->authorizeFeeManagement();
+
         return response()->json($fee);
     }
 
@@ -91,6 +110,8 @@ class FeeController extends Controller
         Request $request,
         Fee $fee
     ) {
+        $this->authorizeFeeManagement();
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
@@ -107,6 +128,12 @@ class FeeController extends Controller
             'status' => 'required|in:open,closed',
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Membership Fee Rules
+        |--------------------------------------------------------------------------
+        */
+
         if ($validated['fee_type'] === 'membership') {
 
             $validated['duration_months'] = 5;
@@ -121,7 +148,10 @@ class FeeController extends Controller
         $fee->update($validated);
 
         return redirect()
-            ->route('admin.fees.index', ['tab' => 'fees'])
+            ->route(
+                'admin.fees.index',
+                ['tab' => 'fees']
+            )
             ->with(
                 'success',
                 'Fee updated successfully.'
@@ -136,10 +166,15 @@ class FeeController extends Controller
 
     public function archive(Fee $fee)
     {
+        $this->authorizeFeeManagement();
+
         $fee->delete();
 
         return redirect()
-            ->route('admin.fees.index', ['tab' => 'fees'])
+            ->route(
+                'admin.fees.index',
+                ['tab' => 'fees']
+            )
             ->with(
                 'success',
                 'Fee archived successfully.'
@@ -154,6 +189,8 @@ class FeeController extends Controller
 
     public function archived()
     {
+        $this->authorizeFeeManagement();
+
         $fees = Fee::onlyTrashed()
             ->with('creator.memberProfile')
             ->latest('deleted_at')
@@ -173,6 +210,8 @@ class FeeController extends Controller
 
     public function restore($id)
     {
+        $this->authorizeFeeManagement();
+
         $fee = Fee::onlyTrashed()
             ->findOrFail($id);
 
@@ -197,6 +236,8 @@ class FeeController extends Controller
 
     public function forceDelete($id)
     {
+        $this->authorizePermanentDeletion();
+
         $fee = Fee::onlyTrashed()
             ->findOrFail($id);
 
@@ -211,5 +252,70 @@ class FeeController extends Controller
                 'success',
                 'Fee permanently deleted.'
             );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Fee Management
+    |--------------------------------------------------------------------------
+    |
+    | Admin and Treasurer can manage fees.
+    |
+    */
+
+    private function authorizeFeeManagement(): void
+    {
+        $user = auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user->role === 'admin') {
+
+            return;
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Treasurer
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $user->role === 'officer' &&
+            $user->officer_position === 'treasurer'
+        ) {
+
+            return;
+
+        }
+
+        abort(403);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Permanent Deletion
+    |--------------------------------------------------------------------------
+    |
+    | Permanent deletion is restricted to Admin.
+    |
+    */
+
+    private function authorizePermanentDeletion(): void
+    {
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+
+            return;
+
+        }
+
+        abort(403);
     }
 }

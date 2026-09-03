@@ -29,22 +29,14 @@ class AnnouncementController extends Controller
 
             ->map(function ($announcement) {
 
-                $announcement->can_edit = in_array(
-
-                    Auth::user()->role,
-
-                    ['admin', 'officer']
-
-                );
+                $announcement->can_edit =
+                    $this->canManageAnnouncements();
 
                 return $announcement;
-
             });
 
         return response()->json(
-
             $announcements
-
         );
     }
 
@@ -57,31 +49,25 @@ class AnnouncementController extends Controller
     public function details(Announcement $announcement)
     {
         $announcement->load(
-
             'creator.memberProfile'
-
         );
 
-        if (
+        /*
+        |--------------------------------------------------------------------------
+        | Count Views
+        |--------------------------------------------------------------------------
+        |
+        | Management users do not increase the public view count.
+        |
+        */
 
-            ! in_array(
-
-                Auth::user()->role,
-
-                ['admin', 'officer']
-
-            )
-
-        ) {
+        if (! $this->canManageAnnouncements()) {
 
             $announcement->increment(
-
                 'views'
-
             );
 
             $announcement->refresh();
-
         }
 
         return response()->json([
@@ -109,15 +95,15 @@ class AnnouncementController extends Controller
                 'member_profile' => [
 
                     'first_name' => optional(
-
-                        $announcement->creator?->memberProfile
-
+                        $announcement
+                            ->creator
+                            ?->memberProfile
                     )->first_name,
 
                     'last_name' => optional(
-
-                        $announcement->creator?->memberProfile
-
+                        $announcement
+                            ->creator
+                            ?->memberProfile
                     )->last_name,
 
                 ],
@@ -135,19 +121,7 @@ class AnnouncementController extends Controller
 
     public function store(Request $request)
     {
-        abort_unless(
-
-            in_array(
-
-                Auth::user()->role,
-
-                ['admin', 'officer']
-
-            ),
-
-            403
-
-        );
+        $this->authorizeAnnouncementManagement();
 
         $validated = $request->validate([
 
@@ -165,74 +139,53 @@ class AnnouncementController extends Controller
 
         ]);
 
-        $validated['pinned'] = $request->boolean(
+        $validated['pinned'] =
+            $request->boolean('pinned');
 
-            'pinned'
+        /*
+        |--------------------------------------------------------------------------
+        | Store Cover Photo
+        |--------------------------------------------------------------------------
+        */
 
-        );
+        if ($request->hasFile('cover_photo')) {
 
-        if (
-
-            $request->hasFile(
-
-                'cover_photo'
-
-            )
-
-        ) {
-
-            $validated['cover_photo'] = $request
-
-                ->file('cover_photo')
-
-                ->store(
-
-                    'announcements/photos',
-
-                    'public-bucket'
-
-                );
-
+            $validated['cover_photo'] =
+                $request
+                    ->file('cover_photo')
+                    ->store(
+                        'announcements/photos',
+                        'public-bucket'
+                    );
         }
 
-        if (
+        /*
+        |--------------------------------------------------------------------------
+        | Store Attachment
+        |--------------------------------------------------------------------------
+        */
 
-            $request->hasFile(
+        if ($request->hasFile('attachment')) {
 
-                'attachment'
-
-            )
-
-        ) {
-
-            $validated['attachment'] = $request
-
-                ->file('attachment')
-
-                ->store(
-
-                    'announcements/files',
-
-                    'public-bucket'
-
-                );
-
+            $validated['attachment'] =
+                $request
+                    ->file('attachment')
+                    ->store(
+                        'announcements/files',
+                        'public-bucket'
+                    );
         }
 
-        $validated['created_by'] = Auth::id();
+        $validated['created_by'] =
+            Auth::id();
 
         Announcement::create(
-
             $validated
-
         );
 
         return back()->with(
-
             'success',
-
             'Announcement published successfully.'
-
         );
     }
 
@@ -246,20 +199,7 @@ class AnnouncementController extends Controller
         Request $request,
         Announcement $announcement
     ) {
-
-        abort_unless(
-
-            in_array(
-
-                Auth::user()->role,
-
-                ['admin', 'officer']
-
-            ),
-
-            403
-
-        );
+        $this->authorizeAnnouncementManagement();
 
         $validated = $request->validate([
 
@@ -277,129 +217,86 @@ class AnnouncementController extends Controller
 
         ]);
 
-        $validated['pinned'] = $request->boolean(
+        $validated['pinned'] =
+            $request->boolean('pinned');
 
-            'pinned'
+        /*
+        |--------------------------------------------------------------------------
+        | Replace Cover Photo
+        |--------------------------------------------------------------------------
+        */
 
-        );
+        if ($request->hasFile('cover_photo')) {
 
-        if (
-
-            $request->hasFile(
-
-                'cover_photo'
-
-            )
-
-        ) {
-
-            if (
-
-                $announcement->cover_photo
-
-            ) {
+            if ($announcement->cover_photo) {
 
                 Storage::disk(
-
                     'public-bucket'
-
                 )->delete(
-
                     $announcement->cover_photo
-
                 );
-
             }
 
-            $validated['cover_photo'] = $request
-
-                ->file('cover_photo')
-
-                ->store(
-
-                    'announcements/photos',
-
-                    'public-bucket'
-
-                );
-
+            $validated['cover_photo'] =
+                $request
+                    ->file('cover_photo')
+                    ->store(
+                        'announcements/photos',
+                        'public-bucket'
+                    );
         }
 
-        if (
+        /*
+        |--------------------------------------------------------------------------
+        | Replace Attachment
+        |--------------------------------------------------------------------------
+        */
 
-            $request->hasFile(
+        if ($request->hasFile('attachment')) {
 
-                'attachment'
-
-            )
-
-        ) {
-
-            if (
-
-                $announcement->attachment
-
-            ) {
+            if ($announcement->attachment) {
 
                 Storage::disk(
-
                     'public-bucket'
-
                 )->delete(
-
                     $announcement->attachment
-
                 );
-
             }
 
-            $validated['attachment'] = $request
-
-                ->file('attachment')
-
-                ->store(
-
-                    'announcements/files',
-
-                    'public-bucket'
-
-                );
-
+            $validated['attachment'] =
+                $request
+                    ->file('attachment')
+                    ->store(
+                        'announcements/files',
+                        'public-bucket'
+                    );
         }
 
         $announcement->update(
-
             $validated
-
         );
 
         return back()->with(
-
             'success',
-
             'Announcement updated successfully.'
-
         );
     }
 
     /*
-|--------------------------------------------------------------------------
-| Toggle Pin
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Toggle Pin
+    |--------------------------------------------------------------------------
+    */
 
-    public function togglePin(Announcement $announcement)
-    {
-        abort_unless(
-            in_array(
-                Auth::user()->role,
-                ['admin', 'officer']
-            ),
-            403
-        );
+    public function togglePin(
+        Announcement $announcement
+    ) {
+        $this->authorizeAnnouncementManagement();
 
         $announcement->update([
+
             'pinned' => ! $announcement->pinned,
+
         ]);
 
         return back()->with(
@@ -408,5 +305,70 @@ class AnnouncementController extends Controller
                 ? 'Announcement pinned successfully.'
                 : 'Announcement unpinned successfully.'
         );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Announcement Management
+    |--------------------------------------------------------------------------
+    |
+    | Admin, President, VP Internal, Secretary and PRO
+    | can create, edit and pin announcements.
+    |
+    */
+
+    private function authorizeAnnouncementManagement(): void
+    {
+        if (
+            ! $this->canManageAnnouncements()
+        ) {
+
+            abort(403);
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Check Announcement Management Permission
+    |--------------------------------------------------------------------------
+    */
+
+    private function canManageAnnouncements(): bool
+    {
+        $user = Auth::user();
+
+        if (! $user) {
+
+            return false;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user->role === 'admin') {
+
+            return true;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Officer Positions
+        |--------------------------------------------------------------------------
+        */
+
+        return $user->role === 'officer'
+            && in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'vice_president_internal',
+                    'secretary',
+                    'pro',
+                ],
+                true
+            );
     }
 }

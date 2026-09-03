@@ -10,13 +10,15 @@ use Illuminate\Http\Request;
 class MeetingController extends Controller
 {
     /*
-|--------------------------------------------------------------------------
-| Meetings Dashboard
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Meetings Dashboard
+    |--------------------------------------------------------------------------
+    */
 
     public function index(Request $request)
     {
+        $this->authorizeMeetingManagement();
+
         /*
         |--------------------------------------------------------------------------
         | Meetings
@@ -99,6 +101,8 @@ class MeetingController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeMeetingManagement();
+
         $validated = $request->validate([
 
             'title' => 'required|string|max:255',
@@ -117,15 +121,18 @@ class MeetingController extends Controller
 
         ]);
 
-        $validated['meeting_time'] = $validated['start_time'];
+        $validated['meeting_time'] =
+            $validated['start_time'];
 
         unset(
             $validated['start_time']
         );
 
-        $validated['created_by'] = auth()->id();
+        $validated['created_by'] =
+            auth()->id();
 
-        $validated['meeting_status'] = 'upcoming';
+        $validated['meeting_status'] =
+            'upcoming';
 
         $meeting = Meeting::create(
             $validated
@@ -168,6 +175,8 @@ class MeetingController extends Controller
         Meeting $meeting
     ) {
 
+        $this->authorizeMeetingManagement();
+
         $validated = $request->validate([
 
             'title' => 'required|string|max:255',
@@ -186,7 +195,8 @@ class MeetingController extends Controller
 
         ]);
 
-        $validated['meeting_time'] = $validated['start_time'];
+        $validated['meeting_time'] =
+            $validated['start_time'];
 
         unset(
             $validated['start_time']
@@ -197,6 +207,12 @@ class MeetingController extends Controller
         );
 
         $meeting->updateMeetingStatus();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Associated Announcement
+        |--------------------------------------------------------------------------
+        */
 
         if ($meeting->announcement) {
 
@@ -230,6 +246,14 @@ class MeetingController extends Controller
 
     public function destroy(Meeting $meeting)
     {
+        $this->authorizeMeetingManagement();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Delete Associated Announcement
+        |--------------------------------------------------------------------------
+        */
+
         if ($meeting->announcement) {
 
             $meeting->announcement->delete();
@@ -244,5 +268,55 @@ class MeetingController extends Controller
                 'success',
                 'Meeting deleted successfully.'
             );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Meeting Management
+    |--------------------------------------------------------------------------
+    |
+    | Admin, President and Secretary.
+    |
+    */
+
+    private function authorizeMeetingManagement(): void
+    {
+        $user = auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user->role === 'admin') {
+
+            return;
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | President / Secretary
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'secretary',
+                ],
+                true
+            )
+        ) {
+
+            return;
+
+        }
+
+        abort(403);
     }
 }

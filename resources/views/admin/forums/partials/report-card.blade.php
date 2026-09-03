@@ -1,36 +1,76 @@
 @php
     $reportedUser = null;
     $reportedPost = $report->post;
+    $reportedComment = $report->comment;
 
-    if ($report->post) {
-        $reportedUser = $report->post->user;
-    } elseif ($report->comment) {
-        $reportedUser = $report->comment->user;
+    /*
+    |--------------------------------------------------------------------------
+    | Determine Reported User
+    |--------------------------------------------------------------------------
+    */
+
+    if ($reportedPost) {
+        $reportedUser = $reportedPost->user;
+    } elseif ($reportedComment) {
+        $reportedUser = $reportedComment->user;
     }
 
-    $isUserSuspended = $reportedUser && $reportedUser->status === 'suspended';
+    $isUserSuspended = $reportedUser?->status === 'suspended';
 
-    $postDeleted = $reportedPost && $reportedPost->trashed();
+    $isPostReport = $reportedPost !== null;
+    $isCommentReport = $reportedComment !== null;
+
+    $isPostDeleted = $isPostReport && $reportedPost->trashed();
+    $isCommentDeleted = $isCommentReport && $reportedComment->trashed();
+
+    /*
+    |--------------------------------------------------------------------------
+    | Report Content For Details Modal
+    |--------------------------------------------------------------------------
+    */
+
+    if ($isPostReport) {
+        $reportContent = $isPostDeleted
+            ? 'This post has been deleted.'
+            : $reportedPost->body ?? 'No post content available.';
+
+        $reportContentType = 'Post';
+    } elseif ($isCommentReport) {
+        $reportContent = $isCommentDeleted
+            ? 'This comment has been deleted.'
+            : $reportedComment->content ?? 'No comment content available.';
+
+        $reportContentType = 'Comment';
+    } else {
+        $reportContent = 'No reported content available.';
+        $reportContentType = 'Unknown';
+    }
+
+    $reportModalData = [
+        'content' => $reportContent,
+        'contentType' => $reportContentType,
+        'reason' => $report->reason,
+        'status' => $report->status,
+        'description' => $report->description,
+        'reporter' => $report->reporter?->username ?? 'Unknown User',
+        'reportedUser' => $reportedUser?->username ?? 'Unknown User',
+    ];
 @endphp
 
 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 
-
     <div class="flex justify-between gap-6">
-
 
         <!-- LEFT CONTENT -->
 
         <div class="flex-1">
 
+            <!-- REPORT HEADER -->
 
-            <div class="flex items-center gap-2 mb-3">
-
+            <div class="mb-3 flex items-center gap-2">
 
                 <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-600">
-
                     Reported
-
                 </span>
 
                 @if ($isUserSuspended)
@@ -39,180 +79,148 @@
                     </span>
                 @endif
 
-
                 <span class="text-xs text-gray-400">
-
                     {{ $report->created_at->format('F d, Y h:i A') }}
-
                 </span>
-
 
             </div>
 
 
+            <!-- REPORTED POST -->
 
+            @if ($isPostReport)
 
-            @if ($report->post)
-                @if ($report->post->trashed())
+                @if ($isPostDeleted)
                     <h2 class="text-lg font-bold text-red-600">
                         Deleted Post
                     </h2>
+
+                    <p class="mt-2 text-sm italic text-gray-500">
+                        This post has been deleted.
+                    </p>
                 @else
                     <h2 class="text-lg font-bold text-gray-900">
-                        {{ $report->post->title }}
+                        {{ $reportedPost->title }}
                     </h2>
+
+                    <p class="mt-2 line-clamp-3 text-sm text-gray-600">
+                        {{ $reportedPost->body }}
+                    </p>
                 @endif
 
 
-
-                <p class="mt-2 text-sm text-gray-600 line-clamp-3">
-
-                    {{ $report->post->body ?? 'This post has been deleted.' }}
-
-                </p>
-
-
+                <!-- POST AUTHOR -->
 
                 <div class="mt-4 flex items-center gap-3">
 
+                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-sm font-bold">
 
-                    <div class="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center text-sm font-bold">
-
-                        {{ strtoupper(substr($report->post->user->username, 0, 1)) }}
+                        {{ strtoupper(substr($reportedUser?->username ?? 'U', 0, 1)) }}
 
                     </div>
-
 
                     <div>
 
-
                         <p class="text-sm font-semibold text-gray-800">
-
-                            {{ $report->post->user->username }}
-
+                            {{ $reportedUser?->username ?? 'Unknown User' }}
                         </p>
-
 
                         <p class="text-xs text-gray-500">
-
-                            {{ $report->post->category->name ?? 'No Category' }}
-
+                            {{ $reportedPost->category?->name ?? 'No Category' }}
                         </p>
 
-
                     </div>
-
 
                 </div>
-            @elseif($report->comment)
-                <h2 class="text-lg font-bold text-gray-900">
-
-                    Reported Comment
-
-                </h2>
 
 
+                <!-- REPORTED COMMENT -->
+            @elseif ($isCommentReport)
+                @if ($isCommentDeleted)
+                    <h2 class="text-lg font-bold text-red-600">
+                        Deleted Comment
+                    </h2>
 
-                <p class="mt-2 text-sm text-gray-600 line-clamp-3">
+                    <p class="mt-2 text-sm italic text-gray-500">
+                        This comment has been deleted.
+                    </p>
+                @else
+                    <h2 class="text-lg font-bold text-gray-900">
+                        Reported Comment
+                    </h2>
 
-                    {{ $report->comment->content }}
+                    <p class="mt-2 line-clamp-3 text-sm text-gray-600">
+                        {{ $reportedComment->content }}
+                    </p>
+                @endif
 
-                </p>
 
-
+                <!-- COMMENT AUTHOR -->
 
                 <div class="mt-4 flex items-center gap-3">
 
+                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-sm font-bold">
 
-                    <div class="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center text-sm font-bold">
-
-                        {{ strtoupper(substr($report->comment->user->username, 0, 1)) }}
+                        {{ strtoupper(substr($reportedUser?->username ?? 'U', 0, 1)) }}
 
                     </div>
 
-
                     <div>
 
-
                         <p class="text-sm font-semibold text-gray-800">
-
-                            {{ $report->comment->user->username }}
-
+                            {{ $reportedUser?->username ?? 'Unknown User' }}
                         </p>
 
-
                         <p class="text-xs text-gray-500">
-
                             Comment
-
                         </p>
-
 
                     </div>
 
-
                 </div>
-            @endif
 
+            @endif
 
         </div>
 
 
-
-
-
         <!-- RIGHT REPORT INFO -->
-
 
         <div class="w-64 border-l pl-6">
 
-
             <div class="space-y-4">
 
+                <!-- REASON -->
 
                 <div>
 
-
                     <p class="text-xs text-gray-400">
-
                         Reason
-
                     </p>
-
 
                     <p class="mt-1 text-sm font-semibold capitalize">
-
                         {{ str_replace('_', ' ', $report->reason) }}
-
                     </p>
-
 
                 </div>
 
 
-
+                <!-- REPORTED BY -->
 
                 <div>
 
-
                     <p class="text-xs text-gray-400">
-
                         Reported By
-
                     </p>
-
 
                     <p class="mt-1 text-sm">
-
-                        {{ $report->reporter->username }}
-
+                        {{ $report->reporter?->username ?? 'Unknown User' }}
                     </p>
-
 
                 </div>
 
 
-
+                <!-- REPORT STATUS -->
 
                 <div>
 
@@ -220,11 +228,16 @@
                         Report Status
                     </p>
 
-                    <span class="inline-block mt-1 rounded-full bg-gray-100 px-3 py-1 text-xs capitalize">
+                    <span class="mt-1 inline-block rounded-full bg-gray-100 px-3 py-1 text-xs capitalize">
+
                         {{ $report->status }}
+
                     </span>
 
                 </div>
+
+
+                <!-- USER STATUS -->
 
                 @if ($reportedUser)
 
@@ -236,13 +249,17 @@
 
                         @if ($reportedUser->status === 'suspended')
                             <span
-                                class="inline-block mt-1 rounded-full bg-gray-200 px-3 py-1 text-xs font-semibold text-gray-700">
+                                class="mt-1 inline-block rounded-full bg-gray-200 px-3 py-1 text-xs font-semibold text-gray-700">
+
                                 Suspended
+
                             </span>
                         @else
                             <span
-                                class="inline-block mt-1 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                                class="mt-1 inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+
                                 {{ ucfirst($reportedUser->status) }}
+
                             </span>
                         @endif
 
@@ -250,33 +267,41 @@
 
                 @endif
 
-
             </div>
-
 
 
             <!-- ACTIONS -->
 
-
             <div class="mt-6 space-y-2">
 
-                {{-- VIEW POST --}}
-                @if ($report->post && !$report->post->trashed())
+                <!-- VIEW DETAILS -->
 
-                    <a href="{{ route('forums.show', $report->post) }}"
-                        class="block w-full rounded-lg border border-gray-300 py-2 text-center text-sm text-gray-700">
+                <button type="button" onclick='openReportModal(@json($reportModalData))'
+                    class="w-full rounded-lg border border-gray-300 py-2 text-sm text-gray-700 hover:bg-gray-50">
+
+                    View Report Details
+
+                </button>
+
+
+                <!-- VIEW POST -->
+
+                @if ($isPostReport && !$isPostDeleted)
+
+                    <a href="{{ route('forums.show', $reportedPost) }}"
+                        class="block w-full rounded-lg border border-gray-300 py-2 text-center text-sm text-gray-700 hover:bg-gray-50">
 
                         View Post
 
                     </a>
-                @elseif ($report->comment && $report->comment->post)
+                @elseif ($isCommentReport && $reportedComment->post)
                     @php
-                        $commentPost = $report->comment->post;
+                        $commentPost = $reportedComment->post;
                     @endphp
 
                     @if (!$commentPost->trashed())
                         <a href="{{ route('forums.show', $commentPost) }}"
-                            class="block w-full rounded-lg border border-gray-300 py-2 text-center text-sm text-gray-700">
+                            class="block w-full rounded-lg border border-gray-300 py-2 text-center text-sm text-gray-700 hover:bg-gray-50">
 
                             View Post
 
@@ -286,48 +311,57 @@
                 @endif
 
 
-                {{-- PENDING ACTIONS --}}
+                <!-- PENDING ACTIONS -->
+
                 @if ($report->status === 'pending')
+
+                    <!-- HIDE -->
 
                     <form method="POST" action="{{ route('admin.forums.moderation.hide', $report->id) }}">
 
                         @csrf
 
-                        <button type="submit" class="w-full rounded-lg bg-yellow-500 py-2 text-sm text-white">
+                        <button type="submit"
+                            class="w-full rounded-lg bg-yellow-500 py-2 text-sm text-white hover:bg-yellow-600">
 
-                            {{ $report->comment ? 'Hide Comment' : 'Hide Post' }}
+                            {{ $isCommentReport ? 'Hide Comment' : 'Hide Post' }}
 
                         </button>
 
                     </form>
 
+
+                    <!-- DELETE -->
 
                     <form method="POST" action="{{ route('admin.forums.moderation.delete', $report->id) }}">
 
                         @csrf
 
-                        <button type="submit" class="w-full rounded-lg bg-red-600 py-2 text-sm text-white">
+                        <button type="submit"
+                            class="w-full rounded-lg bg-red-600 py-2 text-sm text-white hover:bg-red-700">
 
-                            {{ $report->comment ? 'Delete Comment' : 'Delete Post' }}
+                            {{ $isCommentReport ? 'Delete Comment' : 'Delete Post' }}
 
                         </button>
 
                     </form>
 
 
-                    {{-- SUSPEND USER --}}
+                    <!-- SUSPEND USER -->
+
                     @if ($isUserSuspended)
                         <div class="w-full rounded-lg bg-gray-100 py-2 text-center text-sm font-medium text-gray-600">
 
                             User Already Suspended
 
                         </div>
-                    @else
+                    @elseif ($reportedUser)
                         <form method="POST" action="{{ route('admin.forums.moderation.suspend', $report->id) }}">
 
                             @csrf
 
-                            <button type="submit" class="w-full rounded-lg bg-gray-800 py-2 text-sm text-white">
+                            <button type="submit"
+                                class="w-full rounded-lg bg-gray-800 py-2 text-sm text-white hover:bg-gray-900">
 
                                 Suspend User
 
@@ -339,25 +373,28 @@
                 @endif
 
 
-                {{-- DELETED --}}
+                <!-- DELETED -->
+
                 @if ($report->status === 'deleted')
                     <div class="w-full rounded-lg bg-red-50 py-2 text-center text-sm font-medium text-red-600">
 
-                        Post Deleted
+                        {{ $isCommentReport ? 'Comment Deleted' : 'Post Deleted' }}
 
                     </div>
                 @endif
 
 
-                {{-- HIDDEN --}}
+                <!-- HIDDEN -->
+
                 @if ($report->status === 'hidden')
                     <form method="POST" action="{{ route('admin.forums.moderation.restore', $report->id) }}">
 
                         @csrf
 
-                        <button type="submit" class="w-full rounded-lg bg-green-600 py-2 text-sm text-white">
+                        <button type="submit"
+                            class="w-full rounded-lg bg-green-600 py-2 text-sm text-white hover:bg-green-700">
 
-                            {{ $report->comment ? 'Restore Comment' : 'Restore Post' }}
+                            {{ $isCommentReport ? 'Restore Comment' : 'Restore Post' }}
 
                         </button>
 
@@ -366,12 +403,8 @@
 
             </div>
 
-
         </div>
 
-
-
     </div>
-
 
 </div>

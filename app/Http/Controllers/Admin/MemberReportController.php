@@ -21,6 +21,8 @@ class MemberReportController extends Controller
 
     public function generate(Request $request)
     {
+        $this->authorizeMemberReports();
+
         /*
         |--------------------------------------------------------------------------
         | Base Query
@@ -59,18 +61,20 @@ class MemberReportController extends Controller
                         'like',
                         "%{$search}%"
                     )
-                    ->orWhereHas('user', function ($user) use ($search) {
+                    ->orWhereHas(
+                        'user',
+                        function ($user) use ($search) {
 
-                        $user->where(
-                            'email',
-                            'like',
-                            "%{$search}%"
-                        );
+                            $user->where(
+                                'email',
+                                'like',
+                                "%{$search}%"
+                            );
 
-                    });
+                        }
+                    );
 
             });
-
         }
 
         /*
@@ -85,7 +89,6 @@ class MemberReportController extends Controller
                 'year_level',
                 $request->year_level
             );
-
         }
 
         /*
@@ -100,7 +103,6 @@ class MemberReportController extends Controller
                 'section',
                 $request->section
             );
-
         }
 
         /*
@@ -111,15 +113,17 @@ class MemberReportController extends Controller
 
         if ($request->filled('status')) {
 
-            $query->whereHas('user', function ($q) use ($request) {
+            $query->whereHas(
+                'user',
+                function ($q) use ($request) {
 
-                $q->where(
-                    'status',
-                    $request->status
-                );
+                    $q->where(
+                        'status',
+                        $request->status
+                    );
 
-            });
-
+                }
+            );
         }
 
         /*
@@ -130,15 +134,17 @@ class MemberReportController extends Controller
 
         if ($request->filled('role')) {
 
-            $query->whereHas('user', function ($q) use ($request) {
+            $query->whereHas(
+                'user',
+                function ($q) use ($request) {
 
-                $q->where(
-                    'role',
-                    $request->role
-                );
+                    $q->where(
+                        'role',
+                        $request->role
+                    );
 
-            });
-
+                }
+            );
         }
 
         /*
@@ -167,11 +173,16 @@ class MemberReportController extends Controller
             'admin.reports.complete-member-list',
             [
                 'members' => $members,
+
                 'filters' => [
                     'search' => $request->search,
+
                     'year_level' => $request->year_level,
+
                     'section' => $request->section,
+
                     'status' => $request->status,
+
                     'role' => $request->role,
                 ],
             ]
@@ -189,5 +200,54 @@ class MemberReportController extends Controller
         return $pdf->stream(
             'Member_Report.pdf'
         );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Member Reports
+    |--------------------------------------------------------------------------
+    |
+    | Admin, President and Secretary can generate
+    | member management reports.
+    |
+    */
+
+    private function authorizeMemberReports(): void
+    {
+        $user = auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user->role === 'admin') {
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | President / Secretary
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'secretary',
+                ],
+                true
+            )
+        ) {
+
+            return;
+        }
+
+        abort(403);
     }
 }

@@ -18,33 +18,37 @@ class ForumModerationController extends Controller
 
     public function index(Request $request)
     {
-
         $tab = $request->tab ?? 'all';
 
-        $reports = ForumReport::with([
+        /*
+        |--------------------------------------------------------------------------
+        | Report Query
+        |--------------------------------------------------------------------------
+        */
 
+        $reports = ForumReport::with([
             'reporter',
 
             'post' => function ($query) {
-
                 $query->withTrashed();
-
             },
 
             'post.user',
-
             'post.category',
 
             'comment.user',
 
             'reviewer',
-
         ]);
 
         /*
         |--------------------------------------------------------------------------
         | Tab Filters
         |--------------------------------------------------------------------------
+        |
+        | "suspended" is not a forum report status.
+        | Suspended users are loaded separately below.
+        |
         */
 
         if ($tab === 'hidden') {
@@ -59,6 +63,19 @@ class ForumModerationController extends Controller
 
             $reports->where('status', 'resolved');
 
+        } elseif ($tab === 'suspended') {
+
+            /*
+            |----------------------------------------------------------------------
+            | Suspended Users Tab
+            |----------------------------------------------------------------------
+            |
+            | Do not filter reports here because this tab displays users,
+            | not forum reports.
+            |
+            */
+
+            $reports->whereRaw('1 = 0');
         }
 
         $reports = $reports
@@ -75,7 +92,14 @@ class ForumModerationController extends Controller
             'status',
             'suspended'
         )
+            ->latest()
             ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Return Moderation Dashboard
+        |--------------------------------------------------------------------------
+        */
 
         return view(
             'admin.forums.moderation',
@@ -85,14 +109,13 @@ class ForumModerationController extends Controller
                 'suspendedUsers'
             )
         );
-
     }
 
     /*
-|--------------------------------------------------------------------------
-| Hide Reported Content
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Hide Reported Content
+    |--------------------------------------------------------------------------
+    */
 
     public function hidePost($id)
     {
@@ -156,10 +179,10 @@ class ForumModerationController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Delete Reported Content
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Delete Reported Content
+    |--------------------------------------------------------------------------
+    */
 
     public function deletePost($id)
     {
@@ -217,11 +240,12 @@ class ForumModerationController extends Controller
             'The reported content could not be found.'
         );
     }
+
     /*
-|--------------------------------------------------------------------------
-| Suspend User
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Suspend User
+    |--------------------------------------------------------------------------
+    */
 
     public function suspendUser($id)
     {
@@ -245,7 +269,6 @@ class ForumModerationController extends Controller
         } elseif ($report->comment && $report->comment->user) {
 
             $user = $report->comment->user;
-
         }
 
         /*
@@ -255,6 +278,7 @@ class ForumModerationController extends Controller
         */
 
         if (! $user) {
+
             return back()->with(
                 'error',
                 'The reported user could not be found.'
@@ -268,6 +292,7 @@ class ForumModerationController extends Controller
         */
 
         if ($user->status === 'suspended') {
+
             return back()->with(
                 'error',
                 'This user is already suspended.'
@@ -302,10 +327,10 @@ class ForumModerationController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Restore Reported Content
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Restore Reported Content
+    |--------------------------------------------------------------------------
+    */
 
     public function restorePost($id)
     {
@@ -380,19 +405,15 @@ class ForumModerationController extends Controller
 
     public function unsuspendUser($id)
     {
-
         $user = User::findOrFail($id);
 
         $user->update([
-
             'status' => 'active',
-
         ]);
 
         return back()->with(
             'success',
             'User unsuspended successfully.'
         );
-
     }
 }

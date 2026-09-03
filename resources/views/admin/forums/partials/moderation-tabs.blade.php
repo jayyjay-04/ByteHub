@@ -1,8 +1,6 @@
 <div class="flex-shrink-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
 
-
     <div class="flex items-center gap-8 text-sm">
-
 
         <!-- ALL -->
 
@@ -14,8 +12,6 @@
             All Reports
 
         </a>
-
-
 
 
         <!-- HIDDEN -->
@@ -30,8 +26,6 @@
         </a>
 
 
-
-
         <!-- DELETED -->
 
         <a href="{{ route('admin.forums.moderation', ['tab' => 'deleted']) }}"
@@ -44,6 +38,16 @@
         </a>
 
 
+        <!-- RESOLVED -->
+
+        <a href="{{ route('admin.forums.moderation', ['tab' => 'resolved']) }}"
+            class="{{ $tab === 'resolved'
+                ? 'text-[#123f5e] font-semibold border-b-2 border-[#123f5e] pb-2'
+                : 'text-gray-500 hover:text-gray-700' }}">
+
+            Resolved
+
+        </a>
 
 
         <!-- SUSPENDED USERS -->
@@ -57,8 +61,6 @@
 
         </a>
 
-
     </div>
-
 
 </div>

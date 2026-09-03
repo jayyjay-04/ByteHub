@@ -53,7 +53,7 @@ class ForumReportController extends Controller
             'reason' => [
                 'required',
                 'string',
-                'in:spam,inappropriate,harassment,hate_speech,false_information,other',
+                'in:spam,harassment,prohibited_content,other',
             ],
 
             'details' => [
@@ -119,8 +119,10 @@ class ForumReportController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function storeCommentReport(Request $request, ForumComment $comment)
-    {
+    public function storeCommentReport(
+        Request $request,
+        ForumComment $comment
+    ) {
         /*
         |--------------------------------------------------------------------------
         | Prevent users from reporting their own comment
@@ -144,7 +146,7 @@ class ForumReportController extends Controller
             'reason' => [
                 'required',
                 'string',
-                'in:spam,inappropriate,harassment,hate_speech,false_information,other',
+                'in:spam,harassment,prohibited_content,other',
             ],
 
             'details' => [

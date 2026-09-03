@@ -19,6 +19,8 @@ class EventController extends Controller
 
     public function index(Request $request)
     {
+        $this->authorizeEventManagement();
+
         Event::all()->each(function ($event) {
 
             $event->updateEventStatus();
@@ -92,22 +94,14 @@ class EventController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Event Records Report
-|--------------------------------------------------------------------------
-|
-| Generates a PDF using the exact search and status filters
-| currently applied to the Events Management table.
-|
-*/
+    |--------------------------------------------------------------------------
+    | Event Records Report
+    |--------------------------------------------------------------------------
+    */
 
     public function eventReport(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Update Event Statuses
-        |--------------------------------------------------------------------------
-        */
+        $this->authorizeEventManagement();
 
         Event::all()->each(function ($event) {
 
@@ -116,19 +110,7 @@ class EventController extends Controller
 
         });
 
-        /*
-        |--------------------------------------------------------------------------
-        | Build Query
-        |--------------------------------------------------------------------------
-        */
-
         $query = Event::query();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Search
-        |--------------------------------------------------------------------------
-        */
 
         if ($request->filled('search')) {
 
@@ -140,12 +122,6 @@ class EventController extends Controller
 
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Event Status Filter
-        |--------------------------------------------------------------------------
-        */
-
         if ($request->filled('filter') && $request->filter !== 'all') {
 
             $query->where(
@@ -155,21 +131,9 @@ class EventController extends Controller
 
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Get Events
-        |--------------------------------------------------------------------------
-        */
-
         $events = $query
             ->latest()
             ->get();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Applied Filters
-        |--------------------------------------------------------------------------
-        */
 
         $filters = [
 
@@ -188,12 +152,6 @@ class EventController extends Controller
             },
 
         ];
-
-        /*
-        |--------------------------------------------------------------------------
-        | Generate PDF
-        |--------------------------------------------------------------------------
-        */
 
         $pdf = Pdf::loadView(
             'admin.events.reports.event-list',
@@ -219,6 +177,8 @@ class EventController extends Controller
 
     public function participants($id)
     {
+        $this->authorizeEventManagement();
+
         $event = Event::with([
             'registrations.user.memberProfile',
         ])->findOrFail($id);
@@ -237,19 +197,30 @@ class EventController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeEventManagement();
+
         $request->validate([
 
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'venue' => 'required|string|max:255',
+
             'event_date' => [
                 'required',
                 'date',
                 'after_or_equal:today',
                 'before_or_equal:'.now()->addYears(4)->toDateString(),
             ],
+
             'event_time' => 'required',
-            'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:25600',
+
+            'poster' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:25600',
+            ],
+
             'registration_required' => 'required',
             'event_fee' => 'nullable|numeric|min:0',
 
@@ -260,7 +231,12 @@ class EventController extends Controller
             $request->validate([
 
                 'max_participants' => 'required|integer|min:1',
-                'registration_deadline' => 'required|date|before_or_equal:event_date',
+
+                'registration_deadline' => [
+                    'required',
+                    'date',
+                    'before_or_equal:event_date',
+                ],
 
             ]);
         }
@@ -271,20 +247,27 @@ class EventController extends Controller
 
             if ($request->hasFile('poster')) {
 
-                $posterPath = Storage::disk(config('filesystems.default'))
-                    ->putFile(
-                        'event-posters',
-                        $request->file('poster')
-                    );
+                $posterPath = Storage::disk(
+                    config('filesystems.default')
+                )->putFile(
+                    'event-posters',
+                    $request->file('poster')
+                );
+
             }
 
             $event = Event::create([
 
                 'title' => $request->title,
+
                 'description' => $request->description,
+
                 'venue' => $request->venue,
+
                 'event_date' => $request->event_date,
+
                 'event_time' => $request->event_time,
+
                 'poster' => $posterPath,
 
                 'registration_required' => $request->registration_required,
@@ -292,15 +275,17 @@ class EventController extends Controller
                 'event_fee' => $request->event_fee ?: null,
 
                 'max_participants' => $request->registration_required == 1
-                    ? $request->max_participants
-                    : null,
+                        ? $request->max_participants
+                        : null,
 
                 'registration_deadline' => $request->registration_required == 1
-                    ? $request->registration_deadline
-                    : null,
+                        ? $request->registration_deadline
+                        : null,
 
                 'registration_status' => 'open',
+
                 'event_status' => 'upcoming',
+
                 'created_by' => auth()->id(),
 
             ]);
@@ -309,7 +294,8 @@ class EventController extends Controller
 
                 'New Event',
 
-                '"'.$event->title.'" has been posted. Check the Events page for more information.',
+                '"'.$event->title.
+                '" has been posted. Check the Events page for more information.',
 
                 'event',
 
@@ -339,6 +325,8 @@ class EventController extends Controller
 
     public function update(Request $request, $id)
     {
+        $this->authorizeEventManagement();
+
         $event = Event::findOrFail($id);
 
         if ($event->event_status === 'finished') {
@@ -352,12 +340,19 @@ class EventController extends Controller
         $request->validate([
 
             'title' => 'required|string|max:255',
+
             'description' => 'required|string',
+
             'venue' => 'required|string|max:255',
+
             'event_date' => 'required|date|after_or_equal:today',
+
             'event_time' => 'required',
+
             'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:25600',
+
             'registration_required' => 'required',
+
             'event_fee' => 'nullable|numeric|min:0',
 
         ]);
@@ -367,7 +362,12 @@ class EventController extends Controller
             $request->validate([
 
                 'max_participants' => 'required|integer|min:1',
-                'registration_deadline' => 'required|date|before_or_equal:event_date',
+
+                'registration_deadline' => [
+                    'required',
+                    'date',
+                    'before_or_equal:event_date',
+                ],
 
             ]);
         }
@@ -378,37 +378,48 @@ class EventController extends Controller
 
             if ($event->poster) {
 
-                Storage::disk(config('filesystems.default'))
-                    ->delete($event->poster);
+                Storage::disk(
+                    config('filesystems.default')
+                )->delete(
+                    $event->poster
+                );
 
             }
 
-            $posterPath = Storage::disk(config('filesystems.default'))
-                ->putFile(
-                    'event-posters',
-                    $request->file('poster')
-                );
+            $posterPath = Storage::disk(
+                config('filesystems.default')
+            )->putFile(
+                'event-posters',
+                $request->file('poster')
+            );
 
         }
 
         $event->update([
 
             'title' => $request->title,
+
             'description' => $request->description,
+
             'venue' => $request->venue,
+
             'event_date' => $request->event_date,
+
             'event_time' => $request->event_time,
+
             'poster' => $posterPath,
+
             'registration_required' => $request->registration_required,
+
             'event_fee' => $request->event_fee ?: null,
 
             'max_participants' => $request->registration_required == 1
-                ? $request->max_participants
-                : null,
+                    ? $request->max_participants
+                    : null,
 
             'registration_deadline' => $request->registration_required == 1
-                ? $request->registration_deadline
-                : null,
+                    ? $request->registration_deadline
+                    : null,
 
         ]);
 
@@ -422,12 +433,14 @@ class EventController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Delete Event
+    | Delete / Archive Event
     |--------------------------------------------------------------------------
     */
 
     public function destroy($id)
     {
+        $this->authorizeArchiveManagement();
+
         $event = Event::findOrFail($id);
 
         $event->delete();
@@ -441,13 +454,15 @@ class EventController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Archived Events
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Archived Events
+    |--------------------------------------------------------------------------
+    */
 
     public function archived()
     {
+        $this->authorizeArchiveManagement();
+
         $events = Event::onlyTrashed()
             ->latest('deleted_at')
             ->get();
@@ -466,6 +481,8 @@ class EventController extends Controller
 
     public function restore($id)
     {
+        $this->authorizeArchiveManagement();
+
         $event = Event::onlyTrashed()
             ->findOrFail($id);
 
@@ -485,13 +502,18 @@ class EventController extends Controller
 
     public function forceDelete($id)
     {
+        $this->authorizePermanentDeletion();
+
         $event = Event::onlyTrashed()
             ->findOrFail($id);
 
         if ($event->poster) {
 
-            Storage::disk(config('filesystems.default'))
-                ->delete($event->poster);
+            Storage::disk(
+                config('filesystems.default')
+            )->delete(
+                $event->poster
+            );
 
         }
 
@@ -503,8 +525,16 @@ class EventController extends Controller
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Participants Data
+    |--------------------------------------------------------------------------
+    */
+
     public function participantsData($id)
     {
+        $this->authorizeEventManagement();
+
         $event = Event::findOrFail($id);
 
         $participants = [];
@@ -538,18 +568,24 @@ class EventController extends Controller
 
                     $status = 'registered';
 
-                    if ($registration->status === 'cancelled') {
+                    if (
+                        $registration->status === 'cancelled'
+                    ) {
 
                         $status = 'cancelled';
 
-                    } elseif (in_array(
-                        $registration->user_id,
-                        $attendanceUserIds
-                    )) {
+                    } elseif (
+                        in_array(
+                            $registration->user_id,
+                            $attendanceUserIds
+                        )
+                    ) {
 
                         $status = 'attended';
 
-                    } elseif ($event->event_status === 'finished') {
+                    } elseif (
+                        $event->event_status === 'finished'
+                    ) {
 
                         $status = 'absent';
 
@@ -579,9 +615,11 @@ class EventController extends Controller
                             ->created_at
                             ->format('M d, Y'),
 
-                        'recorded_time' => $attendance && $attendance->time_in
-                            ? $attendance->time_in->format('h:i A')
-                            : '-',
+                        'recorded_time' => $attendance &&
+                            $attendance->time_in
+                                ? $attendance->time_in
+                                    ->format('h:i A')
+                                : '-',
 
                         'status' => $status,
 
@@ -626,8 +664,9 @@ class EventController extends Controller
                             ->format('M d, Y'),
 
                         'recorded_time' => $attendance->time_in
-                            ? $attendance->time_in->format('h:i A')
-                            : '-',
+                                ? $attendance->time_in
+                                    ->format('h:i A')
+                                : '-',
 
                         'status' => 'present',
 
@@ -644,8 +683,16 @@ class EventController extends Controller
         ]);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Event Participant / Attendance Report
+    |--------------------------------------------------------------------------
+    */
+
     public function report(Request $request, Event $event)
     {
+        $this->authorizeEventManagement();
+
         $type = $request->type;
 
         $event->load([
@@ -679,18 +726,24 @@ class EventController extends Controller
 
                     $status = 'registered';
 
-                    if ($registration->status === 'cancelled') {
+                    if (
+                        $registration->status === 'cancelled'
+                    ) {
 
                         $status = 'cancelled';
 
-                    } elseif (in_array(
-                        $registration->user_id,
-                        $attendanceUserIds
-                    )) {
+                    } elseif (
+                        in_array(
+                            $registration->user_id,
+                            $attendanceUserIds
+                        )
+                    ) {
 
                         $status = 'attended';
 
-                    } elseif ($event->event_status === 'finished') {
+                    } elseif (
+                        $event->event_status === 'finished'
+                    ) {
 
                         $status = 'absent';
 
@@ -718,13 +771,15 @@ class EventController extends Controller
 
                         'date' => $registration->created_at,
 
-                        'recorded_date' => $attendance && $attendance->time_in
-                            ? $attendance->time_in
-                            : null,
+                        'recorded_date' => $attendance &&
+                            $attendance->time_in
+                                ? $attendance->time_in
+                                : null,
 
-                        'recorded_time' => $attendance && $attendance->time_in
-                            ? $attendance->time_in
-                            : null,
+                        'recorded_time' => $attendance &&
+                            $attendance->time_in
+                                ? $attendance->time_in
+                                : null,
 
                         'status' => $status,
 
@@ -763,12 +818,12 @@ class EventController extends Controller
                         'date' => $attendance->created_at,
 
                         'recorded_date' => $attendance->time_in
-                            ? $attendance->time_in
-                            : null,
+                                ? $attendance->time_in
+                                : null,
 
                         'recorded_time' => $attendance->time_in
-                            ? $attendance->time_in
-                            : null,
+                                ? $attendance->time_in
+                                : null,
 
                         'status' => 'present',
 
@@ -791,27 +846,30 @@ class EventController extends Controller
             ]
         );
 
-        $pdf->setPaper('a4', 'landscape');
+        $pdf->setPaper(
+            'a4',
+            'landscape'
+        );
 
         return $pdf->stream(
 
             $type === 'attendance'
-
                 ? 'event-attendance-report.pdf'
-
                 : 'event-participant-list.pdf'
 
         );
     }
 
     /*
-|--------------------------------------------------------------------------
-| Open Registration
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Open Registration
+    |--------------------------------------------------------------------------
+    */
 
     public function openRegistration($id)
     {
+        $this->authorizeEventManagement();
+
         $event = Event::findOrFail($id);
 
         $event->update([
@@ -834,6 +892,8 @@ class EventController extends Controller
 
     public function closeRegistration($id)
     {
+        $this->authorizeEventManagement();
+
         $event = Event::findOrFail($id);
 
         $event->update([
@@ -846,5 +906,92 @@ class EventController extends Controller
             'success',
             'Event registration closed successfully.'
         );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Event Management
+    |--------------------------------------------------------------------------
+    |
+    | Admin, President and VP Internal.
+    |
+    */
+
+    private function authorizeEventManagement(): void
+    {
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+
+            return;
+
+        }
+
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'vice_president_internal',
+                ],
+                true
+            )
+        ) {
+
+            return;
+
+        }
+
+        abort(403);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Archive Management
+    |--------------------------------------------------------------------------
+    |
+    | Admin and President only.
+    |
+    */
+
+    private function authorizeArchiveManagement(): void
+    {
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+
+            return;
+
+        }
+
+        if (
+            $user->role === 'officer' &&
+            $user->officer_position === 'president'
+        ) {
+
+            return;
+
+        }
+
+        abort(403);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Permanent Deletion
+    |--------------------------------------------------------------------------
+    |
+    | Admin only.
+    |
+    */
+
+    private function authorizePermanentDeletion(): void
+    {
+        if (auth()->user()->role !== 'admin') {
+
+            abort(403);
+
+        }
     }
 }

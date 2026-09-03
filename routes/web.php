@@ -176,10 +176,13 @@ Route::middleware([
     )->name('notifications.readAll');
 
     /*
-    |--------------------------------------------------------------------------
-    | Announcements
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| Announcements
+|--------------------------------------------------------------------------
+|
+| All authenticated users can view announcements.
+|
+*/
 
     Route::get(
         '/announcements/dropdown',
@@ -190,6 +193,24 @@ Route::middleware([
         '/announcements/{announcement}/details',
         [AnnouncementController::class, 'details']
     )->name('announcements.details');
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| Announcement Management
+|--------------------------------------------------------------------------
+|
+| Admin, President, VP Internal, Secretary and PRO.
+|
+*/
+
+Route::middleware([
+    'auth',
+    'account.status',
+    'role:admin,officer',
+    'officer.position:president,vice_president_internal,secretary,pro',
+])->group(function () {
 
     Route::post(
         '/announcements',
@@ -205,12 +226,17 @@ Route::middleware([
         '/announcements/{announcement}/toggle-pin',
         [AnnouncementController::class, 'togglePin']
     )->name('announcements.toggle-pin');
+
 });
 
 /*
 |--------------------------------------------------------------------------
 | Admin & Officer Management Routes
 |--------------------------------------------------------------------------
+|
+| Admin has access to all management modules.
+| Officer access is controlled by officer_position.
+|
 */
 
 Route::middleware([
@@ -226,343 +252,595 @@ Route::middleware([
         |--------------------------------------------------------------------------
         | Admin Account Settings
         |--------------------------------------------------------------------------
+        |
+        | Admin only.
+        |
         */
 
-        Route::get(
-            '/account-settings',
-            [App\Http\Controllers\Admin\ProfileController::class, 'accountSettings']
-        )->name('account-settings.index');
+        Route::middleware('role:admin')->group(function () {
 
-        Route::patch(
-            '/account-settings/personal',
-            [App\Http\Controllers\Admin\ProfileController::class, 'updatePersonal']
-        )->name('account-settings.personal');
+            Route::get(
+                '/account-settings',
+                [App\Http\Controllers\Admin\ProfileController::class, 'accountSettings']
+            )->name('account-settings.index');
 
-        Route::patch(
-            '/account-settings/password',
-            [App\Http\Controllers\Admin\ProfileController::class, 'updatePassword']
-        )->name('account-settings.password');
+            Route::patch(
+                '/account-settings/personal',
+                [App\Http\Controllers\Admin\ProfileController::class, 'updatePersonal']
+            )->name('account-settings.personal');
+
+            Route::patch(
+                '/account-settings/password',
+                [App\Http\Controllers\Admin\ProfileController::class, 'updatePassword']
+            )->name('account-settings.password');
+
+        });
 
         /*
         |--------------------------------------------------------------------------
         | Forum Moderation
         |--------------------------------------------------------------------------
+        |
+        | Admin, President and VP Internal.
+        |
         */
 
-        Route::prefix('forums')
-            ->name('forums.')
-            ->group(function () {
+        Route::middleware(
+            'officer.position:president,vice_president_internal'
+        )->prefix('forums')->name('forums.')->group(function () {
 
-                Route::get(
-                    '/moderation',
-                    [ForumModerationController::class, 'index']
-                )->name('moderation');
+            Route::get(
+                '/moderation',
+                [ForumModerationController::class, 'index']
+            )->name('moderation');
 
-                Route::post(
-                    '/moderation/{id}/hide',
-                    [ForumModerationController::class, 'hidePost']
-                )->name('moderation.hide');
+            Route::post(
+                '/moderation/{id}/hide',
+                [ForumModerationController::class, 'hidePost']
+            )->name('moderation.hide');
 
-                Route::post(
-                    '/moderation/{id}/delete',
-                    [ForumModerationController::class, 'deletePost']
-                )->name('moderation.delete');
+            Route::post(
+                '/moderation/{id}/delete',
+                [ForumModerationController::class, 'deletePost']
+            )->name('moderation.delete');
 
-                Route::post(
-                    '/moderation/{id}/suspend',
-                    [ForumModerationController::class, 'suspendUser']
-                )->name('moderation.suspend');
+            Route::post(
+                '/moderation/{id}/suspend',
+                [ForumModerationController::class, 'suspendUser']
+            )->name('moderation.suspend');
 
-                Route::post(
-                    '/moderation/{id}/restore',
-                    [ForumModerationController::class, 'restorePost']
-                )->name('moderation.restore');
+            Route::post(
+                '/moderation/{id}/restore',
+                [ForumModerationController::class, 'restorePost']
+            )->name('moderation.restore');
 
-                Route::post(
-                    '/moderation/user/{id}/unsuspend',
-                    [ForumModerationController::class, 'unsuspendUser']
-                )->name('moderation.unsuspend');
+            Route::post(
+                '/moderation/user/{id}/unsuspend',
+                [ForumModerationController::class, 'unsuspendUser']
+            )->name('moderation.unsuspend');
 
-            });
+        });
 
         /*
         |--------------------------------------------------------------------------
         | Member Management
         |--------------------------------------------------------------------------
+        |
+        | View/edit/approve/activate:
+        | Admin, President, VP Internal, Secretary.
+        |
         */
 
-        Route::get(
-            '/members/archived',
-            [MemberController::class, 'archived']
-        )->name('members.archived');
+        Route::middleware(
+            'officer.position:president,vice_president_internal,secretary'
+        )->group(function () {
 
-        Route::patch(
-            '/members/{id}/restore',
-            [MemberController::class, 'restore']
-        )->name('members.restore');
+            Route::get(
+                '/members',
+                [MemberController::class, 'index']
+            )->name('members.index');
 
-        Route::delete(
-            '/members/{id}/force-delete',
-            [MemberController::class, 'forceDelete']
-        )->name('members.forceDelete');
+            Route::get(
+                '/members/create',
+                [MemberController::class, 'create']
+            )->name('members.create');
 
-        Route::resource(
-            'members',
-            MemberController::class
-        );
+            Route::post(
+                '/members',
+                [MemberController::class, 'store']
+            )->name('members.store');
 
-        Route::patch(
-            '/members/{id}/suspend',
-            [MemberController::class, 'suspend']
-        )->name('members.suspend');
+            Route::get(
+                '/members/{member}',
+                [MemberController::class, 'show']
+            )->name('members.show');
 
-        Route::patch(
-            '/members/{id}/activate',
-            [MemberController::class, 'activate']
-        )->name('members.activate');
+            Route::get(
+                '/members/{member}/edit',
+                [MemberController::class, 'edit']
+            )->name('members.edit');
 
-        Route::patch(
-            '/members/{id}/approve',
-            [MemberController::class, 'approve']
-        )->name('members.approve');
+            Route::put(
+                '/members/{member}',
+                [MemberController::class, 'update']
+            )->name('members.update');
+
+            Route::patch(
+                '/members/{id}/activate',
+                [MemberController::class, 'activate']
+            )->name('members.activate');
+
+            Route::patch(
+                '/members/{id}/approve',
+                [MemberController::class, 'approve']
+            )->name('members.approve');
+
+        });
 
         /*
         |--------------------------------------------------------------------------
-        | Fee Management
+        | Member Suspension / Archive
         |--------------------------------------------------------------------------
+        |
+        | Admin and President only.
+        |
         */
 
-        Route::get(
-            '/fees',
-            [FeeManagementController::class, 'index']
-        )->name('fees.index');
+        Route::middleware(
+            'officer.position:president'
+        )->group(function () {
 
-        Route::post(
-            '/fees/create',
-            [FeeController::class, 'store']
-        )->name('fees.store');
+            Route::get(
+                '/members/archived',
+                [MemberController::class, 'archived']
+            )->name('members.archived');
 
-        Route::get(
-            '/fees/archived',
-            [FeeController::class, 'archived']
-        )->name('fees.archived');
+            Route::patch(
+                '/members/{id}/restore',
+                [MemberController::class, 'restore']
+            )->name('members.restore');
 
-        Route::get(
-            '/fees/record/{fee}',
-            [FeeController::class, 'show']
-        )->name('fees.record.show');
+            Route::patch(
+                '/members/{id}/suspend',
+                [MemberController::class, 'suspend']
+            )->name('members.suspend');
 
-        Route::put(
-            '/fees/record/{fee}',
-            [FeeController::class, 'update']
-        )->name('fees.record.update');
+            Route::delete(
+                '/members/{member}',
+                [MemberController::class, 'destroy']
+            )->name('members.destroy');
 
-        Route::patch(
-            '/fees/record/{fee}/archive',
-            [FeeController::class, 'archive']
-        )->name('fees.record.archive');
-
-        Route::patch(
-            '/fees/record/{id}/restore',
-            [FeeController::class, 'restore']
-        )->name('fees.record.restore');
-
-        Route::delete(
-            '/fees/record/{id}/force-delete',
-            [FeeController::class, 'forceDelete']
-        )->name('fees.record.forceDelete');
+        });
 
         /*
         |--------------------------------------------------------------------------
-        | Payment Records
+        | Permanent Member Deletion
         |--------------------------------------------------------------------------
+        |
+        | Admin only.
+        |
         */
 
-        Route::get(
-            '/fees/reports/generate',
-            [FeeReportController::class, 'generate']
-        )->name('fees.reports.generate');
+        Route::middleware('role:admin')->group(function () {
 
-        Route::get(
-            '/fees/export',
-            [FeeManagementController::class, 'exportPayments']
-        )->name('fees.export');
+            Route::delete(
+                '/members/{id}/force-delete',
+                [MemberController::class, 'forceDelete']
+            )->name('members.forceDelete');
 
-        Route::get(
-            '/fees/{payment}',
-            [FeeManagementController::class, 'show']
-        )->name('fees.show');
-
-        Route::put(
-            '/fees/{payment}',
-            [FeeManagementController::class, 'update']
-        )->name('fees.update');
-
-        Route::post(
-            '/fees/{payment}/approve',
-            [FeeManagementController::class, 'approve']
-        )->name('fees.approve');
-
-        Route::post(
-            '/fees/{payment}/reject',
-            [FeeManagementController::class, 'reject']
-        )->name('fees.reject');
-
-        Route::delete(
-            '/fees/{payment}',
-            [FeeManagementController::class, 'destroy']
-        )->name('fees.destroy');
+        });
 
         /*
         |--------------------------------------------------------------------------
-        | Expense Routes
+        | Member Reports
+        |--------------------------------------------------------------------------
+        |
+        | Admin, President and Secretary.
+        |
+        */
+
+        Route::middleware(
+            'officer.position:president,secretary'
+        )->group(function () {
+
+            Route::get(
+                '/members/reports/generate',
+                [MemberReportController::class, 'generate']
+            )->name('members.reports.generate');
+
+        });
+
+        /*
+|--------------------------------------------------------------------------
+| Fee Management
+|--------------------------------------------------------------------------
+|
+| Financial viewing:
+| Admin, President and Treasurer.
+|
+| Financial management:
+| Admin and Treasurer.
+|
+*/
+
+        /*
+        |--------------------------------------------------------------------------
+        | Financial Viewing
         |--------------------------------------------------------------------------
         */
 
-        Route::get(
-            '/expenses/reports/generate',
-            [ExpenseReportController::class, 'generate']
-        )->name('expenses.reports.generate');
+        Route::middleware(
+            'officer.position:president,treasurer'
+        )->group(function () {
 
-        Route::post(
-            '/expenses/{expense}/approve',
-            [ExpenseController::class, 'approve']
-        )->name('expenses.approve');
+            /*
+            |--------------------------------------------------------------------------
+            | Fee Management Dashboard
+            |--------------------------------------------------------------------------
+            */
 
-        Route::post(
-            '/expenses/{expense}/reject',
-            [ExpenseController::class, 'reject']
-        )->name('expenses.reject');
+            Route::get(
+                '/fees',
+                [FeeManagementController::class, 'index']
+            )->name('fees.index');
 
-        Route::post(
-            '/expenses',
-            [ExpenseController::class, 'store']
-        )->name('expenses.store');
+            /*
+            |--------------------------------------------------------------------------
+            | Payment Records
+            |--------------------------------------------------------------------------
+            */
 
-        Route::put(
-            '/expenses/{expense}',
-            [ExpenseController::class, 'update']
-        )->name('expenses.update');
+            Route::get(
+                '/fees/reports/generate',
+                [FeeReportController::class, 'generate']
+            )->name('fees.reports.generate');
 
-        Route::delete(
-            '/expenses/{expense}',
-            [ExpenseController::class, 'destroy']
-        )->name('expenses.destroy');
+            Route::get(
+                '/fees/export',
+                [FeeManagementController::class, 'exportPayments']
+            )->name('fees.export');
+
+            Route::get(
+                '/fees/{payment}',
+                [FeeManagementController::class, 'show']
+            )->name('fees.show');
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Financial Management
+        |--------------------------------------------------------------------------
+        |
+        | Admin and Treasurer only.
+        |
+        */
+
+        Route::middleware(
+            'officer.position:treasurer'
+        )->group(function () {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Fee Records
+            |--------------------------------------------------------------------------
+            */
+
+            Route::post(
+                '/fees/create',
+                [FeeController::class, 'store']
+            )->name('fees.store');
+
+            Route::get(
+                '/fees/archived',
+                [FeeController::class, 'archived']
+            )->name('fees.archived');
+
+            Route::get(
+                '/fees/record/{fee}',
+                [FeeController::class, 'show']
+            )->name('fees.record.show');
+
+            Route::put(
+                '/fees/record/{fee}',
+                [FeeController::class, 'update']
+            )->name('fees.record.update');
+
+            Route::patch(
+                '/fees/record/{fee}/archive',
+                [FeeController::class, 'archive']
+            )->name('fees.record.archive');
+
+            Route::patch(
+                '/fees/record/{id}/restore',
+                [FeeController::class, 'restore']
+            )->name('fees.record.restore');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Permanent Fee Deletion
+            |--------------------------------------------------------------------------
+            |
+            | Controller further restricts this to Admin.
+            |
+            */
+
+            Route::delete(
+                '/fees/record/{id}/force-delete',
+                [FeeController::class, 'forceDelete']
+            )->name('fees.record.forceDelete');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Payment Modification
+            |--------------------------------------------------------------------------
+            */
+
+            Route::put(
+                '/fees/{payment}',
+                [FeeManagementController::class, 'update']
+            )->name('fees.update');
+
+            Route::post(
+                '/fees/{payment}/approve',
+                [FeeManagementController::class, 'approve']
+            )->name('fees.approve');
+
+            Route::post(
+                '/fees/{payment}/reject',
+                [FeeManagementController::class, 'reject']
+            )->name('fees.reject');
+
+            Route::delete(
+                '/fees/{payment}',
+                [FeeManagementController::class, 'destroy']
+            )->name('fees.destroy');
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Expense Management
+        |--------------------------------------------------------------------------
+        |
+        | Financial viewing:
+        | Admin, President and Treasurer.
+        |
+        | Expense management:
+        | Admin and Treasurer.
+        |
+        */
+
+        /*
+        |--------------------------------------------------------------------------
+        | Expense Viewing / Reports
+        |--------------------------------------------------------------------------
+        */
+
+        Route::middleware(
+            'officer.position:president,treasurer'
+        )->group(function () {
+
+            Route::get(
+                '/expenses/reports/generate',
+                [ExpenseReportController::class, 'generate']
+            )->name('expenses.reports.generate');
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Expense Management
+        |--------------------------------------------------------------------------
+        |
+        | Admin and Treasurer only.
+        |
+        */
+
+        Route::middleware(
+            'officer.position:treasurer'
+        )->group(function () {
+
+            Route::post(
+                '/expenses',
+                [ExpenseController::class, 'store']
+            )->name('expenses.store');
+
+            Route::put(
+                '/expenses/{expense}',
+                [ExpenseController::class, 'update']
+            )->name('expenses.update');
+
+            Route::delete(
+                '/expenses/{expense}',
+                [ExpenseController::class, 'destroy']
+            )->name('expenses.destroy');
+
+            Route::post(
+                '/expenses/{expense}/approve',
+                [ExpenseController::class, 'approve']
+            )->name('expenses.approve');
+
+            Route::post(
+                '/expenses/{expense}/reject',
+                [ExpenseController::class, 'reject']
+            )->name('expenses.reject');
+
+        });
 
         /*
         |--------------------------------------------------------------------------
         | Payment QR Management
         |--------------------------------------------------------------------------
+        |
+        | Admin and Treasurer only.
+        |
         */
 
-        Route::post(
-            '/payment-qr/update',
-            [PaymentQrController::class, 'update']
-        )->name('payment-qr.update');
+        Route::middleware(
+            'officer.position:treasurer'
+        )->group(function () {
+
+            Route::post(
+                '/payment-qr/update',
+                [PaymentQrController::class, 'update']
+            )->name('payment-qr.update');
+
+        });
 
         /*
         |--------------------------------------------------------------------------
         | Event Management
         |--------------------------------------------------------------------------
+        |
+        | Admin, President and VP Internal.
+        |
         */
 
-        Route::get(
-            '/events/archived',
-            [EventController::class, 'archived']
-        )->name('events.archived');
+        Route::middleware(
+            'officer.position:president,vice_president_internal'
+        )->group(function () {
 
-        Route::patch(
-            '/events/{id}/restore',
-            [EventController::class, 'restore']
-        )->name('events.restore');
+            Route::get(
+                '/events',
+                [EventController::class, 'index']
+            )->name('events.index');
 
-        Route::delete(
-            '/events/{id}/force-delete',
-            [EventController::class, 'forceDelete']
-        )->name('events.forceDelete');
+            Route::post(
+                '/events',
+                [EventController::class, 'store']
+            )->name('events.store');
 
-        Route::patch(
-            '/events/{id}/open-registration',
-            [EventController::class, 'openRegistration']
-        )->name('events.open-registration');
+            Route::get(
+                '/events/create',
+                [EventController::class, 'create']
+            )->name('events.create');
 
-        Route::patch(
-            '/events/{id}/close-registration',
-            [EventController::class, 'closeRegistration']
-        )->name('events.close-registration');
+            Route::get(
+                '/events/{event}',
+                [EventController::class, 'show']
+            )->name('events.show');
 
-        Route::resource(
-            'events',
-            EventController::class
-        );
+            Route::get(
+                '/events/{event}/edit',
+                [EventController::class, 'edit']
+            )->name('events.edit');
 
-        Route::get(
-            '/events/{id}/participants',
-            [EventController::class, 'participants']
-        )->name('events.participants');
+            Route::put(
+                '/events/{event}',
+                [EventController::class, 'update']
+            )->name('events.update');
 
-        Route::get(
-            '/events/{id}/participants-data',
-            [EventController::class, 'participantsData']
-        )->name('events.participants.data');
+            Route::get(
+                '/events/{id}/participants',
+                [EventController::class, 'participants']
+            )->name('events.participants');
 
-        Route::get(
-            '/events/{event}/report',
-            [EventController::class, 'report']
-        )->name('events.report');
+            Route::get(
+                '/events/{id}/participants-data',
+                [EventController::class, 'participantsData']
+            )->name('events.participants.data');
+
+            Route::patch(
+                '/events/{id}/open-registration',
+                [EventController::class, 'openRegistration']
+            )->name('events.open-registration');
+
+            Route::patch(
+                '/events/{id}/close-registration',
+                [EventController::class, 'closeRegistration']
+            )->name('events.close-registration');
+
+            Route::get(
+                '/events/{event}/report',
+                [EventController::class, 'report']
+            )->name('events.report');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Attendance
+            |--------------------------------------------------------------------------
+            */
+
+            Route::post(
+                '/attendance/mark',
+                [AttendanceController::class, 'markAttendance']
+            )->name('attendance.mark');
+
+            Route::post(
+                '/attendance/scan',
+                [AttendanceController::class, 'scanQrAttendance']
+            )->name('attendance.scan');
+
+        });
 
         /*
         |--------------------------------------------------------------------------
-        | Attendance Management
+        | Event Archive / Permanent Deletion
         |--------------------------------------------------------------------------
+        |
+        | Admin and President only.
+        |
         */
 
-        Route::post(
-            '/attendance/mark',
-            [AttendanceController::class, 'markAttendance']
-        )->name('attendance.mark');
+        Route::middleware(
+            'officer.position:president'
+        )->group(function () {
 
-        Route::post(
-            '/attendance/scan',
-            [AttendanceController::class, 'scanQrAttendance']
-        )->name('attendance.scan');
+            Route::get(
+                '/events/archived',
+                [EventController::class, 'archived']
+            )->name('events.archived');
+
+            Route::patch(
+                '/events/{id}/restore',
+                [EventController::class, 'restore']
+            )->name('events.restore');
+
+            Route::delete(
+                '/events/{id}/force-delete',
+                [EventController::class, 'forceDelete']
+            )->name('events.forceDelete');
+
+            Route::delete(
+                '/events/{event}',
+                [EventController::class, 'destroy']
+            )->name('events.destroy');
+
+        });
 
         /*
         |--------------------------------------------------------------------------
         | Meeting Management
         |--------------------------------------------------------------------------
+        |
+        | Admin, President and Secretary.
+        |
         */
 
-        Route::get(
-            '/meetings',
-            [MeetingController::class, 'index']
-        )->name('meetings.index');
+        Route::middleware(
+            'officer.position:president,secretary'
+        )->group(function () {
 
-        Route::post(
-            '/meetings',
-            [MeetingController::class, 'store']
-        )->name('meetings.store');
+            Route::get(
+                '/meetings',
+                [MeetingController::class, 'index']
+            )->name('meetings.index');
 
-        Route::put(
-            '/meetings/{meeting}',
-            [MeetingController::class, 'update']
-        )->name('meetings.update');
+            Route::post(
+                '/meetings',
+                [MeetingController::class, 'store']
+            )->name('meetings.store');
 
-        Route::delete(
-            '/meetings/{meeting}',
-            [MeetingController::class, 'destroy']
-        )->name('meetings.destroy');
+            Route::put(
+                '/meetings/{meeting}',
+                [MeetingController::class, 'update']
+            )->name('meetings.update');
 
-        /*
-        |--------------------------------------------------------------------------
-        | Report Routes
-        |--------------------------------------------------------------------------
-        */
+            Route::delete(
+                '/meetings/{meeting}',
+                [MeetingController::class, 'destroy']
+            )->name('meetings.destroy');
 
-        Route::get(
-            '/members/reports/generate',
-            [MemberReportController::class, 'generate']
-        )->name('members.reports.generate');
+        });
 
     });
 
@@ -698,6 +976,7 @@ Route::middleware([
 Route::middleware([
     'auth',
     'account.status',
+    'role:member,officer',
 ])
     ->prefix('forums')
     ->name('forums.')

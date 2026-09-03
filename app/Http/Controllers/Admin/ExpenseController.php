@@ -17,6 +17,8 @@ class ExpenseController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeExpenseManagement();
+
         $request->validate([
             'title' => 'required|string|max:255',
             'category' => 'required|string',
@@ -35,11 +37,12 @@ class ExpenseController extends Controller
 
         if ($request->hasFile('attachment')) {
 
-            $attachment = Storage::disk(config('filesystems.default'))
-                ->putFile(
-                    'expense-files',
-                    $request->file('attachment')
-                );
+            $attachment = Storage::disk(
+                config('filesystems.default')
+            )->putFile(
+                'expense-files',
+                $request->file('attachment')
+            );
         }
 
         Expense::create([
@@ -73,6 +76,7 @@ class ExpenseController extends Controller
         Request $request,
         Expense $expense
     ) {
+        $this->authorizeExpenseManagement();
 
         $request->validate([
             'title' => 'required|string|max:255',
@@ -95,15 +99,19 @@ class ExpenseController extends Controller
 
             if ($expense->attachment) {
 
-                Storage::disk(config('filesystems.default'))
-                    ->delete($expense->attachment);
+                Storage::disk(
+                    config('filesystems.default')
+                )->delete(
+                    $expense->attachment
+                );
             }
 
-            $attachment = Storage::disk(config('filesystems.default'))
-                ->putFile(
-                    'expense-files',
-                    $request->file('attachment')
-                );
+            $attachment = Storage::disk(
+                config('filesystems.default')
+            )->putFile(
+                'expense-files',
+                $request->file('attachment')
+            );
         }
 
         $expense->update([
@@ -134,6 +142,8 @@ class ExpenseController extends Controller
 
     public function approve(Expense $expense)
     {
+        $this->authorizeExpenseManagement();
+
         $expense->update([
             'status' => 'approved',
         ]);
@@ -156,6 +166,8 @@ class ExpenseController extends Controller
 
     public function reject(Expense $expense)
     {
+        $this->authorizeExpenseManagement();
+
         $expense->update([
             'status' => 'rejected',
         ]);
@@ -178,10 +190,15 @@ class ExpenseController extends Controller
 
     public function destroy(Expense $expense)
     {
+        $this->authorizeExpenseManagement();
+
         if ($expense->attachment) {
 
-            Storage::disk(config('filesystems.default'))
-                ->delete($expense->attachment);
+            Storage::disk(
+                config('filesystems.default')
+            )->delete(
+                $expense->attachment
+            );
         }
 
         $expense->delete();
@@ -194,5 +211,47 @@ class ExpenseController extends Controller
                 'success',
                 'Expense deleted successfully.'
             );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Expense Management
+    |--------------------------------------------------------------------------
+    |
+    | Only Admin and Treasurer can create, modify, approve,
+    | reject, or delete expense records.
+    |
+    */
+
+    private function authorizeExpenseManagement(): void
+    {
+        $user = auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user->role === 'admin') {
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Treasurer
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $user->role === 'officer' &&
+            $user->officer_position === 'treasurer'
+        ) {
+
+            return;
+        }
+
+        abort(403);
     }
 }

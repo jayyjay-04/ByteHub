@@ -6,6 +6,7 @@ use App\Http\Requests\StoreForumPostRequest;
 use App\Http\Requests\UpdateForumPostRequest;
 use App\Models\ForumCategory;
 use App\Models\ForumPost;
+use App\Services\ForumContentFilterService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ class ForumController extends Controller
     public function index(Request $request)
     {
         $query = ForumPost::query()
+            ->where('moderation_status', 'visible')
             ->with([
                 'user.memberProfile',
                 'category',
@@ -155,9 +157,27 @@ class ForumController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function store(StoreForumPostRequest $request)
-    {
+    public function store(
+        StoreForumPostRequest $request,
+        ForumContentFilterService $contentFilter
+    ) {
         $validated = $request->validated();
+
+        $validated['title'] = $contentFilter->censor(
+            $validated['title']
+        );
+
+        $validated['body'] = $contentFilter->censor(
+            $validated['body']
+        );
+
+        if (! empty($validated['options'])) {
+
+            $validated['options'] = $contentFilter->censorMany(
+                $validated['options']
+            );
+
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -165,22 +185,25 @@ class ForumController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if (
+        if ($validated['post_type'] === 'poll') {
 
-            $validated['post_type'] === 'poll' &&
+            $user = Auth::user();
 
-            ! in_array(
+            $canCreatePoll =
+                $user->role === 'admin'
+                || (
+                    $user->role === 'officer'
+                    && in_array(
+                        $user->officer_position,
+                        [
+                            'president',
+                            'vice_president_internal',
+                        ],
+                        true
+                    )
+                );
 
-                Auth::user()->role,
-
-                ['admin', 'officer']
-
-            )
-
-        ) {
-
-            abort(403);
-
+            abort_if(! $canCreatePoll, 403);
         }
 
         DB::transaction(function () use ($request, $validated) {
@@ -223,6 +246,8 @@ class ForumController extends Controller
                 'body' => $validated['body'],
 
                 'image_path' => $imagePath,
+
+                'moderation_status' => 'visible',
 
             ]);
 
@@ -272,15 +297,25 @@ class ForumController extends Controller
 
     public function show(ForumPost $forumPost)
     {
+
+        abort_if($forumPost->moderation_status !== 'visible', 404);
+
         $forumPost->load([
 
             'user.memberProfile',
 
             'category',
 
-            'comments.user.memberProfile',
-
-            'comments.replies.user.memberProfile',
+            'comments' => function ($query) {
+                $query->where('moderation_status', 'visible')
+                    ->with([
+                        'user.memberProfile',
+                        'replies' => function ($replyQuery) {
+                            $replyQuery->where('moderation_status', 'visible')
+                                ->with('user.memberProfile');
+                        },
+                    ]);
+            },
 
             'pollOptions.votes',
 
@@ -341,14 +376,25 @@ class ForumController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function update(UpdateForumPostRequest $request, ForumPost $forumPost)
-    {
+    public function update(
+        UpdateForumPostRequest $request,
+        ForumPost $forumPost,
+        ForumContentFilterService $contentFilter
+    ) {
         abort_if(
             Auth::id() !== $forumPost->user_id,
             403
         );
 
         $validated = $request->validated();
+
+        $validated['title'] = $contentFilter->censor(
+            $validated['title']
+        );
+
+        $validated['body'] = $contentFilter->censor(
+            $validated['body']
+        );
 
         if ($request->hasFile('image')) {
 
@@ -397,38 +443,34 @@ class ForumController extends Controller
 
     public function destroy(ForumPost $forumPost)
     {
+        $user = Auth::user();
+
+        $canModerate =
+            $user->role === 'admin'
+            || (
+                $user->role === 'officer'
+                && in_array(
+                    $user->officer_position,
+                    [
+                        'president',
+                        'vice_president_internal',
+                    ],
+                    true
+                )
+            );
+
         abort_if(
-
-            Auth::id() !== $forumPost->user_id &&
-
-            ! in_array(
-
-                Auth::user()->role,
-
-                ['admin', 'officer']
-
-            ),
-
+            Auth::id() !== $forumPost->user_id && ! $canModerate,
             403
-
         );
 
         $forumPost->delete();
 
         return redirect()
-
-            ->route(
-
-                'forums.index'
-
-            )
-
+            ->route('forums.index')
             ->with(
-
                 'success',
-
                 'Discussion deleted successfully.'
-
             );
     }
 }

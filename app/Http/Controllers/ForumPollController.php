@@ -20,10 +20,23 @@ class ForumPollController extends Controller
 
     public function store(Request $request, ForumPost $forumPost)
     {
-        abort_if(
-            ! in_array(Auth::user()->role, ['admin', 'officer']),
-            403
-        );
+        $user = Auth::user();
+
+        $canCreatePoll =
+            $user->role === 'admin'
+            || (
+                $user->role === 'officer'
+                && in_array(
+                    $user->officer_position,
+                    [
+                        'president',
+                        'vice_president_internal',
+                    ],
+                    true
+                )
+            );
+
+        abort_if(! $canCreatePoll, 403);
 
         abort_if(
             $forumPost->post_type !== 'poll',

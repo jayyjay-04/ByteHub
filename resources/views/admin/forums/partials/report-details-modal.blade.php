@@ -1,207 +1,278 @@
-<div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+<div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4" aria-hidden="true">
 
-
-    <div class="w-full max-w-2xl rounded-xl bg-white shadow-xl">
-
+    <div class="w-full max-w-2xl rounded-xl bg-white shadow-xl" onclick="event.stopPropagation()">
 
         <!-- HEADER -->
 
         <div class="flex items-center justify-between border-b px-6 py-4">
 
-
             <div>
 
                 <h2 class="text-xl font-bold text-gray-900">
-
                     Report Details
-
                 </h2>
 
-
                 <p class="text-sm text-gray-500">
-
                     Review reported forum content.
-
                 </p>
-
 
             </div>
 
-
-
-            <button onclick="closeReportModal()" class="text-2xl text-gray-500">
+            <button type="button" onclick="closeReportModal()" class="text-2xl text-gray-500 hover:text-gray-700"
+                aria-label="Close">
 
                 &times;
 
             </button>
 
-
         </div>
-
-
 
 
         <!-- CONTENT -->
 
         <div class="space-y-5 p-6">
 
+            <!-- REPORTED CONTENT -->
 
             <div>
 
-
                 <p class="text-xs text-gray-400">
-
                     Reported Content
-
                 </p>
 
-
-                <p id="reportContent" class="mt-2 text-sm text-gray-800">
-
-                </p>
-
+                <div id="reportContent"
+                    class="mt-2 max-h-40 overflow-y-auto rounded-lg bg-gray-50 p-4 text-sm text-gray-800">
+                    —
+                </div>
 
             </div>
 
 
+            <!-- CONTENT TYPE -->
 
+            <div>
+
+                <p class="text-xs text-gray-400">
+                    Content Type
+                </p>
+
+                <p id="reportContentType" class="mt-1 text-sm font-semibold capitalize">
+                    —
+                </p>
+
+            </div>
+
+
+            <!-- REASON / STATUS -->
 
             <div class="grid grid-cols-2 gap-5">
 
-
                 <div>
 
-
                     <p class="text-xs text-gray-400">
-
                         Report Reason
-
                     </p>
-
 
                     <p id="reportReason" class="mt-1 text-sm font-semibold capitalize">
-
+                        —
                     </p>
 
-
                 </div>
-
-
 
 
                 <div>
 
-
                     <p class="text-xs text-gray-400">
-
                         Report Status
-
                     </p>
 
-
-                    <p id="reportStatus" class="mt-1 text-sm capitalize">
-
-                    </p>
-
+                    <span id="reportStatus"
+                        class="mt-1 inline-block rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold capitalize text-gray-700">
+                        —
+                    </span>
 
                 </div>
-
 
             </div>
 
 
-
+            <!-- DESCRIPTION -->
 
             <div>
 
-
                 <p class="text-xs text-gray-400">
-
-                    Reported By
-
+                    Report Description
                 </p>
 
-
-                <p id="reporterName" class="mt-1 text-sm">
-
-                </p>
-
+                <div id="reportDescription" class="mt-2 min-h-[60px] rounded-lg bg-gray-50 p-4 text-sm text-gray-700">
+                    No additional details provided.
+                </div>
 
             </div>
 
 
+            <!-- REPORTED BY -->
+
+            <div>
+
+                <p class="text-xs text-gray-400">
+                    Reported By
+                </p>
+
+                <p id="reporterName" class="mt-1 text-sm font-semibold text-gray-800">
+                    —
+                </p>
+
+            </div>
+
+
+            <!-- REPORTED USER -->
+
+            <div>
+
+                <p class="text-xs text-gray-400">
+                    Reported User
+                </p>
+
+                <p id="reportedUserName" class="mt-1 text-sm font-semibold text-gray-800">
+                    —
+                </p>
+
+            </div>
 
         </div>
-
-
 
 
         <!-- FOOTER -->
 
         <div class="flex justify-end border-t px-6 py-4">
 
-
-            <button onclick="closeReportModal()" class="rounded-lg border px-5 py-2 text-sm">
+            <button type="button" onclick="closeReportModal()"
+                class="rounded-lg border border-gray-300 px-5 py-2 text-sm text-gray-700 hover:bg-gray-50">
 
                 Close
 
             </button>
 
-
         </div>
 
-
-
     </div>
-
 
 </div>
 
 
-
 <script>
-    function openReportModal(id) {
+    function openReportModal(data) {
+
+        const modal = document.getElementById('reportModal');
+
+        if (!modal) {
+            return;
+        }
 
         /*
-        Temporary placeholder.
-        We will replace this with AJAX data loading
-        once the moderation controller is connected.
+        |--------------------------------------------------------------------------
+        | Populate Report Details
+        |--------------------------------------------------------------------------
         */
 
+        document.getElementById('reportContent').textContent =
+            data.content || 'No content available.';
 
-        document.getElementById('reportModal')
-            .classList.remove('hidden');
+        document.getElementById('reportContentType').textContent =
+            data.contentType || 'Unknown';
+
+        document.getElementById('reportReason').textContent =
+            data.reason ?
+            data.reason.replace(/_/g, ' ') :
+            'Unknown';
+
+        document.getElementById('reportStatus').textContent =
+            data.status || 'Unknown';
+
+        document.getElementById('reportDescription').textContent =
+            data.description || 'No additional details provided.';
+
+        document.getElementById('reporterName').textContent =
+            data.reporter || 'Unknown User';
+
+        document.getElementById('reportedUserName').textContent =
+            data.reportedUser || 'Unknown User';
 
 
-        document.getElementById('reportModal')
-            .classList.add('flex');
+        /*
+        |--------------------------------------------------------------------------
+        | Show Modal
+        |--------------------------------------------------------------------------
+        */
+
+        modal.classList.remove('hidden');
+
+        modal.classList.add('flex');
+
+        modal.setAttribute('aria-hidden', 'false');
+
+        document.body.classList.add('overflow-hidden');
 
     }
-
 
 
     function closeReportModal() {
 
-        document.getElementById('reportModal')
-            .classList.remove('flex');
+        const modal = document.getElementById('reportModal');
 
+        if (!modal) {
+            return;
+        }
 
-        document.getElementById('reportModal')
-            .classList.add('hidden');
+        /*
+        |--------------------------------------------------------------------------
+        | Hide Modal
+        |--------------------------------------------------------------------------
+        */
+
+        modal.classList.remove('flex');
+
+        modal.classList.add('hidden');
+
+        modal.setAttribute('aria-hidden', 'true');
+
+        document.body.classList.remove('overflow-hidden');
 
     }
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Close When Clicking Outside Modal
+    |--------------------------------------------------------------------------
+    */
 
     document.addEventListener('click', function(event) {
 
         const modal = document.getElementById('reportModal');
 
+        if (!modal) {
+            return;
+        }
 
         if (event.target === modal) {
-
             closeReportModal();
+        }
 
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Close With Escape Key
+    |--------------------------------------------------------------------------
+    */
+
+    document.addEventListener('keydown', function(event) {
+
+        if (event.key === 'Escape') {
+            closeReportModal();
         }
 
     });

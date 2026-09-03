@@ -10,8 +10,16 @@ use Illuminate\Http\Request;
 
 class ExpenseReportController extends Controller
 {
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Expense Report
+    |--------------------------------------------------------------------------
+    */
+
     public function generate(Request $request)
     {
+        $this->authorizeExpenseReports();
+
         /*
         |--------------------------------------------------------------------------
         | Expense Records Report
@@ -209,7 +217,10 @@ class ExpenseReportController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($request->report_type === 'expense-summary') {
+        if (
+            $request->report_type ===
+            'expense-summary'
+        ) {
 
             $expenses = Expense::all();
 
@@ -227,9 +238,13 @@ class ExpenseReportController extends Controller
 
             foreach ($categories as $category) {
 
-                $categoryTotals[$category] = $expenses
-                    ->where('category', $category)
-                    ->sum('amount');
+                $categoryTotals[$category] =
+                    $expenses
+                        ->where(
+                            'category',
+                            $category
+                        )
+                        ->sum('amount');
             }
 
             $pdf = Pdf::loadView(
@@ -238,15 +253,24 @@ class ExpenseReportController extends Controller
                     'totalExpenses' => $expenses->sum('amount'),
 
                     'approvedTotal' => $expenses
-                        ->where('status', 'approved')
+                        ->where(
+                            'status',
+                            'approved'
+                        )
                         ->sum('amount'),
 
                     'pendingTotal' => $expenses
-                        ->where('status', 'pending')
+                        ->where(
+                            'status',
+                            'pending'
+                        )
                         ->sum('amount'),
 
                     'rejectedTotal' => $expenses
-                        ->where('status', 'rejected')
+                        ->where(
+                            'status',
+                            'rejected'
+                        )
                         ->sum('amount'),
 
                     'categoryTotals' => $categoryTotals,
@@ -254,15 +278,24 @@ class ExpenseReportController extends Controller
                     'expenseCount' => $expenses->count(),
 
                     'approvedCount' => $expenses
-                        ->where('status', 'approved')
+                        ->where(
+                            'status',
+                            'approved'
+                        )
                         ->count(),
 
                     'pendingCount' => $expenses
-                        ->where('status', 'pending')
+                        ->where(
+                            'status',
+                            'pending'
+                        )
                         ->count(),
 
                     'rejectedCount' => $expenses
-                        ->where('status', 'rejected')
+                        ->where(
+                            'status',
+                            'rejected'
+                        )
                         ->count(),
                 ]
             )->setPaper(
@@ -276,5 +309,54 @@ class ExpenseReportController extends Controller
         }
 
         return back();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Expense Reports
+    |--------------------------------------------------------------------------
+    |
+    | Admin, President and Treasurer can generate
+    | expense reports.
+    |
+    */
+
+    private function authorizeExpenseReports(): void
+    {
+        $user = auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user->role === 'admin') {
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | President / Treasurer
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'treasurer',
+                ],
+                true
+            )
+        ) {
+
+            return;
+        }
+
+        abort(403);
     }
 }
