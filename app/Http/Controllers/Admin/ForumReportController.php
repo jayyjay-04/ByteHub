@@ -20,6 +20,9 @@ class ForumReportController extends Controller
 
     public function store(Request $request)
     {
+
+        dd('REPORT STORE REACHED', $request->all());
+
         $request->validate([
 
             'forum_post_id' => [
@@ -95,7 +98,7 @@ class ForumReportController extends Controller
 
             'forum',
 
-            route('admin.forums.reports.index')
+            route('admin.forums.moderation')
 
         );
 
@@ -205,7 +208,7 @@ class ForumReportController extends Controller
 
             'forum',
 
-            route('admin.forums.reports.index')
+            route('admin.forums.moderation')
 
         );
 

@@ -27,7 +27,7 @@
 
         <!-- FORM -->
 
-        <form id="reportForm" method="POST">
+        <form id="reportForm" method="POST" onsubmit="console.log('REPORT FORM SUBMITTED', this.action);">
 
             @csrf
 
@@ -175,7 +175,8 @@
                 </button>
 
 
-                <button type="submit" class="rounded-md bg-[#123f5e] px-5 py-1.5 text-xs font-semibold text-white">
+                <button type="submit" onclick="console.log('SUBMIT BUTTON CLICKED');"
+                    class="rounded-md bg-[#123f5e] px-5 py-1.5 text-xs font-semibold text-white">
 
                     Submit Report
 
