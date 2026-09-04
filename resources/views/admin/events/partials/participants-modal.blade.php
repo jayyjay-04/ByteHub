@@ -165,11 +165,11 @@
 
         <!-- MEMBERS TABLE -->
 
-        <div class="border rounded-lg overflow-hidden mb-5 overflow-x-auto">
+        <div class="border rounded-lg mb-5 overflow-x-auto overflow-y-auto max-h-[350px]">
 
             <table class="w-full text-xs">
 
-                <thead class="bg-gray-50">
+                <thead class="bg-gray-50 sticky top-0 z-10">
 
                     <tr>
 
