@@ -65,7 +65,7 @@
 
         .filter-table td {
             border: none;
-            padding: 2px 8px 2px 0;
+            padding: 3px 8px 3px 0;
             vertical-align: top;
             font-size: 9px;
         }
@@ -87,26 +87,26 @@
         |--------------------------------------------------------------------------
         */
 
-        table {
+        .payment-table {
             width: 100%;
             border-collapse: collapse;
         }
 
-        th,
-        td {
+        .payment-table th,
+        .payment-table td {
             border: 1px solid #444;
             padding: 6px;
-            font-size: 10px;
+            font-size: 9px;
             vertical-align: middle;
         }
 
-        th {
+        .payment-table th {
             background: #e5e7eb;
             font-weight: bold;
             text-align: center;
         }
 
-        td {
+        .payment-table td {
             text-align: left;
         }
 
@@ -121,9 +121,13 @@
         */
 
         .summary {
-            margin-top: 8px;
+            margin-top: 10px;
             text-align: right;
             font-size: 10px;
+        }
+
+        .summary p {
+            margin-bottom: 3px;
         }
 
         .summary strong {
@@ -135,7 +139,10 @@
 
 <body>
 
+
+    <!-- ===================================================== -->
     <!-- HEADER -->
+    <!-- ===================================================== -->
 
     <div class="header">
 
@@ -154,7 +161,9 @@
     </div>
 
 
+    <!-- ===================================================== -->
     <!-- APPLIED FILTERS -->
+    <!-- ===================================================== -->
 
     <div class="filters">
 
@@ -162,42 +171,247 @@
             Applied Filters
         </div>
 
+
         <table class="filter-table">
+
+            <!-- ROW 1 -->
 
             <tr>
 
-                <td>
+                <!-- SEARCH -->
+
+                <td style="width: 20%;">
 
                     <span class="filter-label">
                         Search
                     </span>
 
                     <span class="filter-value">
-                        {{ $filters['search'] ?? 'All' }}
+
+                        {{ request('payment_search') ?: 'All' }}
+
                     </span>
 
                 </td>
 
-                <td>
+
+                <!-- YEAR -->
+
+                <td style="width: 20%;">
+
+                    <span class="filter-label">
+                        Year
+                    </span>
+
+                    <span class="filter-value">
+
+                        {{ request('payment_year') ?: 'All Years' }}
+
+                    </span>
+
+                </td>
+
+
+                <!-- SECTION -->
+
+                <td style="width: 20%;">
+
+                    <span class="filter-label">
+                        Section
+                    </span>
+
+                    <span class="filter-value">
+
+                        @if (request('payment_section'))
+                            Section {{ request('payment_section') }}
+                        @else
+                            All Sections
+                        @endif
+
+                    </span>
+
+                </td>
+
+
+                <!-- FEE TYPE -->
+
+                <td style="width: 20%;">
 
                     <span class="filter-label">
                         Fee Type
                     </span>
 
                     <span class="filter-value">
-                        {{ $filters['type'] ?? 'All' }}
+
+                        @php
+
+                            $reportType = request('payment_type');
+
+                            $reportTypeLabel = match ($reportType) {
+                                'membership' => 'Membership Fee',
+                                'event' => 'Event Fee',
+                                'merchandise' => 'Merchandise Fee',
+                                default => $reportType ? ucwords(str_replace('_', ' ', $reportType)) : 'All Types',
+                            };
+
+                        @endphp
+
+                        {{ $reportTypeLabel }}
+
                     </span>
 
                 </td>
 
-                <td>
+
+                <!-- STATUS -->
+
+                <td style="width: 20%;">
 
                     <span class="filter-label">
                         Status
                     </span>
 
                     <span class="filter-value">
-                        {{ $filters['status'] ?? 'All' }}
+
+                        @php
+
+                            $reportStatus = request('payment_status');
+
+                            $reportStatusLabel = match ($reportStatus) {
+                                'pending' => 'Pending',
+                                'approved' => 'Verified',
+                                'rejected' => 'Rejected',
+                                default => $reportStatus
+                                    ? ucfirst(str_replace('_', ' ', $reportStatus))
+                                    : 'All Status',
+                            };
+
+                        @endphp
+
+                        {{ $reportStatusLabel }}
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+
+            <!-- ROW 2 -->
+
+            <tr>
+
+                <!-- MIN AMOUNT -->
+
+                <td>
+
+                    <span class="filter-label">
+                        Minimum Amount
+                    </span>
+
+                    <span class="filter-value">
+
+                        @if (request('payment_amount_min') !== null && request('payment_amount_min') !== '')
+                            ₱{{ number_format((float) request('payment_amount_min'), 2) }}
+                        @else
+                            No Minimum
+                        @endif
+
+                    </span>
+
+                </td>
+
+
+                <!-- MAX AMOUNT -->
+
+                <td>
+
+                    <span class="filter-label">
+                        Maximum Amount
+                    </span>
+
+                    <span class="filter-value">
+
+                        @if (request('payment_amount_max') !== null && request('payment_amount_max') !== '')
+                            ₱{{ number_format((float) request('payment_amount_max'), 2) }}
+                        @else
+                            No Maximum
+                        @endif
+
+                    </span>
+
+                </td>
+
+
+                <!-- DATE FROM -->
+
+                <td>
+
+                    <span class="filter-label">
+                        Submitted From
+                    </span>
+
+                    <span class="filter-value">
+
+                        @if (request('payment_date_from'))
+                            {{ \Carbon\Carbon::parse(request('payment_date_from'))->format('F d, Y') }}
+                        @else
+                            No Start Date
+                        @endif
+
+                    </span>
+
+                </td>
+
+
+                <!-- DATE TO -->
+
+                <td>
+
+                    <span class="filter-label">
+                        Submitted To
+                    </span>
+
+                    <span class="filter-value">
+
+                        @if (request('payment_date_to'))
+                            {{ \Carbon\Carbon::parse(request('payment_date_to'))->format('F d, Y') }}
+                        @else
+                            No End Date
+                        @endif
+
+                    </span>
+
+                </td>
+
+
+                <!-- SORT -->
+
+                <td>
+
+                    <span class="filter-label">
+                        Sort
+                    </span>
+
+                    <span class="filter-value">
+
+                        @switch(request('payment_sort'))
+                            @case('oldest')
+                                Oldest
+                            @break
+
+                            @case('amount_desc')
+                                Amount High-Low
+                            @break
+
+                            @case('amount_asc')
+                                Amount Low-High
+                            @break
+
+                            @default
+                                Newest
+                        @endswitch
+
                     </span>
 
                 </td>
@@ -209,9 +423,11 @@
     </div>
 
 
+    <!-- ===================================================== -->
     <!-- PAYMENT TABLE -->
+    <!-- ===================================================== -->
 
-    <table>
+    <table class="payment-table">
 
         <thead>
 
@@ -221,23 +437,31 @@
                     #
                 </th>
 
-                <th style="width: 27%;">
+                <th style="width: 25%;">
                     Member
                 </th>
 
-                <th style="width: 18%;">
+                <th style="width: 12%;">
+                    Year
+                </th>
+
+                <th style="width: 9%;">
+                    Section
+                </th>
+
+                <th style="width: 16%;">
                     Fee Type
                 </th>
 
-                <th style="width: 15%;">
+                <th style="width: 13%;">
                     Amount
                 </th>
 
-                <th style="width: 20%;">
+                <th style="width: 15%;">
                     Date Submitted
                 </th>
 
-                <th style="width: 15%;">
+                <th style="width: 10%;">
                     Status
                 </th>
 
@@ -245,9 +469,26 @@
 
         </thead>
 
+
         <tbody>
 
             @forelse($payments as $payment)
+
+                @php
+
+                    $profile = $payment->user?->memberProfile;
+
+                    $memberName = trim(($profile?->first_name ?? '') . ' ' . ($profile?->last_name ?? ''));
+
+                    $feeTypeLabel = match ($payment->fee_type) {
+                        'membership' => 'Membership Fee',
+                        'event' => 'Event Fee',
+                        'merchandise' => 'Merchandise Fee',
+                        default => ucwords(str_replace('_', ' ', $payment->fee_type)),
+                    };
+                @endphp
+
+
                 <tr>
 
                     <!-- NUMBER -->
@@ -263,16 +504,33 @@
 
                     <td>
 
-                        {{ $payment->user->memberProfile->first_name ?? '' }}
-                        {{ $payment->user->memberProfile->last_name ?? '' }}
+                        {{ $memberName ?: 'N/A' }}
 
                         <br>
 
-                        <span style="font-size: 9px; color: #666;">
+                        <span style="font-size: 8px; color: #666;">
 
-                            {{ $payment->user->memberProfile->student_number ?? 'N/A' }}
+                            {{ $profile?->student_number ?? 'N/A' }}
 
                         </span>
+
+                    </td>
+
+
+                    <!-- YEAR -->
+
+                    <td class="text-center">
+
+                        {{ $profile?->year_level ?? 'N/A' }}
+
+                    </td>
+
+
+                    <!-- SECTION -->
+
+                    <td class="text-center">
+
+                        {{ $profile?->section ?? 'N/A' }}
 
                     </td>
 
@@ -281,29 +539,14 @@
 
                     <td>
 
-                        @switch($payment->fee_type)
-                            @case('membership')
-                                Membership Fee
-                            @break
-
-                            @case('event')
-                                Event Fee
-                            @break
-
-                            @case('merchandise')
-                                Merchandise Fee
-                            @break
-
-                            @default
-                                {{ ucfirst(str_replace('_', ' ', $payment->fee_type)) }}
-                        @endswitch
+                        {{ $feeTypeLabel }}
 
                     </td>
 
 
                     <!-- AMOUNT -->
 
-                    <td>
+                    <td class="text-center">
 
                         ₱{{ number_format($payment->amount, 2) }}
 
@@ -314,7 +557,11 @@
 
                     <td class="text-center">
 
-                        {{ $payment->created_at->format('F d, Y') }}
+                        @if ($payment->created_at)
+                            {{ $payment->created_at->format('F d, Y') }}
+                        @else
+                            N/A
+                        @endif
 
                     </td>
 
@@ -330,40 +577,58 @@
                         @elseif ($payment->payment_status === 'rejected')
                             Rejected
                         @else
-                            {{ ucfirst($payment->payment_status) }}
+                            {{ ucfirst(str_replace('_', ' ', $payment->payment_status)) }}
                         @endif
 
                     </td>
 
                 </tr>
 
-                @empty
+            @empty
 
-                    <tr>
+                <tr>
 
-                        <td colspan="6" class="text-center">
+                    <td colspan="8" class="text-center">
 
-                            No payment records found.
+                        No payment records found.
 
-                        </td>
+                    </td>
 
-                    </tr>
-                @endforelse
+                </tr>
+            @endforelse
 
-            </tbody>
+        </tbody>
 
-        </table>
+    </table>
 
 
-        <!-- TOTAL RECORDS -->
+    <!-- ===================================================== -->
+    <!-- SUMMARY -->
+    <!-- ===================================================== -->
 
-        <div class="summary">
+    <div class="summary">
+
+        <p>
 
             Total Records:
-            <strong>{{ $payments->count() }}</strong>
+            <strong>
+                {{ $payments->count() }}
+            </strong>
 
-        </div>
+        </p>
 
-    </body>
+        <p>
 
-    </html>
+            Total Amount:
+            <strong>
+                ₱{{ number_format($payments->sum('amount'), 2) }}
+            </strong>
+
+        </p>
+
+    </div>
+
+
+</body>
+
+</html>

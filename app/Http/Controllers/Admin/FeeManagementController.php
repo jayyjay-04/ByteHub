@@ -30,6 +30,12 @@ class FeeManagementController extends Controller
     {
         $this->authorizeFinancialView();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Dashboard Statistics
+        |--------------------------------------------------------------------------
+        */
+
         $totalCollected = MembershipPayment::where(
             'payment_status',
             'approved'
@@ -55,6 +61,12 @@ class FeeManagementController extends Controller
             'approved'
         )->sum('amount');
 
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Records
+        |--------------------------------------------------------------------------
+        */
+
         $query = MembershipPayment::with([
             'user.memberProfile',
             'approver.memberProfile',
@@ -62,26 +74,57 @@ class FeeManagementController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Search Member Name
+        | Payment Search
         |--------------------------------------------------------------------------
         */
 
-        if ($request->filled('search')) {
+        if ($request->filled('payment_search')) {
 
-            $search = $request->search;
+            $search = $request->payment_search;
 
             $query->whereHas(
                 'user.memberProfile',
                 function ($q) use ($search) {
 
+                    $q->where(function ($q) use ($search) {
+
+                        $q->where(
+                            'first_name',
+                            'like',
+                            "%{$search}%"
+                        )
+                            ->orWhere(
+                                'last_name',
+                                'like',
+                                "%{$search}%"
+                            )
+                            ->orWhere(
+                                'student_number',
+                                'like',
+                                "%{$search}%"
+                            );
+
+                    });
+
+                }
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Year Level
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('payment_year')) {
+
+            $query->whereHas(
+                'user.memberProfile',
+                function ($q) use ($request) {
+
                     $q->where(
-                        'first_name',
-                        'like',
-                        "%{$search}%"
-                    )->orWhere(
-                        'last_name',
-                        'like',
-                        "%{$search}%"
+                        'year_level',
+                        $request->payment_year
                     );
 
                 }
@@ -90,39 +133,126 @@ class FeeManagementController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Filter Fee Type
+        | Payment Section
         |--------------------------------------------------------------------------
         */
 
-        if ($request->filled('type')) {
+        if ($request->filled('payment_section')) {
+
+            $query->whereHas(
+                'user.memberProfile',
+                function ($q) use ($request) {
+
+                    $q->where(
+                        'section',
+                        $request->payment_section
+                    );
+
+                }
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Fee Type
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('payment_type')) {
 
             $query->where(
                 'fee_type',
-                $request->type
+                $request->payment_type
             );
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Filter Payment Status
+        | Payment Minimum Amount
         |--------------------------------------------------------------------------
         */
 
-        if ($request->filled('status')) {
+        if (
+            $request->filled('payment_amount_min') &&
+            is_numeric($request->payment_amount_min)
+        ) {
+
+            $query->where(
+                'amount',
+                '>=',
+                $request->payment_amount_min
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Maximum Amount
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled('payment_amount_max') &&
+            is_numeric($request->payment_amount_max)
+        ) {
+
+            $query->where(
+                'amount',
+                '<=',
+                $request->payment_amount_max
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Status
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('payment_status')) {
 
             $query->where(
                 'payment_status',
-                $request->status
+                $request->payment_status
             );
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Sorting
+        | Payment Submitted Date - From
         |--------------------------------------------------------------------------
         */
 
-        switch ($request->sort) {
+        if ($request->filled('payment_date_from')) {
+
+            $query->whereDate(
+                'created_at',
+                '>=',
+                $request->payment_date_from
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Submitted Date - To
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('payment_date_to')) {
+
+            $query->whereDate(
+                'created_at',
+                '<=',
+                $request->payment_date_to
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Sorting
+        |--------------------------------------------------------------------------
+        */
+
+        switch ($request->payment_sort) {
 
             case 'oldest':
 
@@ -156,6 +286,34 @@ class FeeManagementController extends Controller
         }
 
         $payments = $query->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Dynamic Payment Filter Options
+        |--------------------------------------------------------------------------
+        */
+
+        $paymentSections = MemberProfile::query()
+            ->whereNotNull('section')
+            ->where('section', '!=', '')
+            ->select('section')
+            ->distinct()
+            ->orderBy('section')
+            ->pluck('section');
+
+        $paymentTypes = MembershipPayment::query()
+            ->whereNotNull('fee_type')
+            ->select('fee_type')
+            ->distinct()
+            ->orderBy('fee_type')
+            ->pluck('fee_type');
+
+        $paymentStatuses = MembershipPayment::query()
+            ->whereNotNull('payment_status')
+            ->select('payment_status')
+            ->distinct()
+            ->orderBy('payment_status')
+            ->pluck('payment_status');
 
         /*
         |--------------------------------------------------------------------------
@@ -291,7 +449,19 @@ class FeeManagementController extends Controller
             ->latest('expense_date')
             ->get();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Payment QR
+        |--------------------------------------------------------------------------
+        */
+
         $paymentQr = PaymentQr::first();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Return Dashboard
+        |--------------------------------------------------------------------------
+        */
 
         return view(
             'admin.fees.index',
@@ -305,7 +475,10 @@ class FeeManagementController extends Controller
                 'archivedFees',
                 'payments',
                 'expenses',
-                'paymentQr'
+                'paymentQr',
+                'paymentSections',
+                'paymentTypes',
+                'paymentStatuses'
             )
         );
     }
@@ -452,12 +625,6 @@ class FeeManagementController extends Controller
     ) {
         $this->authorizeFinancialManagement();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Validate Rejection Reason
-        |--------------------------------------------------------------------------
-        */
-
         $request->validate([
             'rejection_reason' => [
                 'required',
@@ -466,12 +633,6 @@ class FeeManagementController extends Controller
             ],
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Prevent Duplicate Rejection
-        |--------------------------------------------------------------------------
-        */
-
         if ($payment->payment_status === 'rejected') {
 
             return back()->with(
@@ -479,12 +640,6 @@ class FeeManagementController extends Controller
                 'Payment is already rejected.'
             );
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Reject Payment
-        |--------------------------------------------------------------------------
-        */
 
         $payment->update([
 
@@ -498,12 +653,6 @@ class FeeManagementController extends Controller
 
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Reset Membership Applicant
-        |--------------------------------------------------------------------------
-        */
-
         if ($payment->fee_type === 'membership') {
 
             $payment->user->update([
@@ -514,12 +663,6 @@ class FeeManagementController extends Controller
 
             ]);
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Notify Member
-        |--------------------------------------------------------------------------
-        */
 
         NotificationService::notifyUser(
 
@@ -791,33 +934,64 @@ class FeeManagementController extends Controller
     ) {
         $this->authorizeFinancialView();
 
-        $query = MembershipPayment::with(
+        $query = MembershipPayment::with([
             'user.memberProfile',
-            'approver.memberProfile'
-        );
+            'approver.memberProfile',
+        ]);
 
         /*
         |--------------------------------------------------------------------------
-        | Apply Search Filter
+        | Search
         |--------------------------------------------------------------------------
         */
 
-        if ($request->filled('search')) {
+        if ($request->filled('payment_search')) {
 
-            $search = $request->search;
+            $search = $request->payment_search;
 
             $query->whereHas(
                 'user.memberProfile',
                 function ($q) use ($search) {
 
+                    $q->where(function ($q) use ($search) {
+
+                        $q->where(
+                            'first_name',
+                            'like',
+                            "%{$search}%"
+                        )
+                            ->orWhere(
+                                'last_name',
+                                'like',
+                                "%{$search}%"
+                            )
+                            ->orWhere(
+                                'student_number',
+                                'like',
+                                "%{$search}%"
+                            );
+
+                    });
+
+                }
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Year
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('payment_year')) {
+
+            $query->whereHas(
+                'user.memberProfile',
+                function ($q) use ($request) {
+
                     $q->where(
-                        'first_name',
-                        'like',
-                        "%{$search}%"
-                    )->orWhere(
-                        'last_name',
-                        'like',
-                        "%{$search}%"
+                        'year_level',
+                        $request->payment_year
                     );
 
                 }
@@ -826,35 +1000,160 @@ class FeeManagementController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Apply Fee Type Filter
+        | Section
         |--------------------------------------------------------------------------
         */
 
-        if ($request->filled('type')) {
+        if ($request->filled('payment_section')) {
 
-            $query->where(
-                'fee_type',
-                $request->type
+            $query->whereHas(
+                'user.memberProfile',
+                function ($q) use ($request) {
+
+                    $q->where(
+                        'section',
+                        $request->payment_section
+                    );
+
+                }
             );
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Apply Status Filter
+        | Fee Type
         |--------------------------------------------------------------------------
         */
 
-        if ($request->filled('status')) {
+        if ($request->filled('payment_type')) {
 
             $query->where(
-                'payment_status',
-                $request->status
+                'fee_type',
+                $request->payment_type
             );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Amount Minimum
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled('payment_amount_min') &&
+            is_numeric($request->payment_amount_min)
+        ) {
+
+            $query->where(
+                'amount',
+                '>=',
+                $request->payment_amount_min
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Amount Maximum
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled('payment_amount_max') &&
+            is_numeric($request->payment_amount_max)
+        ) {
+
+            $query->where(
+                'amount',
+                '<=',
+                $request->payment_amount_max
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Status
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('payment_status')) {
+
+            $query->where(
+                'payment_status',
+                $request->payment_status
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Submitted Date Range
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('payment_date_from')) {
+
+            $query->whereDate(
+                'created_at',
+                '>=',
+                $request->payment_date_from
+            );
+        }
+
+        if ($request->filled('payment_date_to')) {
+
+            $query->whereDate(
+                'created_at',
+                '<=',
+                $request->payment_date_to
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Sorting
+        |--------------------------------------------------------------------------
+        */
+
+        switch ($request->payment_sort) {
+
+            case 'oldest':
+
+                $query->oldest();
+
+                break;
+
+            case 'amount_desc':
+
+                $query->orderBy(
+                    'amount',
+                    'desc'
+                );
+
+                break;
+
+            case 'amount_asc':
+
+                $query->orderBy(
+                    'amount',
+                    'asc'
+                );
+
+                break;
+
+            default:
+
+                $query->latest();
+
+                break;
+        }
+
         $payments = $query
-            ->latest()
             ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | CSV File
+        |--------------------------------------------------------------------------
+        */
 
         $fileName =
             'payment-report-'.
@@ -886,6 +1185,10 @@ class FeeManagementController extends Controller
 
                 'Member ID',
 
+                'Year Level',
+
+                'Section',
+
                 'Fee Type',
 
                 'Amount',
@@ -902,20 +1205,41 @@ class FeeManagementController extends Controller
 
             foreach ($payments as $payment) {
 
+                $profile =
+                    $payment->user?->memberProfile;
+
+                $approver =
+                    $payment->approver?->memberProfile;
+
+                $memberName =
+                    trim(
+                        ($profile?->first_name ?? '').
+                        ' '.
+                        ($profile?->last_name ?? '')
+                    );
+
                 fputcsv($file, [
 
-                    ($payment->user->memberProfile->first_name ?? '').
-                    ' '.
-                    ($payment->user->memberProfile->last_name ?? ''),
+                    $memberName ?: 'N/A',
 
-                    $payment->user->memberProfile->student_number
+                    $profile?->student_number
                         ?? 'N/A',
 
-                    $payment->user->memberProfile->membership_id
+                    $profile?->membership_id
                         ?? 'Not Assigned',
 
+                    $profile?->year_level
+                        ?? 'N/A',
+
+                    $profile?->section
+                        ?? 'N/A',
+
                     ucfirst(
-                        $payment->fee_type
+                        str_replace(
+                            '_',
+                            ' ',
+                            $payment->fee_type
+                        )
                     ),
 
                     $payment->amount,
@@ -925,13 +1249,18 @@ class FeeManagementController extends Controller
                     ),
 
                     $payment->created_at
-                        ->format(
+                        ? $payment->created_at->format(
                             'Y-m-d H:i:s'
-                        ),
+                        )
+                        : 'N/A',
 
-                    ($payment->approver->memberProfile->first_name ?? 'N/A').
-                    ' '.
-                    ($payment->approver->memberProfile->last_name ?? ''),
+                    $approver
+                        ? trim(
+                            ($approver->first_name ?? '').
+                            ' '.
+                            ($approver->last_name ?? '')
+                        )
+                        : 'N/A',
 
                     $payment->approved_at
                         ? Carbon::parse(
@@ -1007,8 +1336,8 @@ class FeeManagementController extends Controller
 
             $membershipId =
                 $membershipId
-                ? ((int) $membershipId + 1)
-                : 54101;
+                    ? ((int) $membershipId + 1)
+                    : 54101;
 
             while (
                 MemberProfile::where(
@@ -1052,10 +1381,12 @@ class FeeManagementController extends Controller
             ->generate($qrToken);
 
         $fileName =
-            $membershipId.'.svg';
+            $membershipId.
+            '.svg';
 
         $filePath =
-            'member-qr/'.$fileName;
+            'member-qr/'.
+            $fileName;
 
         Storage::disk(
             config('filesystems.default')

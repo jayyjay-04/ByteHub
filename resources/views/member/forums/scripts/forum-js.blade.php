@@ -302,67 +302,7 @@
 
     });
 
-    /*
-|--------------------------------------------------------------------------
-| Report Post Modal
-|--------------------------------------------------------------------------
-*/
 
-    const reportModal = document.getElementById('reportModal');
-
-    const reportForm = document.getElementById('reportForm');
-
-    window.openReportModal = function(type, id) {
-
-        if (!reportModal || !reportForm) {
-            console.error('Report modal or report form not found.');
-            return;
-        }
-
-        if (type === 'post') {
-            reportForm.action = "/forums/" + id + "/report";
-        }
-
-        if (type === 'comment') {
-            reportForm.action = "/forums/comments/" + id + "/report";
-        }
-
-        const reportModalTitle = document.getElementById('reportModalTitle');
-
-        if (reportModalTitle) {
-            reportModalTitle.textContent =
-                type === 'post' ? 'Report Post' : 'Report Comment';
-        }
-
-        reportModal.classList.remove('hidden');
-        reportModal.classList.add('flex');
-    };
-
-
-
-    window.closeReportModal = function() {
-
-        reportModal.classList.remove('flex');
-
-        reportModal.classList.add('hidden');
-
-    };
-
-
-
-    if (reportModal) {
-
-        reportModal.addEventListener('click', function(e) {
-
-            if (e.target === reportModal) {
-
-                closeReportModal();
-
-            }
-
-        });
-
-    }
 
     /*
 |--------------------------------------------------------------------------

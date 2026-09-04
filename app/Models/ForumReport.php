@@ -23,6 +23,8 @@ class ForumReport extends Model
 
         'status',
 
+        'action_taken',
+
         'reviewed_by',
 
         'reviewed_at',

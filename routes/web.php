@@ -310,6 +310,11 @@ Route::middleware([
             )->name('moderation.suspend');
 
             Route::post(
+                '/moderation/{id}/dismiss',
+                [ForumModerationController::class, 'dismissReport']
+            )->name('moderation.dismiss');
+
+            Route::post(
                 '/moderation/{id}/restore',
                 [ForumModerationController::class, 'restorePost']
             )->name('moderation.restore');

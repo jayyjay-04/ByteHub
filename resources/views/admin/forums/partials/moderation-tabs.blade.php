@@ -2,7 +2,7 @@
 
     <div class="flex items-center gap-8 text-sm">
 
-        <!-- ALL -->
+        <!-- ALL REPORTS -->
 
         <a href="{{ route('admin.forums.moderation', ['tab' => 'all']) }}"
             class="{{ $tab === 'all'
@@ -14,26 +14,14 @@
         </a>
 
 
-        <!-- HIDDEN -->
+        <!-- PENDING -->
 
-        <a href="{{ route('admin.forums.moderation', ['tab' => 'hidden']) }}"
-            class="{{ $tab === 'hidden'
+        <a href="{{ route('admin.forums.moderation', ['tab' => 'pending']) }}"
+            class="{{ $tab === 'pending'
                 ? 'text-[#123f5e] font-semibold border-b-2 border-[#123f5e] pb-2'
                 : 'text-gray-500 hover:text-gray-700' }}">
 
-            Hidden
-
-        </a>
-
-
-        <!-- DELETED -->
-
-        <a href="{{ route('admin.forums.moderation', ['tab' => 'deleted']) }}"
-            class="{{ $tab === 'deleted'
-                ? 'text-[#123f5e] font-semibold border-b-2 border-[#123f5e] pb-2'
-                : 'text-gray-500 hover:text-gray-700' }}">
-
-            Deleted
+            Pending
 
         </a>
 
@@ -46,6 +34,18 @@
                 : 'text-gray-500 hover:text-gray-700' }}">
 
             Resolved
+
+        </a>
+
+
+        <!-- DISMISSED -->
+
+        <a href="{{ route('admin.forums.moderation', ['tab' => 'dismissed']) }}"
+            class="{{ $tab === 'dismissed'
+                ? 'text-[#123f5e] font-semibold border-b-2 border-[#123f5e] pb-2'
+                : 'text-gray-500 hover:text-gray-700' }}">
+
+            Dismissed
 
         </a>
 

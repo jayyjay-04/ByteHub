@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ForumComment;
+use App\Models\ForumPost;
 use App\Models\ForumReport;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
@@ -10,6 +12,12 @@ use Illuminate\Support\Facades\Auth;
 
 class ForumReportController extends Controller
 {
+    /*
+    |--------------------------------------------------------------------------
+    | Report Forum Post
+    |--------------------------------------------------------------------------
+    */
+
     public function store(Request $request)
     {
         $request->validate([
@@ -21,34 +29,69 @@ class ForumReportController extends Controller
 
             'reason' => [
                 'required',
-            ],
-
-            'description' => [
-                'nullable',
                 'string',
             ],
 
+            'details' => [
+                'nullable',
+                'string',
+                'max:300',
+            ],
+
         ]);
 
-        $report = ForumReport::create([
+        $post = ForumPost::findOrFail(
+            $request->forum_post_id
+        );
 
-            'user_id' => Auth::id(),
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Users From Reporting Their Own Post
+        |--------------------------------------------------------------------------
+        */
 
-            'forum_post_id' => $request->forum_post_id,
+        if ($post->user_id === Auth::id()) {
+
+            abort(403);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Report
+        |--------------------------------------------------------------------------
+        */
+
+        ForumReport::create([
+
+            'reporter_id' => Auth::id(),
+
+            'forum_post_id' => $post->id,
+
+            'forum_comment_id' => null,
 
             'reason' => $request->reason,
 
-            'description' => $request->description,
+            'description' => $request->details,
 
             'status' => 'pending',
 
+            'action_taken' => 'no_action',
+
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Notify Moderators
+        |--------------------------------------------------------------------------
+        */
 
         NotificationService::notifyAdmins(
 
             'Forum Report',
 
-            Auth::user()->memberProfile->fullName().' reported a forum post.',
+            Auth::user()->memberProfile->fullName()
+                .' reported a forum post.',
 
             'forum',
 
@@ -57,8 +100,121 @@ class ForumReportController extends Controller
         );
 
         return back()->with(
+
             'success',
+
             'Post reported successfully.'
+
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Report Forum Comment
+    |--------------------------------------------------------------------------
+    */
+
+    public function storeCommentReport(Request $request)
+    {
+        $request->validate([
+
+            'reason' => [
+                'required',
+                'string',
+            ],
+
+            'details' => [
+                'nullable',
+                'string',
+                'max:300',
+            ],
+
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Get Comment ID From Route
+        |--------------------------------------------------------------------------
+        |
+        | The route is:
+        |
+        | /forums/comments/{comment}/report
+        |
+        */
+
+        $comment = $request->route('comment');
+
+        if ($comment instanceof ForumComment) {
+
+            $forumComment = $comment;
+
+        } else {
+
+            $forumComment = ForumComment::findOrFail($comment);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Users From Reporting Their Own Comment
+        |--------------------------------------------------------------------------
+        */
+
+        if ($forumComment->user_id === Auth::id()) {
+
+            abort(403);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Report
+        |--------------------------------------------------------------------------
+        */
+
+        ForumReport::create([
+
+            'reporter_id' => Auth::id(),
+
+            'forum_post_id' => null,
+
+            'forum_comment_id' => $forumComment->id,
+
+            'reason' => $request->reason,
+
+            'description' => $request->details,
+
+            'status' => 'pending',
+
+            'action_taken' => 'no_action',
+
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Notify Moderators
+        |--------------------------------------------------------------------------
+        */
+
+        NotificationService::notifyAdmins(
+
+            'Forum Report',
+
+            Auth::user()->memberProfile->fullName()
+                .' reported a forum comment.',
+
+            'forum',
+
+            route('admin.forums.reports.index')
+
+        );
+
+        return back()->with(
+
+            'success',
+
+            'Comment reported successfully.'
+
         );
     }
 }

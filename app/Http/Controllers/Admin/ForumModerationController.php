@@ -36,6 +36,10 @@ class ForumModerationController extends Controller
             'post.user',
             'post.category',
 
+            'comment' => function ($query) {
+                $query->withTrashed();
+            },
+
             'comment.user',
 
             'reviewer',
@@ -43,40 +47,150 @@ class ForumModerationController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Tab Filters
+        | Report Status Filter
         |--------------------------------------------------------------------------
         |
-        | "suspended" is not a forum report status.
-        | Suspended users are loaded separately below.
+        | Supported values:
+        | all
+        | pending
+        | resolved
+        | dismissed
         |
         */
 
-        if ($tab === 'hidden') {
+        if ($request->filled('report_status') && $request->report_status !== 'all') {
+            $reports->where(
+                'status',
+                $request->report_status
+            );
+        }
 
-            $reports->where('status', 'hidden');
+        /*
+|--------------------------------------------------------------------------
+| Tab Status Filter
+|--------------------------------------------------------------------------
+|
+| If no specific report status filter is selected,
+| the Pending / Resolved / Dismissed tabs filter automatically.
+|
+*/
 
-        } elseif ($tab === 'deleted') {
+        if (
+            ! $request->filled('report_status') ||
+            $request->report_status === 'all'
+        ) {
+            if (in_array($tab, ['pending', 'resolved', 'dismissed'], true)) {
+                $reports->where('status', $tab);
+            }
+        }
 
-            $reports->where('status', 'deleted');
+        /*
+        |--------------------------------------------------------------------------
+        | Report Reason Filter
+        |--------------------------------------------------------------------------
+        */
 
-        } elseif ($tab === 'resolved') {
+        if ($request->filled('reason') && $request->reason !== 'all') {
+            $reports->where(
+                'reason',
+                $request->reason
+            );
+        }
 
-            $reports->where('status', 'resolved');
+        /*
+        |--------------------------------------------------------------------------
+        | Action Taken Filter
+        |--------------------------------------------------------------------------
+        */
 
-        } elseif ($tab === 'suspended') {
+        if ($request->filled('action_taken') && $request->action_taken !== 'all') {
+            $reports->where(
+                'action_taken',
+                $request->action_taken
+            );
+        }
 
-            /*
-            |----------------------------------------------------------------------
-            | Suspended Users Tab
-            |----------------------------------------------------------------------
-            |
-            | Do not filter reports here because this tab displays users,
-            | not forum reports.
-            |
-            */
+        /*
+        |--------------------------------------------------------------------------
+        | User Status Filter
+        |--------------------------------------------------------------------------
+        |
+        | The reported user can come from either a forum post
+        | or a forum comment.
+        |
+        */
+
+        if ($request->filled('user_status') && $request->user_status !== 'all') {
+
+            $userStatus = $request->user_status;
+
+            $reports->where(function ($query) use ($userStatus) {
+
+                $query->whereHas('post.user', function ($userQuery) use ($userStatus) {
+
+                    $userQuery->where('status', $userStatus);
+
+                })->orWhereHas('comment.user', function ($userQuery) use ($userStatus) {
+
+                    $userQuery->where('status', $userStatus);
+
+                });
+
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Date From Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('date_from')) {
+
+            $reports->whereDate(
+                'created_at',
+                '>=',
+                $request->date_from
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Date To Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('date_to')) {
+
+            $reports->whereDate(
+                'created_at',
+                '<=',
+                $request->date_to
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Legacy Tab Handling
+        |--------------------------------------------------------------------------
+        |
+        | The new adviser-required filters replace the old
+        | Hidden / Deleted tabs.
+        |
+        | The Suspended Users tab remains separate.
+        |
+        */
+
+        if ($tab === 'suspended') {
 
             $reports->whereRaw('1 = 0');
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Get Reports
+        |--------------------------------------------------------------------------
+        */
 
         $reports = $reports
             ->latest()
@@ -97,6 +211,25 @@ class ForumModerationController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | Filter Values
+        |--------------------------------------------------------------------------
+        |
+        | These are passed to the Blade view so the selected
+        | filters can remain visible after submitting.
+        |
+        */
+
+        $filters = [
+            'report_status' => $request->report_status ?? 'all',
+            'reason' => $request->reason ?? 'all',
+            'action_taken' => $request->action_taken ?? 'all',
+            'user_status' => $request->user_status ?? 'all',
+            'date_from' => $request->date_from,
+            'date_to' => $request->date_to,
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
         | Return Moderation Dashboard
         |--------------------------------------------------------------------------
         */
@@ -106,7 +239,8 @@ class ForumModerationController extends Controller
             compact(
                 'reports',
                 'tab',
-                'suspendedUsers'
+                'suspendedUsers',
+                'filters'
             )
         );
     }
@@ -137,7 +271,8 @@ class ForumModerationController extends Controller
             ]);
 
             $report->update([
-                'status' => 'hidden',
+                'status' => 'resolved',
+                'action_taken' => 'post_hidden',
                 'reviewed_by' => Auth::id(),
                 'reviewed_at' => now(),
             ]);
@@ -161,7 +296,8 @@ class ForumModerationController extends Controller
             ]);
 
             $report->update([
-                'status' => 'hidden',
+                'status' => 'resolved',
+                'action_taken' => 'post_hidden',
                 'reviewed_by' => Auth::id(),
                 'reviewed_at' => now(),
             ]);
@@ -202,7 +338,8 @@ class ForumModerationController extends Controller
             $report->post->delete();
 
             $report->update([
-                'status' => 'deleted',
+                'status' => 'resolved',
+                'action_taken' => 'post_deleted',
                 'reviewed_by' => Auth::id(),
                 'reviewed_at' => now(),
             ]);
@@ -224,7 +361,8 @@ class ForumModerationController extends Controller
             $report->comment->delete();
 
             $report->update([
-                'status' => 'deleted',
+                'status' => 'resolved',
+                'action_taken' => 'post_deleted',
                 'reviewed_by' => Auth::id(),
                 'reviewed_at' => now(),
             ]);
@@ -316,6 +454,8 @@ class ForumModerationController extends Controller
         */
 
         $report->update([
+            'status' => 'resolved',
+            'action_taken' => 'user_suspended',
             'reviewed_by' => Auth::id(),
             'reviewed_at' => now(),
         ]);
@@ -328,9 +468,52 @@ class ForumModerationController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Restore Reported Content
+    | Dismiss Report
     |--------------------------------------------------------------------------
     */
+
+    public function dismissReport($id)
+    {
+        $report = ForumReport::findOrFail($id);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Dismissing Already Processed Reports
+        |--------------------------------------------------------------------------
+        */
+
+        if ($report->status !== 'pending') {
+
+            return back()->with(
+                'error',
+                'This report has already been processed.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Dismiss Report
+        |--------------------------------------------------------------------------
+        */
+
+        $report->update([
+            'status' => 'dismissed',
+            'action_taken' => 'no_action',
+            'reviewed_by' => Auth::id(),
+            'reviewed_at' => now(),
+        ]);
+
+        return back()->with(
+            'success',
+            'Report dismissed successfully.'
+        );
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| Restore Reported Content
+|--------------------------------------------------------------------------
+*/
 
     public function restorePost($id)
     {
@@ -347,7 +530,9 @@ class ForumModerationController extends Controller
 
         if ($report->post) {
 
-            $report->post->restore();
+            if ($report->post->trashed()) {
+                $report->post->restore();
+            }
 
             $report->post->update([
                 'moderation_status' => 'visible',
@@ -373,7 +558,9 @@ class ForumModerationController extends Controller
 
         if ($report->comment) {
 
-            $report->comment->restore();
+            if ($report->comment->trashed()) {
+                $report->comment->restore();
+            }
 
             $report->comment->update([
                 'moderation_status' => 'visible',

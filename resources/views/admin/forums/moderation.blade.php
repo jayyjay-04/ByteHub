@@ -124,6 +124,256 @@
 
             </div>
         @else
+            <!-- MODERATION FILTERS -->
+
+            <div class="flex-shrink-0 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+
+                <form method="GET" action="{{ route('admin.forums.moderation') }}" class="space-y-4">
+
+                    <!-- Keep the current tab -->
+
+                    <input type="hidden" name="tab" value="{{ $tab }}">
+
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+
+                        <!-- REPORT STATUS -->
+
+                        <div>
+
+                            <label for="report_status" class="mb-1.5 block text-sm font-medium text-gray-700">
+
+                                Report Status
+
+                            </label>
+
+                            <select id="report_status" name="report_status"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                                <option value="all"
+                                    {{ ($filters['report_status'] ?? 'all') === 'all' ? 'selected' : '' }}>
+                                    All
+                                </option>
+
+                                <option value="pending"
+                                    {{ ($filters['report_status'] ?? '') === 'pending' ? 'selected' : '' }}>
+                                    Pending
+                                </option>
+
+                                <option value="resolved"
+                                    {{ ($filters['report_status'] ?? '') === 'resolved' ? 'selected' : '' }}>
+                                    Resolved
+                                </option>
+
+                                <option value="dismissed"
+                                    {{ ($filters['report_status'] ?? '') === 'dismissed' ? 'selected' : '' }}>
+                                    Dismissed
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- REPORT REASON -->
+
+                        <div>
+
+                            <label for="reason" class="mb-1.5 block text-sm font-medium text-gray-700">
+
+                                Report Reason
+
+                            </label>
+
+                            <select id="reason" name="reason"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                                <option value="all" {{ ($filters['reason'] ?? 'all') === 'all' ? 'selected' : '' }}>
+                                    All
+                                </option>
+
+                                <option value="spam" {{ ($filters['reason'] ?? '') === 'spam' ? 'selected' : '' }}>
+                                    Spam
+                                </option>
+
+                                <option value="inappropriate"
+                                    {{ ($filters['reason'] ?? '') === 'inappropriate' ? 'selected' : '' }}>
+                                    Inappropriate
+                                </option>
+
+                                <option value="harassment"
+                                    {{ ($filters['reason'] ?? '') === 'harassment' ? 'selected' : '' }}>
+                                    Harassment
+                                </option>
+
+                                <option value="hate_speech"
+                                    {{ ($filters['reason'] ?? '') === 'hate_speech' ? 'selected' : '' }}>
+                                    Hate Speech
+                                </option>
+
+                                <option value="false_information"
+                                    {{ ($filters['reason'] ?? '') === 'false_information' ? 'selected' : '' }}>
+                                    False Information
+                                </option>
+
+                                <option value="other" {{ ($filters['reason'] ?? '') === 'other' ? 'selected' : '' }}>
+                                    Other
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- ACTION TAKEN -->
+
+                        <div>
+
+                            <label for="action_taken" class="mb-1.5 block text-sm font-medium text-gray-700">
+
+                                Action Taken
+
+                            </label>
+
+                            <select id="action_taken" name="action_taken"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                                <option value="all"
+                                    {{ ($filters['action_taken'] ?? 'all') === 'all' ? 'selected' : '' }}>
+                                    All
+                                </option>
+
+                                <option value="no_action"
+                                    {{ ($filters['action_taken'] ?? '') === 'no_action' ? 'selected' : '' }}>
+                                    No Action
+                                </option>
+
+                                <option value="post_hidden"
+                                    {{ ($filters['action_taken'] ?? '') === 'post_hidden' ? 'selected' : '' }}>
+                                    Post Hidden
+                                </option>
+
+                                <option value="post_deleted"
+                                    {{ ($filters['action_taken'] ?? '') === 'post_deleted' ? 'selected' : '' }}>
+                                    Post Deleted
+                                </option>
+
+                                <option value="user_suspended"
+                                    {{ ($filters['action_taken'] ?? '') === 'user_suspended' ? 'selected' : '' }}>
+                                    User Suspended
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- USER STATUS -->
+
+                        <div>
+
+                            <label for="user_status" class="mb-1.5 block text-sm font-medium text-gray-700">
+
+                                User Status
+
+                            </label>
+
+                            <select id="user_status" name="user_status"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                                <option value="all"
+                                    {{ ($filters['user_status'] ?? 'all') === 'all' ? 'selected' : '' }}>
+                                    All
+                                </option>
+
+                                <option value="active"
+                                    {{ ($filters['user_status'] ?? '') === 'active' ? 'selected' : '' }}>
+                                    Active
+                                </option>
+
+                                <option value="suspended"
+                                    {{ ($filters['user_status'] ?? '') === 'suspended' ? 'selected' : '' }}>
+                                    Suspended
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- DATE RANGE -->
+
+                        <div class="grid grid-cols-2 gap-2">
+
+                            <div>
+
+                                <label for="date_from" class="mb-1.5 block text-sm font-medium text-gray-700">
+
+                                    From
+
+                                </label>
+
+                                <input type="date" id="date_from" name="date_from"
+                                    value="{{ $filters['date_from'] ?? '' }}"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                            </div>
+
+
+                            <div>
+
+                                <label for="date_to" class="mb-1.5 block text-sm font-medium text-gray-700">
+
+                                    To
+
+                                </label>
+
+                                <input type="date" id="date_to" name="date_to" value="{{ $filters['date_to'] ?? '' }}"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FILTER ACTIONS -->
+
+                    @php
+                        $filtersApplied =
+                            ($filters['report_status'] ?? 'all') !== 'all' ||
+                            ($filters['reason'] ?? 'all') !== 'all' ||
+                            ($filters['action_taken'] ?? 'all') !== 'all' ||
+                            ($filters['user_status'] ?? 'all') !== 'all' ||
+                            !empty($filters['date_from']) ||
+                            !empty($filters['date_to']);
+                    @endphp
+
+                    <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
+
+                        @if ($filtersApplied)
+                            <a href="{{ route('admin.forums.moderation', ['tab' => $tab]) }}"
+                                class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+
+                                Clear Filters
+
+                            </a>
+                        @endif
+
+                        <button type="submit"
+                            class="rounded-lg bg-[#123f5e] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0f344d]">
+
+                            Apply Filters
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
             <!-- REPORT LIST -->
 
             <div class="flex-shrink-0 space-y-4">
@@ -137,7 +387,7 @@
 
                     <div class="rounded-xl border border-dashed border-gray-300 bg-white py-12 text-center text-gray-500">
 
-                        No reports found.
+                        No reports found matching the selected filters.
 
                     </div>
                 @endforelse
