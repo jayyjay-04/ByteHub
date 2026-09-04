@@ -103,8 +103,29 @@ class MemberController extends Controller
             });
         }
 
+        /*
+|--------------------------------------------------------------------------
+| Sort
+|--------------------------------------------------------------------------
+*/
+
+$sort = $request->input('sort', 'az');
+
+if ($sort === 'za') {
+
+    $query
+        ->orderBy('last_name', 'desc')
+        ->orderBy('first_name', 'desc');
+
+} else {
+
+    $query
+        ->orderBy('last_name', 'asc')
+        ->orderBy('first_name', 'asc');
+
+}
+
        $members = $query
-    ->latest()
     ->paginate(10)
     ->withQueryString();
 

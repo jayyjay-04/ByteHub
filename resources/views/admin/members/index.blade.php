@@ -28,6 +28,7 @@
 
         </div>
 
+
         <!-- FILTERS -->
 
         <div class="flex-shrink-0 rounded-xl border bg-white p-3 shadow-sm">
@@ -38,7 +39,7 @@
 
                     <!-- SEARCH -->
 
-                    <div class="w-full min-w-[230px] lg:w-[350px]">
+                    <div class="w-full min-w-[230px] lg:w-[300px]">
 
                         <div class="relative">
 
@@ -93,9 +94,7 @@
 
                         @foreach ($sections as $section)
                             <option value="{{ $section }}" {{ request('section') === $section ? 'selected' : '' }}>
-
                                 {{ $section }}
-
                             </option>
                         @endforeach
 
@@ -104,36 +103,26 @@
 
                     <!-- ROLE -->
 
-                    <select name="role" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[130px]">
+                    <select name="role" id="roleFilter" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[130px]">
 
                         <option value="" {{ request('role') == '' ? 'selected' : '' }}>
-
                             All Roles
-
                         </option>
 
                         <option value="admin" {{ request('role') == 'admin' ? 'selected' : '' }}>
-
                             Admin
-
                         </option>
 
                         <option value="officer" {{ request('role') == 'officer' ? 'selected' : '' }}>
-
                             Officer
-
                         </option>
 
                         <option value="member" {{ request('role') == 'member' ? 'selected' : '' }}>
-
                             Member
-
                         </option>
 
                         <option value="applicant" {{ request('role') == 'applicant' ? 'selected' : '' }}>
-
                             Applicant
-
                         </option>
 
                     </select>
@@ -141,36 +130,42 @@
 
                     <!-- STATUS -->
 
-                    <select name="status" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[140px]">
+                    <select name="status" id="statusFilter"
+                        class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[140px]">
 
                         <option value="" {{ request('status') == '' ? 'selected' : '' }}>
-
                             All Statuses
-
                         </option>
 
                         <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>
-
                             Active
-
                         </option>
 
                         <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>
-
                             Pending
-
                         </option>
 
                         <option value="suspended" {{ request('status') == 'suspended' ? 'selected' : '' }}>
-
                             Suspended
-
                         </option>
 
                         <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>
-
                             Inactive
+                        </option>
 
+                    </select>
+
+
+                    <!-- SORT -->
+
+                    <select name="sort" id="sortFilter" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[120px]">
+
+                        <option value="az" {{ request('sort', 'az') === 'az' ? 'selected' : '' }}>
+                            A-Z
+                        </option>
+
+                        <option value="za" {{ request('sort', 'az') === 'za' ? 'selected' : '' }}>
+                            Z-A
                         </option>
 
                     </select>
@@ -180,25 +175,27 @@
 
                     <div class="ml-auto flex flex-wrap items-center gap-3">
 
-                        <button type="submit"
+                        <!-- APPLY / CLEAR FILTERS -->
+
+                        <button type="button" id="filterButton"
                             class="h-10 whitespace-nowrap rounded-lg bg-[#123f5e] px-5 text-sm text-white transition hover:bg-[#0f3650]">
-
                             Apply Filters
-
                         </button>
+
+
+                        <!-- ARCHIVED -->
 
                         <button type="button" onclick="openArchivedModal()"
                             class="h-10 whitespace-nowrap rounded-lg bg-[#9EB4C5] px-5 text-sm text-white transition hover:bg-[#4D6E88]">
-
                             Archived
-
                         </button>
+
+
+                        <!-- CREATE REPORT -->
 
                         <a href="{{ route('admin.members.reports.generate', request()->except('page')) }}" target="_blank"
                             class="flex h-10 items-center whitespace-nowrap rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
-
                             Create Report
-
                         </a>
 
                     </div>
@@ -238,7 +235,7 @@
         @include('admin.members.partials.view-member-modal')
 
 
-        <!-- Archived Modal -->
+        <!-- ARCHIVED MODAL -->
 
         @include('admin.members.partials.archived-members-modal')
 
@@ -247,10 +244,10 @@
 
     <script>
         /*
-            |--------------------------------------------------------------------------
-            | Archived Members Modal
-            |--------------------------------------------------------------------------
-            */
+                    |--------------------------------------------------------------------------
+                    | Archived Members Modal
+                    |--------------------------------------------------------------------------
+                    */
 
         function openArchivedModal() {
 
@@ -282,14 +279,12 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Year Level → Section Filter
+        | Filter Elements
         |--------------------------------------------------------------------------
-        |
-        | When the Year Level changes, the current Section selection is
-        | cleared because the available sections now belong to the
-        | newly selected Year Level.
-        |
         */
+
+        const memberFiltersForm =
+            document.getElementById('memberFiltersForm');
 
         const yearLevelFilter =
             document.getElementById('yearLevelFilter');
@@ -297,13 +292,132 @@
         const sectionFilter =
             document.getElementById('sectionFilter');
 
-        const memberFiltersForm =
-            document.getElementById('memberFiltersForm');
+        const sortFilter =
+            document.getElementById('sortFilter');
 
+        const filterButton =
+            document.getElementById('filterButton');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Determine Active Filters
+        |--------------------------------------------------------------------------
+        |
+        | A-Z is the default sort, so sort=az does NOT count as an
+        | active filter.
+        |
+        */
+
+        const params =
+            new URLSearchParams(window.location.search);
+
+        const hasActiveFilters =
+            params.has('search') ||
+            params.has('year_level') ||
+            params.has('section') ||
+            params.has('role') ||
+            params.has('status') ||
+            params.get('sort') === 'za';
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Initial Button State
+        |--------------------------------------------------------------------------
+        */
+
+        if (hasActiveFilters) {
+
+            filterButton.textContent = 'Clear Filters';
+
+        } else {
+
+            filterButton.textContent = 'Apply Filters';
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Detect Filter Changes
+        |--------------------------------------------------------------------------
+        |
+        | If Clear Filters is currently displayed and the user changes
+        | any filter, change the button back to Apply Filters.
+        |
+        */
+
+        const filterInputs =
+            memberFiltersForm.querySelectorAll('input, select');
+
+        filterInputs.forEach(input => {
+
+            input.addEventListener('change', function() {
+
+                filterButton.textContent = 'Apply Filters';
+
+            });
+
+            input.addEventListener('input', function() {
+
+                filterButton.textContent = 'Apply Filters';
+
+            });
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Year Level → Section
+        |--------------------------------------------------------------------------
+        |
+        | Changing Year Level clears the Section selection because the
+        | available sections depend on the selected Year Level.
+        |
+        */
 
         yearLevelFilter.addEventListener('change', function() {
 
             sectionFilter.value = '';
+
+            filterButton.textContent = 'Apply Filters';
+
+            memberFiltersForm.submit();
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Apply / Clear Filters
+        |--------------------------------------------------------------------------
+        */
+
+        filterButton.addEventListener('click', function() {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Clear Filters
+            |--------------------------------------------------------------------------
+            */
+
+            if (this.textContent.trim() === 'Clear Filters') {
+
+                window.location.href =
+                    "{{ route('admin.members.index') }}?sort=az";
+
+                return;
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Apply Filters
+            |--------------------------------------------------------------------------
+            */
 
             memberFiltersForm.submit();
 
