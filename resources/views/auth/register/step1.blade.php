@@ -149,31 +149,9 @@
                     Section
                 </label>
 
-                <select name="section" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
-
-                    <option value="">Select your section</option>
-
-                    <option value="A"
-                        {{ old('section', session('registration.personal.section')) == 'A' ? 'selected' : '' }}>
-                        A
-                    </option>
-
-                    <option value="B"
-                        {{ old('section', session('registration.personal.section')) == 'B' ? 'selected' : '' }}>
-                        B
-                    </option>
-
-                    <option value="C"
-                        {{ old('section', session('registration.personal.section')) == 'C' ? 'selected' : '' }}>
-                        C
-                    </option>
-
-                    <option value="D"
-                        {{ old('section', session('registration.personal.section')) == 'D' ? 'selected' : '' }}>
-                        D
-                    </option>
-
-                </select>
+                <input type="text" name="section" maxlength="1"
+                    value="{{ old('section', session('registration.personal.section')) }}" placeholder="e.g., A"
+                    pattern="[A-Za-z]" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
             </div>
 
         </div>
@@ -228,6 +206,15 @@
             this.value = this.value.slice(0, 11);
         }
 
+    });
+
+    const section = document.querySelector('[name="section"]');
+
+    section.addEventListener('input', function() {
+        this.value = this.value
+            .replace(/[^a-zA-Z]/g, '')
+            .toUpperCase()
+            .slice(0, 1);
     });
 
     nameFields.forEach(field => {

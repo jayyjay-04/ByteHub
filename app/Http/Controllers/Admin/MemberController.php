@@ -103,10 +103,39 @@ class MemberController extends Controller
             });
         }
 
-        $members = $query
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+       $members = $query
+    ->latest()
+    ->paginate(10)
+    ->withQueryString();
+
+/*
+|--------------------------------------------------------------------------
+| Dynamic Section Filter Options
+|--------------------------------------------------------------------------
+|
+| Sections are based on existing member profiles.
+| If a year level is selected, only sections belonging
+| to that year level are displayed.
+|
+*/
+
+$sectionQuery = MemberProfile::query()
+    ->whereNotNull('section')
+    ->where('section', '!=', '');
+
+if ($request->filled('year_level')) {
+
+    $sectionQuery->where(
+        'year_level',
+        $request->year_level
+    );
+}
+
+$sections = $sectionQuery
+    ->select('section')
+    ->distinct()
+    ->orderBy('section')
+    ->pluck('section');
 
         /*
         |--------------------------------------------------------------------------
@@ -132,12 +161,13 @@ class MemberController extends Controller
         )->count();
 
         return view('admin.members.index', compact(
-            'members',
-            'totalMembers',
-            'activeMembers',
-            'pendingMembers',
-            'adminMembers'
-        ));
+    'members',
+    'sections',
+    'totalMembers',
+    'activeMembers',
+    'pendingMembers',
+    'adminMembers'
+));
     }
 
     /*

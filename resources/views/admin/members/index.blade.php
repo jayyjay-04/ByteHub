@@ -32,7 +32,7 @@
 
         <div class="flex-shrink-0 rounded-xl border bg-white p-3 shadow-sm">
 
-            <form method="GET">
+            <form method="GET" id="memberFiltersForm">
 
                 <div class="flex flex-wrap items-center gap-3">
 
@@ -56,36 +56,27 @@
 
                     <!-- YEAR -->
 
-                    <select name="year_level" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[150px]">
+                    <select name="year_level" id="yearLevelFilter"
+                        class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[150px]">
 
-                        <option value="" {{ request('year_level') == '' ? 'selected' : '' }}>
-
+                        <option value="">
                             All Year Levels
-
                         </option>
 
                         <option value="1st Year" {{ request('year_level') == '1st Year' ? 'selected' : '' }}>
-
                             1st Year
-
                         </option>
 
                         <option value="2nd Year" {{ request('year_level') == '2nd Year' ? 'selected' : '' }}>
-
                             2nd Year
-
                         </option>
 
                         <option value="3rd Year" {{ request('year_level') == '3rd Year' ? 'selected' : '' }}>
-
                             3rd Year
-
                         </option>
 
                         <option value="4th Year" {{ request('year_level') == '4th Year' ? 'selected' : '' }}>
-
                             4th Year
-
                         </option>
 
                     </select>
@@ -93,37 +84,20 @@
 
                     <!-- SECTION -->
 
-                    <select name="section" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[135px]">
+                    <select name="section" id="sectionFilter"
+                        class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[135px]">
 
-                        <option value="" {{ request('section') == '' ? 'selected' : '' }}>
-
+                        <option value="">
                             All Sections
-
                         </option>
 
-                        <option value="A" {{ request('section') == 'A' ? 'selected' : '' }}>
+                        @foreach ($sections as $section)
+                            <option value="{{ $section }}" {{ request('section') === $section ? 'selected' : '' }}>
 
-                            A
+                                {{ $section }}
 
-                        </option>
-
-                        <option value="B" {{ request('section') == 'B' ? 'selected' : '' }}>
-
-                            B
-
-                        </option>
-
-                        <option value="C" {{ request('section') == 'C' ? 'selected' : '' }}>
-
-                            C
-
-                        </option>
-
-                        <option value="D" {{ request('section') == 'D' ? 'selected' : '' }}>
-
-                            D
-
-                        </option>
+                            </option>
+                        @endforeach
 
                     </select>
 
@@ -253,6 +227,7 @@
 
         </div>
 
+
         <!-- EDIT MODAL -->
 
         @include('admin.members.partials.edit-member-modal')
@@ -262,13 +237,21 @@
 
         @include('admin.members.partials.view-member-modal')
 
+
         <!-- Archived Modal -->
 
         @include('admin.members.partials.archived-members-modal')
 
     </div>
 
+
     <script>
+        /*
+            |--------------------------------------------------------------------------
+            | Archived Members Modal
+            |--------------------------------------------------------------------------
+            */
+
         function openArchivedModal() {
 
             fetch("{{ route('admin.members.archived') }}")
@@ -286,6 +269,7 @@
 
         }
 
+
         function closeArchivedModal() {
 
             document
@@ -294,6 +278,36 @@
                 .add('hidden');
 
         }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Year Level → Section Filter
+        |--------------------------------------------------------------------------
+        |
+        | When the Year Level changes, the current Section selection is
+        | cleared because the available sections now belong to the
+        | newly selected Year Level.
+        |
+        */
+
+        const yearLevelFilter =
+            document.getElementById('yearLevelFilter');
+
+        const sectionFilter =
+            document.getElementById('sectionFilter');
+
+        const memberFiltersForm =
+            document.getElementById('memberFiltersForm');
+
+
+        yearLevelFilter.addEventListener('change', function() {
+
+            sectionFilter.value = '';
+
+            memberFiltersForm.submit();
+
+        });
     </script>
 
 @endsection

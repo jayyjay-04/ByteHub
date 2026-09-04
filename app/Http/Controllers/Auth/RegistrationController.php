@@ -82,10 +82,15 @@ class RegistrationController extends Controller
 
             'section' => [
                 'required',
-                'in:A,B,C,D',
+                'string',
+                'size:1',
+                'regex:/^[A-Za-z]$/',
             ],
 
         ]);
+
+        $validated['section'] = strtoupper($validated['section']);
+        
         session([
             'registration.personal' => $validated,
         ]);
