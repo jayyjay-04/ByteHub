@@ -53,7 +53,7 @@ class ForumReportController extends Controller
             'reason' => [
                 'required',
                 'string',
-                'in:spam,harassment,prohibited_content,other',
+                'in:spam,inappropriate,harassment,hate_speech,false_information,other',
             ],
 
             'details' => [
@@ -65,8 +65,15 @@ class ForumReportController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Prevent Duplicate Reports
+        | Prevent Duplicate Pending Reports
         |--------------------------------------------------------------------------
+        |
+        | A user cannot submit another report while their previous report
+        | for this post is still pending.
+        |
+        | Once the previous report has been resolved or dismissed, the user
+        | is allowed to report the post again.
+        |
         */
 
         $existingReport = ForumReport::where(
@@ -77,28 +84,43 @@ class ForumReportController extends Controller
                 'forum_post_id',
                 $forumPost->id
             )
+            ->where(
+                'status',
+                'pending'
+            )
             ->exists();
 
         if ($existingReport) {
             return back()->with(
                 'error',
-                'You have already reported this post.'
+                'You already have a pending report for this post.'
             );
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Create Report
+        | Create New Report
         |--------------------------------------------------------------------------
         */
 
         ForumReport::create([
             'reporter_id' => auth()->id(),
+
             'forum_post_id' => $forumPost->id,
+
             'forum_comment_id' => null,
+
             'reason' => $validated['reason'],
+
             'description' => $validated['details'] ?? null,
+
             'status' => 'pending',
+
+            'action_taken' => 'no_action',
+
+            'reviewed_by' => null,
+
+            'reviewed_at' => null,
         ]);
 
         /*
@@ -125,6 +147,19 @@ class ForumReportController extends Controller
     ) {
         /*
         |--------------------------------------------------------------------------
+        | Make sure the comment is still available for reporting
+        |--------------------------------------------------------------------------
+        */
+
+        if ($comment->trashed()) {
+            return back()->with(
+                'error',
+                'This comment is no longer available.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | Prevent users from reporting their own comment
         |--------------------------------------------------------------------------
         */
@@ -146,7 +181,7 @@ class ForumReportController extends Controller
             'reason' => [
                 'required',
                 'string',
-                'in:spam,harassment,prohibited_content,other',
+                'in:spam,inappropriate,harassment,hate_speech,false_information,other',
             ],
 
             'details' => [
@@ -158,8 +193,15 @@ class ForumReportController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Prevent Duplicate Reports
+        | Prevent Duplicate Pending Reports
         |--------------------------------------------------------------------------
+        |
+        | A user cannot submit another report while their previous report
+        | for this comment is still pending.
+        |
+        | Once the previous report has been resolved or dismissed, the user
+        | is allowed to report the comment again.
+        |
         */
 
         $existingReport = ForumReport::where(
@@ -170,28 +212,43 @@ class ForumReportController extends Controller
                 'forum_comment_id',
                 $comment->id
             )
+            ->where(
+                'status',
+                'pending'
+            )
             ->exists();
 
         if ($existingReport) {
             return back()->with(
                 'error',
-                'You have already reported this comment.'
+                'You already have a pending report for this comment.'
             );
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Create Report
+        | Create New Report
         |--------------------------------------------------------------------------
         */
 
         ForumReport::create([
             'reporter_id' => auth()->id(),
+
             'forum_post_id' => null,
+
             'forum_comment_id' => $comment->id,
+
             'reason' => $validated['reason'],
+
             'description' => $validated['details'] ?? null,
+
             'status' => 'pending',
+
+            'action_taken' => 'no_action',
+
+            'reviewed_by' => null,
+
+            'reviewed_at' => null,
         ]);
 
         /*

@@ -21,8 +21,6 @@ class ForumReportController extends Controller
     public function store(Request $request)
     {
 
-        dd('REPORT STORE REACHED', $request->all());
-
         $request->validate([
 
             'forum_post_id' => [
