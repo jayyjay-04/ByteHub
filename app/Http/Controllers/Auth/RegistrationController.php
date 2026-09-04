@@ -90,7 +90,7 @@ class RegistrationController extends Controller
         ]);
 
         $validated['section'] = strtoupper($validated['section']);
-        
+
         session([
             'registration.personal' => $validated,
         ]);

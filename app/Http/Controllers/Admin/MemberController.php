@@ -109,54 +109,54 @@ class MemberController extends Controller
 |--------------------------------------------------------------------------
 */
 
-$sort = $request->input('sort', 'az');
+        $sort = $request->input('sort', 'az');
 
-if ($sort === 'za') {
+        if ($sort === 'za') {
 
-    $query
-        ->orderBy('last_name', 'desc')
-        ->orderBy('first_name', 'desc');
+            $query
+                ->orderBy('last_name', 'desc')
+                ->orderBy('first_name', 'desc');
 
-} else {
+        } else {
 
-    $query
-        ->orderBy('last_name', 'asc')
-        ->orderBy('first_name', 'asc');
+            $query
+                ->orderBy('last_name', 'asc')
+                ->orderBy('first_name', 'asc');
 
-}
+        }
 
-       $members = $query
-    ->paginate(10)
-    ->withQueryString();
+        $members = $query
+            ->paginate(10)
+            ->withQueryString();
 
-/*
-|--------------------------------------------------------------------------
-| Dynamic Section Filter Options
-|--------------------------------------------------------------------------
-|
-| Sections are based on existing member profiles.
-| If a year level is selected, only sections belonging
-| to that year level are displayed.
-|
-*/
+        /*
+        |--------------------------------------------------------------------------
+        | Dynamic Section Filter Options
+        |--------------------------------------------------------------------------
+        |
+        | Sections are based on existing member profiles.
+        | If a year level is selected, only sections belonging
+        | to that year level are displayed.
+        |
+        */
 
-$sectionQuery = MemberProfile::query()
-    ->whereNotNull('section')
-    ->where('section', '!=', '');
+        $sectionQuery = MemberProfile::query()
+            ->whereNotNull('section')
+            ->where('section', '!=', '');
 
-if ($request->filled('year_level')) {
+        if ($request->filled('year_level')) {
 
-    $sectionQuery->where(
-        'year_level',
-        $request->year_level
-    );
-}
+            $sectionQuery->where(
+                'year_level',
+                $request->year_level
+            );
+        }
 
-$sections = $sectionQuery
-    ->select('section')
-    ->distinct()
-    ->orderBy('section')
-    ->pluck('section');
+        $sections = $sectionQuery
+            ->select('section')
+            ->distinct()
+            ->orderBy('section')
+            ->pluck('section');
 
         /*
         |--------------------------------------------------------------------------
@@ -182,13 +182,13 @@ $sections = $sectionQuery
         )->count();
 
         return view('admin.members.index', compact(
-    'members',
-    'sections',
-    'totalMembers',
-    'activeMembers',
-    'pendingMembers',
-    'adminMembers'
-));
+            'members',
+            'sections',
+            'totalMembers',
+            'activeMembers',
+            'pendingMembers',
+            'adminMembers'
+        ));
     }
 
     /*
