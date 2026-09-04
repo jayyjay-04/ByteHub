@@ -473,7 +473,6 @@
         <tbody>
 
             @forelse($payments as $payment)
-
                 @php
 
                     $profile = $payment->user?->memberProfile;

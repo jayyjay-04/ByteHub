@@ -277,47 +277,100 @@ Route::middleware([
         });
 
         /*
-        |--------------------------------------------------------------------------
-        | Forum Moderation
-        |--------------------------------------------------------------------------
-        |
-        | Admin, President and VP Internal.
-        |
-        */
+|--------------------------------------------------------------------------
+| Forum Moderation
+|--------------------------------------------------------------------------
+|
+| Admin, President and VP Internal.
+|
+*/
 
         Route::middleware(
             'officer.position:president,vice_president_internal'
         )->prefix('forums')->name('forums.')->group(function () {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Moderation Dashboard
+            |--------------------------------------------------------------------------
+            */
 
             Route::get(
                 '/moderation',
                 [ForumModerationController::class, 'index']
             )->name('moderation');
 
+            /*
+            |--------------------------------------------------------------------------
+            | Generate Forum Moderation PDF Report
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get(
+                '/moderation/reports/generate',
+                [ForumModerationController::class, 'generateReport']
+            )->name('moderation.reports.generate');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Hide Reported Content
+            |--------------------------------------------------------------------------
+            */
+
             Route::post(
                 '/moderation/{id}/hide',
                 [ForumModerationController::class, 'hidePost']
             )->name('moderation.hide');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Delete Reported Content
+            |--------------------------------------------------------------------------
+            */
 
             Route::post(
                 '/moderation/{id}/delete',
                 [ForumModerationController::class, 'deletePost']
             )->name('moderation.delete');
 
+            /*
+            |--------------------------------------------------------------------------
+            | Suspend Reported User
+            |--------------------------------------------------------------------------
+            */
+
             Route::post(
                 '/moderation/{id}/suspend',
                 [ForumModerationController::class, 'suspendUser']
             )->name('moderation.suspend');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Dismiss Report
+            |--------------------------------------------------------------------------
+            */
 
             Route::post(
                 '/moderation/{id}/dismiss',
                 [ForumModerationController::class, 'dismissReport']
             )->name('moderation.dismiss');
 
+            /*
+            |--------------------------------------------------------------------------
+            | Restore Reported Content
+            |--------------------------------------------------------------------------
+            */
+
             Route::post(
                 '/moderation/{id}/restore',
                 [ForumModerationController::class, 'restorePost']
             )->name('moderation.restore');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Unsuspend User
+            |--------------------------------------------------------------------------
+            */
 
             Route::post(
                 '/moderation/user/{id}/unsuspend',

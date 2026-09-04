@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ForumReport;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -66,14 +68,14 @@ class ForumModerationController extends Controller
         }
 
         /*
-|--------------------------------------------------------------------------
-| Tab Status Filter
-|--------------------------------------------------------------------------
-|
-| If no specific report status filter is selected,
-| the Pending / Resolved / Dismissed tabs filter automatically.
-|
-*/
+        |--------------------------------------------------------------------------
+        | Tab Status Filter
+        |--------------------------------------------------------------------------
+        |
+        | If no specific report status filter is selected,
+        | the Pending / Resolved / Dismissed tabs filter automatically.
+        |
+        */
 
         if (
             ! $request->filled('report_status') ||
@@ -126,15 +128,23 @@ class ForumModerationController extends Controller
 
             $reports->where(function ($query) use ($userStatus) {
 
-                $query->whereHas('post.user', function ($userQuery) use ($userStatus) {
-
-                    $userQuery->where('status', $userStatus);
-
-                })->orWhereHas('comment.user', function ($userQuery) use ($userStatus) {
-
-                    $userQuery->where('status', $userStatus);
-
-                });
+                $query->whereHas(
+                    'post.user',
+                    function ($userQuery) use ($userStatus) {
+                        $userQuery->where(
+                            'status',
+                            $userStatus
+                        );
+                    }
+                )->orWhereHas(
+                    'comment.user',
+                    function ($userQuery) use ($userStatus) {
+                        $userQuery->where(
+                            'status',
+                            $userStatus
+                        );
+                    }
+                );
 
             });
         }
@@ -242,6 +252,336 @@ class ForumModerationController extends Controller
                 'suspendedUsers',
                 'filters'
             )
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Forum Moderation Report
+    |--------------------------------------------------------------------------
+    */
+
+    public function generateReport(Request $request)
+    {
+        /*
+        |--------------------------------------------------------------------------
+        | Base Report Query
+        |--------------------------------------------------------------------------
+        */
+
+        $reports = ForumReport::with([
+            'reporter.memberProfile',
+
+            'post' => function ($query) {
+                $query->withTrashed();
+            },
+
+            'post.user.memberProfile',
+            'post.category',
+
+            'comment' => function ($query) {
+                $query->withTrashed();
+            },
+
+            'comment.user.memberProfile',
+            'comment.post.category',
+
+            'reviewer',
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Tab
+        |--------------------------------------------------------------------------
+        */
+
+        $tab = $request->input(
+            'tab',
+            'all'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Report Status Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled('report_status') &&
+            $request->report_status !== 'all'
+        ) {
+            $reports->where(
+                'status',
+                $request->report_status
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Tab Status Filter
+        |--------------------------------------------------------------------------
+        |
+        | When Report Status is set to All, the selected tab
+        | still determines the status of the generated report.
+        |
+        */
+
+        if (
+            ! $request->filled('report_status') ||
+            $request->report_status === 'all'
+        ) {
+            if (
+                in_array(
+                    $tab,
+                    ['pending', 'resolved', 'dismissed'],
+                    true
+                )
+            ) {
+                $reports->where(
+                    'status',
+                    $tab
+                );
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Report Reason Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled('reason') &&
+            $request->reason !== 'all'
+        ) {
+            $reports->where(
+                'reason',
+                $request->reason
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Action Taken Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled('action_taken') &&
+            $request->action_taken !== 'all'
+        ) {
+            $reports->where(
+                'action_taken',
+                $request->action_taken
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | User Status Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled('user_status') &&
+            $request->user_status !== 'all'
+        ) {
+            $userStatus = $request->user_status;
+
+            $reports->where(function ($query) use ($userStatus) {
+
+                $query->whereHas(
+                    'post.user',
+                    function ($userQuery) use ($userStatus) {
+                        $userQuery->where(
+                            'status',
+                            $userStatus
+                        );
+                    }
+                )->orWhereHas(
+                    'comment.user',
+                    function ($userQuery) use ($userStatus) {
+                        $userQuery->where(
+                            'status',
+                            $userStatus
+                        );
+                    }
+                );
+
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Date From Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('date_from')) {
+
+            $reports->whereDate(
+                'created_at',
+                '>=',
+                $request->date_from
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Date To Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('date_to')) {
+
+            $reports->whereDate(
+                'created_at',
+                '<=',
+                $request->date_to
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Get Filtered Reports
+        |--------------------------------------------------------------------------
+        */
+
+        $reports = $reports
+            ->latest()
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Filter Labels
+        |--------------------------------------------------------------------------
+        */
+
+        $statusLabels = [
+            'all' => 'All',
+            'pending' => 'Pending',
+            'resolved' => 'Resolved',
+            'dismissed' => 'Dismissed',
+        ];
+
+        $reasonLabels = [
+            'all' => 'All',
+            'spam' => 'Spam',
+            'inappropriate' => 'Inappropriate',
+            'harassment' => 'Harassment',
+            'hate_speech' => 'Hate Speech',
+            'false_information' => 'False Information',
+            'other' => 'Other',
+        ];
+
+        $actionLabels = [
+            'all' => 'All',
+            'no_action' => 'No Action',
+            'post_hidden' => 'Post Hidden',
+            'post_deleted' => 'Post Deleted',
+            'user_suspended' => 'User Suspended',
+        ];
+
+        $userStatusLabels = [
+            'all' => 'All',
+            'active' => 'Active',
+            'suspended' => 'Suspended',
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | Determine Effective Report Status
+        |--------------------------------------------------------------------------
+        */
+
+        $effectiveStatus = $request->input(
+            'report_status',
+            'all'
+        );
+
+        if (
+            $effectiveStatus === 'all' &&
+            in_array(
+                $tab,
+                ['pending', 'resolved', 'dismissed'],
+                true
+            )
+        ) {
+            $effectiveStatus = $tab;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Filters
+        |--------------------------------------------------------------------------
+        */
+
+        $filters = [
+            'report_status' => $statusLabels[$effectiveStatus]
+                ?? 'All',
+
+            'reason' => $reasonLabels[
+                    $request->input(
+                        'reason',
+                        'all'
+                    )
+                ]
+                ?? 'All',
+
+            'action_taken' => $actionLabels[
+                    $request->input(
+                        'action_taken',
+                        'all'
+                    )
+                ]
+                ?? 'All',
+
+            'user_status' => $userStatusLabels[
+                    $request->input(
+                        'user_status',
+                        'all'
+                    )
+                ]
+                ?? 'All',
+
+            'date_from' => $request->filled('date_from')
+                ? Carbon::parse(
+                    $request->date_from
+                )->format('F d, Y')
+                : 'All',
+
+            'date_to' => $request->filled('date_to')
+                ? Carbon::parse(
+                    $request->date_to
+                )->format('F d, Y')
+                : 'All',
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | Generate PDF
+        |--------------------------------------------------------------------------
+        */
+
+        $pdf = Pdf::loadView(
+            'admin.reports.forum-moderation',
+            [
+                'reports' => $reports,
+                'filters' => $filters,
+            ]
+        )->setPaper(
+            'a4',
+            'landscape'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Stream PDF
+        |--------------------------------------------------------------------------
+        */
+
+        return $pdf->stream(
+            'Forum_Moderation_Report.pdf'
         );
     }
 
@@ -510,10 +850,10 @@ class ForumModerationController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Restore Reported Content
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Restore Reported Content
+    |--------------------------------------------------------------------------
+    */
 
     public function restorePost($id)
     {

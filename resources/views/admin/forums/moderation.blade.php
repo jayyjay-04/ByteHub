@@ -351,19 +351,23 @@
 
                     <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
 
-                        @if ($filtersApplied)
-                            <a href="{{ route('admin.forums.moderation', ['tab' => $tab]) }}"
-                                class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        <!-- GENERATE PDF REPORT -->
 
-                                Clear Filters
+                        <button type="submit" formaction="{{ route('admin.forums.moderation.reports.generate') }}"
+                            formmethod="GET" formtarget="_blank"
+                            class="rounded-lg border border-green-600 bg-white px-5 py-2.5 text-sm font-medium text-green-700 hover:bg-green-50">
 
-                            </a>
-                        @endif
+                            Generate Report
 
-                        <button type="submit"
+                        </button>
+
+
+                        <!-- APPLY / CLEAR FILTERS -->
+
+                        <button type="submit" id="forumFilterButton"
                             class="rounded-lg bg-[#123f5e] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0f344d]">
 
-                            Apply Filters
+                            {{ $filtersApplied ? 'Clear Filters' : 'Apply Filters' }}
 
                         </button>
 
@@ -403,4 +407,198 @@
 
     @include('admin.forums.partials.report-details-modal')
 
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const forumFiltersForm = document.querySelector(
+                'form[action="{{ route('admin.forums.moderation') }}"]'
+            );
+
+            const filterButton = document.getElementById('forumFilterButton');
+
+            if (!forumFiltersForm || !filterButton) {
+                return;
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Current Filters Applied To The Page
+            |--------------------------------------------------------------------------
+            */
+
+            const appliedFilters = {
+                report_status: @json($filters['report_status'] ?? 'all'),
+                reason: @json($filters['reason'] ?? 'all'),
+                action_taken: @json($filters['action_taken'] ?? 'all'),
+                user_status: @json($filters['user_status'] ?? 'all'),
+                date_from: @json($filters['date_from'] ?? ''),
+                date_to: @json($filters['date_to'] ?? '')
+            };
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Fields
+            |--------------------------------------------------------------------------
+            */
+
+            const filterFields = [
+                'report_status',
+                'reason',
+                'action_taken',
+                'user_status',
+                'date_from',
+                'date_to'
+            ];
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Get Current Filter Values
+            |--------------------------------------------------------------------------
+            */
+
+            function getCurrentFilters() {
+
+                const currentFilters = {};
+
+                filterFields.forEach(function(field) {
+
+                    const element = forumFiltersForm.querySelector(
+                        '[name="' + field + '"]'
+                    );
+
+                    currentFilters[field] = element ?
+                        element.value :
+                        '';
+
+                });
+
+                return currentFilters;
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Check If Current Filters Match Applied Filters
+            |--------------------------------------------------------------------------
+            */
+
+            function filtersMatch() {
+
+                const currentFilters = getCurrentFilters();
+
+                return filterFields.every(function(field) {
+
+                    return String(currentFilters[field] ?? '') ===
+                        String(appliedFilters[field] ?? '');
+
+                });
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Update Apply / Clear Button
+            |--------------------------------------------------------------------------
+            */
+
+            function updateFilterButton() {
+
+                @if ($filtersApplied)
+
+                    if (filtersMatch()) {
+
+                        filterButton.textContent = 'Clear Filters';
+                        filterButton.dataset.action = 'clear';
+
+                    } else {
+
+                        filterButton.textContent = 'Apply Filters';
+                        filterButton.dataset.action = 'apply';
+
+                    }
+                @else
+
+                    filterButton.textContent = 'Apply Filters';
+                    filterButton.dataset.action = 'apply';
+                @endif
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Detect Filter Changes
+            |--------------------------------------------------------------------------
+            */
+
+            filterFields.forEach(function(field) {
+
+                const element = forumFiltersForm.querySelector(
+                    '[name="' + field + '"]'
+                );
+
+                if (!element) {
+                    return;
+                }
+
+                element.addEventListener('change', updateFilterButton);
+
+                element.addEventListener('input', updateFilterButton);
+
+            });
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Apply / Clear Filters
+            |--------------------------------------------------------------------------
+            */
+
+            filterButton.addEventListener('click', function(event) {
+
+                /*
+                |--------------------------------------------------------------------------
+                | Clear Filters
+                |--------------------------------------------------------------------------
+                */
+
+                if (filterButton.dataset.action === 'clear') {
+
+                    event.preventDefault();
+
+                    window.location.href =
+                        "{{ route('admin.forums.moderation') }}?tab=" +
+                        encodeURIComponent(
+                            @json($tab)
+                        );
+
+                    return;
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Apply Filters
+                |--------------------------------------------------------------------------
+                */
+
+                forumFiltersForm.submit();
+
+            });
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Initial Button State
+            |--------------------------------------------------------------------------
+            */
+
+            updateFilterButton();
+
+        });
+    </script>
 @endsection
