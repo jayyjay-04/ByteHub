@@ -61,7 +61,7 @@
             <input type="text" id="participantSearch" placeholder="Search members..."
                 class="h-10 flex-1 min-w-0 border border-gray-300 rounded-lg px-4 text-sm focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]/20">
 
-            <button type="button" onclick="openReportModal()"
+            <button type="button" onclick="createParticipantReport()"
                 class="h-10 shrink-0 border border-gray-300 px-4 rounded-lg text-sm hover:bg-gray-50">
 
                 Create Report
@@ -248,6 +248,15 @@
     let allParticipants = [];
 
     let displayedParticipants = [];
+
+    let appliedParticipantFilters = {
+        search: "",
+        year: "",
+        section: "",
+        date: "",
+        status: "",
+        sort: "az"
+    };
 
 
     /*
@@ -1152,155 +1161,179 @@
 
     }
 
-
     /*
-    |--------------------------------------------------------------------------
-    | CREATE REPORT
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| CREATE PARTICIPANT REPORT
+|--------------------------------------------------------------------------
+|
+| Opens the generated PDF directly in a new browser tab.
+|
+| IMPORTANT:
+| Only the APPLIED filters are sent to the report.
+| Unapplied changes in the filter controls are ignored.
+|
+*/
 
-    function openReportModal() {
+    function createParticipantReport() {
 
-        const reportForm =
-            document.getElementById(
-                "reportForm"
-            );
+        /*
+        |--------------------------------------------------------------------------
+        | Check Event
+        |--------------------------------------------------------------------------
+        */
 
-
-        if (!reportForm) {
+        if (!currentEventId) {
 
             console.error(
-                "Report form not found."
+                "No event selected for report."
             );
 
             return;
-
         }
 
 
         /*
         |--------------------------------------------------------------------------
-        | EXISTING EVENT REPORT ROUTE
+        | Check Applied Filters
         |--------------------------------------------------------------------------
         */
 
-        reportForm.action =
+        if (
+            typeof appliedParticipantFilters ===
+            "undefined"
+        ) {
+
+            console.error(
+                "Applied participant filters are not available."
+            );
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Build Report URL
+        |--------------------------------------------------------------------------
+        */
+
+        const params =
+            new URLSearchParams();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Year Level
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            appliedParticipantFilters.year
+        ) {
+
+            params.set(
+                "year_level",
+                appliedParticipantFilters.year
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Section
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            appliedParticipantFilters.section
+        ) {
+
+            params.set(
+                "section",
+                appliedParticipantFilters.section
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Registered Date
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            appliedParticipantFilters.date
+        ) {
+
+            params.set(
+                "registered_date",
+                appliedParticipantFilters.date
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Status
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            appliedParticipantFilters.status
+        ) {
+
+            params.set(
+                "status",
+                appliedParticipantFilters.status
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Search
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            appliedParticipantFilters.search
+        ) {
+
+            params.set(
+                "search",
+                appliedParticipantFilters.search
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Sort
+        |--------------------------------------------------------------------------
+        */
+
+        params.set(
+            "sort",
+            appliedParticipantFilters.sort || "az"
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Open PDF In New Tab
+        |--------------------------------------------------------------------------
+        */
+
+        const reportUrl =
             "/admin/events/" +
             currentEventId +
-            "/report";
+            "/report?" +
+            params.toString();
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | PASS APPLIED FILTERS
-        |--------------------------------------------------------------------------
-        */
-
-        setReportFilter(
-            reportForm,
-            "year_level",
-            appliedParticipantFilters.year
+        window.open(
+            reportUrl,
+            "_blank"
         );
-
-        setReportFilter(
-            reportForm,
-            "section",
-            appliedParticipantFilters.section
-        );
-
-        setReportFilter(
-            reportForm,
-            "registered_date",
-            appliedParticipantFilters.date
-        );
-
-        setReportFilter(
-            reportForm,
-            "status",
-            appliedParticipantFilters.status
-        );
-
-        setReportFilter(
-            reportForm,
-            "sort",
-            appliedParticipantFilters.sort
-        );
-
-        setReportFilter(
-            reportForm,
-            "search",
-            appliedParticipantFilters.search
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | OPEN EXISTING REPORT MODAL
-        |--------------------------------------------------------------------------
-        */
-
-        const reportModal =
-            document.getElementById(
-                "reportModal"
-            );
-
-        if (reportModal) {
-
-            reportModal.classList.remove(
-                "hidden"
-            );
-
-            reportModal.classList.add(
-                "flex"
-            );
-
-        }
-
-    }
-
-    function setReportFilter(
-        form,
-        name,
-        value
-    ) {
-
-        let input =
-            form.querySelector(
-                `input[name="${name}"]`
-            );
-
-
-        if (!input) {
-
-            input =
-                document.createElement(
-                    "input"
-                );
-
-            input.type = "hidden";
-            input.name = name;
-
-            form.appendChild(input);
-
-        }
-
-
-        input.value = value ?? "";
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | CLOSE REPORT MODAL
-    |--------------------------------------------------------------------------
-    */
-
-    function closeReportModal() {
-
-        document
-            .getElementById("reportModal")
-            .classList.add("hidden");
-
     }
 </script>
