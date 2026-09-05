@@ -380,14 +380,14 @@ Route::middleware([
         });
 
         /*
-        |--------------------------------------------------------------------------
-        | Member Management
-        |--------------------------------------------------------------------------
-        |
-        | View/edit/approve/activate:
-        | Admin, President, VP Internal, Secretary.
-        |
-        */
+|--------------------------------------------------------------------------
+| Member Management
+|--------------------------------------------------------------------------
+|
+| View/edit/approve/activate:
+| Admin, President, VP Internal, Secretary.
+|
+*/
 
         Route::middleware(
             'officer.position:president,vice_president_internal,secretary'
@@ -407,6 +407,12 @@ Route::middleware([
                 '/members',
                 [MemberController::class, 'store']
             )->name('members.store');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Member Details
+            |--------------------------------------------------------------------------
+            */
 
             Route::get(
                 '/members/{member}',
@@ -432,6 +438,47 @@ Route::middleware([
                 '/members/{id}/approve',
                 [MemberController::class, 'approve']
             )->name('members.approve');
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Member Suspension / Archive
+        |--------------------------------------------------------------------------
+        |
+        | Admin and President only.
+        |
+        */
+
+        Route::middleware(
+            'officer.position:president'
+        )->group(function () {
+
+            /*
+            |--------------------------------------------------------------------------
+            | IMPORTANT: Static route must be before /members/{member}
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get(
+                '/members/archived',
+                [MemberController::class, 'archived']
+            )->name('members.archived');
+
+            Route::patch(
+                '/members/{id}/restore',
+                [MemberController::class, 'restore']
+            )->name('members.restore');
+
+            Route::patch(
+                '/members/{id}/suspend',
+                [MemberController::class, 'suspend']
+            )->name('members.suspend');
+
+            Route::delete(
+                '/members/{member}',
+                [MemberController::class, 'destroy']
+            )->name('members.destroy');
 
         });
 
