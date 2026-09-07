@@ -62,6 +62,17 @@
                     @if ($paymentQr && $paymentQr->qr_code)
                         <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR" onclick="openQrModal()"
                             class="w-80 h-80 lg:w-96 lg:h-96 object-contain mx-auto cursor-zoom-in transition hover:scale-105">
+
+                        <!-- CONTACT NUMBER UNDER QR -->
+                        <div class="mt-4 flex items-center justify-center gap-3">
+
+                            <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="Phone" class="w-5 h-5">
+
+                            <span class="text-sm font-medium text-gray-700">
+                                {{ $paymentQr->contact_number ?? 'No contact number available' }}
+                            </span>
+
+                        </div>
                     @else
                         <div
                             class="w-64 h-64 mx-auto border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-500">
@@ -90,18 +101,6 @@
                     </p>
 
                     <div class="space-y-3 mb-6">
-
-                        <!-- Contact Number -->
-
-                        <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
-
-                            <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="Phone" class="w-5 h-5">
-
-                            <span class="text-sm font-medium">
-                                {{ $paymentQr->contact_number ?? 'No contact number available' }}
-                            </span>
-
-                        </div>
 
                         <!-- Email -->
 
@@ -188,7 +187,16 @@
                         </p>
 
                         <input type="text" id="referenceNumber" name="reference_number" placeholder="Enter reference ID"
+                            maxlength="20" inputmode="numeric" pattern="[0-9]*"
                             class="w-full max-w-[340px] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5c]">
+
+                        <script>
+                            const referenceNumber = document.getElementById('referenceNumber');
+
+                            referenceNumber.addEventListener('input', function() {
+                                this.value = this.value.replace(/\D/g, '');
+                            });
+                        </script>
 
                     </div>
 

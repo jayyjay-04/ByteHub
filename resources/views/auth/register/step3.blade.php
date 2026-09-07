@@ -28,7 +28,7 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Username
+                    Username <span class="text-red-500">*</span>
                 </label>
 
                 <input id="username" type="text" name="username" minlength="4" maxlength="30"
@@ -41,9 +41,10 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Email Address
+                    Email Address <span class="text-red-500">*</span>
                 </label>
-                <input id="email" type="email" name="email"
+
+                <input id="email" type="email" name="email" maxlength="254"
                     value="{{ old('email', session('registration.account.email')) }}"
                     class="w-full h-[42px] border border-gray-400 rounded-md px-3 text-sm"
                     placeholder="eg., juandelacruz@gmail.com" required>
@@ -61,12 +62,12 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Password
+                    Password <span class="text-red-500">*</span>
                 </label>
 
                 <div class="relative">
 
-                    <input id="password" type="password" name="password" minlength="8"
+                    <input id="password" type="password" name="password" minlength="8" maxlength="64"
                         placeholder="Enter your password"
                         class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
 
@@ -85,18 +86,17 @@
 
             </div>
 
-
             <!-- CONFIRM PASSWORD -->
 
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Re-enter Password
+                    Re-enter Password <span class="text-red-500">*</span>
                 </label>
 
                 <div class="relative">
 
-                    <input id="password_confirmation" type="password" name="password_confirmation"
+                    <input id="password_confirmation" type="password" name="password_confirmation" maxlength="64"
                         placeholder="Re-enter your password"
                         class="w-full h-[42px] border border-gray-400 rounded-md px-3 pr-12 text-sm" required>
 
@@ -120,12 +120,12 @@
         <div class="mt-6">
 
             <label class="block text-sm text-gray-700 mb-2">
-                Authentication Code
+                Authentication Code <span class="text-red-500">*</span>
             </label>
 
             <div class="flex gap-3">
 
-                <input id="otp" type="text" name="otp" maxlength="6"
+                <input id="otp" type="text" name="otp" maxlength="6" inputmode="numeric"
                     class="w-[220px] h-[42px] border border-gray-400 rounded-md px-3 text-sm">
 
                 <button id="verifyOtpBtn" type="button" class="bg-green-600 text-white px-6 rounded shadow">
@@ -160,7 +160,9 @@
 
         <button id="nextBtn" type="submit"
             class="bg-[#163f5c] text-white px-16 py-2 rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+
             Next
+
         </button>
 
     </div>
@@ -176,8 +178,6 @@
         <a href="{{ route('login') }}" class="font-semibold italic text-sm">
             Sign In
         </a>
-
-    </div>
 
     </div>
 

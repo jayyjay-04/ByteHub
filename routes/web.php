@@ -783,11 +783,6 @@ Route::middleware([
             )->name('events.create');
 
             Route::get(
-                '/events/{event}',
-                [EventController::class, 'show']
-            )->name('events.show');
-
-            Route::get(
                 '/events/{event}/edit',
                 [EventController::class, 'edit']
             )->name('events.edit');
@@ -857,6 +852,11 @@ Route::middleware([
                 '/events/archived',
                 [EventController::class, 'archived']
             )->name('events.archived');
+
+            Route::get(
+                '/events/{event}',
+                [EventController::class, 'show']
+            )->name('events.show');
 
             Route::patch(
                 '/events/{id}/restore',

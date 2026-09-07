@@ -28,22 +28,34 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Parent/Guardian Name
+                    Parent/Guardian Name <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="guardian_name"
+                <input type="text" name="guardian_name" maxlength="50"
                     value="{{ old('guardian_name', session('registration.emergency.guardian_name')) }}"
                     class="w-full border border-gray-400 rounded px-3 py-2 text-sm" required>
 
             </div>
 
+            <script>
+                const guardianName = document.querySelector('[name="guardian_name"]');
+
+                guardianName.addEventListener('input', function() {
+                    if (this.value.length > 0) {
+                        this.value =
+                            this.value.charAt(0).toUpperCase() +
+                            this.value.slice(1);
+                    }
+                });
+            </script>
+
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Relationship
+                    Relationship <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="relationship"
+                <input type="text" name="relationship" maxlength="50"
                     value="{{ old('relationship', session('registration.emergency.relationship')) }}"
                     placeholder="e.g., Guardian" class="w-full border border-gray-400 rounded px-3 py-2 text-sm"
                     required>
@@ -59,10 +71,10 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Parent/Guardian Contact Number
+                    Parent/Guardian Contact Number <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="contact_number" maxlength="11"
+                <input type="text" name="contact_number" maxlength="15" inputmode="numeric"
                     value="{{ old('contact_number', session('registration.emergency.contact_number')) }}"
                     class="w-full border border-gray-400 rounded px-3 py-2 text-sm" required>
 
@@ -71,10 +83,10 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Province
+                    Province <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="province"
+                <input type="text" name="province" maxlength="255"
                     value="{{ old('province', session('registration.emergency.province')) }}"
                     class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Bulacan"
                     required>
@@ -90,10 +102,11 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    City / Municipality
+                    City / Municipality <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="city" value="{{ old('city', session('registration.emergency.city')) }}"
+                <input type="text" name="city" maxlength="255"
+                    value="{{ old('city', session('registration.emergency.city')) }}"
                     class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Bulakan"
                     required>
 
@@ -102,10 +115,10 @@
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
-                    Barangay
+                    Barangay <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="barangay"
+                <input type="text" name="barangay" maxlength="255"
                     value="{{ old('barangay', session('registration.emergency.barangay')) }}"
                     class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Matungao"
                     required>
@@ -119,10 +132,10 @@
         <div class="mt-8">
 
             <label class="block text-sm text-gray-700 mb-2">
-                House No. / Street / Purok
+                House No. / Street / Purok <span class="text-red-500">*</span>
             </label>
 
-            <input type="text" name="street_address"
+            <input type="text" name="street_address" maxlength="255"
                 value="{{ old('street_address', session('registration.emergency.street_address')) }}"
                 class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Triple junction"
                 required>

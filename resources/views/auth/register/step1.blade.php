@@ -26,7 +26,7 @@
 
             <div>
                 <label class="block text-xs mb-1">
-                    Student Number
+                    Student Number <span class="text-red-500">*</span>
                 </label>
 
                 <input type="text" name="student_number" maxlength="10" inputmode="numeric" pattern="[0-9]{10}"
@@ -37,10 +37,10 @@
 
             <div>
                 <label class="block text-xs mb-1">
-                    First Name
+                    First Name <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="first_name"
+                <input type="text" name="first_name" maxlength="50"
                     value="{{ old('first_name', session('registration.personal.first_name')) }}"
                     placeholder="Enter your first name"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
@@ -55,7 +55,7 @@
                     Middle Name
                 </label>
 
-                <input type="text" name="middle_name"
+                <input type="text" name="middle_name" maxlength="50"
                     value="{{ old('middle_name', session('registration.personal.middle_name')) }}"
                     placeholder="Enter your middle name"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
@@ -63,10 +63,10 @@
 
             <div>
                 <label class="block text-xs mb-1">
-                    Last Name
+                    Last Name <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="last_name"
+                <input type="text" name="last_name" maxlength="50"
                     value="{{ old('last_name', session('registration.personal.last_name')) }}"
                     placeholder="Enter your last name"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
@@ -78,7 +78,7 @@
 
             <div>
                 <label class="block text-xs mb-1">
-                    Facebook Link
+                    Facebook Link <span class="text-red-500">*</span>
                 </label>
 
                 <input type="url" name="facebook_link"
@@ -90,13 +90,13 @@
 
             <div>
                 <label class="block text-xs mb-1">
-                    Mobile Number
+                    Mobile Number <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="mobile_number"
+                <input type="text" name="mobile_number" maxlength="15" inputmode="numeric"
                     value="{{ old('mobile_number', session('registration.personal.mobile_number')) }}"
-                    placeholder="e.g., 09*********" maxlength="11"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
+                    placeholder="e.g., 09*********" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+                    required>
             </div>
 
         </div>
@@ -105,10 +105,10 @@
 
             <div>
                 <label class="block text-xs mb-1">
-                    Course
+                    Course <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" value="BSIT"
+                <input type="text" value="BSIT" maxlength="100"
                     class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-gray-100" readonly>
 
                 <input type="hidden" name="course" value="BSIT">
@@ -116,11 +116,15 @@
 
             <div>
                 <label class="block text-xs mb-1">
-                    Year Level
+                    Year Level <span class="text-red-500">*</span>
                 </label>
 
                 <select name="year_level" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
-                    <option value="">Select your year level</option>
+
+                    <option value="" disabled hidden
+                        {{ old('year_level', session('registration.personal.year_level')) == '' ? 'selected' : '' }}>
+                        Select your year level
+                    </option>
 
                     <option value="1st Year"
                         {{ old('year_level', session('registration.personal.year_level')) == '1st Year' ? 'selected' : '' }}>
@@ -141,12 +145,13 @@
                         {{ old('year_level', session('registration.personal.year_level')) == '4th Year' ? 'selected' : '' }}>
                         4th Year
                     </option>
+
                 </select>
             </div>
 
             <div>
                 <label class="block text-xs mb-1">
-                    Section
+                    Section <span class="text-red-500">*</span>
                 </label>
 
                 <input type="text" name="section" maxlength="1"
@@ -175,6 +180,7 @@
             </a>
 
         </div>
+
     </div>
 </form>
 
