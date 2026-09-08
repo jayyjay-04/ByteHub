@@ -584,7 +584,7 @@ Route::middleware([
         */
 
         Route::middleware(
-            'officer.position:treasurer'
+            'officer.position:president,treasurer'
         )->group(function () {
 
             /*
