@@ -117,7 +117,7 @@
 
                     <!-- EMAIL -->
                     <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
-                        <img src="{{ asset('Images/Auth/email.png') }}" alt="Email" class="w-5 h-5">
+                        <img src="{{ asset('Images/Auth/email_icon.png') }}" alt="Email" class="w-5 h-5">
 
                         @if ($paymentQr?->email)
                             <a href="mailto:{{ $paymentQr->email }}"
