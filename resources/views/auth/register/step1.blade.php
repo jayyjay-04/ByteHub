@@ -184,9 +184,22 @@
     </div>
 </form>
 
+```blade
 <script>
-    const studentNumber = document.querySelector('[name="student_number"]');
-    const mobileNumber = document.querySelector('[name="mobile_number"]');
+    /*
+    |--------------------------------------------------------------------------
+    | INPUT ELEMENTS
+    |--------------------------------------------------------------------------
+    */
+
+    const studentNumber =
+        document.querySelector('[name="student_number"]');
+
+    const mobileNumber =
+        document.querySelector('[name="mobile_number"]');
+
+    const section =
+        document.querySelector('[name="section"]');
 
     const nameFields = [
         document.querySelector('[name="first_name"]'),
@@ -194,44 +207,131 @@
         document.querySelector('[name="last_name"]')
     ];
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | CAPITALIZE FIRST LETTER OF EVERY WORD
+    |--------------------------------------------------------------------------
+    */
+
+    function capitalizeWords(value) {
+
+        return value.replace(
+            /\b[a-zA-Z]/g,
+            function(letter) {
+                return letter.toUpperCase();
+            }
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | STUDENT NUMBER
+    |--------------------------------------------------------------------------
+    */
+
     studentNumber.addEventListener('input', function() {
 
-        this.value = this.value.replace(/\D/g, '');
+        this.value =
+            this.value.replace(/\D/g, '');
 
         if (this.value.length > 10) {
-            this.value = this.value.slice(0, 10);
+
+            this.value =
+                this.value.slice(0, 10);
+
         }
 
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | MOBILE NUMBER
+    |--------------------------------------------------------------------------
+    */
 
     mobileNumber.addEventListener('input', function() {
 
-        this.value = this.value.replace(/\D/g, '');
+        this.value =
+            this.value.replace(/\D/g, '');
 
         if (this.value.length > 11) {
-            this.value = this.value.slice(0, 11);
+
+            this.value =
+                this.value.slice(0, 11);
+
         }
 
     });
 
-    const section = document.querySelector('[name="section"]');
+
+    /*
+    |--------------------------------------------------------------------------
+    | SECTION
+    |--------------------------------------------------------------------------
+    */
 
     section.addEventListener('input', function() {
-        this.value = this.value
+
+        this.value =
+            this.value
             .replace(/[^a-zA-Z]/g, '')
             .toUpperCase()
             .slice(0, 1);
+
     });
 
-    nameFields.forEach(field => {
+
+    /*
+    |--------------------------------------------------------------------------
+    | NAME FIELDS
+    |--------------------------------------------------------------------------
+    */
+
+    nameFields.forEach(function(field) {
 
         field.addEventListener('input', function() {
 
-            this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
+            /*
+            |------------------------------------------------------------------
+            | Allow letters, spaces, periods, apostrophes and hyphens
+            |------------------------------------------------------------------
+            */
+
+            this.value =
+                this.value.replace(
+                    /[^a-zA-Z\s.'-]/g,
+                    ''
+                );
+
+
+            /*
+            |------------------------------------------------------------------
+            | Capitalize the first letter of every word
+            |------------------------------------------------------------------
+            */
+
+            this.value =
+                capitalizeWords(this.value);
 
         });
 
+
+        /*
+        |----------------------------------------------------------------------
+        | Format existing values when the page loads
+        |----------------------------------------------------------------------
+        */
+
+        field.value =
+            capitalizeWords(field.value);
+
     });
 </script>
+```
+
 
 @endsection

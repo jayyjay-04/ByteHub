@@ -115,6 +115,7 @@
 
         </div>
 
+        ```blade
         <!-- OTP -->
 
         <div class="mt-6">
@@ -123,19 +124,21 @@
                 Authentication Code <span class="text-red-500">*</span>
             </label>
 
-            <div class="flex gap-3">
+            <!-- OTP FIELD + SEND OTP -->
+
+            <div class="flex items-center gap-3">
 
                 <input id="otp" type="text" name="otp" maxlength="6" inputmode="numeric"
                     autocomplete="one-time-code" placeholder="Enter 6-digit code"
                     class="w-[220px] h-[42px] border border-gray-400 rounded-md px-3 text-sm" disabled>
 
+                <!-- SEND / RESEND OTP -->
+
+                <button id="sendOtpBtn" type="button" class="bg-[#5E7A94] text-white px-6 py-2 rounded shadow">
+                    Send OTP
+                </button>
+
             </div>
-
-            <!-- SEND / RESEND OTP -->
-
-            <button id="sendOtpBtn" type="button" class="mt-3 bg-[#5E7A94] text-white px-6 py-2 rounded shadow">
-                Send OTP
-            </button>
 
             <!-- VERIFY OTP -->
 
@@ -149,6 +152,8 @@
             </p>
 
         </div>
+        ```
+
 
     </div>
 
