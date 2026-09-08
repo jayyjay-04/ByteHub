@@ -64,18 +64,20 @@
                         class="w-80 h-80 lg:w-96 lg:h-96 object-contain mx-auto cursor-zoom-in transition hover:scale-105">
 
                     <!-- GCASH NUMBER UNDER QR -->
-                    <div class="mt-4 flex items-center justify-center gap-3">
-                        <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="GCash" class="w-5 h-5">
+                    <div class="mt-4 border rounded-lg px-6 py-4 flex items-center gap-3 w-fit mx-auto">
 
                         <div class="text-center">
-                            <p class="text-[10px] font-semibold text-gray-500">
+
+                            <p class="text-xs font-semibold text-gray-500">
                                 GCash Number
                             </p>
 
-                            <span class="text-sm font-medium text-gray-700">
+                            <span class="text-base font-semibold text-gray-700">
                                 {{ $paymentQr->gcash_number ?? 'No GCash number available' }}
                             </span>
+
                         </div>
+
                     </div>
                 @else
                     <div

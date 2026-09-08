@@ -126,20 +126,23 @@
             <div class="flex gap-3">
 
                 <input id="otp" type="text" name="otp" maxlength="6" inputmode="numeric"
-                    class="w-[220px] h-[42px] border border-gray-400 rounded-md px-3 text-sm">
-
-                <button id="verifyOtpBtn" type="button" class="bg-green-600 text-white px-6 rounded shadow">
-
-                    Verify OTP
-
-                </button>
+                    autocomplete="one-time-code" placeholder="Enter 6-digit code"
+                    class="w-[220px] h-[42px] border border-gray-400 rounded-md px-3 text-sm" disabled>
 
             </div>
 
+            <!-- SEND / RESEND OTP -->
+
             <button id="sendOtpBtn" type="button" class="mt-3 bg-[#5E7A94] text-white px-6 py-2 rounded shadow">
-
                 Send OTP
+            </button>
 
+            <!-- VERIFY OTP -->
+
+            <button id="verifyOtpBtn" type="button"
+                class="hidden mt-3 bg-green-600 text-white px-6 py-2 rounded shadow disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled>
+                Verify OTP
             </button>
 
             <p id="otpMessage" class="mt-2 text-sm">
@@ -160,9 +163,7 @@
 
         <button id="nextBtn" type="submit"
             class="bg-[#163f5c] text-white px-16 py-2 rounded-md font-medium disabled:opacity-50 disabled:cursor-not-allowed">
-
             Next
-
         </button>
 
     </div>
@@ -207,6 +208,43 @@
 
     const message =
         document.getElementById('otpMessage');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | OTP INPUT
+    |--------------------------------------------------------------------------
+    */
+
+    otp.addEventListener('input', function() {
+
+        /*
+        |----------------------------------------------------------------------
+        | ALLOW NUMBERS ONLY
+        |----------------------------------------------------------------------
+        */
+
+        this.value =
+            this.value.replace(/\D/g, '').slice(0, 6);
+
+
+        /*
+        |----------------------------------------------------------------------
+        | ENABLE VERIFY WHEN OTP IS ENTERED
+        |----------------------------------------------------------------------
+        */
+
+        if (this.value.length > 0) {
+
+            verifyBtn.disabled = false;
+
+        } else {
+
+            verifyBtn.disabled = true;
+
+        }
+
+    });
 
 
     /*
@@ -268,17 +306,25 @@
 
             const response = await fetch(
                 "{{ route('register.send-otp') }}", {
+
                     method: "POST",
 
                     headers: {
+
                         "Content-Type": "application/json",
+
                         "X-CSRF-TOKEN": "{{ csrf_token() }}",
+
                         "Accept": "application/json"
+
                     },
 
                     body: JSON.stringify({
+
                         email: email.value.trim()
+
                     })
+
                 }
             );
 
@@ -328,16 +374,38 @@
 
             /*
             |----------------------------------------------------------------------
-            | 60 SECOND COOLDOWN
+            | ENABLE OTP INPUT
+            |----------------------------------------------------------------------
+            */
+
+            otp.disabled = false;
+
+            otp.focus();
+
+
+            /*
+            |----------------------------------------------------------------------
+            | SHOW VERIFY BUTTON
+            |----------------------------------------------------------------------
+            */
+
+            verifyBtn.classList.remove('hidden');
+
+            verifyBtn.disabled = true;
+
+
+            /*
+            |----------------------------------------------------------------------
+            | 60 SECOND RESEND COOLDOWN
             |----------------------------------------------------------------------
             */
 
             let seconds = 60;
 
-            sendBtn.disabled = true;
-
             sendBtn.innerHTML =
                 'Resend (' + seconds + ')';
+
+            sendBtn.disabled = true;
 
 
             const timer =
@@ -358,7 +426,7 @@
                         sendBtn.disabled = false;
 
                         sendBtn.innerHTML =
-                            'Send OTP';
+                            'Resend OTP';
 
                     }
 
@@ -439,18 +507,27 @@
 
             const response = await fetch(
                 "{{ route('register.verify-otp') }}", {
+
                     method: "POST",
 
                     headers: {
+
                         "Content-Type": "application/json",
+
                         "X-CSRF-TOKEN": "{{ csrf_token() }}",
+
                         "Accept": "application/json"
+
                     },
 
                     body: JSON.stringify({
+
                         email: email.value.trim(),
+
                         otp: otp.value.trim()
+
                     })
+
                 }
             );
 
@@ -473,11 +550,35 @@
                 message.className =
                     'mt-2 text-green-600 text-sm';
 
+
+                /*
+                |----------------------------------------------------------------------
+                | ENABLE NEXT BUTTON
+                |----------------------------------------------------------------------
+                */
+
                 nextBtn.disabled =
                     false;
 
+
+                /*
+                |----------------------------------------------------------------------
+                | LOCK VERIFIED FIELDS
+                |----------------------------------------------------------------------
+                */
+
                 email.readOnly =
                     true;
+
+                otp.readOnly =
+                    true;
+
+
+                /*
+                |----------------------------------------------------------------------
+                | DISABLE OTP ACTIONS
+                |----------------------------------------------------------------------
+                */
 
                 sendBtn.disabled =
                     true;
@@ -488,8 +589,6 @@
                 verifyBtn.innerHTML =
                     'Verified';
 
-                otp.readOnly =
-                    true;
 
                 return;
 
