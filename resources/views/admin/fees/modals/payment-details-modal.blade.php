@@ -299,6 +299,9 @@
                                 <img id="modalCor" src="" onclick="openImagePreview('cor')"
                                     class="hidden h-full w-full cursor-pointer object-contain transition hover:opacity-90">
 
+                                <iframe id="modalCorPdf" src="" class="hidden h-full w-full border-0">
+                                </iframe>
+
 
                                 <!-- NO IMAGE -->
 
