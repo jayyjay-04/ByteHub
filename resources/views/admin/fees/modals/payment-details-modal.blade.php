@@ -299,7 +299,6 @@
                                 <img id="modalCor" src="" onclick="openImagePreview('cor')"
                                     class="hidden h-full w-full cursor-pointer object-contain transition hover:opacity-90">
 
-
                                 <!-- NO IMAGE -->
 
                                 <div id="noCorMessage" class="text-center">
@@ -609,7 +608,8 @@
 
         } else {
 
-            corImageEl.src = corImage;
+            corImageEl.src =
+                corImage;
 
             corImageEl.classList.remove('hidden');
 
@@ -619,8 +619,6 @@
 
             corImageEl.onerror =
                 function() {
-
-                    this.src = '';
 
                     this.classList.add('hidden');
 
