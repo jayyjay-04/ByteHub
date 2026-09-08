@@ -375,6 +375,13 @@ class RegistrationController extends Controller
                         'max:5120',
                     ],
 
+                    'cor_document' => [
+                        'required',
+                        'file',
+                        'mimes:jpg,jpeg,png,pdf',
+                        'max:5120',
+                    ],
+
                     'agreement' => [
                         'accepted',
                     ],
@@ -404,6 +411,25 @@ class RegistrationController extends Controller
 
                 /*
                 |--------------------------------------------------------------------------
+                | Upload New COR
+                |--------------------------------------------------------------------------
+                */
+
+                $corPath = null;
+
+                if ($request->hasFile('cor_document')) {
+
+                    $corPath = $request
+                        ->file('cor_document')
+                        ->store(
+                            'cor_documents',
+                            'public-bucket'
+                        );
+
+                }
+
+                /*
+                |--------------------------------------------------------------------------
                 | Update Existing Payment
                 |--------------------------------------------------------------------------
                 */
@@ -425,6 +451,8 @@ class RegistrationController extends Controller
                         : null,
 
                     'proof_of_payment' => $proofPath,
+
+                    'cor_document' => $corPath,
 
                     'payment_status' => 'pending',
 
@@ -524,6 +552,13 @@ class RegistrationController extends Controller
                 'max:5120',
             ],
 
+            'cor_document' => [
+                'required',
+                'file',
+                'mimes:jpg,jpeg,png,pdf',
+                'max:5120',
+            ],
+
             'agreement' => [
                 'accepted',
             ],
@@ -589,6 +624,25 @@ class RegistrationController extends Controller
                     ->file('proof_of_payment')
                     ->store(
                         'payment_proofs',
+                        'public-bucket'
+                    );
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Upload COR Document
+            |--------------------------------------------------------------------------
+            */
+
+            $corPath = null;
+
+            if ($request->hasFile('cor_document')) {
+
+                $corPath = $request
+                    ->file('cor_document')
+                    ->store(
+                        'cor_documents',
                         'public-bucket'
                     );
 
@@ -697,6 +751,8 @@ class RegistrationController extends Controller
                         : null,
 
                 'proof_of_payment' => $proofPath,
+
+                'cor_document' => $corPath,
 
                 'payment_status' => 'pending',
 

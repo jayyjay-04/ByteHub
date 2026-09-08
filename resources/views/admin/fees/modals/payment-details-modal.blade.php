@@ -237,38 +237,94 @@
 
                     <!-- IMAGE AREA -->
 
-                    <div class="flex min-h-[180px] items-center justify-center bg-gray-50 p-3">
+                    <div class="flex flex-wrap min-h-[180px] items-center justify-center gap-3 bg-gray-50 p-3">
 
-                        <div
-                            class="relative flex h-[150px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
+                        <div class="flex flex-col items-center">
 
-                            <img id="modalProof" src="" onclick="openImagePreview()"
-                                class="hidden h-full w-full cursor-pointer object-contain transition hover:opacity-90">
+                            <p class="mb-1 text-[10px] font-semibold text-gray-500">
+
+                                Proof of Payment
+
+                            </p>
+
+                            <div
+                                class="relative flex h-[150px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
+
+                                <img id="modalProof" src="" onclick="openImagePreview()"
+                                    class="hidden h-full w-full cursor-pointer object-contain transition hover:opacity-90">
 
 
-                            <!-- NO IMAGE -->
+                                <!-- NO IMAGE -->
 
-                            <div id="noProofMessage" class="text-center">
+                                <div id="noProofMessage" class="text-center">
 
-                                <p class="text-xs font-medium text-gray-500">
+                                    <p class="text-xs font-medium text-gray-500">
 
-                                    No proof of payment available
+                                        No proof of payment available
 
-                                </p>
+                                    </p>
+
+                                </div>
+
+
+                                <!-- CLICK TO ENLARGE -->
+
+                                <div id="proofOverlay"
+                                    class="absolute inset-x-0 bottom-0 hidden bg-[#16384e] px-2 py-2 text-center">
+
+                                    <p class="text-[10px] font-medium text-white">
+
+                                        Click the image to enlarge
+
+                                    </p>
+
+                                </div>
 
                             </div>
 
+                        </div>
 
-                            <!-- CLICK TO ENLARGE -->
 
-                            <div id="proofOverlay"
-                                class="absolute inset-x-0 bottom-0 hidden bg-[#16384e] px-2 py-2 text-center">
+                        <div class="flex flex-col items-center">
 
-                                <p class="text-[10px] font-medium text-white">
+                            <p class="mb-1 text-[10px] font-semibold text-gray-500">
 
-                                    Click the image to enlarge
+                                Certificate of Registration (COR)
 
-                                </p>
+                            </p>
+
+                            <div
+                                class="relative flex h-[150px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
+
+                                <img id="modalCor" src="" onclick="openImagePreview('cor')"
+                                    class="hidden h-full w-full cursor-pointer object-contain transition hover:opacity-90">
+
+
+                                <!-- NO IMAGE -->
+
+                                <div id="noCorMessage" class="text-center">
+
+                                    <p class="text-xs font-medium text-gray-500">
+
+                                        No COR available
+
+                                    </p>
+
+                                </div>
+
+
+                                <!-- CLICK TO ENLARGE -->
+
+                                <div id="corOverlay"
+                                    class="absolute inset-x-0 bottom-0 hidden bg-[#16384e] px-2 py-2 text-center">
+
+                                    <p class="text-[10px] font-medium text-white">
+
+                                        Click the image to enlarge
+
+                                    </p>
+
+                                </div>
 
                             </div>
 
@@ -440,7 +496,8 @@
         dateSubmitted,
         reviewedOn,
         reviewedBy,
-        image
+        image,
+        corImage
     ) {
 
         document.getElementById('modalName').textContent =
@@ -525,6 +582,55 @@
                     noProofMessage.classList.remove('hidden');
 
                     proofOverlay.classList.add('hidden');
+
+                };
+
+        }
+
+
+        const corImageEl =
+            document.getElementById('modalCor');
+
+
+        const noCorMessage =
+            document.getElementById('noCorMessage');
+
+
+        const corOverlay =
+            document.getElementById('corOverlay');
+
+
+        if (!corImage) {
+
+            corImageEl.src = '';
+
+            corImageEl.classList.add('hidden');
+
+            noCorMessage.classList.remove('hidden');
+
+            corOverlay.classList.add('hidden');
+
+        } else {
+
+            corImageEl.src =
+                corImage;
+
+
+            corImageEl.classList.remove('hidden');
+
+            noCorMessage.classList.add('hidden');
+
+            corOverlay.classList.remove('hidden');
+
+
+            corImageEl.onerror =
+                function() {
+
+                    this.classList.add('hidden');
+
+                    noCorMessage.classList.remove('hidden');
+
+                    corOverlay.classList.add('hidden');
 
                 };
 

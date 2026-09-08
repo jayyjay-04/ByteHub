@@ -22,6 +22,7 @@ class MembershipPayment extends Model
         'membership_started_at',
         'membership_expires_at',
         'proof_of_payment',
+        'cor_document',
         'payment_status',
         'approved_by',
         'approved_at',

@@ -255,6 +255,12 @@
                         if ($selectedPayment && $selectedPayment->proof_of_payment) {
                             $selectedProofUrl = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'))->url($selectedPayment->proof_of_payment);
                         }
+
+                        $selectedCorUrl = null;
+
+                        if ($selectedPayment && $selectedPayment->cor_document) {
+                            $selectedCorUrl = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'))->url($selectedPayment->cor_document);
+                        }
                     @endphp
 
                     @if ($selectedPayment)
@@ -283,7 +289,9 @@
 
                             @json($selectedPayment->approver?->username ?? ''),
 
-                            @json($selectedProofUrl)
+                            @json($selectedProofUrl),
+
+                            @json($selectedCorUrl)
                         );
                     @endif
                 @endif

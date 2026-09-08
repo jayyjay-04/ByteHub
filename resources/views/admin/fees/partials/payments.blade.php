@@ -525,6 +525,14 @@
                                                 );
                                             }
 
+                                            $corUrl = null;
+
+                                            if ($payment->cor_document) {
+                                                $corUrl = Storage::disk(config('filesystems.default'))->url(
+                                                    $payment->cor_document,
+                                                );
+                                            }
+
                                         @endphp
 
 
@@ -545,7 +553,8 @@
                                                 @json($payment->created_at ? $payment->created_at->format('M d, Y h:i A') : ''),
                                                 @json($payment->approved_at ? $payment->approved_at->format('M d, Y h:i A') : ''),
                                                 @json($payment->approver?->username ?? ''),
-                                                @json($proofUrl)
+                                                @json($proofUrl),
+                                                @json($corUrl)
                                             )'
                                             class="h-8 px-3 border border-[#133A50] rounded-lg text-[11px] hover:bg-gray-50 transition">
 
@@ -623,17 +632,17 @@
 
         <script>
             /*
-                |--------------------------------------------------------------------------
-                | Payment Filter State
-                |--------------------------------------------------------------------------
-                |
-                | The URL represents the LAST APPLIED filter state.
-                |
-                | If the user changes controls without pressing Apply Filters,
-                | the URL does not change. Therefore Generate Report continues
-                | using the last applied filters.
-                |
-                */
+                        |--------------------------------------------------------------------------
+                        | Payment Filter State
+                        |--------------------------------------------------------------------------
+                        |
+                        | The URL represents the LAST APPLIED filter state.
+                        |
+                        | If the user changes controls without pressing Apply Filters,
+                        | the URL does not change. Therefore Generate Report continues
+                        | using the last applied filters.
+                        |
+                        */
 
             const paymentFilterForm =
                 document.getElementById('paymentFilterForm');
