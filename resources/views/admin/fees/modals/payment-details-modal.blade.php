@@ -298,7 +298,7 @@
 
                                 <iframe id="modalCor" src=""
                                     class="hidden h-full w-full cursor-pointer rounded-lg"
-                                    title="Certificate of Registration" onclick="openCorPreview()">
+                                    title="Certificate of Registration" onclick="openImagePreview(this.src)">
                                 </iframe>
 
                                 <!-- NO IMAGE -->
@@ -782,20 +782,5 @@
         closeRejectReasonModal();
 
         rejectForm.submit();
-    }
-
-    function openCorPreview() {
-
-        const corImage =
-            document.getElementById('modalCor');
-
-        if (!corImage.src) {
-            return;
-        }
-
-        window.open(
-            corImage.src,
-            '_blank'
-        );
     }
 </script>
