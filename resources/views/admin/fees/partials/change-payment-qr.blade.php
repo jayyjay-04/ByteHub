@@ -180,7 +180,7 @@
                 <div class="flex flex-col items-center justify-center text-center">
 
                     <label class="block text-sm font-medium text-gray-700 mb-2">
-                        GCash Number
+                        E-Bank Number
                     </label>
 
                     <input type="text" name="gcash_number"

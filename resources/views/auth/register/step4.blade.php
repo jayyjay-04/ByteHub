@@ -69,7 +69,7 @@
                         <div class="text-center">
 
                             <p class="text-xs font-semibold text-gray-500">
-                                GCash Number
+                                E-Bank Number
                             </p>
 
                             <span class="text-base font-semibold text-gray-700">
