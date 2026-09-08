@@ -192,14 +192,14 @@
 
                         <div id="corUploadedFile" class="hidden flex-col items-center justify-center text-center px-3">
 
-                            <span class="text-sm font-semibold text-green-700">
+                            <span class="block text-sm font-semibold text-green-700">
                                 File uploaded successfully
                             </span>
 
-                            <span id="cor-file-name" class="mt-2 text-xs font-medium text-[#163f5c] break-all">
+                            <span id="cor-file-name" class="block mt-2 text-xs font-medium text-[#163f5c] break-all">
                             </span>
 
-                            <span class="mt-2 text-[10px] text-gray-500">
+                            <span class="block mt-2 text-[10px] text-gray-500">
                                 Click to replace file
                             </span>
 
@@ -353,14 +353,14 @@
 
                         <div id="uploadedFile" class="hidden flex-col items-center justify-center text-center px-3">
 
-                            <span class="text-sm font-semibold text-green-700">
+                            <span class="block text-sm font-semibold text-green-700">
                                 File uploaded successfully
                             </span>
 
-                            <span id="file-name" class="mt-1 text-xs font-medium text-[#163f5c] break-all">
+                            <span id="file-name" class="block mt-2 text-xs font-medium text-[#163f5c] break-all">
                             </span>
 
-                            <span class="mt-1 text-[10px] text-gray-500">
+                            <span class="block mt-2 text-[10px] text-gray-500">
                                 Click to replace file
                             </span>
 
