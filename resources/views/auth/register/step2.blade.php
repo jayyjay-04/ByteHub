@@ -37,18 +37,6 @@
 
             </div>
 
-            <script>
-                const guardianName = document.querySelector('[name="guardian_name"]');
-
-                guardianName.addEventListener('input', function() {
-                    if (this.value.length > 0) {
-                        this.value =
-                            this.value.charAt(0).toUpperCase() +
-                            this.value.slice(1);
-                    }
-                });
-            </script>
-
             <div>
 
                 <label class="block text-sm text-gray-700 mb-2">
@@ -188,13 +176,31 @@
 
     /*
     |--------------------------------------------------------------------------
+    | Capitalize First Letter Of Every Word
+    |--------------------------------------------------------------------------
+    */
+
+    function capitalizeWords(value) {
+
+        return value.replace(/\b[a-zA-Z]/g, function(letter) {
+            return letter.toUpperCase();
+        });
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
     | Guardian Name
     |--------------------------------------------------------------------------
     */
 
     guardianName.addEventListener('input', function() {
 
-        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
+        this.value = this.value
+            .replace(/[^a-zA-Z\s.'-]/g, '');
+
+        this.value = capitalizeWords(this.value);
 
     });
 
@@ -207,7 +213,10 @@
 
     relationship.addEventListener('input', function() {
 
-        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
+        this.value = this.value
+            .replace(/[^a-zA-Z\s.'-]/g, '');
+
+        this.value = capitalizeWords(this.value);
 
     });
 
@@ -239,7 +248,10 @@
 
     province.addEventListener('input', function() {
 
-        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
+        this.value = this.value
+            .replace(/[^a-zA-Z\s.'-]/g, '');
+
+        this.value = capitalizeWords(this.value);
 
     });
 
@@ -252,7 +264,10 @@
 
     city.addEventListener('input', function() {
 
-        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
+        this.value = this.value
+            .replace(/[^a-zA-Z\s.'-]/g, '');
+
+        this.value = capitalizeWords(this.value);
 
     });
 
@@ -265,7 +280,10 @@
 
     barangay.addEventListener('input', function() {
 
-        this.value = this.value.replace(/[^a-zA-Z\s.'-]/g, '');
+        this.value = this.value
+            .replace(/[^a-zA-Z\s.'-]/g, '');
+
+        this.value = capitalizeWords(this.value);
 
     });
 
@@ -278,9 +296,37 @@
 
     streetAddress.addEventListener('input', function() {
 
-        this.value = this.value.replace(/[^a-zA-Z0-9\s.,'\/#-]/g, '');
+        this.value = this.value
+            .replace(/[^a-zA-Z0-9\s.,'\/#-]/g, '');
+
+        this.value = capitalizeWords(this.value);
 
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Capitalize Existing Values
+    |--------------------------------------------------------------------------
+    */
+
+    guardianName.value =
+        capitalizeWords(guardianName.value);
+
+    relationship.value =
+        capitalizeWords(relationship.value);
+
+    province.value =
+        capitalizeWords(province.value);
+
+    city.value =
+        capitalizeWords(city.value);
+
+    barangay.value =
+        capitalizeWords(barangay.value);
+
+    streetAddress.value =
+        capitalizeWords(streetAddress.value);
 </script>
 
 <script>

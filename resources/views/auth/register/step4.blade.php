@@ -63,15 +63,19 @@
                     <img src="{{ Storage::url($paymentQr->qr_code) }}" alt="Payment QR" onclick="openQrModal()"
                         class="w-80 h-80 lg:w-96 lg:h-96 object-contain mx-auto cursor-zoom-in transition hover:scale-105">
 
-                    <!-- CONTACT NUMBER UNDER QR -->
+                    <!-- GCASH NUMBER UNDER QR -->
                     <div class="mt-4 flex items-center justify-center gap-3">
+                        <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="GCash" class="w-5 h-5">
 
-                        <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="Phone" class="w-5 h-5">
+                        <div class="text-center">
+                            <p class="text-[10px] font-semibold text-gray-500">
+                                GCash Number
+                            </p>
 
-                        <span class="text-sm font-medium text-gray-700">
-                            {{ $paymentQr->contact_number ?? 'No contact number available' }}
-                        </span>
-
+                            <span class="text-sm font-medium text-gray-700">
+                                {{ $paymentQr->gcash_number ?? 'No GCash number available' }}
+                            </span>
+                        </div>
                     </div>
                 @else
                     <div
@@ -102,34 +106,45 @@
 
                 <div class="space-y-3 mb-6">
 
-                    <!-- Email -->
-
+                    <!-- CONTACT NUMBER -->
                     <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
+                        <img src="{{ asset('Images/Auth/phone_call.png') }}" alt="Phone" class="w-5 h-5">
 
-                        <img src="{{ asset('Images/Auth/email_icon.png') }}" alt="Email" class="w-5 h-5">
-
-                        <a href="mailto:csbyte.bulsu.mc@gmail.com"
-                            class="text-sm font-medium text-blue-600 hover:underline">
-
-                            csbyte.bulsu.mc@gmail.com
-
-                        </a>
-
+                        <span class="text-sm font-medium text-gray-700">
+                            {{ $paymentQr->contact_number ?? 'No contact number available' }}
+                        </span>
                     </div>
 
-                    <!-- Facebook -->
-
+                    <!-- EMAIL -->
                     <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
+                        <img src="{{ asset('Images/Auth/email.png') }}" alt="Email" class="w-5 h-5">
 
+                        @if ($paymentQr?->email)
+                            <a href="mailto:{{ $paymentQr->email }}"
+                                class="text-sm font-medium text-gray-700 hover:text-[#163f5c]">
+                                {{ $paymentQr->email }}
+                            </a>
+                        @else
+                            <span class="text-sm font-medium text-gray-500">
+                                No email available
+                            </span>
+                        @endif
+                    </div>
+
+                    <!-- FACEBOOK -->
+                    <div class="border rounded-lg px-4 py-3 flex items-center gap-3 w-fit">
                         <img src="{{ asset('Images/Auth/facebook.png') }}" alt="Facebook" class="w-5 h-5">
 
-                        <a href="https://www.facebook.com/CSBYTEofficial" target="_blank"
-                            class="text-sm font-medium text-blue-600 hover:underline">
-
-                            facebook.com/CSBYTEofficial
-
-                        </a>
-
+                        @if ($paymentQr?->facebook_link)
+                            <a href="{{ $paymentQr->facebook_link }}" target="_blank" rel="noopener noreferrer"
+                                class="text-sm font-medium text-gray-700 hover:text-[#163f5c]">
+                                {{ $paymentQr->facebook_link }}
+                            </a>
+                        @else
+                            <span class="text-sm font-medium text-gray-500">
+                                No Facebook link available
+                            </span>
+                        @endif
                     </div>
 
                 </div>
@@ -262,7 +277,7 @@
                     </p>
 
                     <input type="text" id="referenceNumber" name="reference_number" placeholder="Enter reference ID"
-                        maxlength="20" inputmode="numeric" pattern="[0-9]*"
+                        maxlength="20" pattern="[A-Za-z0-9]+" autocomplete="off"
                         class="w-full max-w-[340px] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5c]">
 
                 </div>
@@ -1134,7 +1149,8 @@
             'input',
             function() {
 
-                this.value = this.value.replace(/\D/g, '');
+                // Allow letters and numbers only
+                this.value = this.value.replace(/[^A-Za-z0-9]/g, '');
 
                 validateForm();
 
