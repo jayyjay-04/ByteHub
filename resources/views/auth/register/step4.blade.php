@@ -175,7 +175,7 @@
 
                         </div>
 
-                        <div id="corUploadedFile" class="hidden flex flex-col items-center justify-center text-center px-3">
+                        <div id="corUploadedFile" class="hidden flex-col items-center justify-center text-center px-3">
 
                             <div class="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 mb-2">
 
@@ -264,14 +264,6 @@
                     <input type="text" id="referenceNumber" name="reference_number" placeholder="Enter reference ID"
                         maxlength="20" inputmode="numeric" pattern="[0-9]*"
                         class="w-full max-w-[340px] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5c]">
-
-                    <script>
-                        const referenceNumber = document.getElementById('referenceNumber');
-
-                        referenceNumber.addEventListener('input', function() {
-                            this.value = this.value.replace(/\D/g, '');
-                        });
-                    </script>
 
                 </div>
 
@@ -995,6 +987,9 @@
         const fileInput =
             document.getElementById('proof_of_payment');
 
+        const proofOfPaymentContainer =
+            document.getElementById('proofOfPaymentContainer');
+
         const checkbox =
             document.getElementById('agreeTerms');
 
@@ -1138,6 +1133,8 @@
         referenceNumber.addEventListener(
             'input',
             function() {
+
+                this.value = this.value.replace(/\D/g, '');
 
                 validateForm();
 
