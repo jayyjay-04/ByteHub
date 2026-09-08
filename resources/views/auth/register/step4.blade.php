@@ -363,16 +363,29 @@
 
                         </div>
 
-                        <div id="uploadedFile" class="hidden flex flex-col items-center text-center px-3">
+                        <div id="uploadedFile" class="hidden flex-col items-center justify-center text-center px-3">
 
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#163f5c] mb-2"
-                                fill="currentColor" viewBox="0 0 24 24">
+                            <div class="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 mb-2">
 
-                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zm0 2.5L18.5 9H14z" />
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-green-600" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
 
-                            </svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
 
-                            <span id="file-name" class="text-sm font-medium text-[#163f5c] break-all">
+                                </svg>
+
+                            </div>
+
+                            <span class="text-sm font-semibold text-green-700">
+                                File uploaded successfully
+                            </span>
+
+                            <span id="file-name" class="mt-1 text-xs font-medium text-[#163f5c] break-all">
+                            </span>
+
+                            <span class="mt-1 text-[10px] text-gray-500">
+                                Click to replace file
                             </span>
 
                         </div>

@@ -62,8 +62,10 @@
                     Parent/Guardian Contact Number <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="contact_number" maxlength="15" inputmode="numeric"
+                <input type="text" name="contact_number" maxlength="11" minlength="11" inputmode="numeric"
+                    pattern="09[0-9]{9}" title="Enter a valid 11-digit Philippine mobile number starting with 09"
                     value="{{ old('contact_number', session('registration.emergency.contact_number')) }}"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11);"
                     class="w-full border border-gray-400 rounded px-3 py-2 text-sm" required>
 
             </div>
