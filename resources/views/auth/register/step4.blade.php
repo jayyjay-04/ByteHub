@@ -182,7 +182,7 @@
                                     Accepted formats: JPG, JPEG, PNG, PDF
                                 </span>
 
-                                <span class="block text-xs text-gray-500">
+                                <span class="block mt-1 text-xs text-gray-500">
                                     Maximum file size: 2 MB
                                 </span>
 
@@ -343,7 +343,7 @@
                                     Accepted formats: JPG, JPEG, PNG, PDF
                                 </span>
 
-                                <span class="block text-xs text-gray-500">
+                                <span class="block mt-1 text-xs text-gray-500">
                                     Maximum file size: 2 MB
                                 </span>
 
