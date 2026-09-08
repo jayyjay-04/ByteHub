@@ -296,10 +296,30 @@
                             <div
                                 class="relative flex h-[150px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
 
-                                <iframe id="modalCor" src=""
-                                    class="hidden h-full w-full cursor-pointer rounded-lg"
-                                    title="Certificate of Registration" onclick="openImagePreview(this.src)">
-                                </iframe>
+                                <div id="corImageContainer" class="hidden h-full w-full items-center justify-center">
+
+                                    <img id="modalCorImage" src="" onclick="openImagePreview(this.src)"
+                                        class="h-full w-full cursor-pointer object-contain transition hover:opacity-90"
+                                        alt="Certificate of Registration">
+
+                                </div>
+
+                                <a id="modalCorPdf" href="#" target="_blank" rel="noopener noreferrer"
+                                    class="hidden flex-col items-center justify-center gap-2 text-center">
+
+                                    <div class="text-4xl">
+                                        📄
+                                    </div>
+
+                                    <span class="text-xs font-semibold text-[#16384e]">
+                                        View COR PDF
+                                    </span>
+
+                                    <span class="text-[10px] text-gray-500">
+                                        Click to open the document
+                                    </span>
+
+                                </a>
 
                                 <!-- NO IMAGE -->
 
@@ -590,7 +610,13 @@
 
 
         const corImageEl =
-            document.getElementById('modalCor');
+            document.getElementById('modalCorImage');
+
+        const corImageContainer =
+            document.getElementById('corImageContainer');
+
+        const corPdfEl =
+            document.getElementById('modalCorPdf');
 
         const noCorMessage =
             document.getElementById('noCorMessage');
@@ -598,25 +624,69 @@
         const corOverlay =
             document.getElementById('corOverlay');
 
+
+        // Reset COR display
+
+        corImageEl.src = '';
+
+        corImageContainer.classList.add('hidden');
+        corImageContainer.classList.remove('flex');
+
+        corPdfEl.href = '#';
+        corPdfEl.classList.add('hidden');
+        corPdfEl.classList.remove('flex');
+
+        noCorMessage.classList.add('hidden');
+        corOverlay.classList.add('hidden');
+
+
         if (!corImage) {
 
-            corImageEl.src = '';
-
-            corImageEl.classList.add('hidden');
+            // No COR
 
             noCorMessage.classList.remove('hidden');
 
-            corOverlay.classList.add('hidden');
-
         } else {
 
-            corImageEl.src = corImage;
+            const cleanCorUrl =
+                corImage.split('?')[0].toLowerCase();
 
-            corImageEl.classList.remove('hidden');
+            const isPdf =
+                cleanCorUrl.endsWith('.pdf');
 
-            noCorMessage.classList.add('hidden');
 
-            corOverlay.classList.remove('hidden');
+            if (isPdf) {
+
+                // PDF COR
+
+                corPdfEl.href = corImage;
+
+                corPdfEl.classList.remove('hidden');
+                corPdfEl.classList.add('flex');
+
+            } else {
+
+                // IMAGE COR
+
+                corImageEl.src = corImage;
+
+                corImageContainer.classList.remove('hidden');
+                corImageContainer.classList.add('flex');
+
+                corOverlay.classList.remove('hidden');
+
+                corImageEl.onerror = function() {
+
+                    corImageContainer.classList.add('hidden');
+                    corImageContainer.classList.remove('flex');
+
+                    corOverlay.classList.add('hidden');
+
+                    noCorMessage.classList.remove('hidden');
+
+                };
+
+            }
         }
 
 
