@@ -299,9 +299,6 @@
                                 <img id="modalCor" src="" onclick="openImagePreview('cor')"
                                     class="hidden h-full w-full cursor-pointer object-contain transition hover:opacity-90">
 
-                                <iframe id="modalCorPdf" src="" class="hidden h-full w-full border-0">
-                                </iframe>
-
 
                                 <!-- NO IMAGE -->
 
@@ -594,14 +591,11 @@
         const corImageEl =
             document.getElementById('modalCor');
 
-
         const noCorMessage =
             document.getElementById('noCorMessage');
 
-
         const corOverlay =
             document.getElementById('corOverlay');
-
 
         if (!corImage) {
 
@@ -615,9 +609,7 @@
 
         } else {
 
-            corImageEl.src =
-                corImage;
-
+            corImageEl.src = corImage;
 
             corImageEl.classList.remove('hidden');
 
@@ -625,9 +617,10 @@
 
             corOverlay.classList.remove('hidden');
 
-
             corImageEl.onerror =
                 function() {
+
+                    this.src = '';
 
                     this.classList.add('hidden');
 
@@ -636,7 +629,6 @@
                     corOverlay.classList.add('hidden');
 
                 };
-
         }
 
 
