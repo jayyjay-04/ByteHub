@@ -196,10 +196,10 @@
                                 File uploaded successfully
                             </span>
 
-                            <span id="cor-file-name" class="mt-1 text-xs font-medium text-[#163f5c] break-all">
+                            <span id="cor-file-name" class="mt-2 text-xs font-medium text-[#163f5c] break-all">
                             </span>
 
-                            <span class="mt-1 text-[10px] text-gray-500">
+                            <span class="mt-2 text-[10px] text-gray-500">
                                 Click to replace file
                             </span>
 
