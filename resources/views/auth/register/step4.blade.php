@@ -192,10 +192,6 @@
 
                         <div id="corUploadedFile" class="hidden flex-col items-center justify-center text-center px-3">
 
-                            <div class="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 mb-2">
-
-                            </div>
-
                             <span class="text-sm font-semibold text-green-700">
                                 File uploaded successfully
                             </span>
@@ -356,10 +352,6 @@
                         </div>
 
                         <div id="uploadedFile" class="hidden flex-col items-center justify-center text-center px-3">
-
-                            <div class="flex items-center justify-center w-10 h-10 rounded-full bg-green-100 mb-2">
-
-                            </div>
 
                             <span class="text-sm font-semibold text-green-700">
                                 File uploaded successfully
