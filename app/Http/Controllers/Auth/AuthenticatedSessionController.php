@@ -59,27 +59,20 @@ class AuthenticatedSessionController extends Controller
         }
 
         /*
-        |--------------------------------------------------------------------------
-        | Role Based Redirect
-        |--------------------------------------------------------------------------
-        */
+|--------------------------------------------------------------------------
+| Role Based Redirect
+|--------------------------------------------------------------------------
+*/
 
-        // Regular members go directly to forums
-
-        if ($user->role === 'member') {
-
-            return redirect()->route('forums.index');
-
-        }
-
-        // Admin and officers go to management side
+        // All active system roles land on Forums after login.
 
         if (
+            $user->role === 'member' ||
             $user->role === 'admin' ||
             $user->role === 'officer'
         ) {
 
-            return redirect()->route('admin.members.index');
+            return redirect()->route('forums.index');
 
         }
 
