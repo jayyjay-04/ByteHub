@@ -296,8 +296,9 @@
                             <div
                                 class="relative flex h-[150px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
 
-                                <img id="modalCor" src="" onclick="openImagePreview('cor')"
-                                    class="hidden h-full w-full cursor-pointer object-contain transition hover:opacity-90">
+                                <iframe id="modalCor" src="" class="hidden h-full w-full rounded-lg"
+                                    title="Certificate of Registration">
+                                </iframe>
 
                                 <!-- NO IMAGE -->
 
@@ -608,25 +609,13 @@
 
         } else {
 
-            corImageEl.src =
-                corImage;
+            corImageEl.src = corImage;
 
             corImageEl.classList.remove('hidden');
 
             noCorMessage.classList.add('hidden');
 
             corOverlay.classList.remove('hidden');
-
-            corImageEl.onerror =
-                function() {
-
-                    this.classList.add('hidden');
-
-                    noCorMessage.classList.remove('hidden');
-
-                    corOverlay.classList.add('hidden');
-
-                };
         }
 
 
