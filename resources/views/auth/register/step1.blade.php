@@ -330,7 +330,5 @@
 
     });
 </script>
-```
-
 
 @endsection
