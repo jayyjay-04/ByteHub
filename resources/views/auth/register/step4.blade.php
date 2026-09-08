@@ -73,7 +73,7 @@
                             </p>
 
                             <span class="text-base font-semibold text-gray-700">
-                                {{ $paymentQr->gcash_number ?? 'No GCash number available' }}
+                                {{ $paymentQr->gcash_number ?? 'No E-Bank number available' }}
                             </span>
 
                         </div>

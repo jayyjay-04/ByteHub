@@ -113,11 +113,38 @@ Reset Password
 
         </h2>
 
-        <input id="newPassword" type="password" placeholder="New Password"
-            class="w-full border rounded-lg px-4 py-3 mb-5">
+        <!-- NEW PASSWORD -->
 
-        <input id="confirmPassword" type="password" placeholder="Confirm Password"
-            class="w-full border rounded-lg px-4 py-3">
+        <div class="relative mb-5">
+
+            <input id="newPassword" type="password" placeholder="New Password"
+                class="w-full border rounded-lg px-4 py-3 pr-12">
+
+            <button type="button" id="toggleNewPassword" class="absolute right-3 top-1/2 -translate-y-1/2">
+
+                <img id="newPasswordIcon" src="{{ asset('Images/Auth/show_password.png') }}" alt="Show Password"
+                    class="w-5 h-5 object-contain">
+
+            </button>
+
+        </div>
+
+
+        <!-- CONFIRM PASSWORD -->
+
+        <div class="relative">
+
+            <input id="confirmPassword" type="password" placeholder="Confirm Password"
+                class="w-full border rounded-lg px-4 py-3 pr-12">
+
+            <button type="button" id="toggleConfirmPassword" class="absolute right-3 top-1/2 -translate-y-1/2">
+
+                <img id="confirmPasswordIcon" src="{{ asset('Images/Auth/show_password.png') }}" alt="Show Password"
+                    class="w-5 h-5 object-contain">
+
+            </button>
+
+        </div>
 
         <p id="resetMessage" class="mt-4 text-sm">
         </p>
@@ -131,3 +158,102 @@ Reset Password
     </div>
 
 </div>
+
+<script>
+    /*
+|--------------------------------------------------------------------------
+| PASSWORD SHOW / HIDE
+|--------------------------------------------------------------------------
+*/
+
+    const newPassword =
+        document.getElementById('newPassword');
+
+    const confirmPassword =
+        document.getElementById('confirmPassword');
+
+    const newPasswordIcon =
+        document.getElementById('newPasswordIcon');
+
+    const confirmPasswordIcon =
+        document.getElementById('confirmPasswordIcon');
+
+
+    const showPasswordIcon =
+        "{{ asset('Images/Auth/show_password.png') }}";
+
+    const hidePasswordIcon =
+        "{{ asset('Images/Auth/hide_password.png') }}";
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | SHOW / HIDE NEW PASSWORD
+    |--------------------------------------------------------------------------
+    */
+
+    document.getElementById('toggleNewPassword').addEventListener(
+        'click',
+        function() {
+
+            if (newPassword.type === 'password') {
+
+                newPassword.type = 'text';
+
+                newPasswordIcon.src =
+                    hidePasswordIcon;
+
+                newPasswordIcon.alt =
+                    'Hide Password';
+
+            } else {
+
+                newPassword.type = 'password';
+
+                newPasswordIcon.src =
+                    showPasswordIcon;
+
+                newPasswordIcon.alt =
+                    'Show Password';
+
+            }
+
+        }
+    );
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | SHOW / HIDE CONFIRM PASSWORD
+    |--------------------------------------------------------------------------
+    */
+
+    document.getElementById('toggleConfirmPassword').addEventListener(
+        'click',
+        function() {
+
+            if (confirmPassword.type === 'password') {
+
+                confirmPassword.type = 'text';
+
+                confirmPasswordIcon.src =
+                    hidePasswordIcon;
+
+                confirmPasswordIcon.alt =
+                    'Hide Password';
+
+            } else {
+
+                confirmPassword.type = 'password';
+
+                confirmPasswordIcon.src =
+                    showPasswordIcon;
+
+                confirmPasswordIcon.alt =
+                    'Show Password';
+
+            }
+
+        }
+    );
+</script>
