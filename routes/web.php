@@ -21,10 +21,10 @@ use App\Http\Controllers\ForumCommentController;
 use App\Http\Controllers\ForumController;
 use App\Http\Controllers\ForumPollController;
 use App\Http\Controllers\ForumReportController;
+use App\Http\Controllers\Member\MemberEventController;
 use App\Http\Controllers\Member\MemberFeeController;
 use App\Http\Controllers\Member\ProfileController as MemberProfileController;
 use App\Http\Controllers\Member\RenewalController;
-use App\Http\Controllers\MemberEventController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
@@ -37,23 +37,17 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-
     if (Auth::check()) {
-
         $user = Auth::user();
 
         if (in_array($user->role, ['admin', 'officer'])) {
-
             return redirect()->route('admin.members.index');
-
         }
 
         return redirect()->route('member.events.index');
-
     }
 
     return redirect()->route('login');
-
 });
 
 /*
@@ -62,55 +56,32 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get(
-    '/register/step-1',
-    [RegistrationController::class, 'showStep1']
-)->name('register.step1');
+Route::get('/register/step-1', [RegistrationController::class, 'showStep1'])
+    ->name('register.step1');
 
-Route::post(
-    '/register/step-1',
-    [RegistrationController::class, 'storeStep1']
-);
+Route::post('/register/step-1', [RegistrationController::class, 'storeStep1']);
 
-Route::get(
-    '/register/step-2',
-    [RegistrationController::class, 'showStep2']
-)->name('register.step2');
+Route::get('/register/step-2', [RegistrationController::class, 'showStep2'])
+    ->name('register.step2');
 
-Route::post(
-    '/register/step-2',
-    [RegistrationController::class, 'storeStep2']
-);
+Route::post('/register/step-2', [RegistrationController::class, 'storeStep2']);
 
-Route::get(
-    '/register/step-3',
-    [RegistrationController::class, 'showStep3']
-)->name('register.step3');
+Route::get('/register/step-3', [RegistrationController::class, 'showStep3'])
+    ->name('register.step3');
 
-Route::post(
-    '/register/step-3',
-    [RegistrationController::class, 'storeStep3']
-);
+Route::post('/register/step-3', [RegistrationController::class, 'storeStep3']);
 
-Route::get(
-    '/register/step-4',
-    [RegistrationController::class, 'showStep4']
-)->name('register.step4');
+Route::get('/register/step-4', [RegistrationController::class, 'showStep4'])
+    ->name('register.step4');
 
-Route::post(
-    '/register/complete',
-    [RegistrationController::class, 'completeRegistration']
-)->name('register.complete');
+Route::post('/register/complete', [RegistrationController::class, 'completeRegistration'])
+    ->name('register.complete');
 
-Route::post(
-    '/register/send-otp',
-    [RegistrationController::class, 'sendOtp']
-)->name('register.send-otp');
+Route::post('/register/send-otp', [RegistrationController::class, 'sendOtp'])
+    ->name('register.send-otp');
 
-Route::post(
-    '/register/verify-otp',
-    [RegistrationController::class, 'verifyOtp']
-)->name('register.verify-otp');
+Route::post('/register/verify-otp', [RegistrationController::class, 'verifyOtp'])
+    ->name('register.verify-otp');
 
 /*
 |--------------------------------------------------------------------------
@@ -129,25 +100,17 @@ Route::middleware([
     |--------------------------------------------------------------------------
     */
 
-    Route::get(
-        '/dashboard',
-        [DashboardController::class, 'index']
-    )->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
-    Route::get(
-        '/profile',
-        [ProfileController::class, 'edit']
-    )->name('profile.edit');
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
 
-    Route::patch(
-        '/profile',
-        [ProfileController::class, 'update']
-    )->name('profile.update');
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
 
-    Route::delete(
-        '/profile',
-        [ProfileController::class, 'destroy']
-    )->name('profile.destroy');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
 
     /*
     |--------------------------------------------------------------------------
@@ -155,45 +118,32 @@ Route::middleware([
     |--------------------------------------------------------------------------
     */
 
-    Route::get(
-        '/notifications',
-        [NotificationController::class, 'all']
-    )->name('notifications.index');
+    Route::get('/notifications', [NotificationController::class, 'all'])
+        ->name('notifications.index');
 
-    Route::get(
-        '/notifications/dropdown',
-        [NotificationController::class, 'index']
-    )->name('notifications.dropdown');
+    Route::get('/notifications/dropdown', [NotificationController::class, 'index'])
+        ->name('notifications.dropdown');
 
-    Route::get(
-        '/notifications/{notificationUser}/read',
-        [NotificationController::class, 'read']
-    )->name('notifications.read');
+    Route::get('/notifications/{notificationUser}/read', [NotificationController::class, 'read'])
+        ->name('notifications.read');
 
-    Route::patch(
-        '/notifications/read-all',
-        [NotificationController::class, 'readAll']
-    )->name('notifications.readAll');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])
+        ->name('notifications.readAll');
 
     /*
-|--------------------------------------------------------------------------
-| Announcements
-|--------------------------------------------------------------------------
-|
-| All authenticated users can view announcements.
-|
-*/
+    |--------------------------------------------------------------------------
+    | Announcements
+    |--------------------------------------------------------------------------
+    |
+    | All authenticated users can view announcements.
+    |
+    */
 
-    Route::get(
-        '/announcements/dropdown',
-        [AnnouncementController::class, 'dropdown']
-    )->name('announcements.dropdown');
+    Route::get('/announcements/dropdown', [AnnouncementController::class, 'dropdown'])
+        ->name('announcements.dropdown');
 
-    Route::get(
-        '/announcements/{announcement}/details',
-        [AnnouncementController::class, 'details']
-    )->name('announcements.details');
-
+    Route::get('/announcements/{announcement}/details', [AnnouncementController::class, 'details'])
+        ->name('announcements.details');
 });
 
 /*
@@ -212,21 +162,14 @@ Route::middleware([
     'officer.position:president,vice_president_internal,secretary,pro',
 ])->group(function () {
 
-    Route::post(
-        '/announcements',
-        [AnnouncementController::class, 'store']
-    )->name('announcements.store');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])
+        ->name('announcements.store');
 
-    Route::put(
-        '/announcements/{announcement}',
-        [AnnouncementController::class, 'update']
-    )->name('announcements.update');
+    Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])
+        ->name('announcements.update');
 
-    Route::patch(
-        '/announcements/{announcement}/toggle-pin',
-        [AnnouncementController::class, 'togglePin']
-    )->name('announcements.toggle-pin');
-
+    Route::patch('/announcements/{announcement}/toggle-pin', [AnnouncementController::class, 'togglePin'])
+        ->name('announcements.toggle-pin');
 });
 
 /*
@@ -259,125 +202,78 @@ Route::middleware([
 
         Route::middleware('role:admin')->group(function () {
 
-            Route::get(
-                '/account-settings',
-                [App\Http\Controllers\Admin\ProfileController::class, 'accountSettings']
-            )->name('account-settings.index');
+            Route::get('/account-settings', [
+                App\Http\Controllers\Admin\ProfileController::class,
+                'accountSettings',
+            ])->name('account-settings.index');
 
-            Route::patch(
-                '/account-settings/personal',
-                [App\Http\Controllers\Admin\ProfileController::class, 'updatePersonal']
-            )->name('account-settings.personal');
+            Route::patch('/account-settings/personal', [
+                App\Http\Controllers\Admin\ProfileController::class,
+                'updatePersonal',
+            ])->name('account-settings.personal');
 
-            Route::patch(
-                '/account-settings/password',
-                [App\Http\Controllers\Admin\ProfileController::class, 'updatePassword']
-            )->name('account-settings.password');
-
+            Route::patch('/account-settings/password', [
+                App\Http\Controllers\Admin\ProfileController::class,
+                'updatePassword',
+            ])->name('account-settings.password');
         });
 
         /*
-|--------------------------------------------------------------------------
-| Forum Moderation
-|--------------------------------------------------------------------------
-|
-| Admin, President and VP Internal.
-|
-*/
+        |--------------------------------------------------------------------------
+        | Forum Moderation
+        |--------------------------------------------------------------------------
+        |
+        | Admin, President and VP Internal.
+        |
+        */
 
         Route::middleware(
             'officer.position:president,vice_president_internal'
-        )->prefix('forums')->name('forums.')->group(function () {
+        )
+            ->prefix('forums')
+            ->name('forums.')
+            ->group(function () {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Moderation Dashboard
-            |--------------------------------------------------------------------------
-            */
+                Route::get('/moderation', [
+                    ForumModerationController::class,
+                    'index',
+                ])->name('moderation');
 
-            Route::get(
-                '/moderation',
-                [ForumModerationController::class, 'index']
-            )->name('moderation');
+                Route::get('/moderation/reports/generate', [
+                    ForumModerationController::class,
+                    'generateReport',
+                ])->name('moderation.reports.generate');
 
-            /*
-            |--------------------------------------------------------------------------
-            | Generate Forum Moderation PDF Report
-            |--------------------------------------------------------------------------
-            */
+                Route::post('/moderation/{id}/hide', [
+                    ForumModerationController::class,
+                    'hidePost',
+                ])->name('moderation.hide');
 
-            Route::get(
-                '/moderation/reports/generate',
-                [ForumModerationController::class, 'generateReport']
-            )->name('moderation.reports.generate');
+                Route::post('/moderation/{id}/delete', [
+                    ForumModerationController::class,
+                    'deletePost',
+                ])->name('moderation.delete');
 
-            /*
-            |--------------------------------------------------------------------------
-            | Hide Reported Content
-            |--------------------------------------------------------------------------
-            */
+                Route::post('/moderation/{id}/suspend', [
+                    ForumModerationController::class,
+                    'suspendUser',
+                ])->name('moderation.suspend');
 
-            Route::post(
-                '/moderation/{id}/hide',
-                [ForumModerationController::class, 'hidePost']
-            )->name('moderation.hide');
+                Route::post('/moderation/{id}/dismiss', [
+                    ForumModerationController::class,
+                    'dismissReport',
+                ])->name('moderation.dismiss');
 
-            /*
-            |--------------------------------------------------------------------------
-            | Delete Reported Content
-            |--------------------------------------------------------------------------
-            */
+                Route::post('/moderation/{id}/restore', [
+                    ForumModerationController::class,
+                    'restorePost',
+                ])->name('moderation.restore');
 
-            Route::post(
-                '/moderation/{id}/delete',
-                [ForumModerationController::class, 'deletePost']
-            )->name('moderation.delete');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Suspend Reported User
-            |--------------------------------------------------------------------------
-            */
-
-            Route::post(
-                '/moderation/{id}/suspend',
-                [ForumModerationController::class, 'suspendUser']
-            )->name('moderation.suspend');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Dismiss Report
-            |--------------------------------------------------------------------------
-            */
-
-            Route::post(
-                '/moderation/{id}/dismiss',
-                [ForumModerationController::class, 'dismissReport']
-            )->name('moderation.dismiss');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Restore Reported Content
-            |--------------------------------------------------------------------------
-            */
-
-            Route::post(
-                '/moderation/{id}/restore',
-                [ForumModerationController::class, 'restorePost']
-            )->name('moderation.restore');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Unsuspend User
-            |--------------------------------------------------------------------------
-            */
-
-            Route::post(
-                '/moderation/user/{id}/unsuspend',
-                [ForumModerationController::class, 'unsuspendUser']
-            )->name('moderation.unsuspend');
-
-        });
+                Route::post('/moderation/user/{id}/unsuspend', [
+                    ForumModerationController::class,
+                    'unsuspendUser',
+                ])->name('moderation.unsuspend');
+            });
 
         /*
         |--------------------------------------------------------------------------
@@ -393,87 +289,54 @@ Route::middleware([
             'officer.position:president,vice_president_internal,secretary'
         )->group(function () {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Members Management
-            |--------------------------------------------------------------------------
-            */
+            Route::get('/members', [MemberController::class, 'index'])
+                ->name('members.index');
 
-            Route::get(
-                '/members',
-                [MemberController::class, 'index']
-            )->name('members.index');
+            Route::put('/members/{id}', [MemberController::class, 'update'])
+                ->name('members.update');
 
-            Route::put(
-                '/members/{id}',
-                [MemberController::class, 'update']
-            )->name('members.update');
+            Route::patch('/members/{id}/activate', [MemberController::class, 'activate'])
+                ->name('members.activate');
 
-            Route::patch(
-                '/members/{id}/activate',
-                [MemberController::class, 'activate']
-            )->name('members.activate');
-
-            Route::patch(
-                '/members/{id}/approve',
-                [MemberController::class, 'approve']
-            )->name('members.approve');
-
+            Route::patch('/members/{id}/approve', [MemberController::class, 'approve'])
+                ->name('members.approve');
         });
 
         /*
-|--------------------------------------------------------------------------
-| Archived Members Viewing
-|--------------------------------------------------------------------------
-|
-| Admin, President, VP Internal and Secretary can view archived members.
-|
-*/
-
-        Route::middleware(
-            'officer.position:president,vice_president_internal,secretary'
-        )->group(function () {
-
-            Route::get(
-                '/members/archived',
-                [MemberController::class, 'archived']
-            )->name('members.archived');
-
-        });
-
-        /*
-|--------------------------------------------------------------------------
-| Member Suspension / Archive Management
-|--------------------------------------------------------------------------
-|
-| Suspension / Unsuspension:
-| Admin, President, VP Internal and Secretary.
-|
-| Archive:
-| Admin and President only.
-|
-*/
-
-        /*
         |--------------------------------------------------------------------------
-        | Member Suspension / Unsuspension
+        | Archived Members Viewing
         |--------------------------------------------------------------------------
+        |
+        | Admin, President, VP Internal and Secretary.
+        |
         */
 
         Route::middleware(
             'officer.position:president,vice_president_internal,secretary'
         )->group(function () {
 
-            Route::patch(
-                '/members/{id}/suspend',
-                [MemberController::class, 'suspend']
-            )->name('members.suspend');
+            Route::get('/members/archived', [MemberController::class, 'archived'])
+                ->name('members.archived');
+        });
 
-            Route::patch(
-                '/members/{id}/activate',
-                [MemberController::class, 'activate']
-            )->name('members.activate');
+        /*
+        |--------------------------------------------------------------------------
+        | Member Suspension / Unsuspension
+        |--------------------------------------------------------------------------
+        |
+        | Admin, President, VP Internal and Secretary.
+        |
+        */
 
+        Route::middleware(
+            'officer.position:president,vice_president_internal,secretary'
+        )->group(function () {
+
+            Route::patch('/members/{id}/suspend', [MemberController::class, 'suspend'])
+                ->name('members.suspend');
+
+            Route::patch('/members/{id}/activate', [MemberController::class, 'activate'])
+                ->name('members.activate');
         });
 
         /*
@@ -489,11 +352,8 @@ Route::middleware([
             'officer.position:president,vice_president_internal,secretary'
         )->group(function () {
 
-            Route::delete(
-                '/members/{member}',
-                [MemberController::class, 'destroy']
-            )->name('members.destroy');
-
+            Route::delete('/members/{member}', [MemberController::class, 'destroy'])
+                ->name('members.destroy');
         });
 
         /*
@@ -505,15 +365,10 @@ Route::middleware([
         |
         */
 
-        Route::middleware(
-            'officer.position:president'
-        )->group(function () {
+        Route::middleware('officer.position:president')->group(function () {
 
-            Route::patch(
-                '/members/{id}/restore',
-                [MemberController::class, 'restore']
-            )->name('members.restore');
-
+            Route::patch('/members/{id}/restore', [MemberController::class, 'restore'])
+                ->name('members.restore');
         });
 
         /*
@@ -521,19 +376,14 @@ Route::middleware([
         | Permanent Member Deletion
         |--------------------------------------------------------------------------
         |
-        | Admin only.
+        | Admin and President only.
         |
         */
 
-        Route::middleware(
-            'officer.position:president'
-        )->group(function () {
+        Route::middleware('officer.position:president')->group(function () {
 
-            Route::delete(
-                '/members/{id}/force-delete',
-                [MemberController::class, 'forceDelete']
-            )->name('members.forceDelete');
-
+            Route::delete('/members/{id}/force-delete', [MemberController::class, 'forceDelete'])
+                ->name('members.forceDelete');
         });
 
         /*
@@ -541,7 +391,7 @@ Route::middleware([
         | Member Reports
         |--------------------------------------------------------------------------
         |
-        | Admin, President and Secretary.
+        | Admin, President, VP Internal and Secretary.
         |
         */
 
@@ -549,25 +399,22 @@ Route::middleware([
             'officer.position:president,vice_president_internal,secretary'
         )->group(function () {
 
-            Route::get(
-                '/members/reports/generate',
-                [MemberReportController::class, 'generate']
-            )->name('members.reports.generate');
-
+            Route::get('/members/reports/generate', [MemberReportController::class, 'generate'])
+                ->name('members.reports.generate');
         });
 
         /*
-|--------------------------------------------------------------------------
-| Fee Management
-|--------------------------------------------------------------------------
-|
-| Financial viewing:
-| Admin, President and Treasurer.
-|
-| Financial management:
-| Admin and Treasurer.
-|
-*/
+        |--------------------------------------------------------------------------
+        | Fee Management
+        |--------------------------------------------------------------------------
+        |
+        | Financial viewing:
+        | Admin, President and Treasurer.
+        |
+        | Financial management:
+        | Admin and Treasurer.
+        |
+        */
 
         /*
         |--------------------------------------------------------------------------
@@ -579,42 +426,27 @@ Route::middleware([
             'officer.position:president,treasurer'
         )->group(function () {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Fee Management Dashboard
-            |--------------------------------------------------------------------------
-            */
+            Route::get('/fees', [FeeManagementController::class, 'index'])
+                ->name('fees.index');
 
-            Route::get(
-                '/fees',
-                [FeeManagementController::class, 'index']
-            )->name('fees.index');
+            Route::get('/fees/reports/generate', [FeeReportController::class, 'generate'])
+                ->name('fees.reports.generate');
+
+            Route::get('/fees/export', [FeeManagementController::class, 'exportPayments'])
+                ->name('fees.export');
 
             /*
             |--------------------------------------------------------------------------
-            | Payment Records
+            | IMPORTANT:
+            | Static route must come before /fees/{payment}.
             |--------------------------------------------------------------------------
             */
 
-            Route::get(
-                '/fees/reports/generate',
-                [FeeReportController::class, 'generate']
-            )->name('fees.reports.generate');
+            Route::get('/fees/archived', [FeeController::class, 'archived'])
+                ->name('fees.archived');
 
-            Route::get(
-                '/fees/export',
-                [FeeManagementController::class, 'exportPayments']
-            )->name('fees.export');
-
-            Route::get(
-                '/fees/archived',
-                [FeeController::class, 'archived']
-            )->name('fees.archived');
-
-            Route::get(
-                '/fees/{payment}',
-                [FeeManagementController::class, 'show']
-            )->name('fees.show');
+            Route::get('/fees/{payment}', [FeeManagementController::class, 'show'])
+                ->name('fees.show');
         });
 
         /*
@@ -622,7 +454,7 @@ Route::middleware([
         | Financial Management
         |--------------------------------------------------------------------------
         |
-        | Admin and Treasurer only.
+        | Admin and Treasurer.
         |
         */
 
@@ -630,41 +462,20 @@ Route::middleware([
             'officer.position:president,treasurer'
         )->group(function () {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Fee Records
-            |--------------------------------------------------------------------------
-            */
+            Route::post('/fees/create', [FeeController::class, 'store'])
+                ->name('fees.store');
 
-            Route::post(
-                '/fees/create',
-                [FeeController::class, 'store']
-            )->name('fees.store');
+            Route::get('/fees/record/{fee}', [FeeController::class, 'show'])
+                ->name('fees.record.show');
 
-            Route::get(
-                '/fees/archived',
-                [FeeController::class, 'archived']
-            )->name('fees.archived');
+            Route::put('/fees/record/{fee}', [FeeController::class, 'update'])
+                ->name('fees.record.update');
 
-            Route::get(
-                '/fees/record/{fee}',
-                [FeeController::class, 'show']
-            )->name('fees.record.show');
+            Route::patch('/fees/record/{fee}/archive', [FeeController::class, 'archive'])
+                ->name('fees.record.archive');
 
-            Route::put(
-                '/fees/record/{fee}',
-                [FeeController::class, 'update']
-            )->name('fees.record.update');
-
-            Route::patch(
-                '/fees/record/{fee}/archive',
-                [FeeController::class, 'archive']
-            )->name('fees.record.archive');
-
-            Route::patch(
-                '/fees/record/{id}/restore',
-                [FeeController::class, 'restore']
-            )->name('fees.record.restore');
+            Route::patch('/fees/record/{id}/restore', [FeeController::class, 'restore'])
+                ->name('fees.record.restore');
 
             /*
             |--------------------------------------------------------------------------
@@ -675,10 +486,8 @@ Route::middleware([
             |
             */
 
-            Route::delete(
-                '/fees/record/{id}/force-delete',
-                [FeeController::class, 'forceDelete']
-            )->name('fees.record.forceDelete');
+            Route::delete('/fees/record/{id}/force-delete', [FeeController::class, 'forceDelete'])
+                ->name('fees.record.forceDelete');
 
             /*
             |--------------------------------------------------------------------------
@@ -686,25 +495,17 @@ Route::middleware([
             |--------------------------------------------------------------------------
             */
 
-            Route::put(
-                '/fees/{payment}',
-                [FeeManagementController::class, 'update']
-            )->name('fees.update');
+            Route::put('/fees/{payment}', [FeeManagementController::class, 'update'])
+                ->name('fees.update');
 
-            Route::post(
-                '/fees/{payment}/approve',
-                [FeeManagementController::class, 'approve']
-            )->name('fees.approve');
+            Route::post('/fees/{payment}/approve', [FeeManagementController::class, 'approve'])
+                ->name('fees.approve');
 
-            Route::post(
-                '/fees/{payment}/reject',
-                [FeeManagementController::class, 'reject']
-            )->name('fees.reject');
+            Route::post('/fees/{payment}/reject', [FeeManagementController::class, 'reject'])
+                ->name('fees.reject');
 
-            Route::delete(
-                '/fees/{payment}',
-                [FeeManagementController::class, 'destroy']
-            )->name('fees.destroy');
+            Route::delete('/fees/{payment}', [FeeManagementController::class, 'destroy'])
+                ->name('fees.destroy');
         });
 
         /*
@@ -720,61 +521,30 @@ Route::middleware([
         |
         */
 
-        /*
-        |--------------------------------------------------------------------------
-        | Expense Viewing / Reports
-        |--------------------------------------------------------------------------
-        */
-
         Route::middleware(
             'officer.position:president,treasurer'
         )->group(function () {
 
-            Route::get(
-                '/expenses/reports/generate',
-                [ExpenseReportController::class, 'generate']
-            )->name('expenses.reports.generate');
-
+            Route::get('/expenses/reports/generate', [ExpenseReportController::class, 'generate'])
+                ->name('expenses.reports.generate');
         });
 
-        /*
-        |--------------------------------------------------------------------------
-        | Expense Management
-        |--------------------------------------------------------------------------
-        |
-        | Admin and Treasurer only.
-        |
-        */
+        Route::middleware('officer.position:treasurer')->group(function () {
 
-        Route::middleware(
-            'officer.position:treasurer'
-        )->group(function () {
+            Route::post('/expenses', [ExpenseController::class, 'store'])
+                ->name('expenses.store');
 
-            Route::post(
-                '/expenses',
-                [ExpenseController::class, 'store']
-            )->name('expenses.store');
+            Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])
+                ->name('expenses.update');
 
-            Route::put(
-                '/expenses/{expense}',
-                [ExpenseController::class, 'update']
-            )->name('expenses.update');
+            Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])
+                ->name('expenses.destroy');
 
-            Route::delete(
-                '/expenses/{expense}',
-                [ExpenseController::class, 'destroy']
-            )->name('expenses.destroy');
+            Route::post('/expenses/{expense}/approve', [ExpenseController::class, 'approve'])
+                ->name('expenses.approve');
 
-            Route::post(
-                '/expenses/{expense}/approve',
-                [ExpenseController::class, 'approve']
-            )->name('expenses.approve');
-
-            Route::post(
-                '/expenses/{expense}/reject',
-                [ExpenseController::class, 'reject']
-            )->name('expenses.reject');
-
+            Route::post('/expenses/{expense}/reject', [ExpenseController::class, 'reject'])
+                ->name('expenses.reject');
         });
 
         /*
@@ -782,19 +552,14 @@ Route::middleware([
         | Payment QR Management
         |--------------------------------------------------------------------------
         |
-        | Admin and Treasurer only.
+        | Admin and Treasurer.
         |
         */
 
-        Route::middleware(
-            'officer.position:treasurer'
-        )->group(function () {
+        Route::middleware('officer.position:treasurer')->group(function () {
 
-            Route::post(
-                '/payment-qr/update',
-                [PaymentQrController::class, 'update']
-            )->name('payment-qr.update');
-
+            Route::post('/payment-qr/update', [PaymentQrController::class, 'update'])
+                ->name('payment-qr.update');
         });
 
         /*
@@ -810,55 +575,35 @@ Route::middleware([
             'officer.position:president,vice_president_internal'
         )->group(function () {
 
-            Route::get(
-                '/events',
-                [EventController::class, 'index']
-            )->name('events.index');
+            Route::get('/events', [EventController::class, 'index'])
+                ->name('events.index');
 
-            Route::post(
-                '/events',
-                [EventController::class, 'store']
-            )->name('events.store');
+            Route::post('/events', [EventController::class, 'store'])
+                ->name('events.store');
 
-            Route::get(
-                '/events/create',
-                [EventController::class, 'create']
-            )->name('events.create');
+            Route::get('/events/create', [EventController::class, 'create'])
+                ->name('events.create');
 
-            Route::get(
-                '/events/{event}/edit',
-                [EventController::class, 'edit']
-            )->name('events.edit');
+            Route::get('/events/{event}/edit', [EventController::class, 'edit'])
+                ->name('events.edit');
 
-            Route::put(
-                '/events/{event}',
-                [EventController::class, 'update']
-            )->name('events.update');
+            Route::put('/events/{event}', [EventController::class, 'update'])
+                ->name('events.update');
 
-            Route::get(
-                '/events/{id}/participants',
-                [EventController::class, 'participants']
-            )->name('events.participants');
+            Route::get('/events/{id}/participants', [EventController::class, 'participants'])
+                ->name('events.participants');
 
-            Route::get(
-                '/events/{id}/participants-data',
-                [EventController::class, 'participantsData']
-            )->name('events.participants.data');
+            Route::get('/events/{id}/participants-data', [EventController::class, 'participantsData'])
+                ->name('events.participants.data');
 
-            Route::patch(
-                '/events/{id}/open-registration',
-                [EventController::class, 'openRegistration']
-            )->name('events.open-registration');
+            Route::patch('/events/{id}/open-registration', [EventController::class, 'openRegistration'])
+                ->name('events.open-registration');
 
-            Route::patch(
-                '/events/{id}/close-registration',
-                [EventController::class, 'closeRegistration']
-            )->name('events.close-registration');
+            Route::patch('/events/{id}/close-registration', [EventController::class, 'closeRegistration'])
+                ->name('events.close-registration');
 
-            Route::get(
-                '/events/{event}/report',
-                [EventController::class, 'report']
-            )->name('events.report');
+            Route::get('/events/{event}/report', [EventController::class, 'report'])
+                ->name('events.report');
 
             /*
             |--------------------------------------------------------------------------
@@ -866,16 +611,11 @@ Route::middleware([
             |--------------------------------------------------------------------------
             */
 
-            Route::post(
-                '/attendance/mark',
-                [AttendanceController::class, 'markAttendance']
-            )->name('attendance.mark');
+            Route::post('/attendance/mark', [AttendanceController::class, 'markAttendance'])
+                ->name('attendance.mark');
 
-            Route::post(
-                '/attendance/scan',
-                [AttendanceController::class, 'scanQrAttendance']
-            )->name('attendance.scan');
-
+            Route::post('/attendance/scan', [AttendanceController::class, 'scanQrAttendance'])
+                ->name('attendance.scan');
         });
 
         /*
@@ -883,39 +623,26 @@ Route::middleware([
         | Event Archive / Permanent Deletion
         |--------------------------------------------------------------------------
         |
-        | Admin and President only.
+        | Admin and President.
         |
         */
 
-        Route::middleware(
-            'officer.position:president'
-        )->group(function () {
+        Route::middleware('officer.position:president')->group(function () {
 
-            Route::get(
-                '/events/archived',
-                [EventController::class, 'archived']
-            )->name('events.archived');
+            Route::get('/events/archived', [EventController::class, 'archived'])
+                ->name('events.archived');
 
-            Route::get(
-                '/events/{event}',
-                [EventController::class, 'show']
-            )->name('events.show');
+            Route::get('/events/{event}', [EventController::class, 'show'])
+                ->name('events.show');
 
-            Route::patch(
-                '/events/{id}/restore',
-                [EventController::class, 'restore']
-            )->name('events.restore');
+            Route::patch('/events/{id}/restore', [EventController::class, 'restore'])
+                ->name('events.restore');
 
-            Route::delete(
-                '/events/{id}/force-delete',
-                [EventController::class, 'forceDelete']
-            )->name('events.forceDelete');
+            Route::delete('/events/{id}/force-delete', [EventController::class, 'forceDelete'])
+                ->name('events.forceDelete');
 
-            Route::delete(
-                '/events/{event}',
-                [EventController::class, 'destroy']
-            )->name('events.destroy');
-
+            Route::delete('/events/{event}', [EventController::class, 'destroy'])
+                ->name('events.destroy');
         });
 
         /*
@@ -931,28 +658,18 @@ Route::middleware([
             'officer.position:president,secretary'
         )->group(function () {
 
-            Route::get(
-                '/meetings',
-                [MeetingController::class, 'index']
-            )->name('meetings.index');
+            Route::get('/meetings', [MeetingController::class, 'index'])
+                ->name('meetings.index');
 
-            Route::post(
-                '/meetings',
-                [MeetingController::class, 'store']
-            )->name('meetings.store');
+            Route::post('/meetings', [MeetingController::class, 'store'])
+                ->name('meetings.store');
 
-            Route::put(
-                '/meetings/{meeting}',
-                [MeetingController::class, 'update']
-            )->name('meetings.update');
+            Route::put('/meetings/{meeting}', [MeetingController::class, 'update'])
+                ->name('meetings.update');
 
-            Route::delete(
-                '/meetings/{meeting}',
-                [MeetingController::class, 'destroy']
-            )->name('meetings.destroy');
-
+            Route::delete('/meetings/{meeting}', [MeetingController::class, 'destroy'])
+                ->name('meetings.destroy');
         });
-
     });
 
 /*
@@ -973,25 +690,17 @@ Route::middleware([
     |--------------------------------------------------------------------------
     */
 
-    Route::get(
-        '/member/events',
-        [MemberEventController::class, 'index']
-    )->name('member.events.index');
+    Route::get('/member/events', [MemberEventController::class, 'index'])
+        ->name('member.events.index');
 
-    Route::get(
-        '/member/events/{event}',
-        [MemberEventController::class, 'show']
-    )->name('member.events.show');
+    Route::get('/member/events/{event}', [MemberEventController::class, 'show'])
+        ->name('member.events.show');
 
-    Route::post(
-        '/member/events/{event}/register',
-        [EventRegistrationController::class, 'register']
-    )->name('member.events.register');
+    Route::post('/member/events/{event}/register', [EventRegistrationController::class, 'register'])
+        ->name('member.events.register');
 
-    Route::delete(
-        '/member/events/{event}/unregister',
-        [EventRegistrationController::class, 'cancel']
-    )->name('member.events.unregister');
+    Route::delete('/member/events/{event}/unregister', [EventRegistrationController::class, 'cancel'])
+        ->name('member.events.unregister');
 
     /*
     |--------------------------------------------------------------------------
@@ -999,35 +708,23 @@ Route::middleware([
     |--------------------------------------------------------------------------
     */
 
-    Route::get(
-        '/member/profile',
-        [MemberProfileController::class, 'myProfile']
-    )->name('member.profile.index');
+    Route::get('/member/profile', [MemberProfileController::class, 'myProfile'])
+        ->name('member.profile.index');
 
-    Route::get(
-        '/member/account-settings',
-        [MemberProfileController::class, 'accountSettings']
-    )->name('member.account-settings.index');
+    Route::get('/member/account-settings', [MemberProfileController::class, 'accountSettings'])
+        ->name('member.account-settings.index');
 
-    Route::patch(
-        '/member/account-settings/personal',
-        [MemberProfileController::class, 'updatePersonal']
-    )->name('member.account-settings.personal');
+    Route::patch('/member/account-settings/personal', [MemberProfileController::class, 'updatePersonal'])
+        ->name('member.account-settings.personal');
 
-    Route::patch(
-        '/member/account-settings/emergency',
-        [MemberProfileController::class, 'updateEmergency']
-    )->name('member.account-settings.emergency');
+    Route::patch('/member/account-settings/emergency', [MemberProfileController::class, 'updateEmergency'])
+        ->name('member.account-settings.emergency');
 
-    Route::patch(
-        '/member/account-settings/password',
-        [MemberProfileController::class, 'updatePassword']
-    )->name('member.account-settings.password');
+    Route::patch('/member/account-settings/password', [MemberProfileController::class, 'updatePassword'])
+        ->name('member.account-settings.password');
 
-    Route::get(
-        '/member/download-qr',
-        [MemberProfileController::class, 'downloadQr']
-    )->name('member.download-qr');
+    Route::get('/member/download-qr', [MemberProfileController::class, 'downloadQr'])
+        ->name('member.download-qr');
 
     /*
     |--------------------------------------------------------------------------
@@ -1035,25 +732,17 @@ Route::middleware([
     |--------------------------------------------------------------------------
     */
 
-    Route::get(
-        '/member/fees',
-        [MemberFeeController::class, 'index']
-    )->name('member.fees.index');
+    Route::get('/member/fees', [MemberFeeController::class, 'index'])
+        ->name('member.fees.index');
 
-    Route::get(
-        '/member/fees/due-payments',
-        [MemberFeeController::class, 'duePayments']
-    )->name('member.fees.due');
+    Route::get('/member/fees/due-payments', [MemberFeeController::class, 'duePayments'])
+        ->name('member.fees.due');
 
-    Route::get(
-        '/member/fees/history',
-        [MemberFeeController::class, 'history']
-    )->name('member.fees.history');
+    Route::get('/member/fees/history', [MemberFeeController::class, 'history'])
+        ->name('member.fees.history');
 
-    Route::post(
-        '/member/fees/{fee}/submit',
-        [MemberFeeController::class, 'submit']
-    )->name('member.fees.submit');
+    Route::post('/member/fees/{fee}/submit', [MemberFeeController::class, 'submit'])
+        ->name('member.fees.submit');
 
     /*
     |--------------------------------------------------------------------------
@@ -1061,21 +750,14 @@ Route::middleware([
     |--------------------------------------------------------------------------
     */
 
-    Route::get(
-        '/renew-membership',
-        [RenewalController::class, 'index']
-    )->name('member.renew.index');
+    Route::get('/renew-membership', [RenewalController::class, 'index'])
+        ->name('member.renew.index');
 
-    Route::post(
-        '/renew-membership',
-        [RenewalController::class, 'store']
-    )->name('member.renew.store');
+    Route::post('/renew-membership', [RenewalController::class, 'store'])
+        ->name('member.renew.store');
 
-    Route::get(
-        '/renew-membership/pending',
-        [RenewalController::class, 'pending']
-    )->name('member.renew.pending');
-
+    Route::get('/renew-membership/pending', [RenewalController::class, 'pending'])
+        ->name('member.renew.pending');
 });
 
 /*
@@ -1093,30 +775,20 @@ Route::middleware([
     ->name('forums.')
     ->group(function () {
 
-        Route::get(
-            '/',
-            [ForumController::class, 'index']
-        )->name('index');
+        Route::get('/', [ForumController::class, 'index'])
+            ->name('index');
 
-        Route::post(
-            '/',
-            [ForumController::class, 'store']
-        )->name('store');
+        Route::post('/', [ForumController::class, 'store'])
+            ->name('store');
 
-        Route::get(
-            '/{forumPost}',
-            [ForumController::class, 'show']
-        )->name('show');
+        Route::get('/{forumPost}', [ForumController::class, 'show'])
+            ->name('show');
 
-        Route::put(
-            '/{forumPost}',
-            [ForumController::class, 'update']
-        )->name('update');
+        Route::put('/{forumPost}', [ForumController::class, 'update'])
+            ->name('update');
 
-        Route::delete(
-            '/{forumPost}',
-            [ForumController::class, 'destroy']
-        )->name('destroy');
+        Route::delete('/{forumPost}', [ForumController::class, 'destroy'])
+            ->name('destroy');
 
         /*
         |--------------------------------------------------------------------------
@@ -1124,10 +796,8 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::post(
-            '/{forumPost}/report',
-            [ForumReportController::class, 'store']
-        )->name('report.store');
+        Route::post('/{forumPost}/report', [ForumReportController::class, 'store'])
+            ->name('report.store');
 
         /*
         |--------------------------------------------------------------------------
@@ -1135,30 +805,20 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::post(
-            '/{forumPost}/comments',
-            [ForumCommentController::class, 'store']
-        )->name('comments.store');
+        Route::post('/{forumPost}/comments', [ForumCommentController::class, 'store'])
+            ->name('comments.store');
 
-        Route::put(
-            '/comments/{forumComment}',
-            [ForumCommentController::class, 'update']
-        )->name('comments.update');
+        Route::put('/comments/{forumComment}', [ForumCommentController::class, 'update'])
+            ->name('comments.update');
 
-        Route::post(
-            '/comments/{comment}/report',
-            [ForumReportController::class, 'storeCommentReport']
-        )->name('comments.report');
+        Route::post('/comments/{comment}/report', [ForumReportController::class, 'storeCommentReport'])
+            ->name('comments.report');
 
-        Route::delete(
-            '/comments/{forumComment}',
-            [ForumCommentController::class, 'destroy']
-        )->name('comments.destroy');
+        Route::delete('/comments/{forumComment}', [ForumCommentController::class, 'destroy'])
+            ->name('comments.destroy');
 
-        Route::post(
-            '/comments/{forumComment}/reply',
-            [ForumCommentController::class, 'reply']
-        )->name('comments.reply');
+        Route::post('/comments/{forumComment}/reply', [ForumCommentController::class, 'reply'])
+            ->name('comments.reply');
 
         /*
         |--------------------------------------------------------------------------
@@ -1166,11 +826,8 @@ Route::middleware([
         |--------------------------------------------------------------------------
         */
 
-        Route::post(
-            '/{forumPost}/poll/vote',
-            [ForumPollController::class, 'vote']
-        )->name('poll.vote');
-
+        Route::post('/{forumPost}/poll/vote', [ForumPollController::class, 'vote'])
+            ->name('poll.vote');
     });
 
 /*
@@ -1179,20 +836,14 @@ Route::middleware([
 |--------------------------------------------------------------------------
 */
 
-Route::post(
-    '/forgot-password/send-otp',
-    [ForgotPasswordController::class, 'sendOtp']
-)->name('forgot-password.send-otp');
+Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])
+    ->name('forgot-password.send-otp');
 
-Route::post(
-    '/forgot-password/verify-otp',
-    [ForgotPasswordController::class, 'verifyOtp']
-)->name('forgot-password.verify-otp');
+Route::post('/forgot-password/verify-otp', [ForgotPasswordController::class, 'verifyOtp'])
+    ->name('forgot-password.verify-otp');
 
-Route::post(
-    '/forgot-password/reset',
-    [ForgotPasswordController::class, 'resetPassword']
-)->name('forgot-password.reset');
+Route::post('/forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])
+    ->name('forgot-password.reset');
 
 /*
 |--------------------------------------------------------------------------
