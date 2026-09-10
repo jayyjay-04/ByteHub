@@ -607,6 +607,11 @@ Route::middleware([
             )->name('fees.export');
 
             Route::get(
+                '/fees/archived',
+                [FeeController::class, 'archived']
+            )->name('fees.archived');
+
+            Route::get(
                 '/fees/{payment}',
                 [FeeManagementController::class, 'show']
             )->name('fees.show');
