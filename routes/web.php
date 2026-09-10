@@ -422,8 +422,83 @@ Route::middleware([
         });
 
         /*
+|--------------------------------------------------------------------------
+| Archived Members Viewing
+|--------------------------------------------------------------------------
+|
+| Admin, President, VP Internal and Secretary can view archived members.
+|
+*/
+
+        Route::middleware(
+            'officer.position:president,vice_president_internal,secretary'
+        )->group(function () {
+
+            Route::get(
+                '/members/archived',
+                [MemberController::class, 'archived']
+            )->name('members.archived');
+
+        });
+
+        /*
+|--------------------------------------------------------------------------
+| Member Suspension / Archive Management
+|--------------------------------------------------------------------------
+|
+| Suspension / Unsuspension:
+| Admin, President, VP Internal and Secretary.
+|
+| Archive:
+| Admin and President only.
+|
+*/
+
+        /*
         |--------------------------------------------------------------------------
-        | Member Suspension / Archive
+        | Member Suspension / Unsuspension
+        |--------------------------------------------------------------------------
+        */
+
+        Route::middleware(
+            'officer.position:president,vice_president_internal,secretary'
+        )->group(function () {
+
+            Route::patch(
+                '/members/{id}/suspend',
+                [MemberController::class, 'suspend']
+            )->name('members.suspend');
+
+            Route::patch(
+                '/members/{id}/activate',
+                [MemberController::class, 'activate']
+            )->name('members.activate');
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Member Archive
+        |--------------------------------------------------------------------------
+        |
+        | Admin, President, VP Internal and Secretary.
+        |
+        */
+
+        Route::middleware(
+            'officer.position:president,vice_president_internal,secretary'
+        )->group(function () {
+
+            Route::delete(
+                '/members/{member}',
+                [MemberController::class, 'destroy']
+            )->name('members.destroy');
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Member Restore
         |--------------------------------------------------------------------------
         |
         | Admin and President only.
@@ -434,49 +509,10 @@ Route::middleware([
             'officer.position:president'
         )->group(function () {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Archived Members
-            |--------------------------------------------------------------------------
-            */
-
-            Route::get(
-                '/members/archived',
-                [MemberController::class, 'archived']
-            )->name('members.archived');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Restore Member
-            |--------------------------------------------------------------------------
-            */
-
             Route::patch(
                 '/members/{id}/restore',
                 [MemberController::class, 'restore']
             )->name('members.restore');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Suspend Member
-            |--------------------------------------------------------------------------
-            */
-
-            Route::patch(
-                '/members/{id}/suspend',
-                [MemberController::class, 'suspend']
-            )->name('members.suspend');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Archive Member
-            |--------------------------------------------------------------------------
-            */
-
-            Route::delete(
-                '/members/{member}',
-                [MemberController::class, 'destroy']
-            )->name('members.destroy');
 
         });
 
@@ -489,7 +525,9 @@ Route::middleware([
         |
         */
 
-        Route::middleware('role:admin')->group(function () {
+        Route::middleware(
+            'officer.position:president'
+        )->group(function () {
 
             Route::delete(
                 '/members/{id}/force-delete',
@@ -508,7 +546,7 @@ Route::middleware([
         */
 
         Route::middleware(
-            'officer.position:president,secretary'
+            'officer.position:president,vice_president_internal,secretary'
         )->group(function () {
 
             Route::get(

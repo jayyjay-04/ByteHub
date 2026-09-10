@@ -39,7 +39,7 @@
 
                     <!-- SEARCH -->
 
-                    <div class="w-full min-w-[230px] lg:w-[300px]">
+                    <div class="w-full min-w-[230px] lg:w-[280px]">
 
                         <div class="relative">
 
@@ -158,7 +158,7 @@
 
                     <!-- SORT -->
 
-                    <select name="sort" id="sortFilter" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[120px]">
+                    <select name="sort" id="sortFilter" class="h-10 w-full rounded-lg border px-3 text-sm sm:w-[150px]">
 
                         <option value="az" {{ request('sort', 'az') === 'az' ? 'selected' : '' }}>
                             A-Z
@@ -166,6 +166,14 @@
 
                         <option value="za" {{ request('sort', 'az') === 'za' ? 'selected' : '' }}>
                             Z-A
+                        </option>
+
+                        <option value="oldest" {{ request('sort', 'az') === 'oldest' ? 'selected' : '' }}>
+                            Oldest to Newest
+                        </option>
+
+                        <option value="newest" {{ request('sort', 'az') === 'newest' ? 'selected' : '' }}>
+                            Newest to Oldest
                         </option>
 
                     </select>
@@ -244,10 +252,10 @@
 
     <script>
         /*
-                    |--------------------------------------------------------------------------
-                    | Archived Members Modal
-                    |--------------------------------------------------------------------------
-                    */
+                                        |--------------------------------------------------------------------------
+                                        | Archived Members Modal
+                                        |--------------------------------------------------------------------------
+                                        */
 
         function openArchivedModal() {
 
@@ -318,7 +326,9 @@
             params.has('section') ||
             params.has('role') ||
             params.has('status') ||
-            params.get('sort') === 'za';
+            params.get('sort') === 'za' ||
+            params.get('sort') === 'oldest' ||
+            params.get('sort') === 'newest';
 
 
         /*
@@ -383,8 +393,6 @@
             sectionFilter.value = '';
 
             filterButton.textContent = 'Apply Filters';
-
-            memberFiltersForm.submit();
 
         });
 

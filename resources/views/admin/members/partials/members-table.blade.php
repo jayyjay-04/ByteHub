@@ -89,10 +89,7 @@
                         <!-- NAME -->
 
                         <td class="px-3 py-3">
-
-                            {{ $member->first_name }}
-                            {{ $member->last_name }}
-
+                            {{ $member->last_name }}, {{ $member->first_name }}
                         </td>
 
 
@@ -213,34 +210,32 @@
 
                         </td>
 
-
                         <!-- ACTIONS -->
 
                         <td class="px-3 py-3">
 
                             <div class="flex items-center justify-center gap-4">
 
-
                                 <!-- VIEW DETAILS -->
-
                                 <button type="button"
                                     onclick="openMemberModal(
-                                        @js($member->first_name . ' ' . $member->last_name),
-                                        @js($member->student_number),
-                                        '{{ $member->user->email }}',
-                                        '{{ $member->mobile_number ?? 'N/A' }}',
-                                        '{{ $member->facebook_link ?? 'N/A' }}',
-                                        '{{ $member->emergencyContact->guardian_name ?? 'N/A' }}',
-                                        '{{ $member->emergencyContact->contact_number ?? 'N/A' }}',
-                                        @js($member->emergencyContact ? $member->emergencyContact->street_address . ', ' . $member->emergencyContact->barangay . ', ' . $member->emergencyContact->city . ', ' . $member->emergencyContact->province : 'N/A'),
-                                        '{{ $member->course ?? 'N/A' }}',
-                                        '{{ $member->year_level ?? 'N/A' }}',
-                                        '{{ $member->section ?? 'N/A' }}',
-                                        '{{ $member->user->role }}',
-                                        '{{ $member->user->status }}',
-                                        '{{ $member->created_at->format('F d, Y h:i A') }}',
-                                        '{{ $member->membership_id ?? 'Not Assigned Yet' }}'
-                                    )"
+    @js($member->first_name . ' ' . $member->last_name),
+    @js($member->student_number),
+    '{{ $member->user->email }}',
+    '{{ $member->mobile_number ?? 'N/A' }}',
+    '{{ $member->facebook_link ?? 'N/A' }}',
+    '{{ $member->emergencyContact->guardian_name ?? 'N/A' }}',
+    '{{ $member->emergencyContact->contact_number ?? 'N/A' }}',
+    @js($member->emergencyContact ? $member->emergencyContact->street_address . ', ' . $member->emergencyContact->barangay . ', ' . $member->emergencyContact->city . ', ' . $member->emergencyContact->province : 'N/A'),
+    '{{ $member->course ?? 'N/A' }}',
+    '{{ $member->year_level ?? 'N/A' }}',
+    '{{ $member->section ?? 'N/A' }}',
+    '{{ $member->user->role }}',
+    '{{ $member->user->officer_position }}',
+    '{{ $member->user->status }}',
+    '{{ $member->created_at->format('F d, Y h:i A') }}',
+    '{{ $member->membership_id ?? 'Not Assigned Yet' }}'
+)"
                                     class="flex items-center justify-center transition hover:opacity-70"
                                     title="View Details" aria-label="View Details">
 
@@ -250,84 +245,87 @@
                                 </button>
 
 
-                                <!-- MANAGE MEMBERS -->
-
-                                @if (!$restricted)
-                                    <button type="button"
-                                        onclick="openEditMemberModal(
-                                            '{{ $member->id }}',
-                                            '{{ $member->first_name }}',
-                                            '{{ $member->middle_name }}',
-                                            '{{ $member->last_name }}',
-                                            '{{ $member->student_number }}',
-                                            '{{ $member->mobile_number }}',
-                                            '{{ $member->facebook_link }}',
-                                            '{{ $member->course }}',
-                                            '{{ $member->year_level }}',
-                                            '{{ $member->section }}',
-                                            '{{ $member->user->status }}',
-'{{ $member->user->role }}',
-'{{ $member->user->officer_position }}'
-                                        )"
-                                        class="flex items-center justify-center transition hover:opacity-70"
-                                        title="Manage Members" aria-label="Manage Members">
-
-                                        <img src="{{ asset('Images/member-mngt-imgs/mem_profile_settings.png') }}"
-                                            alt="Manage Members" class="w-5 h-5 object-contain">
-
-                                    </button>
-                                @endif
-
-
-                                <!-- ARCHIVE -->
-
-                                @if (!$restricted)
-                                    <form action="{{ route('admin.members.destroy', $member->id) }}" method="POST"
-                                        class="flex items-center"
-                                        onsubmit="return confirm('Archive this user? The account can still be restored or permanently deleted later.')">
-
-                                        @csrf
-
-                                        @method('DELETE')
-
-                                        <button type="submit"
+                                {{-- 
+        |----------------------------------------------------------------------
+        | ADMIN ACCOUNT
+        | Only View Details is allowed
+        |----------------------------------------------------------------------
+        --}}
+                                @if ($member->user->role !== 'admin')
+                                    <!-- MANAGE MEMBERS -->
+                                    @if (!$restricted)
+                                        <button type="button"
+                                            onclick="openEditMemberModal(
+                        '{{ $member->id }}',
+                        '{{ $member->first_name }}',
+                        '{{ $member->middle_name }}',
+                        '{{ $member->last_name }}',
+                        '{{ $member->student_number }}',
+                        '{{ $member->mobile_number }}',
+                        '{{ $member->facebook_link }}',
+                        '{{ $member->course }}',
+                        '{{ $member->year_level }}',
+                        '{{ $member->section }}',
+                        '{{ $member->user->status }}',
+                        '{{ $member->user->role }}',
+                        '{{ $member->user->officer_position }}'
+                    )"
                                             class="flex items-center justify-center transition hover:opacity-70"
-                                            title="Archive" aria-label="Archive">
+                                            title="Manage Members" aria-label="Manage Members">
 
-                                            <img src="{{ asset('Images/member-mngt-imgs/Archive.png') }}"
-                                                alt="Archive" class="w-5 h-5 object-contain">
+                                            <img src="{{ asset('Images/member-mngt-imgs/mem_profile_settings.png') }}"
+                                                alt="Manage Members" class="w-5 h-5 object-contain">
 
                                         </button>
+                                    @endif
 
-                                    </form>
+
+                                    <!-- ARCHIVE -->
+                                    @if (!$restricted)
+                                        <form action="{{ route('admin.members.destroy', $member->id) }}" method="POST"
+                                            class="flex items-center"
+                                            onsubmit="return confirm('Archive this user? The account can still be restored or permanently deleted later.')">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                class="flex items-center justify-center transition hover:opacity-70"
+                                                title="Archive" aria-label="Archive">
+
+                                                <img src="{{ asset('Images/member-mngt-imgs/Archive.png') }}"
+                                                    alt="Archive" class="w-5 h-5 object-contain">
+
+                                            </button>
+
+                                        </form>
+                                    @endif
+
+
+                                    <!-- VIEW PAYMENT / RECEIPT SHORTCUT -->
+                                    @if ($isApplicant && $latestPayment)
+                                        <a href="{{ route('admin.fees.index', [
+                                            'tab' => 'payments',
+                                            'payment' => $latestPayment->id,
+                                        ]) }}"
+                                            class="flex items-center justify-center transition hover:opacity-70"
+                                            title="View Payment" aria-label="View Payment">
+
+                                            <img src="{{ asset('Images/member-mngt-imgs/payment_shorcut.png') }}"
+                                                alt="View Payment" class="w-5 h-5 object-contain">
+
+                                        </a>
+                                    @else
+                                        <button type="button" disabled
+                                            class="flex items-center justify-center cursor-not-allowed opacity-30"
+                                            title="Payment Not Available" aria-label="Payment Not Available">
+
+                                            <img src="{{ asset('Images/member-mngt-imgs/payment_shorcut.png') }}"
+                                                alt="Payment Not Available" class="w-5 h-5 object-contain">
+
+                                        </button>
+                                    @endif
                                 @endif
-
-
-                                <!-- VIEW PAYMENT / RECEIPT SHORTCUT -->
-
-                                @if ($isApplicant && $latestPayment)
-                                    <a href="{{ route('admin.fees.index', [
-                                        'tab' => 'payments',
-                                        'payment' => $latestPayment->id,
-                                    ]) }}"
-                                        class="flex items-center justify-center transition hover:opacity-70"
-                                        title="View Payment" aria-label="View Payment">
-
-                                        <img src="{{ asset('Images/member-mngt-imgs/payment_shorcut.png') }}"
-                                            alt="View Payment" class="w-5 h-5 object-contain">
-
-                                    </a>
-                                @else
-                                    <button type="button" disabled
-                                        class="flex items-center justify-center cursor-not-allowed opacity-30"
-                                        title="Payment Not Available" aria-label="Payment Not Available">
-
-                                        <img src="{{ asset('Images/member-mngt-imgs/payment_shorcut.png') }}"
-                                            alt="Payment Not Available" class="w-5 h-5 object-contain">
-
-                                    </button>
-                                @endif
-
 
                             </div>
 

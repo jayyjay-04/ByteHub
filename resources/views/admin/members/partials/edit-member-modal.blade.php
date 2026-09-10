@@ -66,10 +66,6 @@
                                         Member
                                     </option>
 
-                                    <option value="applicant">
-                                        Applicant
-                                    </option>
-
                                 </select>
 
                             </div>

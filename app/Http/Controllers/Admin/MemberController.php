@@ -31,7 +31,7 @@ class MemberController extends Controller
 
         if ($request->filled('search')) {
 
-            $search = $request->search;
+            $search = trim($request->search);
 
             $query->where(function ($q) use ($search) {
 
@@ -46,7 +46,15 @@ class MemberController extends Controller
                             "%{$search}%"
                         );
 
-                    });
+                    })
+                    ->orWhereRaw(
+                        "CONCAT(first_name, ' ', last_name) LIKE ?",
+                        ["%{$search}%"]
+                    )
+                    ->orWhereRaw(
+                        "CONCAT(last_name, ' ', first_name) LIKE ?",
+                        ["%{$search}%"]
+                    );
 
             });
         }
@@ -104,25 +112,58 @@ class MemberController extends Controller
         }
 
         /*
-|--------------------------------------------------------------------------
-| Sort
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | Sort
+        |--------------------------------------------------------------------------
+        |
+        | Member hierarchy:
+        | 1. Admin
+        | 2. President
+        | 3. VP Internal
+        | 4. Secretary
+        | 5. Treasurer
+        | 6. PRO
+        | 7. Member
+        | 8. Applicant
+        |
+        | Within each role, members are sorted alphabetically.
+        |
+        */
 
         $sort = $request->input('sort', 'az');
 
-        if ($sort === 'za') {
+        $roleOrder = "
+    CASE
+        WHEN users.role = 'admin' THEN 1
+        WHEN users.role = 'officer' AND users.officer_position = 'president' THEN 2
+        WHEN users.role = 'officer' AND users.officer_position = 'vice_president_internal' THEN 3
+        WHEN users.role = 'officer' AND users.officer_position = 'secretary' THEN 4
+        WHEN users.role = 'officer' AND users.officer_position = 'treasurer' THEN 5
+        WHEN users.role = 'officer' AND users.officer_position = 'pro' THEN 6
+        WHEN users.role = 'member' THEN 7
+        WHEN users.role = 'applicant' THEN 8
+        ELSE 9
+    END
+";
 
+        $query->join('users', 'member_profiles.user_id', '=', 'users.id')
+            ->select('member_profiles.*')
+            ->orderByRaw($roleOrder);
+        if ($sort === 'oldest') {
+            $query->orderBy('member_profiles.created_at', 'asc');
+
+        } elseif ($sort === 'newest') {
+            $query->orderBy('member_profiles.created_at', 'desc');
+
+        } elseif ($sort === 'za') {
             $query
-                ->orderBy('last_name', 'desc')
-                ->orderBy('first_name', 'desc');
+                ->orderBy('member_profiles.last_name', 'desc')
+                ->orderBy('member_profiles.first_name', 'desc');
 
         } else {
-
             $query
-                ->orderBy('last_name', 'asc')
-                ->orderBy('first_name', 'asc');
-
+                ->orderBy('member_profiles.last_name', 'asc')
+                ->orderBy('member_profiles.first_name', 'asc');
         }
 
         $members = $query
@@ -191,6 +232,32 @@ class MemberController extends Controller
         ));
     }
 
+    private function authorizeArchivedMemberViewing(): void
+    {
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+            return;
+        }
+
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'vice_president_internal',
+                    'secretary',
+                ],
+                true
+            )
+        ) {
+            return;
+        }
+
+        abort(403);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Archived Members
@@ -199,7 +266,7 @@ class MemberController extends Controller
 
     public function archived()
     {
-        $this->authorizeArchiveManagement();
+        $this->authorizeArchivedMemberViewing();
 
         $members = MemberProfile::onlyTrashed()
             ->with('user')
@@ -211,7 +278,6 @@ class MemberController extends Controller
             compact('members')
         );
     }
-
     /*
     |--------------------------------------------------------------------------
     | Restore Member
@@ -220,7 +286,7 @@ class MemberController extends Controller
 
     public function restore($id)
     {
-        $this->authorizeArchiveManagement();
+        $this->authorizeRestoreMembers();
 
         $member = MemberProfile::onlyTrashed()
             ->withTrashed()
@@ -388,7 +454,7 @@ class MemberController extends Controller
 
             return back()->with(
                 'error',
-                'Only admins and the president can suspend members.'
+                'Only admins, the president, VP Internal, and secretary can suspend members.'
             );
         }
 
@@ -785,7 +851,15 @@ class MemberController extends Controller
 
         if (
             $user->role === 'officer' &&
-            $user->officer_position === 'president'
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'vice_president_internal',
+                    'secretary',
+                ],
+                true
+            )
         ) {
 
             return;
@@ -803,7 +877,56 @@ class MemberController extends Controller
 
     private function authorizeArchiveManagement(): void
     {
-        $this->authorizeSuspendMembers();
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+
+            return;
+        }
+
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'vice_president_internal',
+                    'secretary',
+                ],
+                true
+            )
+        ) {
+
+            return;
+        }
+
+        abort(403);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Restore Members
+    |--------------------------------------------------------------------------
+    */
+
+    private function authorizeRestoreMembers(): void
+    {
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+
+            return;
+        }
+
+        if (
+            $user->role === 'officer' &&
+            $user->officer_position === 'president'
+        ) {
+
+            return;
+        }
+
+        abort(403);
     }
 
     /*
@@ -814,10 +937,22 @@ class MemberController extends Controller
 
     private function authorizePermanentDeletion(): void
     {
-        if (auth()->user()->role !== 'admin') {
+        $user = auth()->user();
 
-            abort(403);
+        if ($user->role === 'admin') {
+
+            return;
         }
+
+        if (
+            $user->role === 'officer' &&
+            $user->officer_position === 'president'
+        ) {
+
+            return;
+        }
+
+        abort(403);
     }
 
     /*
@@ -833,7 +968,15 @@ class MemberController extends Controller
         return $user->role === 'admin'
             || (
                 $user->role === 'officer' &&
-                $user->officer_position === 'president'
+                in_array(
+                    $user->officer_position,
+                    [
+                        'president',
+                        'vice_president_internal',
+                        'secretary',
+                    ],
+                    true
+                )
             );
     }
 }

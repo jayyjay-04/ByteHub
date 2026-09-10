@@ -250,7 +250,6 @@
 
 <script>
     function openMemberModal(
-
         name,
         studentNumber,
         email,
@@ -263,10 +262,10 @@
         year,
         section,
         role,
+        officerPosition,
         status,
         createdAt,
         membershipId
-
     ) {
 
         document
@@ -304,13 +303,12 @@
 
         let roleBadge = document.getElementById('memberRole');
 
-        roleBadge.textContent =
-            role.charAt(0).toUpperCase() + role.slice(1);
-
         roleBadge.className =
             "inline-block px-2 py-[2px] rounded text-[10px] font-medium";
 
         if (role === 'admin') {
+
+            roleBadge.textContent = 'Admin';
 
             roleBadge.classList.add(
                 'bg-blue-100',
@@ -319,12 +317,27 @@
 
         } else if (role === 'officer') {
 
+            const positionLabels = {
+                president: 'President',
+                vice_president_internal: 'VP Internal',
+                secretary: 'Secretary',
+                treasurer: 'Treasurer',
+                pro: 'PRO'
+            };
+
+            const positionLabel =
+                positionLabels[officerPosition] ?? 'Officer';
+
+            roleBadge.textContent = 'Officer - ' + positionLabel;
+
             roleBadge.classList.add(
                 'bg-purple-100',
                 'text-purple-700'
             );
 
         } else if (role === 'member') {
+
+            roleBadge.textContent = 'Member';
 
             roleBadge.classList.add(
                 'bg-green-100',
@@ -333,12 +346,17 @@
 
         } else if (role === 'applicant') {
 
+            roleBadge.textContent = 'Applicant';
+
             roleBadge.classList.add(
                 'bg-yellow-100',
                 'text-yellow-700'
             );
 
         } else {
+
+            roleBadge.textContent =
+                role.charAt(0).toUpperCase() + role.slice(1);
 
             roleBadge.classList.add(
                 'bg-gray-100',
