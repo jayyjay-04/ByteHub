@@ -197,16 +197,12 @@
                             Create Report
                         </a>
 
-
                         <!-- ARCHIVED -->
 
                         <button type="button" onclick="openArchivedModal()"
                             class="h-10 whitespace-nowrap rounded-lg bg-[#9EB4C5] px-5 text-sm text-white transition hover:bg-[#4D6E88]">
                             Archived
                         </button>
-
-
-
 
                     </div>
 
@@ -254,10 +250,10 @@
 
     <script>
         /*
-                                            |--------------------------------------------------------------------------
-                                            | Archived Members Modal
-                                            |--------------------------------------------------------------------------
-                                            */
+                                                |--------------------------------------------------------------------------
+                                                | Archived Members Modal
+                                                |--------------------------------------------------------------------------
+                                                */
 
         function openArchivedModal() {
 

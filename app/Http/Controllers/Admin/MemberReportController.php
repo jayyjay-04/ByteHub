@@ -229,7 +229,7 @@ class MemberReportController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | President / Secretary
+        | President / Secretary / Vice President
         |--------------------------------------------------------------------------
         */
 
