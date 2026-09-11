@@ -158,10 +158,23 @@ class MemberReportController extends Controller
         | the report must contain all 37 members.
         |
         */
+        $sort = $request->input('sort', 'az');
 
-        $members = $query
-            ->latest()
-            ->get();
+        if ($sort === 'oldest') {
+            $query->orderBy('created_at', 'asc');
+        } elseif ($sort === 'newest') {
+            $query->orderBy('created_at', 'desc');
+        } elseif ($sort === 'za') {
+            $query
+                ->orderBy('last_name', 'desc')
+                ->orderBy('first_name', 'desc');
+        } else {
+            $query
+                ->orderBy('last_name', 'asc')
+                ->orderBy('first_name', 'asc');
+        }
+
+        $members = $query->get();
 
         /*
         |--------------------------------------------------------------------------
@@ -184,6 +197,8 @@ class MemberReportController extends Controller
                     'status' => $request->status,
 
                     'role' => $request->role,
+
+                    'sort' => $request->sort,
                 ],
             ]
         )->setPaper(
