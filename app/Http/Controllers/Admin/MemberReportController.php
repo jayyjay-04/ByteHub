@@ -239,12 +239,12 @@ class MemberReportController extends Controller
                 $user->officer_position,
                 [
                     'president',
+                    'vice_president_internal',
                     'secretary',
                 ],
                 true
             )
         ) {
-
             return;
         }
 

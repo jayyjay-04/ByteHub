@@ -190,6 +190,13 @@
                             Apply Filters
                         </button>
 
+                        <!-- CREATE REPORT -->
+
+                        <a href="{{ route('admin.members.reports.generate', request()->except('page')) }}" target="_blank"
+                            class="flex h-10 items-center whitespace-nowrap rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
+                            Create Report
+                        </a>
+
 
                         <!-- ARCHIVED -->
 
@@ -199,12 +206,7 @@
                         </button>
 
 
-                        <!-- CREATE REPORT -->
 
-                        <a href="{{ route('admin.members.reports.generate', request()->except('page')) }}" target="_blank"
-                            class="flex h-10 items-center whitespace-nowrap rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
-                            Create Report
-                        </a>
 
                     </div>
 
@@ -252,10 +254,10 @@
 
     <script>
         /*
-                                        |--------------------------------------------------------------------------
-                                        | Archived Members Modal
-                                        |--------------------------------------------------------------------------
-                                        */
+                                            |--------------------------------------------------------------------------
+                                            | Archived Members Modal
+                                            |--------------------------------------------------------------------------
+                                            */
 
         function openArchivedModal() {
 
