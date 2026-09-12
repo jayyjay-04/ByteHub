@@ -133,37 +133,70 @@ class MemberController extends Controller
         $sort = $request->input('sort', 'az');
 
         $roleOrder = "
-    CASE
-        WHEN users.role = 'admin' THEN 1
-        WHEN users.role = 'officer' AND users.officer_position = 'president' THEN 2
-        WHEN users.role = 'officer' AND users.officer_position = 'vice_president_internal' THEN 3
-        WHEN users.role = 'officer' AND users.officer_position = 'secretary' THEN 4
-        WHEN users.role = 'officer' AND users.officer_position = 'treasurer' THEN 5
-        WHEN users.role = 'officer' AND users.officer_position = 'pro' THEN 6
-        WHEN users.role = 'member' THEN 7
-        WHEN users.role = 'applicant' THEN 8
-        ELSE 9
-    END
-";
+            CASE
+                WHEN users.role = 'admin' THEN 1
+                WHEN users.role = 'officer'
+                    AND users.officer_position = 'president' THEN 2
+                WHEN users.role = 'officer'
+                    AND users.officer_position = 'vice_president_internal' THEN 3
+                WHEN users.role = 'officer'
+                    AND users.officer_position = 'secretary' THEN 4
+                WHEN users.role = 'officer'
+                    AND users.officer_position = 'treasurer' THEN 5
+                WHEN users.role = 'officer'
+                    AND users.officer_position = 'pro' THEN 6
+                WHEN users.role = 'member' THEN 7
+                WHEN users.role = 'applicant' THEN 8
+                ELSE 9
+            END
+        ";
 
-        $query->join('users', 'member_profiles.user_id', '=', 'users.id')
+        $query->join(
+            'users',
+            'member_profiles.user_id',
+            '=',
+            'users.id'
+        )
             ->select('member_profiles.*')
             ->orderByRaw($roleOrder);
+
         if ($sort === 'oldest') {
-            $query->orderBy('member_profiles.created_at', 'asc');
+
+            $query->orderBy(
+                'member_profiles.created_at',
+                'asc'
+            );
 
         } elseif ($sort === 'newest') {
-            $query->orderBy('member_profiles.created_at', 'desc');
+
+            $query->orderBy(
+                'member_profiles.created_at',
+                'desc'
+            );
 
         } elseif ($sort === 'za') {
+
             $query
-                ->orderBy('member_profiles.last_name', 'desc')
-                ->orderBy('member_profiles.first_name', 'desc');
+                ->orderBy(
+                    'member_profiles.last_name',
+                    'desc'
+                )
+                ->orderBy(
+                    'member_profiles.first_name',
+                    'desc'
+                );
 
         } else {
+
             $query
-                ->orderBy('member_profiles.last_name', 'asc')
-                ->orderBy('member_profiles.first_name', 'asc');
+                ->orderBy(
+                    'member_profiles.last_name',
+                    'asc'
+                )
+                ->orderBy(
+                    'member_profiles.first_name',
+                    'asc'
+                );
         }
 
         $members = $query
@@ -222,15 +255,24 @@ class MemberController extends Controller
             fn ($q) => $q->where('role', 'admin')
         )->count();
 
-        return view('admin.members.index', compact(
-            'members',
-            'sections',
-            'totalMembers',
-            'activeMembers',
-            'pendingMembers',
-            'adminMembers'
-        ));
+        return view(
+            'admin.members.index',
+            compact(
+                'members',
+                'sections',
+                'totalMembers',
+                'activeMembers',
+                'pendingMembers',
+                'adminMembers'
+            )
+        );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Archived Member Viewing
+    |--------------------------------------------------------------------------
+    */
 
     private function authorizeArchivedMemberViewing(): void
     {
@@ -278,6 +320,7 @@ class MemberController extends Controller
             compact('members')
         );
     }
+
     /*
     |--------------------------------------------------------------------------
     | Restore Member
@@ -414,6 +457,63 @@ class MemberController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | Determine New Values
+        |--------------------------------------------------------------------------
+        */
+
+        $newRole = $member->user->role;
+
+        $newStatus = $member->user->status;
+
+        $newOfficerPosition =
+            $member->user->officer_position;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Requested Status
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('status')) {
+
+            $newStatus = $request->status;
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Requested Role
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            auth()->user()->role === 'admin' &&
+            $request->filled('role')
+        ) {
+
+            $newRole = $request->role;
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Requested Officer Position
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            auth()->user()->role === 'admin' &&
+            $newRole === 'officer' &&
+            $request->filled('officer_position')
+        ) {
+
+            $newOfficerPosition =
+                $request->officer_position;
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | Officer Position Validation
         |--------------------------------------------------------------------------
         |
@@ -421,13 +521,9 @@ class MemberController extends Controller
         |
         */
 
-        $requestedRole = $request->filled('role')
-            ? $request->role
-            : $member->user->role;
-
         if (
             $request->filled('officer_position') &&
-            $requestedRole !== 'officer'
+            $newRole !== 'officer'
         ) {
 
             return back()->with(
@@ -438,11 +534,40 @@ class MemberController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | Officer Accounts Must Have A Position
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $newRole === 'officer' &&
+            empty($newOfficerPosition)
+        ) {
+
+            return back()->with(
+                'error',
+                'No officer position chosen.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Remove Officer Position From Non-Officers
+        |--------------------------------------------------------------------------
+        */
+
+        if ($newRole !== 'officer') {
+
+            $newOfficerPosition = null;
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | Status Permission
         |--------------------------------------------------------------------------
         |
-        | Only Admin and President can suspend or otherwise perform
-        | restricted status management.
+        | Only Admin, President, VP Internal, and Secretary
+        | can suspend members.
         |
         */
 
@@ -516,118 +641,37 @@ class MemberController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | Keep Role And Status Consistent
+        |--------------------------------------------------------------------------
+        */
+
+        if ($newRole === 'applicant') {
+
+            $newStatus = 'pending';
+
+        }
+
+        if (
+            $newRole === 'member' &&
+            $newStatus === 'pending'
+        ) {
+
+            $newStatus = 'active';
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | Update Member
         |--------------------------------------------------------------------------
         */
 
-        DB::transaction(function () use ($request, $member) {
-
-            $newRole = $member->user->role;
-
-            $newStatus = $member->user->status;
-
-            $newOfficerPosition =
-                $member->user->officer_position;
-
-            /*
-            |--------------------------------------------------------------------------
-            | Update Requested Status
-            |--------------------------------------------------------------------------
-            */
-
-            if ($request->filled('status')) {
-
-                $newStatus = $request->status;
-
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Update Requested Role
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                auth()->user()->role === 'admin' &&
-                $request->filled('role')
-            ) {
-
-                $newRole = $request->role;
-
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Update Requested Officer Position
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                auth()->user()->role === 'admin' &&
-                $newRole === 'officer' &&
-                $request->filled('officer_position')
-            ) {
-
-                $newOfficerPosition =
-                    $request->officer_position;
-
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Remove Officer Position From Non-Officers
-            |--------------------------------------------------------------------------
-            */
-
-            if ($newRole !== 'officer') {
-
-                $newOfficerPosition = null;
-
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Officer Accounts Must Have A Position
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                $newRole === 'officer' &&
-                empty($newOfficerPosition)
-            ) {
-
-                abort(
-                    422,
-                    'An officer position is required for officer accounts.'
-                );
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Keep Role And Status Consistent
-            |--------------------------------------------------------------------------
-            */
-
-            if ($newRole === 'applicant') {
-
-                $newStatus = 'pending';
-
-            }
-
-            if (
-                $newRole === 'member' &&
-                $newStatus === 'pending'
-            ) {
-
-                $newStatus = 'active';
-
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Update User
-            |--------------------------------------------------------------------------
-            */
+        DB::transaction(function () use (
+            $member,
+            $newRole,
+            $newStatus,
+            $newOfficerPosition
+        ) {
 
             $member->user->update([
 

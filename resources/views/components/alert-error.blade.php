@@ -1,4 +1,4 @@
-@if ($errors->any())
+@if ($errors->any() || session('error'))
     <div id="errorAlert" class="fixed top-5 right-5 z-[9999] w-[380px] shadow-lg animate-fade-in">
 
         <div class="error">
@@ -18,7 +18,7 @@
 
             <div class="error__title">
 
-                {{ $errors->first() }}
+                {{ session('error') ?? $errors->first() }}
 
             </div>
 
@@ -28,7 +28,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" viewBox="0 0 20 20" height="20">
 
                     <path fill="#393a37"
-                        d="m15.8333 5.34166-1.175-1.175-4.6583 4.65834-4.65833-4.65834-1.175 1.175 4.65833 4.65834-4.65833 4.6583 1.175 1.175 4.65833-4.6583 4.6583 4.6583 1.175-1.175-4.6583-4.6583z">
+                        d="m15.8333 5.34166-1.175-1.175-4.6583 4.65834-4.65833-4.65834-1.175 1.175 4.6583-4.6583 4.6583z">
                     </path>
 
                 </svg>
@@ -72,11 +72,13 @@
 <script>
     function closeErrorAlert() {
 
-        const alert = document.getElementById('errorAlert');
+        const alert =
+            document.getElementById('errorAlert');
 
         if (alert) {
 
-            alert.style.transition = 'opacity 0.5s ease';
+            alert.style.transition =
+                'opacity 0.5s ease';
 
             alert.style.opacity = '0';
 
@@ -91,19 +93,23 @@
     }
 
 
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener(
+        'DOMContentLoaded',
+        function() {
 
-        const errorAlert = document.getElementById('errorAlert');
+            const errorAlert =
+                document.getElementById('errorAlert');
 
-        if (errorAlert) {
+            if (errorAlert) {
 
-            setTimeout(() => {
+                setTimeout(() => {
 
-                closeErrorAlert();
+                    closeErrorAlert();
 
-            }, 5000);
+                }, 5000);
+
+            }
 
         }
-
-    });
+    );
 </script>

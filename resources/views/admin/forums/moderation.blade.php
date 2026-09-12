@@ -29,6 +29,16 @@
 
         @include('admin.forums.partials.moderation-tabs')
 
+        @php
+            $filtersApplied =
+                ($filters['report_status'] ?? 'all') !== 'all' ||
+                ($filters['reason'] ?? 'all') !== 'all' ||
+                ($filters['action_taken'] ?? 'all') !== 'all' ||
+                ($filters['user_status'] ?? 'all') !== 'all' ||
+                !empty($filters['date_from']) ||
+                !empty($filters['date_to']);
+        @endphp
+
 
         @if ($tab === 'suspended')
 
@@ -335,19 +345,6 @@
                         </div>
 
                     </div>
-
-
-                    <!-- FILTER ACTIONS -->
-
-                    @php
-                        $filtersApplied =
-                            ($filters['report_status'] ?? 'all') !== 'all' ||
-                            ($filters['reason'] ?? 'all') !== 'all' ||
-                            ($filters['action_taken'] ?? 'all') !== 'all' ||
-                            ($filters['user_status'] ?? 'all') !== 'all' ||
-                            !empty($filters['date_from']) ||
-                            !empty($filters['date_to']);
-                    @endphp
 
                     <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
 
