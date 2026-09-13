@@ -1317,10 +1317,10 @@ class FeeManagementController extends Controller
         }
 
         /*
-|--------------------------------------------------------------------------
-| Generate Membership ID
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | Generate Membership ID
+        |--------------------------------------------------------------------------
+        */
 
         if ($memberProfile->membership_id) {
 
@@ -1328,16 +1328,6 @@ class FeeManagementController extends Controller
                 $memberProfile->membership_id;
 
         } else {
-
-            /*
-            |----------------------------------------------------------------------
-            | Lock Membership ID Generation
-            |----------------------------------------------------------------------
-            |
-            | Prevents multiple simultaneous membership approvals from generating
-            | the same membership ID.
-            |
-            */
 
             $lockName = 'bytehub_membership_id_generation';
 
@@ -1359,9 +1349,9 @@ class FeeManagementController extends Controller
             try {
 
                 /*
-                |------------------------------------------------------------------
-                | Get Latest Membership ID
-                |------------------------------------------------------------------
+                |--------------------------------------------------------------------------
+                | Get Highest Existing Membership ID
+                |--------------------------------------------------------------------------
                 */
 
                 $latestMembershipId = MemberProfile::query()
@@ -1373,9 +1363,9 @@ class FeeManagementController extends Controller
                     : 54101;
 
                 /*
-                |------------------------------------------------------------------
-                | Final Uniqueness Check
-                |------------------------------------------------------------------
+                |--------------------------------------------------------------------------
+                | Make Absolutely Sure The ID Is Available
+                |--------------------------------------------------------------------------
                 */
 
                 while (
@@ -1388,12 +1378,73 @@ class FeeManagementController extends Controller
                     $membershipId++;
                 }
 
+                /*
+                |--------------------------------------------------------------------------
+                | Generate QR Token
+                |--------------------------------------------------------------------------
+                */
+
+                $qrToken =
+                    'BH-'.
+                    $membershipId.
+                    '-'.
+                    strtoupper(
+                        substr(
+                            md5(
+                                uniqid()
+                            ),
+                            0,
+                            6
+                        )
+                    );
+
+                /*
+                |--------------------------------------------------------------------------
+                | Generate QR Image
+                |--------------------------------------------------------------------------
+                */
+
+                $qrImage = QrCode::format('svg')
+                    ->size(500)
+                    ->generate($qrToken);
+
+                $fileName =
+                    $membershipId.
+                    '.svg';
+
+                $filePath =
+                    'member-qr/'.
+                    $fileName;
+
+                Storage::disk(
+                    config('filesystems.default')
+                )->put(
+                    $filePath,
+                    $qrImage
+                );
+
+                /*
+                |--------------------------------------------------------------------------
+                | Save Membership Assets While Lock Is Still Active
+                |--------------------------------------------------------------------------
+                */
+
+                $memberProfile->update([
+
+                    'membership_id' => $membershipId,
+
+                    'qr_token' => $qrToken,
+
+                    'qr_code_path' => $filePath,
+
+                ]);
+
             } finally {
 
                 /*
-                |------------------------------------------------------------------
-                | Always Release The Lock
-                |------------------------------------------------------------------
+                |--------------------------------------------------------------------------
+                | Release Lock Only After Membership ID Is Saved
+                |--------------------------------------------------------------------------
                 */
 
                 DB::selectOne(
@@ -1401,11 +1452,13 @@ class FeeManagementController extends Controller
                     [$lockName]
                 );
             }
+
+            return;
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Generate QR Token
+        | Existing Membership ID But Missing QR Assets
         |--------------------------------------------------------------------------
         */
 
@@ -1422,12 +1475,6 @@ class FeeManagementController extends Controller
                     6
                 )
             );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Generate QR Image
-        |--------------------------------------------------------------------------
-        */
 
         $qrImage = QrCode::format('svg')
             ->size(500)
@@ -1447,12 +1494,6 @@ class FeeManagementController extends Controller
             $filePath,
             $qrImage
         );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Save Membership Assets
-        |--------------------------------------------------------------------------
-        */
 
         $memberProfile->update([
 
