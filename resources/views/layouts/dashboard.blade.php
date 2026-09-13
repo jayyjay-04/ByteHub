@@ -22,6 +22,8 @@
 
 <body class="bg-[#eef0f3]">
 
+    <x-alert-error />
+
     {{-- Header --}}
     @include('layouts.header')
 

@@ -37,7 +37,6 @@
 <script>
     setTimeout(() => {
         document.getElementById('successAlert')?.remove();
-        document.getElementById('errorAlert')?.remove();
         document.getElementById('validationAlert')?.remove();
     }, 3000);
 </script>

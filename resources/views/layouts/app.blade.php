@@ -22,15 +22,13 @@
 
 <body class="bg-[#eef0f3]">
 
+    <x-alert-error />
+
     <!-- HEADER -->
     @include('layouts.header')
 
-    <!-- MOBILE SIDEBAR OVERLAY -->
-    <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 lg:hidden">
-    </div>
-
     <!-- BODY -->
-    <div class="flex w-full min-w-0 overflow-x-hidden">
+    <div class="bg-[#eef0f3] flex w-full min-w-0 overflow-x-hidden">
 
         <!-- SIDEBAR -->
         @include('layouts.sidebar')
@@ -39,8 +37,11 @@
         <main id="mainContent"
             class="min-w-0 flex-1 max-w-full overflow-x-hidden p-3 sm:p-4 lg:p-6 transition-transform duration-300">
 
+            <!-- PAGE CONTENT -->
             <div class="w-full min-w-0 max-w-full">
+
                 @yield('content')
+
             </div>
 
         </main>
@@ -48,44 +49,9 @@
     </div>
 
     <script>
-        /*
-                |--------------------------------------------------------------------------
-                | Close Sidebar When Clicking Overlay
-                |--------------------------------------------------------------------------
-                */
-
-        document.addEventListener('DOMContentLoaded', function() {
-
-            const sidebarOverlay = document.getElementById('sidebarOverlay');
-
-            if (sidebarOverlay) {
-
-                sidebarOverlay.addEventListener('click', function() {
-
-                    if (typeof closeSidebar === 'function') {
-
-                        closeSidebar();
-
-                    }
-
-                });
-
-            }
-
-        });
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Auto Remove Alerts
-        |--------------------------------------------------------------------------
-        */
-
         setTimeout(() => {
 
             document.getElementById('successAlert')?.remove();
-
-            document.getElementById('errorAlert')?.remove();
 
             document.getElementById('validationAlert')?.remove();
 
