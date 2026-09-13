@@ -1329,23 +1329,77 @@ class FeeManagementController extends Controller
 
         } else {
 
-            $latestProfile = MemberProfile::query()
-                ->whereNotNull('membership_id')
-                ->orderByDesc('membership_id')
-                ->lockForUpdate()
-                ->first();
+            /*
+            |----------------------------------------------------------------------
+            | Lock Membership ID Generation
+            |----------------------------------------------------------------------
+            |
+            | Prevents multiple simultaneous membership approvals from generating
+            | the same membership ID.
+            |
+            */
 
-            $membershipId = $latestProfile
-                ? ((int) $latestProfile->membership_id + 1)
-                : 54101;
+            $lockName = 'bytehub_membership_id_generation';
 
-            while (
-                MemberProfile::where(
-                    'membership_id',
-                    $membershipId
-                )->exists()
+            $lockAcquired = DB::selectOne(
+                'SELECT GET_LOCK(?, 10) AS acquired',
+                [$lockName]
+            );
+
+            if (
+                ! $lockAcquired ||
+                (int) $lockAcquired->acquired !== 1
             ) {
-                $membershipId++;
+
+                throw new \RuntimeException(
+                    'Unable to acquire the membership ID generation lock.'
+                );
+            }
+
+            try {
+
+                /*
+                |------------------------------------------------------------------
+                | Get Latest Membership ID
+                |------------------------------------------------------------------
+                */
+
+                $latestMembershipId = MemberProfile::query()
+                    ->whereNotNull('membership_id')
+                    ->max('membership_id');
+
+                $membershipId = $latestMembershipId
+                    ? ((int) $latestMembershipId + 1)
+                    : 54101;
+
+                /*
+                |------------------------------------------------------------------
+                | Final Uniqueness Check
+                |------------------------------------------------------------------
+                */
+
+                while (
+                    MemberProfile::where(
+                        'membership_id',
+                        $membershipId
+                    )->exists()
+                ) {
+
+                    $membershipId++;
+                }
+
+            } finally {
+
+                /*
+                |------------------------------------------------------------------
+                | Always Release The Lock
+                |------------------------------------------------------------------
+                */
+
+                DB::selectOne(
+                    'SELECT RELEASE_LOCK(?) AS released',
+                    [$lockName]
+                );
             }
         }
 
