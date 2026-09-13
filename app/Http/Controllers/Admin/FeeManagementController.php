@@ -1316,55 +1316,55 @@ class FeeManagementController extends Controller
             return;
         }
 
-       /*
+        /*
 |--------------------------------------------------------------------------
 | Generate Membership ID
 |--------------------------------------------------------------------------
 */
 
-if ($memberProfile->membership_id) {
+        if ($memberProfile->membership_id) {
 
-    $membershipId =
-        $memberProfile->membership_id;
+            $membershipId =
+                $memberProfile->membership_id;
 
-} else {
+        } else {
 
-    /*
-    |----------------------------------------------------------------------
-    | Lock The Current Highest Membership ID
-    |----------------------------------------------------------------------
-    |
-    | This prevents two membership approvals processed at the same time
-    | from generating the same membership ID.
-    |
-    */
+            /*
+            |----------------------------------------------------------------------
+            | Lock The Current Highest Membership ID
+            |----------------------------------------------------------------------
+            |
+            | This prevents two membership approvals processed at the same time
+            | from generating the same membership ID.
+            |
+            */
 
-    $latestProfile = MemberProfile::query()
-        ->whereNotNull('membership_id')
-        ->orderByDesc('membership_id')
-        ->lockForUpdate()
-        ->first();
+            $latestProfile = MemberProfile::query()
+                ->whereNotNull('membership_id')
+                ->orderByDesc('membership_id')
+                ->lockForUpdate()
+                ->first();
 
-    $membershipId = $latestProfile
-        ? ((int) $latestProfile->membership_id + 1)
-        : 54101;
+            $membershipId = $latestProfile
+                ? ((int) $latestProfile->membership_id + 1)
+                : 54101;
 
-    /*
-    |----------------------------------------------------------------------
-    | Final Uniqueness Check
-    |----------------------------------------------------------------------
-    */
+            /*
+            |----------------------------------------------------------------------
+            | Final Uniqueness Check
+            |----------------------------------------------------------------------
+            */
 
-    while (
-        MemberProfile::where(
-            'membership_id',
-            $membershipId
-        )->exists()
-    ) {
+            while (
+                MemberProfile::where(
+                    'membership_id',
+                    $membershipId
+                )->exists()
+            ) {
 
-        $membershipId++;
-    }
-}
+                $membershipId++;
+            }
+        }
 
         /*
         |--------------------------------------------------------------------------
