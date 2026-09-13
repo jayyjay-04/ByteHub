@@ -103,9 +103,7 @@ class FeeManagementController extends Controller
                                 'like',
                                 "%{$search}%"
                             );
-
                     });
-
                 }
             );
         }
@@ -126,7 +124,6 @@ class FeeManagementController extends Controller
                         'year_level',
                         $request->payment_year
                     );
-
                 }
             );
         }
@@ -147,7 +144,6 @@ class FeeManagementController extends Controller
                         'section',
                         $request->payment_section
                     );
-
                 }
             );
         }
@@ -404,10 +400,8 @@ class FeeManagementController extends Controller
                                     'like',
                                     "%{$search}%"
                                 );
-
                         }
                     );
-
             });
         }
 
@@ -526,10 +520,9 @@ class FeeManagementController extends Controller
         | Lock Membership ID Generation
         |--------------------------------------------------------------------------
         |
-        | The lock must be acquired BEFORE starting the transaction.
-        | This ensures that membership ID generation always sees the latest
-        | committed membership ID and prevents two approvals from generating
-        | the same ID at the same time.
+        | The lock is acquired BEFORE the transaction.
+        | This prevents multiple requests from generating the same
+        | membership ID at the same time.
         |
         */
 
@@ -828,127 +821,175 @@ class FeeManagementController extends Controller
                 ->withInput();
         }
 
-        $payment->update([
-
-            'fee_type' => $request->fee_type,
-
-            'amount' => $request->amount,
-
-            'payment_status' => $request->payment_status,
-
-            'remarks' => $request->remarks,
-
-            'rejection_reason' => $request->rejection_reason,
-
-        ]);
-
         /*
         |--------------------------------------------------------------------------
-        | Sync User Based On Payment Status
+        | Determine If Membership ID Generation Is Required
         |--------------------------------------------------------------------------
         */
 
-        if (
-            $request->payment_status === 'approved'
-        ) {
+        $requiresMembershipGeneration =
+            $request->payment_status === 'approved' &&
+            $request->fee_type === 'membership';
+
+        $lockName =
+            'bytehub_membership_id_generation';
+
+        /*
+        |--------------------------------------------------------------------------
+        | Lock Membership ID Generation
+        |--------------------------------------------------------------------------
+        */
+
+        if ($requiresMembershipGeneration) {
+
+            $lock = DB::selectOne(
+                'SELECT GET_LOCK(?, 10) AS acquired',
+                [$lockName]
+            );
+
+            if (! $lock || ! $lock->acquired) {
+
+                return back()->with(
+                    'error',
+                    'The membership ID generator is currently busy. Please try again.'
+                );
+            }
+        }
+
+        try {
 
             $payment->update([
 
-                'approved_by' => auth()->id(),
+                'fee_type' => $request->fee_type,
 
-                'approved_at' => now(),
+                'amount' => $request->amount,
+
+                'payment_status' => $request->payment_status,
+
+                'remarks' => $request->remarks,
+
+                'rejection_reason' => $request->rejection_reason,
 
             ]);
 
+            /*
+            |--------------------------------------------------------------------------
+            | Sync User Based On Payment Status
+            |--------------------------------------------------------------------------
+            */
+
             if (
-                $payment->fee_type === 'membership'
+                $request->payment_status === 'approved'
             ) {
-
-                $startDate = now();
-
-                $endDate = now()
-                    ->copy()
-                    ->addMonths(
-                        $payment->fee->duration_months
-                    );
 
                 $payment->update([
 
-                    'membership_started_at' => $startDate,
+                    'approved_by' => auth()->id(),
 
-                    'membership_expires_at' => $endDate,
-
-                ]);
-
-                $payment->user->update([
-
-                    'role' => 'member',
-
-                    'status' => 'active',
+                    'approved_at' => now(),
 
                 ]);
 
-                $this->generateMembershipAssets(
-                    $payment
+                if (
+                    $payment->fee_type === 'membership'
+                ) {
+
+                    $startDate = now();
+
+                    $endDate = now()
+                        ->copy()
+                        ->addMonths(
+                            $payment->fee->duration_months
+                        );
+
+                    $payment->update([
+
+                        'membership_started_at' => $startDate,
+
+                        'membership_expires_at' => $endDate,
+
+                    ]);
+
+                    $payment->user->update([
+
+                        'role' => 'member',
+
+                        'status' => 'active',
+
+                    ]);
+
+                    $this->generateMembershipAssets(
+                        $payment
+                    );
+                }
+
+                NotificationService::notifyUser(
+
+                    $payment->user_id,
+
+                    'Payment Approved',
+
+                    'Your '.
+                    ucfirst($payment->fee_type).
+                    ' payment has been approved.',
+
+                    'payment',
+
+                    route('member.fees.index')
+
                 );
-            }
 
-            NotificationService::notifyUser(
-
-                $payment->user_id,
-
-                'Payment Approved',
-
-                'Your '.
-                ucfirst($payment->fee_type).
-                ' payment has been approved.',
-
-                'payment',
-
-                route('member.fees.index')
-
-            );
-
-        } elseif (
-            $request->payment_status === 'rejected'
-        ) {
-
-            $payment->update([
-
-                'approved_by' => null,
-
-                'approved_at' => null,
-
-            ]);
-
-            NotificationService::notifyUser(
-
-                $payment->user_id,
-
-                'Payment Rejected',
-
-                'Your '.
-                ucfirst($payment->fee_type).
-                ' payment has been rejected. Reason: '.
-                $request->rejection_reason,
-
-                'payment',
-
-                route('member.fees.index')
-
-            );
-
-            if (
-                $payment->fee_type === 'membership'
+            } elseif (
+                $request->payment_status === 'rejected'
             ) {
 
-                $payment->user->update([
+                $payment->update([
 
-                    'role' => 'applicant',
+                    'approved_by' => null,
 
-                    'status' => 'pending',
+                    'approved_at' => null,
 
                 ]);
+
+                NotificationService::notifyUser(
+
+                    $payment->user_id,
+
+                    'Payment Rejected',
+
+                    'Your '.
+                    ucfirst($payment->fee_type).
+                    ' payment has been rejected. Reason: '.
+                    $request->rejection_reason,
+
+                    'payment',
+
+                    route('member.fees.index')
+
+                );
+
+                if (
+                    $payment->fee_type === 'membership'
+                ) {
+
+                    $payment->user->update([
+
+                        'role' => 'applicant',
+
+                        'status' => 'pending',
+
+                    ]);
+                }
+            }
+
+        } finally {
+
+            if ($requiresMembershipGeneration) {
+
+                DB::selectOne(
+                    'SELECT RELEASE_LOCK(?) AS released',
+                    [$lockName]
+                );
             }
         }
 
@@ -1007,9 +1048,7 @@ class FeeManagementController extends Controller
                                 'like',
                                 "%{$search}%"
                             );
-
                     });
-
                 }
             );
         }
@@ -1030,7 +1069,6 @@ class FeeManagementController extends Controller
                         'year_level',
                         $request->payment_year
                     );
-
                 }
             );
         }
@@ -1051,7 +1089,6 @@ class FeeManagementController extends Controller
                         'section',
                         $request->payment_section
                     );
-
                 }
             );
         }
@@ -1356,41 +1393,44 @@ class FeeManagementController extends Controller
         | Generate Membership ID
         |--------------------------------------------------------------------------
         |
-        | The approval process already runs inside a database transaction.
-        | Lock the highest existing membership record so concurrent approvals
-        | cannot generate the same membership ID.
+        | The caller acquires the MySQL named lock before this method
+        | is executed. This means only one request can generate a
+        | membership ID at a time.
         |
         */
+
+        $latestMembershipId = null;
 
         if ($memberProfile->membership_id) {
 
             $membershipId =
-                $memberProfile->membership_id;
+                (int) $memberProfile->membership_id;
 
         } else {
 
-            $latestProfile = MemberProfile::query()
+            $latestMembershipId = MemberProfile::query()
                 ->whereNotNull('membership_id')
-                ->orderByDesc('membership_id')
-                ->lockForUpdate()
-                ->first();
+                ->max('membership_id');
 
-            $membershipId = $latestProfile
-                ? ((int) $latestProfile->membership_id + 1)
+            $membershipId = $latestMembershipId
+                ? ((int) $latestMembershipId + 1)
                 : 54101;
 
             /*
             |--------------------------------------------------------------------------
-            | Make Absolutely Sure The ID Is Available
+            | Final Availability Check
             |--------------------------------------------------------------------------
             */
 
             while (
-                MemberProfile::where(
-                    'membership_id',
-                    $membershipId
-                )->exists()
+                MemberProfile::query()
+                    ->where(
+                        'membership_id',
+                        $membershipId
+                    )
+                    ->exists()
             ) {
+
                 $membershipId++;
             }
         }
@@ -1442,14 +1482,41 @@ class FeeManagementController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | Log Generated Membership ID
+        |--------------------------------------------------------------------------
+        */
+
+        \Log::info(
+            'ByteHub membership ID generated.',
+            [
+                'profile_id' => $memberProfile->id,
+
+                'user_id' => $memberProfile->user_id,
+
+                'previous_membership_id' => $memberProfile->membership_id,
+
+                'latest_membership_id' => $latestMembershipId,
+
+                'generated_membership_id' => $membershipId,
+
+                'qr_token' => $qrToken,
+            ]
+        );
+
+        /*
+        |--------------------------------------------------------------------------
         | Save Membership Assets
         |--------------------------------------------------------------------------
         */
 
         $memberProfile->update([
+
             'membership_id' => $membershipId,
+
             'qr_token' => $qrToken,
+
             'qr_code_path' => $filePath,
+
         ]);
     }
 
