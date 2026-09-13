@@ -1297,7 +1297,6 @@ class FeeManagementController extends Controller
             ->memberProfile;
 
         if (! $memberProfile) {
-
             return;
         }
 
@@ -1312,7 +1311,6 @@ class FeeManagementController extends Controller
             $memberProfile->qr_token &&
             $memberProfile->qr_code_path
         ) {
-
             return;
         }
 
@@ -1320,6 +1318,11 @@ class FeeManagementController extends Controller
         |--------------------------------------------------------------------------
         | Generate Membership ID
         |--------------------------------------------------------------------------
+        |
+        | The approval process already runs inside a database transaction.
+        | Lock the highest existing membership record so concurrent approvals
+        | cannot generate the same membership ID.
+        |
         */
 
         if ($memberProfile->membership_id) {
@@ -1329,136 +1332,35 @@ class FeeManagementController extends Controller
 
         } else {
 
-            $lockName = 'bytehub_membership_id_generation';
+            $latestProfile = MemberProfile::query()
+                ->whereNotNull('membership_id')
+                ->orderByDesc('membership_id')
+                ->lockForUpdate()
+                ->first();
 
-            $lockAcquired = DB::selectOne(
-                'SELECT GET_LOCK(?, 10) AS acquired',
-                [$lockName]
-            );
+            $membershipId = $latestProfile
+                ? ((int) $latestProfile->membership_id + 1)
+                : 54101;
 
-            if (
-                ! $lockAcquired ||
-                (int) $lockAcquired->acquired !== 1
+            /*
+            |--------------------------------------------------------------------------
+            | Make Absolutely Sure The ID Is Available
+            |--------------------------------------------------------------------------
+            */
+
+            while (
+                MemberProfile::where(
+                    'membership_id',
+                    $membershipId
+                )->exists()
             ) {
-
-                throw new \RuntimeException(
-                    'Unable to acquire the membership ID generation lock.'
-                );
+                $membershipId++;
             }
-
-            try {
-
-                /*
-                |--------------------------------------------------------------------------
-                | Get Highest Existing Membership ID
-                |--------------------------------------------------------------------------
-                */
-
-                $latestMembershipId = MemberProfile::query()
-                    ->whereNotNull('membership_id')
-                    ->max('membership_id');
-
-                $membershipId = $latestMembershipId
-                    ? ((int) $latestMembershipId + 1)
-                    : 54101;
-
-                /*
-                |--------------------------------------------------------------------------
-                | Make Absolutely Sure The ID Is Available
-                |--------------------------------------------------------------------------
-                */
-
-                while (
-                    MemberProfile::where(
-                        'membership_id',
-                        $membershipId
-                    )->exists()
-                ) {
-
-                    $membershipId++;
-                }
-
-                /*
-                |--------------------------------------------------------------------------
-                | Generate QR Token
-                |--------------------------------------------------------------------------
-                */
-
-                $qrToken =
-                    'BH-'.
-                    $membershipId.
-                    '-'.
-                    strtoupper(
-                        substr(
-                            md5(
-                                uniqid()
-                            ),
-                            0,
-                            6
-                        )
-                    );
-
-                /*
-                |--------------------------------------------------------------------------
-                | Generate QR Image
-                |--------------------------------------------------------------------------
-                */
-
-                $qrImage = QrCode::format('svg')
-                    ->size(500)
-                    ->generate($qrToken);
-
-                $fileName =
-                    $membershipId.
-                    '.svg';
-
-                $filePath =
-                    'member-qr/'.
-                    $fileName;
-
-                Storage::disk(
-                    config('filesystems.default')
-                )->put(
-                    $filePath,
-                    $qrImage
-                );
-
-                /*
-                |--------------------------------------------------------------------------
-                | Save Membership Assets While Lock Is Still Active
-                |--------------------------------------------------------------------------
-                */
-
-                $memberProfile->update([
-
-                    'membership_id' => $membershipId,
-
-                    'qr_token' => $qrToken,
-
-                    'qr_code_path' => $filePath,
-
-                ]);
-
-            } finally {
-
-                /*
-                |--------------------------------------------------------------------------
-                | Release Lock Only After Membership ID Is Saved
-                |--------------------------------------------------------------------------
-                */
-
-                DB::selectOne(
-                    'SELECT RELEASE_LOCK(?) AS released',
-                    [$lockName]
-                );
-            }
-
-            return;
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Existing Membership ID But Missing QR Assets
+        | Generate QR Token
         |--------------------------------------------------------------------------
         */
 
@@ -1475,6 +1377,12 @@ class FeeManagementController extends Controller
                     6
                 )
             );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Generate QR Image
+        |--------------------------------------------------------------------------
+        */
 
         $qrImage = QrCode::format('svg')
             ->size(500)
@@ -1495,14 +1403,16 @@ class FeeManagementController extends Controller
             $qrImage
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Save Membership Assets
+        |--------------------------------------------------------------------------
+        */
+
         $memberProfile->update([
-
             'membership_id' => $membershipId,
-
             'qr_token' => $qrToken,
-
             'qr_code_path' => $filePath,
-
         ]);
     }
 
