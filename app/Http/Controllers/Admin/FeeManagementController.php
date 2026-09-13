@@ -1329,16 +1329,6 @@ class FeeManagementController extends Controller
 
         } else {
 
-            /*
-            |----------------------------------------------------------------------
-            | Lock The Current Highest Membership ID
-            |----------------------------------------------------------------------
-            |
-            | This prevents two membership approvals processed at the same time
-            | from generating the same membership ID.
-            |
-            */
-
             $latestProfile = MemberProfile::query()
                 ->whereNotNull('membership_id')
                 ->orderByDesc('membership_id')
@@ -1349,19 +1339,12 @@ class FeeManagementController extends Controller
                 ? ((int) $latestProfile->membership_id + 1)
                 : 54101;
 
-            /*
-            |----------------------------------------------------------------------
-            | Final Uniqueness Check
-            |----------------------------------------------------------------------
-            */
-
             while (
                 MemberProfile::where(
                     'membership_id',
                     $membershipId
                 )->exists()
             ) {
-
                 $membershipId++;
             }
         }
