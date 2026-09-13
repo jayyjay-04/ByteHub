@@ -521,89 +521,126 @@ class FeeManagementController extends Controller
             );
         }
 
-        DB::transaction(function () use ($payment) {
+        /*
+        |--------------------------------------------------------------------------
+        | Lock Membership ID Generation
+        |--------------------------------------------------------------------------
+        |
+        | The lock must be acquired BEFORE starting the transaction.
+        | This ensures that membership ID generation always sees the latest
+        | committed membership ID and prevents two approvals from generating
+        | the same ID at the same time.
+        |
+        */
 
-            $payment->update([
+        $lockName = 'bytehub_membership_id_generation';
 
-                'payment_status' => 'approved',
+        $lock = DB::selectOne(
+            'SELECT GET_LOCK(?, 10) AS acquired',
+            [$lockName]
+        );
 
-                'approved_by' => auth()->id(),
+        if (! $lock || ! $lock->acquired) {
 
-                'approved_at' => now(),
+            return back()->with(
+                'error',
+                'The membership ID generator is currently busy. Please try again.'
+            );
+        }
 
-            ]);
+        try {
 
-            if ($payment->fee_type === 'membership') {
-
-                $startDate = now();
-
-                $endDate = now()
-                    ->copy()
-                    ->addMonths(
-                        $payment->fee->duration_months
-                    );
+            DB::transaction(function () use ($payment) {
 
                 $payment->update([
 
-                    'membership_started_at' => $startDate,
+                    'payment_status' => 'approved',
 
-                    'membership_expires_at' => $endDate,
+                    'approved_by' => auth()->id(),
 
-                ]);
-
-                $payment->user->update([
-
-                    'role' => 'member',
-
-                    'status' => 'active',
+                    'approved_at' => now(),
 
                 ]);
 
-                $this->generateMembershipAssets(
-                    $payment
-                );
-            }
+                if ($payment->fee_type === 'membership') {
 
-            NotificationService::notifyUser(
+                    $startDate = now();
 
-                $payment->user_id,
+                    $endDate = now()
+                        ->copy()
+                        ->addMonths(
+                            $payment->fee->duration_months
+                        );
 
-                'Payment Approved',
+                    $payment->update([
 
-                'Your '.
-                ucfirst($payment->fee_type).
-                ' payment has been approved.',
+                        'membership_started_at' => $startDate,
 
-                'payment',
+                        'membership_expires_at' => $endDate,
 
-                route('member.fees.index')
+                    ]);
 
-            );
+                    $payment->user->update([
 
-            try {
+                        'role' => 'member',
 
-                Mail::to(
-                    $payment->user->email
-                )->send(
-                    new PaymentApprovedMail(
+                        'status' => 'active',
+
+                    ]);
+
+                    $this->generateMembershipAssets(
                         $payment
-                    )
+                    );
+                }
+
+                NotificationService::notifyUser(
+
+                    $payment->user_id,
+
+                    'Payment Approved',
+
+                    'Your '.
+                    ucfirst($payment->fee_type).
+                    ' payment has been approved.',
+
+                    'payment',
+
+                    route('member.fees.index')
+
                 );
 
-            } catch (\Throwable $e) {
+                try {
 
-                \Log::error(
-                    'Payment approval email failed.',
-                    [
-                        'payment_id' => $payment->id,
+                    Mail::to(
+                        $payment->user->email
+                    )->send(
+                        new PaymentApprovedMail(
+                            $payment
+                        )
+                    );
 
-                        'user_id' => $payment->user_id,
+                } catch (\Throwable $e) {
 
-                        'error' => $e->getMessage(),
-                    ]
-                );
-            }
-        });
+                    \Log::error(
+                        'Payment approval email failed.',
+                        [
+                            'payment_id' => $payment->id,
+
+                            'user_id' => $payment->user_id,
+
+                            'error' => $e->getMessage(),
+                        ]
+                    );
+                }
+            });
+
+        } finally {
+
+            DB::selectOne(
+                'SELECT RELEASE_LOCK(?) AS released',
+                [$lockName]
+            );
+        }
 
         return redirect()
             ->route('admin.fees.index')
