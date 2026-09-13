@@ -1316,39 +1316,55 @@ class FeeManagementController extends Controller
             return;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Generate Membership ID
-        |--------------------------------------------------------------------------
-        */
+       /*
+|--------------------------------------------------------------------------
+| Generate Membership ID
+|--------------------------------------------------------------------------
+*/
 
-        if ($memberProfile->membership_id) {
+if ($memberProfile->membership_id) {
 
-            $membershipId =
-                $memberProfile->membership_id;
+    $membershipId =
+        $memberProfile->membership_id;
 
-        } else {
+} else {
 
-            $membershipId =
-                MemberProfile::max(
-                    'membership_id'
-                );
+    /*
+    |----------------------------------------------------------------------
+    | Lock The Current Highest Membership ID
+    |----------------------------------------------------------------------
+    |
+    | This prevents two membership approvals processed at the same time
+    | from generating the same membership ID.
+    |
+    */
 
-            $membershipId =
-                $membershipId
-                    ? ((int) $membershipId + 1)
-                    : 54101;
+    $latestProfile = MemberProfile::query()
+        ->whereNotNull('membership_id')
+        ->orderByDesc('membership_id')
+        ->lockForUpdate()
+        ->first();
 
-            while (
-                MemberProfile::where(
-                    'membership_id',
-                    $membershipId
-                )->exists()
-            ) {
+    $membershipId = $latestProfile
+        ? ((int) $latestProfile->membership_id + 1)
+        : 54101;
 
-                $membershipId++;
-            }
-        }
+    /*
+    |----------------------------------------------------------------------
+    | Final Uniqueness Check
+    |----------------------------------------------------------------------
+    */
+
+    while (
+        MemberProfile::where(
+            'membership_id',
+            $membershipId
+        )->exists()
+    ) {
+
+        $membershipId++;
+    }
+}
 
         /*
         |--------------------------------------------------------------------------
