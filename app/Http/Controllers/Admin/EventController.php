@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\MembershipPayment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -1024,10 +1025,10 @@ class EventController extends Controller
     }
 
     /*
-    |--------------------------------------------------------------------------
-    | Participants Data
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| Participants Data
+|--------------------------------------------------------------------------
+*/
 
     public function participantsData($id)
     {
@@ -1035,11 +1036,11 @@ class EventController extends Controller
 
         $event = Event::findOrFail($id);
 
-        $participants = [];
+        $participants = collect();
 
         /*
         |--------------------------------------------------------------------------
-        | Pre Registration Event
+        | PRE-REGISTRATION EVENT
         |--------------------------------------------------------------------------
         */
 
@@ -1050,91 +1051,138 @@ class EventController extends Controller
                 'attendances',
             ]);
 
-            $attendanceUserIds = $event->attendances
-                ->pluck('user_id')
-                ->toArray();
+            /*
+            |--------------------------------------------------------------------------
+            | Attendance Lookup
+            |--------------------------------------------------------------------------
+            */
 
             $attendanceMap = $event->attendances
                 ->keyBy('user_id');
 
-            $participants = $event->registrations->map(
-                function ($registration) use (
-                    $attendanceUserIds,
+            /*
+            |--------------------------------------------------------------------------
+            | Approved Event Payments
+            |--------------------------------------------------------------------------
+            |
+            | An approved payment means the pre-registered participant
+            | successfully secured their slot.
+            |
+            */
+
+            $approvedPayments = MembershipPayment::query()
+                ->where('event_id', $event->id)
+                ->where('payment_status', 'approved')
+                ->pluck('user_id')
+                ->flip();
+
+            $participants = $event->registrations
+                ->filter(function ($registration) {
+
+                    /*
+                    | Cancelled registrations should not appear in
+                    | the active participant list.
+                    */
+
+                    return $registration->status !== 'cancelled';
+
+                })
+                ->map(function ($registration) use (
+                    $event,
                     $attendanceMap,
-                    $event
+                    $approvedPayments
                 ) {
-
-                    $status = 'registered';
-
-                    if ($registration->status === 'cancelled') {
-
-                        $status = 'cancelled';
-
-                    } elseif (
-                        in_array(
-                            $registration->user_id,
-                            $attendanceUserIds
-                        )
-                    ) {
-
-                        $status = 'present';
-
-                    } elseif (
-                        $event->event_status === 'finished'
-                    ) {
-
-                        $status = 'absent';
-
-                    }
-
-                    $attendance = $attendanceMap
-                        ->get($registration->user_id);
 
                     $memberProfile =
                         $registration->user->memberProfile;
 
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Registration Status
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $registrationStatus = 'Registered';
+
+                    /*
+                    | Paid pre-registration:
+                    | no approved payment = Pre-registered
+                    */
+
+                    if (
+                        $event->event_fee !== null
+                        && (float) $event->event_fee > 0
+                        && ! $approvedPayments->has(
+                            $registration->user_id
+                        )
+                    ) {
+
+                        $registrationStatus = 'Pre-registered';
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Attendance Status
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $attendance =
+                        $attendanceMap->get(
+                            $registration->user_id
+                        );
+
+                    if ($attendance) {
+
+                        $attendanceStatus = 'Present';
+
+                    } elseif ($event->event_status === 'finished') {
+
+                        $attendanceStatus = 'Absent';
+
+                    } else {
+
+                        /*
+                        | Before the event is finished, absence cannot
+                        | yet be considered final.
+                        */
+
+                        $attendanceStatus = 'Absent';
+                    }
+
                     return [
 
-                        'name' => $memberProfile
-                            ->fullName(),
+                        'student_number' => $memberProfile->student_number,
 
-                        'student_number' => $memberProfile
-                            ->student_number,
+                        'name' => $memberProfile->fullName(),
 
-                        'membership_id' => $memberProfile
-                            ->membership_id,
+                        'year_level' => $memberProfile->year_level,
 
-                        'year_level' => $memberProfile
-                            ->year_level,
+                        'section' => $memberProfile->section,
 
-                        'section' => $memberProfile
-                            ->section,
+                        'registration_status' => $registrationStatus,
 
-                        'date' => $registration
-                            ->created_at
-                            ->format('Y-m-d'),
+                        'attendance_status' => $attendanceStatus,
 
-                        'display_date' => $registration
-                            ->created_at
-                            ->format('M d, Y'),
-
-                        'recorded_time' => $attendance &&
+                        'check_in_time' => $attendance &&
                             $attendance->time_in
-                                ? $attendance->time_in
-                                    ->format('h:i A')
+                                ? $attendance->time_in->format('h:i A')
                                 : '-',
 
-                        'status' => $status,
+                        /*
+                        | Used internally for sorting.
+                        */
 
+                        'sort_date' => $registration->created_at
+                            ->format('Y-m-d H:i:s'),
                     ];
-                }
-            )->values();
+                })
+                ->values();
 
         } else {
 
             /*
             |--------------------------------------------------------------------------
-            | Open Attendance Event
+            | NO PRE-REGISTRATION EVENT
             |--------------------------------------------------------------------------
             */
 
@@ -1142,53 +1190,44 @@ class EventController extends Controller
                 'attendances.user.memberProfile',
             ]);
 
-            $participants = $event->attendances->map(
-                function ($attendance) {
+            $participants = $event->attendances
+                ->map(function ($attendance) {
 
                     $memberProfile =
                         $attendance->user->memberProfile;
 
                     return [
 
-                        'name' => $memberProfile
-                            ->fullName(),
+                        'student_number' => $memberProfile->student_number,
 
-                        'student_number' => $memberProfile
-                            ->student_number,
+                        'name' => $memberProfile->fullName(),
 
-                        'membership_id' => $memberProfile
-                            ->membership_id,
+                        'year_level' => $memberProfile->year_level,
 
-                        'year_level' => $memberProfile
-                            ->year_level,
-
-                        'section' => $memberProfile
-                            ->section,
+                        'section' => $memberProfile->section,
 
                         /*
-                         * Open-attendance events do not have a
-                         * registration record, so the existing
-                         * participant date is the attendance date.
-                         */
-                        'date' => $attendance
-                            ->created_at
-                            ->format('Y-m-d'),
+                        | No pre-registration means the participant
+                        | becomes registered through attendance.
+                        */
 
-                        'display_date' => $attendance
-                            ->created_at
-                            ->format('M d, Y'),
+                        'registration_status' => 'Registered',
 
-                        'recorded_time' => $attendance->time_in
-                            ? $attendance->time_in
-                                ->format('h:i A')
-                            : '-',
+                        'attendance_status' => 'Present',
 
-                        'status' => 'present',
+                        'check_in_time' => $attendance->time_in
+                                ? $attendance->time_in->format('h:i A')
+                                : '-',
 
+                        /*
+                        | Used internally for sorting.
+                        */
+
+                        'sort_date' => $attendance->created_at
+                            ->format('Y-m-d H:i:s'),
                     ];
-                }
-            )->values();
-
+                })
+                ->values();
         }
 
         return response()->json([

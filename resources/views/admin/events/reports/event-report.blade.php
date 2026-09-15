@@ -22,6 +22,12 @@
             margin: 0;
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Header
+        |--------------------------------------------------------------------------
+        */
+
         .header {
             text-align: center;
             margin-bottom: 18px;
@@ -40,6 +46,12 @@
             margin-top: 6px;
             font-size: 10px;
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Event Details
+        |--------------------------------------------------------------------------
+        */
 
         .details {
             border: 1px solid #999;
@@ -75,6 +87,12 @@
             font-weight: bold;
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Filters
+        |--------------------------------------------------------------------------
+        */
+
         .filters {
             border: 1px solid #999;
             padding: 8px 10px;
@@ -109,6 +127,12 @@
             font-weight: bold;
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Participant Table
+        |--------------------------------------------------------------------------
+        */
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -136,6 +160,12 @@
             text-align: center;
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Summary
+        |--------------------------------------------------------------------------
+        */
+
         .summary {
             margin-top: 12px;
             font-size: 10px;
@@ -153,7 +183,11 @@
 <body>
 
 
-    <!-- HEADER -->
+    <!--
+    |--------------------------------------------------------------------------
+    | HEADER
+    |--------------------------------------------------------------------------
+    -->
 
     <div class="header">
 
@@ -172,7 +206,11 @@
     </div>
 
 
-    <!-- EVENT DETAILS -->
+    <!--
+    |--------------------------------------------------------------------------
+    | EVENT DETAILS
+    |--------------------------------------------------------------------------
+    -->
 
     <div class="details">
 
@@ -256,7 +294,15 @@
     </div>
 
 
-    <!-- APPLIED FILTERS -->
+    <!--
+    |--------------------------------------------------------------------------
+    | APPLIED FILTERS
+    |--------------------------------------------------------------------------
+    |
+    | These values correspond to the filters actually submitted
+    | to EventController@report().
+    |
+    -->
 
     <div class="filters">
 
@@ -267,7 +313,7 @@
         <div class="filter-row">
 
 
-            <!-- YEAR -->
+            <!-- YEAR LEVEL -->
 
             <div class="filter">
 
@@ -301,20 +347,20 @@
             </div>
 
 
-            <!-- DATE -->
+            <!-- REGISTRATION STATUS -->
 
             <div class="filter">
 
                 <div class="filter-label">
-                    Registered Date
+                    Registration Status
                 </div>
 
                 <div class="filter-value">
 
-                    @if (request('registered_date'))
-                        {{ \Carbon\Carbon::parse(request('registered_date'))->format('F d, Y') }}
+                    @if (request('registration_status'))
+                        {{ request('registration_status') === 'pre-registered' ? 'Pre-registered' : 'Registered' }}
                     @else
-                        All Dates
+                        All Registration Status
                     @endif
 
                 </div>
@@ -322,20 +368,20 @@
             </div>
 
 
-            <!-- STATUS -->
+            <!-- ATTENDANCE STATUS -->
 
             <div class="filter">
 
                 <div class="filter-label">
-                    Status
+                    Attendance Status
                 </div>
 
                 <div class="filter-value">
 
-                    @if (request('status'))
-                        {{ ucfirst(request('status')) }}
+                    @if (request('attendance_status'))
+                        {{ ucfirst(request('attendance_status')) }}
                     @else
-                        All Status
+                        All Attendance Status
                     @endif
 
                 </div>
@@ -353,7 +399,11 @@
 
                 <div class="filter-value">
 
-                    {{ request('sort') === 'za' ? 'Z-A' : 'A-Z' }}
+                    @if (request('sort') === 'oldest')
+                        Oldest to Newest
+                    @else
+                        Newest to Oldest
+                    @endif
 
                 </div>
 
@@ -365,7 +415,55 @@
     </div>
 
 
-    <!-- PARTICIPANT TABLE -->
+    <!--
+    |--------------------------------------------------------------------------
+    | SEARCH FILTER
+    |--------------------------------------------------------------------------
+    |
+    | Search is not one of the dropdown filters, but it is still
+    | an applied participant filter and should appear in the report.
+    |
+    -->
+
+    @if (request('search'))
+        <div class="filters">
+
+            <div class="filter-row">
+
+                <div class="filter">
+
+                    <div class="filter-label">
+                        Search
+                    </div>
+
+                    <div class="filter-value">
+                        {{ request('search') }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    @endif
+
+
+    <!--
+    |--------------------------------------------------------------------------
+    | PARTICIPANT TABLE
+    |--------------------------------------------------------------------------
+    |
+    | Required columns:
+    |
+    | Student No.
+    | Name
+    | Year Level
+    | Section
+    | Registration Status
+    | Attendance Status
+    | Check-in Time
+    |
+    -->
 
     <table>
 
@@ -373,21 +471,33 @@
 
             <tr>
 
-                <th>#</th>
+                <th>
+                    Student No.
+                </th>
 
-                <th>Membership ID</th>
+                <th>
+                    Name
+                </th>
 
-                <th>Student No.</th>
+                <th>
+                    Year Level
+                </th>
 
-                <th>Full Name</th>
+                <th>
+                    Section
+                </th>
 
-                <th>Registered Date</th>
+                <th>
+                    Registration Status
+                </th>
 
-                <th>Recorded Date</th>
+                <th>
+                    Attendance Status
+                </th>
 
-                <th>Recorded Time</th>
-
-                <th>Status</th>
+                <th>
+                    Check-in Time
+                </th>
 
             </tr>
 
@@ -400,24 +510,6 @@
                 <tr>
 
 
-                    <!-- NUMBER -->
-
-                    <td class="text-center">
-
-                        {{ $loop->iteration }}
-
-                    </td>
-
-
-                    <!-- MEMBERSHIP ID -->
-
-                    <td>
-
-                        {{ $participant['membership_id'] ?? '-' }}
-
-                    </td>
-
-
                     <!-- STUDENT NUMBER -->
 
                     <td>
@@ -427,7 +519,7 @@
                     </td>
 
 
-                    <!-- FULL NAME -->
+                    <!-- NAME -->
 
                     <td>
 
@@ -436,50 +528,47 @@
                     </td>
 
 
-                    <!-- REGISTERED DATE -->
+                    <!-- YEAR LEVEL -->
 
                     <td class="text-center">
 
-                        @if (isset($participant['date']) && $participant['date'])
-                            {{ \Carbon\Carbon::parse($participant['date'])->format('F d, Y') }}
-                        @else
-                            -
-                        @endif
+                        {{ $participant['year_level'] ?? '-' }}
 
                     </td>
 
 
-                    <!-- RECORDED DATE -->
+                    <!-- SECTION -->
 
                     <td class="text-center">
 
-                        @if (isset($participant['recorded_date']) && $participant['recorded_date'])
-                            {{ \Carbon\Carbon::parse($participant['recorded_date'])->format('F d, Y') }}
-                        @else
-                            -
-                        @endif
+                        {{ $participant['section'] ?? '-' }}
 
                     </td>
 
 
-                    <!-- RECORDED TIME -->
+                    <!-- REGISTRATION STATUS -->
 
                     <td class="text-center">
 
-                        @if (isset($participant['recorded_time']) && $participant['recorded_time'])
-                            {{ $participant['recorded_time'] }}
-                        @else
-                            -
-                        @endif
+                        {{ $participant['registration_status'] ?? '-' }}
 
                     </td>
 
 
-                    <!-- STATUS -->
+                    <!-- ATTENDANCE STATUS -->
 
                     <td class="text-center">
 
-                        {{ ucfirst($participant['status'] ?? '-') }}
+                        {{ $participant['attendance_status'] ?? '-' }}
+
+                    </td>
+
+
+                    <!-- CHECK-IN TIME -->
+
+                    <td class="text-center">
+
+                        {{ $participant['check_in_time'] ?? '-' }}
 
                     </td>
 
@@ -490,7 +579,7 @@
 
                 <tr>
 
-                    <td colspan="8" class="text-center">
+                    <td colspan="7" class="text-center">
 
                         No participants found.
 
@@ -504,56 +593,67 @@
     </table>
 
 
-    <!-- SUMMARY -->
+    <!--
+    |--------------------------------------------------------------------------
+    | SUMMARY
+    |--------------------------------------------------------------------------
+    -->
 
     <div class="summary">
 
+        <p>
 
-        @if ($type === 'attendance')
-            <p>
+            <strong>
+                Total Participants:
+            </strong>
 
-                <strong>Total Records:</strong>
+            {{ $participants->count() }}
 
-                {{ $participants->count() }}
-
-            </p>
-
-
-            <p>
-
-                <strong>Total Present:</strong>
-
-                {{ $participants->where('status', 'present')->count() }}
-
-            </p>
+        </p>
 
 
-            <p>
+        <p>
 
-                <strong>Total Absent:</strong>
+            <strong>
+                Total Registered:
+            </strong>
 
-                {{ $participants->where('status', 'absent')->count() }}
+            {{ $participants->where('registration_status', 'Registered')->count() }}
 
-            </p>
+        </p>
 
 
-            <p>
+        <p>
 
-                <strong>Total Registered:</strong>
+            <strong>
+                Total Pre-registered:
+            </strong>
 
-                {{ $participants->where('status', 'registered')->count() }}
+            {{ $participants->where('registration_status', 'Pre-registered')->count() }}
 
-            </p>
-        @else
-            <p>
+        </p>
 
-                <strong>Total Participants:</strong>
 
-                {{ $participants->count() }}
+        <p>
 
-            </p>
-        @endif
+            <strong>
+                Total Present:
+            </strong>
 
+            {{ $participants->where('attendance_status', 'Present')->count() }}
+
+        </p>
+
+
+        <p>
+
+            <strong>
+                Total Absent:
+            </strong>
+
+            {{ $participants->where('attendance_status', 'Absent')->count() }}
+
+        </p>
 
     </div>
 

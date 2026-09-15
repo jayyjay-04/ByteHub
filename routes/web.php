@@ -619,18 +619,32 @@ Route::middleware([
         });
 
         /*
+|--------------------------------------------------------------------------
+| Event Archive Viewing
+|--------------------------------------------------------------------------
+|
+| Admin, President and VP Internal.
+|
+*/
+
+        Route::middleware(
+            'officer.position:president,vice_president_internal'
+        )->group(function () {
+
+            Route::get('/events/archived', [EventController::class, 'archived'])
+                ->name('events.archived');
+        });
+
+        /*
         |--------------------------------------------------------------------------
-        | Event Archive / Permanent Deletion
+        | Event Restore / Permanent Deletion
         |--------------------------------------------------------------------------
         |
-        | Admin and President.
+        | Admin and President only.
         |
         */
 
         Route::middleware('officer.position:president')->group(function () {
-
-            Route::get('/events/archived', [EventController::class, 'archived'])
-                ->name('events.archived');
 
             Route::get('/events/{event}', [EventController::class, 'show'])
                 ->name('events.show');
