@@ -1,1252 +1,1250 @@
-<?php
+<div id="participantsModal" class="hidden fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
 
-namespace App\Http\Controllers\Admin;
+    <div class="bg-white w-full max-w-[1000px] rounded-xl shadow-lg p-6 max-h-[90vh] overflow-y-auto">
 
-use App\Http\Controllers\Controller;
-use App\Models\Event;
-use App\Models\MembershipPayment;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+        <!-- HEADER -->
 
-class EventController extends Controller
-{
+        <h2 class="text-xl font-bold text-gray-800">
+            Event Participants
+        </h2>
+
+        <p class="text-sm text-gray-500 mb-4">
+            View registered members to the event.
+        </p>
+
+        <hr class="mb-4">
+
+
+        <!-- EVENT DETAILS -->
+
+        <div class="text-sm space-y-1 mb-5">
+
+            <p>
+                <b>Event:</b>
+
+                <span id="modalEventTitle">
+                    -
+                </span>
+            </p>
+
+            <p>
+                <b>Date:</b>
+
+                <span id="modalEventDate">
+                    -
+                </span>
+            </p>
+
+            <p>
+                <b>Fee:</b>
+
+                <span id="modalEventFee">
+                    -
+                </span>
+            </p>
+
+            <p>
+                <b>Total Participants:</b>
+
+                <span id="modalRegisteredCount">
+                    -
+                </span>
+            </p>
+
+        </div>
+
+
+        <!-- SEARCH + REPORT -->
+
+        <div class="flex items-center gap-2 mb-4">
+
+            <input type="text" id="participantSearch" placeholder="Search members..."
+                class="h-10 flex-1 min-w-0 border border-gray-300 rounded-lg px-4 text-sm focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]/20">
+
+            <button type="button" onclick="createParticipantReport()"
+                class="h-10 shrink-0 border border-gray-300 px-4 rounded-lg text-sm hover:bg-gray-50">
+
+                Create Report
+
+            </button>
+
+        </div>
+
+
+        <!-- FILTERS -->
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mb-4">
+
+            <!-- YEAR LEVEL -->
+
+            <select id="participantYearFilter"
+                class="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm bg-white focus:border-[#123f5e] focus:outline-none">
+
+                <option value="">
+                    All Years
+                </option>
+
+            </select>
+
+
+            <!-- SECTION -->
+
+            <select id="participantSectionFilter"
+                class="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm bg-white focus:border-[#123f5e] focus:outline-none">
+
+                <option value="">
+                    All Sections
+                </option>
+
+            </select>
+
+
+            <!-- REGISTRATION STATUS -->
+
+            <select id="participantRegistrationStatusFilter"
+                class="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm bg-white focus:border-[#123f5e] focus:outline-none">
+
+                <option value="">
+                    All Registration Status
+                </option>
+
+                <option value="pre-registered">
+                    Pre-registered
+                </option>
+
+                <option value="registered">
+                    Registered
+                </option>
+
+            </select>
+
+
+            <!-- ATTENDANCE STATUS -->
+
+            <select id="participantAttendanceStatusFilter"
+                class="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm bg-white focus:border-[#123f5e] focus:outline-none">
+
+                <option value="">
+                    All Attendance Status
+                </option>
+
+                <option value="present">
+                    Present
+                </option>
+
+                <option value="absent">
+                    Absent
+                </option>
+
+            </select>
+
+
+            <!-- SORT -->
+
+            <select id="participantSortFilter"
+                class="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm bg-white focus:border-[#123f5e] focus:outline-none">
+
+                <option value="newest">
+                    Newest to Oldest
+                </option>
+
+                <option value="oldest">
+                    Oldest to Newest
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- MEMBERS TABLE -->
+
+        <div class="border rounded-lg mb-5 overflow-x-auto overflow-y-auto max-h-[350px]">
+
+            <table class="w-full text-xs">
+
+                <thead class="bg-gray-50 sticky top-0 z-10">
+
+                    <tr>
+
+                        <th class="p-3 text-left">
+                            Student No.
+                        </th>
+
+                        <th class="p-3 text-left">
+                            Name
+                        </th>
+
+                        <th class="p-3 text-left">
+                            Year Level
+                        </th>
+
+                        <th class="p-3 text-left">
+                            Section
+                        </th>
+
+                        <th class="p-3 text-left">
+                            Registration Status
+                        </th>
+
+                        <th class="p-3 text-left">
+                            Attendance Status
+                        </th>
+
+                        <th class="p-3 text-left">
+                            Check-in Time
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="participantsTableBody">
+
+                    <tr>
+
+                        <td colspan="7" class="text-center py-6 text-gray-400">
+
+                            Loading...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="flex justify-end">
+
+            <button type="button" onclick="closeParticipantsModal()"
+                class="border px-5 py-2 rounded-lg hover:bg-gray-50">
+
+                Cancel
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+    let currentEventId = null;
+
+    let allParticipants = [];
+
+    let displayedParticipants = [];
+
+    let appliedParticipantFilters = {
+        search: "",
+        year: "",
+        section: "",
+        registration_status: "",
+        attendance_status: "",
+        sort: "newest"
+    };
+
+
     /*
     |--------------------------------------------------------------------------
-    | Events List
+    | OPEN PARTICIPANTS MODAL
     |--------------------------------------------------------------------------
     */
 
-    public function index(Request $request)
-    {
-        $this->authorizeEventManagement();
+    function openParticipantsModal(
+        eventId,
+        title,
+        date,
+        fee,
+        registered
+    ) {
 
-        Event::all()->each(function ($event) {
-            $event->updateEventStatus();
-            $event->updateRegistrationStatus();
-        });
+        currentEventId = eventId;
 
-        $query = Event::query();
+        document
+            .getElementById("modalEventTitle")
+            .innerText = title;
 
-        if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
-        }
+        document
+            .getElementById("modalEventDate")
+            .innerText = date;
 
-        if ($request->filled('filter')) {
-            if ($request->filter !== 'all') {
-                $query->where('event_status', $request->filter);
-            }
-        }
+        document
+            .getElementById("modalEventFee")
+            .innerText = fee;
 
-        $events = $query->latest()->paginate(10)->withQueryString();
+        document
+            .getElementById("modalRegisteredCount")
+            .innerText = registered;
 
-        $eventStats = Event::selectRaw(
-            "
-            COUNT(*) as total_events,
+        document
+            .getElementById("participantsModal")
+            .classList
+            .remove("hidden");
 
-            SUM(
-                CASE
-                    WHEN event_status = 'upcoming'
-                    THEN 1 ELSE 0
-                END
-            ) as upcoming_events,
 
-            SUM(
-                CASE
-                    WHEN event_status = 'present'
-                    THEN 1 ELSE 0
-                END
-            ) as present_events,
+        resetParticipantFilters();
 
-            SUM(
-                CASE
-                    WHEN event_status = 'finished'
-                    THEN 1 ELSE 0
-                END
-            ) as finished_events
-        ",
-        )->first();
+        loadParticipants(eventId);
 
-        return view('admin.events.index', [
-            'events' => $events,
-
-            'totalEvents' => $eventStats->total_events,
-
-            'upcomingEvents' => $eventStats->upcoming_events,
-
-            'presentEvents' => $eventStats->present_events,
-
-            'finishedEvents' => $eventStats->finished_events,
-        ]);
     }
 
+
     /*
     |--------------------------------------------------------------------------
-    | Event Records Report
+    | LOAD PARTICIPANTS
     |--------------------------------------------------------------------------
     */
 
-    public function eventReport(Request $request)
-    {
-        $this->authorizeEventManagement();
+    function loadParticipants(eventId) {
 
-        Event::all()->each(function ($event) {
-            $event->updateEventStatus();
-            $event->updateRegistrationStatus();
-        });
+        const tbody =
+            document.getElementById(
+                "participantsTableBody"
+            );
 
-        $query = Event::query();
+        tbody.innerHTML = `
 
-        if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
-        }
+            <tr>
 
-        if ($request->filled('filter') && $request->filter !== 'all') {
-            $query->where('event_status', $request->filter);
-        }
+                <td
+                    colspan="7"
+                    class="text-center py-6 text-gray-400">
 
-        $events = $query->latest()->get();
+                    Loading...
 
-        $filters = [
-            'search' => $request->search ?: 'All',
+                </td>
 
-            'filter' => match ($request->filter) {
-                'upcoming' => 'Upcoming',
+            </tr>
 
-                'present' => 'Present',
+        `;
 
-                'finished' => 'Finished',
 
-                default => 'All Events',
-            },
+        fetch(
+                "/admin/events/" +
+                eventId +
+                "/participants-data"
+            )
+
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Failed to load participants."
+                    );
+                }
+
+                return response.json();
+
+            })
+
+            .then(data => {
+
+                allParticipants =
+                    Array.isArray(data.participants) ?
+                    data.participants : [];
+
+                displayedParticipants = [...allParticipants];
+
+
+                populateParticipantFilters();
+
+                renderParticipants(
+                    displayedParticipants
+                );
+
+            })
+
+            .catch(error => {
+
+                console.error(error);
+
+                tbody.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="7"
+                        class="text-center py-6 text-red-500">
+
+                        Failed to load participants.
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            });
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | POPULATE DYNAMIC FILTER OPTIONS
+    |--------------------------------------------------------------------------
+    */
+
+    function populateParticipantFilters() {
+
+        const yearFilter =
+            document.getElementById(
+                "participantYearFilter"
+            );
+
+        const sectionFilter =
+            document.getElementById(
+                "participantSectionFilter"
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | YEAR
+        |--------------------------------------------------------------------------
+        */
+
+        const years = [
+            ...new Set(
+                allParticipants
+                .map(
+                    participant =>
+                    participant.year_level
+                )
+                .filter(Boolean)
+            )
         ];
 
-        $pdf = Pdf::loadView('admin.events.reports.event-list', [
-            'events' => $events,
-            'filters' => $filters,
-        ])->setPaper('a4', 'landscape');
 
-        return $pdf->stream('Event_Report.pdf');
-    }
+        years.sort(
+            (a, b) => {
 
-    /*
-    |--------------------------------------------------------------------------
-    | View Participants
-    |--------------------------------------------------------------------------
-    */
+                const order = {
+                    "1st Year": 1,
+                    "2nd Year": 2,
+                    "3rd Year": 3,
+                    "4th Year": 4
+                };
 
-    public function participants($id)
-    {
-        $this->authorizeEventManagement();
+                return (
+                    (order[a] || 99) -
+                    (order[b] || 99)
+                );
 
-        $event = Event::with(['registrations.user.memberProfile'])->findOrFail($id);
-
-        return view('admin.events.participants', compact('event'));
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Store Event
-    |--------------------------------------------------------------------------
-    */
-
-    public function store(Request $request)
-    {
-        $this->authorizeEventManagement();
-
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-
-            'description' => ['required', 'string'],
-
-            'venue' => ['required', 'string', 'max:255'],
-
-            'event_date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:2100-12-31'],
-
-            'event_time' => ['required', 'date_format:H:i'],
-
-            'poster' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:51200'],
-
-            'registration_required' => ['required', 'boolean'],
-
-            'max_participants' => ['nullable', 'integer', 'min:1', 'max:9999'],
-
-            'event_fee' => ['nullable', 'numeric', 'min:0', 'max:99999.99', 'decimal:0,2'],
-
-            'registration_deadline' => ['nullable', 'date', 'after_or_equal:today', 'before_or_equal:2100-12-31'],
-
-            'registration_fee_deadline' => ['nullable', 'date', 'after_or_equal:today', 'before_or_equal:2100-12-31'],
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Method
-        |--------------------------------------------------------------------------
-        */
-
-        $registrationRequired = (bool) $request->registration_required;
-
-        /*
-        |--------------------------------------------------------------------------
-        | No Pre-Registration
-        |--------------------------------------------------------------------------
-        */
-
-        if (!$registrationRequired) {
-            $validated['event_fee'] = null;
-
-            $validated['registration_deadline'] = null;
-
-            $validated['registration_fee_deadline'] = null;
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Required Pre-Registration
-        |--------------------------------------------------------------------------
-        */
-
-        if ($registrationRequired) {
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Deadline Required
-            |--------------------------------------------------------------------------
-            */
-
-            if (!$request->filled('registration_deadline')) {
-                return back()
-                    ->withErrors([
-                        'registration_deadline' => 'Registration Deadline is required when pre-registration is enabled.',
-                    ])
-                    ->withInput();
             }
+        );
 
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Deadline Cannot Be Later Than Event Date
-            |--------------------------------------------------------------------------
-            */
 
-            if ($request->filled('event_date') && $request->filled('registration_deadline') && $request->registration_deadline > $request->event_date) {
-                return back()
-                    ->withErrors([
-                        'registration_deadline' => 'Registration Deadline cannot be later than the Event Date.',
-                    ])
-                    ->withInput();
-            }
+        yearFilter.innerHTML = `
+            <option value="">
+                All Years
+            </option>
+        `;
 
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Fee Deadline
-            |--------------------------------------------------------------------------
-            */
 
-            $eventFee = $request->input('event_fee');
+        years.forEach(year => {
 
-            if ($eventFee !== null && $eventFee !== '' && (float) $eventFee > 0) {
-                if (!$request->filled('registration_fee_deadline')) {
-                    return back()
-                        ->withErrors([
-                            'registration_fee_deadline' => 'Registration Fee Deadline is required for paid events.',
-                        ])
-                        ->withInput();
+            yearFilter.innerHTML += `
+
+                <option value="${escapeHtml(year)}">
+                    ${escapeHtml(year)}
+                </option>
+
+            `;
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SECTION
+        |--------------------------------------------------------------------------
+        */
+
+        const sections = [
+            ...new Set(
+                allParticipants
+                .map(
+                    participant =>
+                    participant.section
+                )
+                .filter(Boolean)
+            )
+        ];
+
+
+        sections.sort();
+
+
+        sectionFilter.innerHTML = `
+            <option value="">
+                All Sections
+            </option>
+        `;
+
+
+        sections.forEach(section => {
+
+            sectionFilter.innerHTML += `
+
+                <option value="${escapeHtml(section)}">
+                    ${escapeHtml(section)}
+                </option>
+
+            `;
+
+        });
+
+    }
+
+
+    function applyParticipantFilters() {
+
+        const search =
+            document
+            .getElementById("participantSearch")
+            .value
+            .trim()
+            .toLowerCase();
+
+        const year =
+            document
+            .getElementById("participantYearFilter")
+            .value;
+
+        const section =
+            document
+            .getElementById("participantSectionFilter")
+            .value;
+
+        const registrationStatus =
+            document
+            .getElementById("participantRegistrationStatusFilter")
+            .value;
+
+        const attendanceStatus =
+            document
+            .getElementById("participantAttendanceStatusFilter")
+            .value;
+
+        const sort =
+            document
+            .getElementById("participantSortFilter")
+            .value;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SAVE ONLY THE APPLIED FILTERS
+        |--------------------------------------------------------------------------
+        */
+
+        appliedParticipantFilters = {
+            search: search,
+            year: year,
+            section: section,
+            registration_status: registrationStatus,
+            attendance_status: attendanceStatus,
+            sort: sort
+        };
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | FILTER PARTICIPANTS
+        |--------------------------------------------------------------------------
+        */
+
+        displayedParticipants =
+            allParticipants.filter(
+                participant => {
+
+                    const matchesSearch = !search ||
+                        (
+                            participant.name &&
+                            participant.name
+                            .toLowerCase()
+                            .includes(search)
+                        ) ||
+                        (
+                            participant.student_number &&
+                            participant.student_number
+                            .toLowerCase()
+                            .includes(search)
+                        );
+
+
+                    const matchesYear = !year ||
+                        participant.year_level === year;
+
+
+                    const matchesSection = !section ||
+                        participant.section === section;
+
+
+                    const matchesRegistrationStatus = !registrationStatus ||
+                        participant.registration_status
+                        .toLowerCase()
+                        .replace(/\s+/g, '-') ===
+                        registrationStatus;
+
+
+                    const matchesAttendanceStatus = !attendanceStatus ||
+                        participant.attendance_status
+                        .toLowerCase() ===
+                        attendanceStatus;
+
+
+                    return (
+                        matchesSearch &&
+                        matchesYear &&
+                        matchesSection &&
+                        matchesRegistrationStatus &&
+                        matchesAttendanceStatus
+                    );
+
                 }
+            );
 
-                /*
-                |--------------------------------------------------------------------------
-                | Fee Deadline Cannot Be Later Than Registration Deadline
-                |--------------------------------------------------------------------------
-                */
-
-                if ($request->registration_fee_deadline > $request->registration_deadline) {
-                    return back()
-                        ->withErrors([
-                            'registration_fee_deadline' => 'Registration Fee Deadline cannot be later than the Registration Deadline.',
-                        ])
-                        ->withInput();
-                }
-
-                /*
-                |--------------------------------------------------------------------------
-                | Fee Deadline Cannot Be Later Than Event Date
-                |--------------------------------------------------------------------------
-                */
-
-                if ($request->registration_fee_deadline > $request->event_date) {
-                    return back()
-                        ->withErrors([
-                            'registration_fee_deadline' => 'Registration Fee Deadline cannot be later than the Event Date.',
-                        ])
-                        ->withInput();
-                }
-            } else {
-                /*
-                |--------------------------------------------------------------------------
-                | Free Pre-Registration
-                |--------------------------------------------------------------------------
-                */
-
-                $validated['event_fee'] = null;
-
-                $validated['registration_fee_deadline'] = null;
-            }
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Create Event
-        |--------------------------------------------------------------------------
-        */
-
-        $event = new Event();
-
-        $event->title = $validated['title'];
-
-        $event->description = $validated['description'];
-
-        $event->venue = $validated['venue'];
-
-        $event->event_date = $validated['event_date'];
-
-        $event->event_time = $validated['event_time'];
-
-        $event->registration_required = $registrationRequired;
-
-        $event->max_participants = $validated['max_participants'] ?? null;
-
-        $event->event_fee = $validated['event_fee'] ?? null;
-
-        $event->registration_deadline = $validated['registration_deadline'] ?? null;
-
-        $event->registration_fee_deadline = $validated['registration_fee_deadline'] ?? null;
-
-        $event->registration_status = 'open';
-
-        $event->event_status = 'upcoming';
-
-        $event->created_by = auth()->id();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Upload Poster
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->hasFile('poster')) {
-            $event->poster = $request->file('poster')->store('event-posters', config('filesystems.default'));
-        }
-
-        $event->save();
-
-        $event->updateRegistrationStatus();
-
-        return redirect()->route('admin.events.index')->with('success', 'Event created successfully.');
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Update Event
-    |--------------------------------------------------------------------------
-    */
-
-    public function update(Request $request, $id)
-    {
-        $this->authorizeEventManagement();
-
-        $event = Event::findOrFail($id);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Prevent Editing Finished Events
-        |--------------------------------------------------------------------------
-        */
-
-        $event->updateEventStatus();
-
-        if ($event->event_status === 'finished') {
-            return back()->with('error', 'Finished events cannot be edited.');
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Validate Event
-        |--------------------------------------------------------------------------
-        */
-
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-
-            'description' => ['required', 'string'],
-
-            'venue' => ['required', 'string', 'max:255'],
-
-            'event_date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:2100-12-31'],
-
-            'event_time' => ['required', 'date_format:H:i'],
-
-            'poster' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:51200'],
-
-            'registration_required' => ['required', 'boolean'],
-
-            'max_participants' => ['nullable', 'integer', 'min:1', 'max:9999'],
-
-            'event_fee' => ['nullable', 'numeric', 'min:0', 'max:99999.99', 'decimal:0,2'],
-
-            'registration_deadline' => ['nullable', 'date', 'after_or_equal:today', 'before_or_equal:2100-12-31'],
-
-            'registration_fee_deadline' => ['nullable', 'date', 'after_or_equal:today', 'before_or_equal:2100-12-31'],
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Method
-        |--------------------------------------------------------------------------
-        */
-
-        $registrationRequired = (bool) $request->registration_required;
-
-        /*
-        |--------------------------------------------------------------------------
-        | No Pre-Registration
-        |--------------------------------------------------------------------------
-        */
-
-        if (!$registrationRequired) {
-            $validated['event_fee'] = null;
-
-            $validated['registration_deadline'] = null;
-
-            $validated['registration_fee_deadline'] = null;
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Required Pre-Registration
-        |--------------------------------------------------------------------------
-        */
-
-        if ($registrationRequired) {
-            if (!$request->filled('registration_deadline')) {
-                return back()
-                    ->withErrors([
-                        'registration_deadline' => 'Registration Deadline is required when pre-registration is enabled.',
-                    ])
-                    ->withInput();
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Deadline Cannot Be Later Than Event Date
-            |--------------------------------------------------------------------------
-            */
-
-            if ($request->registration_deadline > $request->event_date) {
-                return back()
-                    ->withErrors([
-                        'registration_deadline' => 'Registration Deadline cannot be later than the Event Date.',
-                    ])
-                    ->withInput();
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Fee Deadline
-            |--------------------------------------------------------------------------
-            */
-
-            $eventFee = $request->input('event_fee');
-
-            if ($eventFee !== null && $eventFee !== '' && (float) $eventFee > 0) {
-                if (!$request->filled('registration_fee_deadline')) {
-                    return back()
-                        ->withErrors([
-                            'registration_fee_deadline' => 'Registration Fee Deadline is required for paid events.',
-                        ])
-                        ->withInput();
-                }
-
-                /*
-                |--------------------------------------------------------------------------
-                | Fee Deadline Cannot Be Later Than Registration Deadline
-                |--------------------------------------------------------------------------
-                */
-
-                if ($request->registration_fee_deadline > $request->registration_deadline) {
-                    return back()
-                        ->withErrors([
-                            'registration_fee_deadline' => 'Registration Fee Deadline cannot be later than the Registration Deadline.',
-                        ])
-                        ->withInput();
-                }
-
-                /*
-                |--------------------------------------------------------------------------
-                | Fee Deadline Cannot Be Later Than Event Date
-                |--------------------------------------------------------------------------
-                */
-
-                if ($request->registration_fee_deadline > $request->event_date) {
-                    return back()
-                        ->withErrors([
-                            'registration_fee_deadline' => 'Registration Fee Deadline cannot be later than the Event Date.',
-                        ])
-                        ->withInput();
-                }
-            } else {
-                $validated['event_fee'] = null;
-
-                $validated['registration_fee_deadline'] = null;
-            }
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Update Event
-        |--------------------------------------------------------------------------
-        */
-
-        $event->title = $validated['title'];
-
-        $event->description = $validated['description'];
-
-        $event->venue = $validated['venue'];
-
-        $event->event_date = $validated['event_date'];
-
-        $event->event_time = $validated['event_time'];
-
-        $event->registration_required = $registrationRequired;
-
-        $event->max_participants = $validated['max_participants'] ?? null;
-
-        $event->event_fee = $validated['event_fee'] ?? null;
-
-        $event->registration_deadline = $validated['registration_deadline'] ?? null;
-
-        $event->registration_fee_deadline = $validated['registration_fee_deadline'] ?? null;
-
-        /*
-        |--------------------------------------------------------------------------
-        | Upload Poster
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->hasFile('poster')) {
-            $event->poster = $request->file('poster')->store('event-posters', config('filesystems.default'));
-        }
-
-        $event->save();
-
-        $event->updateRegistrationStatus();
-
-        return redirect()->route('admin.events.index')->with('success', 'Event updated successfully.');
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Delete / Archive Event
-    |--------------------------------------------------------------------------
-    */
-
-    public function destroy($id)
-    {
-        $this->authorizeArchiveManagement();
-
-        $event = Event::findOrFail($id);
-
-        $event->delete();
-
-        return redirect()->route('admin.events.index')->with('success', 'Event archived successfully.');
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Archived Events
-    |--------------------------------------------------------------------------
-    */
-
-    public function archived()
-    {
-        $this->authorizeArchiveManagement();
-
-        $events = Event::onlyTrashed()->latest('deleted_at')->get();
-
-        return view('admin.events.partials.archived-events-table', compact('events'));
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Restore Event
-    |--------------------------------------------------------------------------
-    */
-
-    public function restore($id)
-    {
-        $this->authorizeArchiveManagement();
-
-        $event = Event::onlyTrashed()->findOrFail($id);
-
-        $event->restore();
-
-        return back()->with('success', 'Event restored successfully.');
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Permanently Delete Event
-    |--------------------------------------------------------------------------
-    */
-
-    public function forceDelete($id)
-    {
-        $this->authorizePermanentDeletion();
-
-        $event = Event::onlyTrashed()->findOrFail($id);
-
-        if ($event->poster) {
-            Storage::disk(config('filesystems.default'))->delete($event->poster);
-        }
-
-        $event->forceDelete();
-
-        return back()->with('success', 'Event permanently deleted.');
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Participants Data
-    |--------------------------------------------------------------------------
-    |
-    | Participant information displayed in the Event Participants list.
-    |
-    | Columns:
-    |
-    | Student No.
-    | Name
-    | Year Level
-    | Section
-    | Registration Status
-    | Attendance Status
-    | Check-in Time
-    |
-    */
-
-    public function participantsData($id)
-    {
-        $this->authorizeEventManagement();
-
-        $event = Event::findOrFail($id);
-
-        $participants = collect();
-
-        /*
-        |--------------------------------------------------------------------------
-        | PRE-REGISTRATION EVENT
-        |--------------------------------------------------------------------------
-        */
-
-        if ($event->registration_required) {
-            $event->load(['registrations.user.memberProfile', 'attendances']);
-
-            /*
-            |--------------------------------------------------------------------------
-            | Attendance Lookup
-            |--------------------------------------------------------------------------
-            */
-
-            $attendanceMap = $event->attendances->keyBy('user_id');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Approved Event Payments
-            |--------------------------------------------------------------------------
-            |
-            | For paid events:
-            |
-            | Approved payment = Registered
-            | No approved payment = Pre-registered
-            |
-            */
-
-            $approvedPayments = MembershipPayment::query()->where('event_id', $event->id)->where('payment_status', 'approved')->pluck('user_id')->flip();
-
-            $participants = $event->registrations
-
-                /*
-                |--------------------------------------------------------------------------
-                | Do Not Show Cancelled Registrations
-                |--------------------------------------------------------------------------
-                */
-
-                ->filter(function ($registration) {
-                    return $registration->status !== 'cancelled';
-                })
-
-                ->map(function ($registration) use ($event, $attendanceMap, $approvedPayments) {
-                    $memberProfile = $registration->user->memberProfile;
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Registration Status
-                    |--------------------------------------------------------------------------
-                    */
-
-                    $registrationStatus = 'Registered';
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Paid Pre-Registration
-                    |--------------------------------------------------------------------------
-                    */
-
-                    if ($event->event_fee !== null && (float) $event->event_fee > 0 && !$approvedPayments->has($registration->user_id)) {
-                        $registrationStatus = 'Pre-registered';
-                    }
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Attendance Status
-                    |--------------------------------------------------------------------------
-                    */
-
-                    $attendance = $attendanceMap->get($registration->user_id);
-
-                    if ($attendance) {
-                        $attendanceStatus = 'Present';
-                    } elseif ($event->event_status === 'finished') {
-                        $attendanceStatus = 'Absent';
-                    } else {
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Before Event Completion
-                        |--------------------------------------------------------------------------
-                        |
-                        | The adviser requires Present/Absent.
-                        | Until the event is finished, a participant
-                        | without attendance is displayed as Absent.
-                        |
-                        */
-
-                        $attendanceStatus = 'Absent';
-                    }
-
-                    return [
-                        'student_number' => $memberProfile->student_number,
-
-                        'name' => $memberProfile->fullName(),
-
-                        'year_level' => $memberProfile->year_level,
-
-                        'section' => $memberProfile->section,
-
-                        'registration_status' => $registrationStatus,
-
-                        'attendance_status' => $attendanceStatus,
-
-                        'check_in_time' => $attendance && $attendance->time_in ? $attendance->time_in->format('h:i A') : '-',
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Internal Sorting Date
-                        |--------------------------------------------------------------------------
-                        |
-                        | Not displayed in the participant table.
-                        |
-                        */
-
-                        'sort_date' => $registration->created_at->format('Y-m-d H:i:s'),
-                    ];
-                })
-
-                ->values();
-        } else {
-            /*
-            |--------------------------------------------------------------------------
-            | NO PRE-REGISTRATION EVENT
-            |--------------------------------------------------------------------------
-            */
-
-            $event->load(['attendances.user.memberProfile']);
-
-            $participants = $event->attendances
-
-                ->map(function ($attendance) {
-                    $memberProfile = $attendance->user->memberProfile;
-
-                    return [
-                        'student_number' => $memberProfile->student_number,
-
-                        'name' => $memberProfile->fullName(),
-
-                        'year_level' => $memberProfile->year_level,
-
-                        'section' => $memberProfile->section,
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | No pre-registration
-                        |--------------------------------------------------------------------------
-                        |
-                        | The participant is registered through
-                        | attendance.
-                        |
-                        */
-
-                        'registration_status' => 'Registered',
-
-                        'attendance_status' => 'Present',
-
-                        'check_in_time' => $attendance->time_in ? $attendance->time_in->format('h:i A') : '-',
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Internal Sorting Date
-                        |--------------------------------------------------------------------------
-                        */
-
-                        'sort_date' => $attendance->created_at->format('Y-m-d H:i:s'),
-                    ];
-                })
-
-                ->values();
-        }
-
-        return response()->json([
-            'participants' => $participants,
-        ]);
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Event Participant / Attendance Report
-    |--------------------------------------------------------------------------
-    */
-
-    public function report(Request $request, Event $event)
-    {
-        $this->authorizeEventManagement();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Report Type
-        |--------------------------------------------------------------------------
-        */
-
-        $type = $request->input('type');
-
-        /*
-        |--------------------------------------------------------------------------
-        | Applied Filters
-        |--------------------------------------------------------------------------
-        |
-        | These must come from the filters AFTER
-        | the user clicks Apply Filters.
-        |
-        */
-
-        $yearLevel = $request->input('year_level');
-
-        $section = $request->input('section');
-
-        $registrationStatus = $request->input('registration_status');
-
-        $attendanceStatus = $request->input('attendance_status');
-
-        $search = trim(strtolower($request->input('search', '')));
-
-        $sort = $request->input('sort', 'newest');
-
-        /*
-        |--------------------------------------------------------------------------
-        | Load Event Data
-        |--------------------------------------------------------------------------
-        */
-
-        $event->load(['registrations.user.memberProfile', 'attendances.user.memberProfile']);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Prepare Participants
-        |--------------------------------------------------------------------------
-        */
-
-        $participants = collect();
-
-        /*
-        |--------------------------------------------------------------------------
-        | PRE-REGISTRATION EVENT
-        |--------------------------------------------------------------------------
-        */
-
-        if ($event->registration_required) {
-            $attendanceMap = $event->attendances->keyBy('user_id');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Approved Payments
-            |--------------------------------------------------------------------------
-            */
-
-            $approvedPayments = MembershipPayment::query()->where('event_id', $event->id)->where('payment_status', 'approved')->pluck('user_id')->flip();
-
-            $participants = $event->registrations
-
-                /*
-                    |--------------------------------------------------------------------------
-                    | Remove Cancelled Registrations
-                    |--------------------------------------------------------------------------
-                    */
-
-                ->filter(function ($registration) {
-                    return $registration->status !== 'cancelled';
-                })
-
-                ->map(function ($registration) use ($event, $attendanceMap, $approvedPayments) {
-                    $memberProfile = $registration->user->memberProfile;
-
-                    /*
-                        |--------------------------------------------------------------------------
-                        | Registration Status
-                        |--------------------------------------------------------------------------
-                        */
-
-                    $registrationStatus = 'Registered';
-
-                    if ($event->event_fee !== null && (float) $event->event_fee > 0 && !$approvedPayments->has($registration->user_id)) {
-                        $registrationStatus = 'Pre-registered';
-                    }
-
-                    /*
-                        |--------------------------------------------------------------------------
-                        | Attendance Status
-                        |--------------------------------------------------------------------------
-                        */
-
-                    $attendance = $attendanceMap->get($registration->user_id);
-
-                    if ($attendance) {
-                        $attendanceStatus = 'Present';
-                    } elseif ($event->event_status === 'finished') {
-                        $attendanceStatus = 'Absent';
-                    } else {
-                        $attendanceStatus = 'Absent';
-                    }
-
-                    return [
-                        'student_number' => $memberProfile->student_number,
-
-                        'name' => $memberProfile->fullName(),
-
-                        'year_level' => $memberProfile->year_level,
-
-                        'section' => $memberProfile->section,
-
-                        'registration_status' => $registrationStatus,
-
-                        'attendance_status' => $attendanceStatus,
-
-                        'check_in_time' => $attendance && $attendance->time_in ? $attendance->time_in->format('h:i A') : '-',
-
-                        /*
-                            |--------------------------------------------------------------------------
-                            | Internal Sorting Date
-                            |--------------------------------------------------------------------------
-                            */
-
-                        'sort_date' => $registration->created_at->format('Y-m-d H:i:s'),
-                    ];
-                });
-        } else {
-            /*
-            |--------------------------------------------------------------------------
-            | NO PRE-REGISTRATION EVENT
-            |--------------------------------------------------------------------------
-            */
-
-            $participants = $event->attendances->map(function ($attendance) {
-                $memberProfile = $attendance->user->memberProfile;
-
-                return [
-                    'student_number' => $memberProfile->student_number,
-
-                    'name' => $memberProfile->fullName(),
-
-                    'year_level' => $memberProfile->year_level,
-
-                    'section' => $memberProfile->section,
-
-                    'registration_status' => 'Registered',
-
-                    'attendance_status' => 'Present',
-
-                    'check_in_time' => $attendance->time_in ? $attendance->time_in->format('h:i A') : '-',
-
-                    /*
-                            |--------------------------------------------------------------------------
-                            | Internal Sorting Date
-                            |--------------------------------------------------------------------------
-                            */
-
-                    'sort_date' => $attendance->created_at->format('Y-m-d H:i:s'),
-                ];
-            });
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | YEAR LEVEL FILTER
-        |--------------------------------------------------------------------------
-        */
-
-        if ($yearLevel) {
-            $participants = $participants->filter(function ($participant) use ($yearLevel) {
-                return (string) $participant['year_level'] === (string) $yearLevel;
-            });
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | SECTION FILTER
-        |--------------------------------------------------------------------------
-        */
-
-        if ($section) {
-            $participants = $participants->filter(function ($participant) use ($section) {
-                return (string) $participant['section'] === (string) $section;
-            });
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | REGISTRATION STATUS FILTER
-        |--------------------------------------------------------------------------
-        */
-
-        if ($registrationStatus) {
-            $normalizedRegistrationStatus = strtolower($registrationStatus);
-
-            $participants = $participants->filter(function ($participant) use ($normalizedRegistrationStatus) {
-                return strtolower($participant['registration_status']) === str_replace('-', ' ', $normalizedRegistrationStatus);
-            });
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | ATTENDANCE STATUS FILTER
-        |--------------------------------------------------------------------------
-        */
-
-        if ($attendanceStatus) {
-            $normalizedAttendanceStatus = strtolower($attendanceStatus);
-
-            $participants = $participants->filter(function ($participant) use ($normalizedAttendanceStatus) {
-                return strtolower($participant['attendance_status']) === $normalizedAttendanceStatus;
-            });
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | SEARCH FILTER
-        |--------------------------------------------------------------------------
-        |
-        | Search:
-        |
-        | - Name
-        | - Student Number
-        |
-        */
-
-        if ($search !== '') {
-            $participants = $participants->filter(function ($participant) use ($search) {
-                $name = strtolower($participant['name'] ?? '');
-
-                $studentNumber = strtolower($participant['student_number'] ?? '');
-
-                return str_contains($name, $search) || str_contains($studentNumber, $search);
-            });
-        }
 
         /*
         |--------------------------------------------------------------------------
         | SORT
         |--------------------------------------------------------------------------
-        |
-        | newest:
-        | Newest to Oldest
-        |
-        | oldest:
-        | Oldest to Newest
-        |
         */
 
-        $participants = $participants
-            ->sort(function ($a, $b) use ($sort) {
-                $dateA = $a['sort_date'] ?? '';
+        displayedParticipants.sort(
+            (a, b) => {
 
-                $dateB = $b['sort_date'] ?? '';
+                const dateA =
+                    new Date(a.sort_date);
 
-                if ($sort === 'oldest') {
-                    return strcmp($dateA, $dateB);
+                const dateB =
+                    new Date(b.sort_date);
+
+
+                if (sort === "oldest") {
+
+                    return dateA - dateB;
+
                 }
 
-                return strcmp($dateB, $dateA);
-            })
-            ->values();
+                return dateB - dateA;
 
-        /*
-        |--------------------------------------------------------------------------
-        | Generate PDF
-        |--------------------------------------------------------------------------
-        */
+            }
+        );
 
-        $pdf = Pdf::loadView('admin.events.reports.event-report', [
-            'event' => $event,
 
-            'participants' => $participants,
+        renderParticipants(
+            displayedParticipants
+        );
 
-            'type' => $type,
-        ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | PDF Format
-        |--------------------------------------------------------------------------
-        */
-
-        $pdf->setPaper('a4', 'landscape');
-
-        /*
-        |--------------------------------------------------------------------------
-        | Download / Display Report
-        |--------------------------------------------------------------------------
-        */
-
-        return $pdf->stream($type === 'attendance' ? 'event-attendance-report.pdf' : 'event-participant-list.pdf');
+        document
+            .getElementById(
+                "participantFilterButton"
+            )
+            .innerText = "Clear Filters";
     }
+
 
     /*
     |--------------------------------------------------------------------------
-    | Open Registration
+    | CLEAR FILTERS
     |--------------------------------------------------------------------------
     */
 
-    public function openRegistration($id)
-    {
-        $this->authorizeEventManagement();
+    function clearParticipantFilters() {
 
-        $event = Event::findOrFail($id);
+        document
+            .getElementById("participantSearch")
+            .value = "";
 
-        $event->update([
-            'registration_status' => 'open',
-        ]);
+        document
+            .getElementById("participantYearFilter")
+            .value = "";
 
-        return back()->with('success', 'Event registration opened successfully.');
-    }
+        document
+            .getElementById("participantSectionFilter")
+            .value = "";
 
-    /*
-    |--------------------------------------------------------------------------
-    | Close Registration
-    |--------------------------------------------------------------------------
-    */
+        document
+            .getElementById("participantDateFilter")
+            .value = "";
 
-    public function closeRegistration($id)
-    {
-        $this->authorizeEventManagement();
+        document
+            .getElementById("participantStatusFilter")
+            .value = "";
 
-        $event = Event::findOrFail($id);
+        document
+            .getElementById("participantSortFilter")
+            .value = "az";
 
-        $event->update([
-            'registration_status' => 'closed',
-        ]);
-
-        return back()->with('success', 'Event registration closed successfully.');
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Authorization: Event Management
-    |--------------------------------------------------------------------------
-    |
-    | Admin, President and VP Internal.
-    |
-    */
-
-    private function authorizeEventManagement(): void
-    {
-        $user = auth()->user();
 
         /*
         |--------------------------------------------------------------------------
-        | Admin
+        | RESET APPLIED FILTERS
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role === 'admin') {
+        appliedParticipantFilters = {
+            search: "",
+            year: "",
+            section: "",
+            date: "",
+            status: "",
+            sort: "az"
+        };
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESET DISPLAY
+        |--------------------------------------------------------------------------
+        */
+
+        displayedParticipants = [...allParticipants];
+
+
+        displayedParticipants.sort(
+            (a, b) => {
+
+                const nameA =
+                    (a.name || "").toLowerCase();
+
+                const nameB =
+                    (b.name || "").toLowerCase();
+
+                return nameA.localeCompare(
+                    nameB
+                );
+
+            }
+        );
+
+
+        renderParticipants(
+            displayedParticipants
+        );
+
+
+        document
+            .getElementById(
+                "participantFilterButton"
+            )
+            .innerText = "Apply Filters";
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | APPLY / CLEAR BUTTON
+    |--------------------------------------------------------------------------
+    */
+
+    function handleParticipantFilterButton() {
+
+        const button =
+            document.getElementById(
+                "participantFilterButton"
+            );
+
+
+        if (
+            button.innerText.trim() ===
+            "Clear Filters"
+        ) {
+
+            clearParticipantFilters();
+
+            return;
+
+        }
+
+
+        applyParticipantFilters();
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | RESET
+    |--------------------------------------------------------------------------
+    */
+
+    function resetParticipantFilters() {
+
+        document
+            .getElementById(
+                "participantSearch"
+            )
+            .value = "";
+
+
+        document
+            .getElementById(
+                "participantYearFilter"
+            )
+            .value = "";
+
+
+        document
+            .getElementById(
+                "participantSectionFilter"
+            )
+            .value = "";
+
+
+        document
+            .getElementById(
+                "participantDateFilter"
+            )
+            .value = "";
+
+
+        document
+            .getElementById(
+                "participantStatusFilter"
+            )
+            .value = "";
+
+
+        document
+            .getElementById(
+                "participantSortFilter"
+            )
+            .value = "az";
+
+
+        document
+            .getElementById(
+                "participantFilterButton"
+            )
+            .innerText = "Apply Filters";
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | RENDER PARTICIPANTS
+    |--------------------------------------------------------------------------
+    */
+
+    function renderParticipants(
+        participants
+    ) {
+
+        const tbody =
+            document.getElementById(
+                "participantsTableBody"
+            );
+
+
+        tbody.innerHTML = "";
+
+
+        if (
+            participants.length === 0
+        ) {
+
+            tbody.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="7"
+                        class="text-center py-6 text-gray-400">
+
+                        No participants found.
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            return;
+
+        }
+
+
+        participants.forEach(
+            (participant, index) => {
+
+                let statusColor =
+                    "text-blue-600";
+
+
+                if (
+                    participant.status ===
+                    "present"
+                ) {
+
+                    statusColor =
+                        "text-green-600";
+
+                } else if (
+                    participant.status ===
+                    "absent"
+                ) {
+
+                    statusColor =
+                        "text-red-600";
+
+                } else if (
+                    participant.status ===
+                    "registered"
+                ) {
+
+                    statusColor =
+                        "text-blue-600";
+
+                } else if (
+                    participant.status ===
+                    "cancelled"
+                ) {
+
+                    statusColor =
+                        "text-gray-600";
+
+                }
+
+
+                const displayDate =
+                    participant.display_date ||
+                    participant.date ||
+                    "-";
+
+
+                tbody.innerHTML += `
+
+                    <tr class="border-t">
+
+                        <td class="p-3">
+                            ${index + 1}
+                        </td>
+
+                        <td class="p-3">
+                            ${escapeHtml(
+                                participant.name || "-"
+                            )}
+                        </td>
+
+                        <td class="p-3">
+                            ${escapeHtml(
+                                participant.student_number || "-"
+                            )}
+                        </td>
+
+                        <td class="p-3">
+                            ${escapeHtml(
+                                participant.membership_id || "-"
+                            )}
+                        </td>
+
+                        <td class="p-3">
+                            ${escapeHtml(
+                                displayDate
+                            )}
+                        </td>
+
+                        <td class="p-3">
+                            ${escapeHtml(
+                                participant.recorded_time || "-"
+                            )}
+                        </td>
+
+                        <td class="p-3 ${statusColor}">
+                            ${formatParticipantStatus(
+                                participant.status
+                            )}
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | FORMAT STATUS
+    |--------------------------------------------------------------------------
+    */
+
+    function formatParticipantStatus(
+        status
+    ) {
+
+        if (status === "present") {
+            return "Present";
+        }
+
+        if (status === "registered") {
+            return "Registered";
+        }
+
+        if (status === "absent") {
+            return "Absent";
+        }
+
+        if (status === "cancelled") {
+            return "Cancelled";
+        }
+
+        return status || "-";
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ESCAPE HTML
+    |--------------------------------------------------------------------------
+    */
+
+    function escapeHtml(value) {
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | FILTER BUTTON
+    |--------------------------------------------------------------------------
+    */
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function() {
+
+            const button =
+                document.getElementById(
+                    "participantFilterButton"
+                );
+
+
+            if (button) {
+
+                button.onclick =
+                    handleParticipantFilterButton;
+
+            }
+
+        }
+    );
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLOSE PARTICIPANTS MODAL
+    |--------------------------------------------------------------------------
+    */
+
+    function closeParticipantsModal() {
+
+        document
+            .getElementById("participantsModal")
+            .classList.add("hidden");
+
+        currentEventId = null;
+
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| CREATE PARTICIPANT REPORT
+|--------------------------------------------------------------------------
+|
+| Opens the generated PDF directly in a new browser tab.
+|
+| IMPORTANT:
+| Only the APPLIED filters are sent to the report.
+| Unapplied changes in the filter controls are ignored.
+|
+*/
+
+    function createParticipantReport() {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Check Event
+        |--------------------------------------------------------------------------
+        */
+
+        if (!currentEventId) {
+
+            console.error(
+                "No event selected for report."
+            );
+
             return;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | President / VP Internal
-        |--------------------------------------------------------------------------
-        */
-
-        if ($user->role === 'officer' && in_array($user->officer_position, ['president', 'vice_president_internal'], true)) {
-            return;
-        }
-
-        abort(403);
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Authorization: Archive Management
-    |--------------------------------------------------------------------------
-    |
-    | Admin and President only.
-    |
-    */
-
-    private function authorizeArchiveManagement(): void
-    {
-        $user = auth()->user();
 
         /*
         |--------------------------------------------------------------------------
-        | Admin
+        | Check Applied Filters
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role === 'admin') {
+        if (
+            typeof appliedParticipantFilters ===
+            "undefined"
+        ) {
+
+            console.error(
+                "Applied participant filters are not available."
+            );
+
             return;
         }
+
 
         /*
         |--------------------------------------------------------------------------
-        | President
+        | Build Report URL
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role === 'officer' && $user->officer_position === 'president') {
-            return;
+        const params =
+            new URLSearchParams();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Year Level
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            appliedParticipantFilters.year
+        ) {
+
+            params.set(
+                "year_level",
+                appliedParticipantFilters.year
+            );
         }
 
-        abort(403);
-    }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Authorization: Permanent Deletion
-    |--------------------------------------------------------------------------
-    |
-    | Admin only.
-    |
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Section
+        |--------------------------------------------------------------------------
+        */
 
-    private function authorizePermanentDeletion(): void
-    {
-        if (auth()->user()->role !== 'admin') {
-            abort(403);
+        if (
+            appliedParticipantFilters.section
+        ) {
+
+            params.set(
+                "section",
+                appliedParticipantFilters.section
+            );
         }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Registered Date
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            appliedParticipantFilters.date
+        ) {
+
+            params.set(
+                "registered_date",
+                appliedParticipantFilters.date
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Status
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            appliedParticipantFilters.status
+        ) {
+
+            params.set(
+                "status",
+                appliedParticipantFilters.status
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Search
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            appliedParticipantFilters.search
+        ) {
+
+            params.set(
+                "search",
+                appliedParticipantFilters.search
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Applied Sort
+        |--------------------------------------------------------------------------
+        */
+
+        params.set(
+            "sort",
+            appliedParticipantFilters.sort || "az"
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Open PDF In New Tab
+        |--------------------------------------------------------------------------
+        */
+
+        const reportUrl =
+            "/admin/events/" +
+            currentEventId +
+            "/report?" +
+            params.toString();
+
+
+        window.open(
+            reportUrl,
+            "_blank"
+        );
     }
-}
+</script>

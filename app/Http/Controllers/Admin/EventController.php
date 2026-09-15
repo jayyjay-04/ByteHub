@@ -56,7 +56,6 @@ class EventController extends Controller
             ->withQueryString();
 
         $eventStats = Event::selectRaw("
-
             COUNT(*) as total_events,
 
             SUM(
@@ -79,15 +78,18 @@ class EventController extends Controller
                     THEN 1 ELSE 0
                 END
             ) as finished_events
-
         ")->first();
 
         return view('admin.events.index', [
 
             'events' => $events,
+
             'totalEvents' => $eventStats->total_events,
+
             'upcomingEvents' => $eventStats->upcoming_events,
+
             'presentEvents' => $eventStats->present_events,
+
             'finishedEvents' => $eventStats->finished_events,
 
         ]);
@@ -122,7 +124,10 @@ class EventController extends Controller
 
         }
 
-        if ($request->filled('filter') && $request->filter !== 'all') {
+        if (
+            $request->filled('filter')
+            && $request->filter !== 'all'
+        ) {
 
             $query->where(
                 'event_status',
@@ -199,13 +204,8 @@ class EventController extends Controller
     {
         $this->authorizeEventManagement();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Validate Event Details
-        |--------------------------------------------------------------------------
-        */
-
         $validated = $request->validate([
+
             'title' => [
                 'required',
                 'string',
@@ -242,27 +242,10 @@ class EventController extends Controller
                 'max:51200',
             ],
 
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Method
-            |--------------------------------------------------------------------------
-            */
-
             'registration_required' => [
                 'required',
                 'boolean',
             ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Maximum Participant
-            |--------------------------------------------------------------------------
-            |
-            | Optional for both registration methods.
-            | Maximum: 9,999 participants.
-            | Whole numbers only.
-            |
-            */
 
             'max_participants' => [
                 'nullable',
@@ -270,16 +253,6 @@ class EventController extends Controller
                 'min:1',
                 'max:9999',
             ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Fee
-            |--------------------------------------------------------------------------
-            |
-            | Maximum: 99,999.99
-            | Maximum 2 decimal places.
-            |
-            */
 
             'event_fee' => [
                 'nullable',
@@ -289,12 +262,6 @@ class EventController extends Controller
                 'decimal:0,2',
             ],
 
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Deadline
-            |--------------------------------------------------------------------------
-            */
-
             'registration_deadline' => [
                 'nullable',
                 'date',
@@ -302,35 +269,28 @@ class EventController extends Controller
                 'before_or_equal:2100-12-31',
             ],
 
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Fee Deadline
-            |--------------------------------------------------------------------------
-            */
-
             'registration_fee_deadline' => [
                 'nullable',
                 'date',
                 'after_or_equal:today',
                 'before_or_equal:2100-12-31',
             ],
+
         ]);
 
         /*
         |--------------------------------------------------------------------------
-        | Registration Method Rules
+        | Registration Method
         |--------------------------------------------------------------------------
         */
 
-        $registrationRequired = (bool) $request->registration_required;
+        $registrationRequired =
+            (bool) $request->registration_required;
 
         /*
         |--------------------------------------------------------------------------
         | No Pre-Registration
         |--------------------------------------------------------------------------
-        |
-        | Registration fee and registration deadline do not apply.
-        |
         */
 
         if (! $registrationRequired) {
@@ -350,6 +310,12 @@ class EventController extends Controller
 
         if ($registrationRequired) {
 
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Deadline Required
+            |--------------------------------------------------------------------------
+            */
+
             if (! $request->filled('registration_deadline')) {
 
                 return back()
@@ -361,14 +327,15 @@ class EventController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Registration Deadline Cannot Be After Event Date
+            | Registration Deadline Cannot Be Later Than Event Date
             |--------------------------------------------------------------------------
             */
 
             if (
                 $request->filled('event_date')
                 && $request->filled('registration_deadline')
-                && $request->registration_deadline > $request->event_date
+                && $request->registration_deadline >
+                    $request->event_date
             ) {
 
                 return back()
@@ -382,12 +349,10 @@ class EventController extends Controller
             |--------------------------------------------------------------------------
             | Registration Fee Deadline
             |--------------------------------------------------------------------------
-            |
-            | Only required for paid pre-registration events.
-            |
             */
 
-            $eventFee = $request->input('event_fee');
+            $eventFee =
+                $request->input('event_fee');
 
             if (
                 $eventFee !== null
@@ -395,7 +360,11 @@ class EventController extends Controller
                 && (float) $eventFee > 0
             ) {
 
-                if (! $request->filled('registration_fee_deadline')) {
+                if (
+                    ! $request->filled(
+                        'registration_fee_deadline'
+                    )
+                ) {
 
                     return back()
                         ->withErrors([
@@ -406,13 +375,13 @@ class EventController extends Controller
 
                 /*
                 |--------------------------------------------------------------------------
-                | Fee Deadline Cannot Be After Registration Deadline
+                | Fee Deadline Cannot Be Later Than Registration Deadline
                 |--------------------------------------------------------------------------
                 */
 
                 if (
-                    $request->registration_fee_deadline
-                    > $request->registration_deadline
+                    $request->registration_fee_deadline >
+                    $request->registration_deadline
                 ) {
 
                     return back()
@@ -424,13 +393,13 @@ class EventController extends Controller
 
                 /*
                 |--------------------------------------------------------------------------
-                | Fee Deadline Cannot Be After Event Date
+                | Fee Deadline Cannot Be Later Than Event Date
                 |--------------------------------------------------------------------------
                 */
 
                 if (
-                    $request->registration_fee_deadline
-                    > $request->event_date
+                    $request->registration_fee_deadline >
+                    $request->event_date
                 ) {
 
                     return back()
@@ -446,9 +415,6 @@ class EventController extends Controller
                 |--------------------------------------------------------------------------
                 | Free Pre-Registration
                 |--------------------------------------------------------------------------
-                |
-                | No payment deadline is needed when the event is free.
-                |
                 */
 
                 $validated['event_fee'] = null;
@@ -465,68 +431,44 @@ class EventController extends Controller
 
         $event = new Event;
 
-        $event->title = $validated['title'];
+        $event->title =
+            $validated['title'];
 
-        $event->description = $validated['description'];
+        $event->description =
+            $validated['description'];
 
-        $event->venue = $validated['venue'];
+        $event->venue =
+            $validated['venue'];
 
-        $event->event_date = $validated['event_date'];
+        $event->event_date =
+            $validated['event_date'];
 
-        $event->event_time = $validated['event_time'];
+        $event->event_time =
+            $validated['event_time'];
 
-        $event->registration_required = $registrationRequired;
-
-        /*
-        |--------------------------------------------------------------------------
-        | Maximum Participants
-        |--------------------------------------------------------------------------
-        |
-        | This is allowed for BOTH registration methods.
-        |
-        */
+        $event->registration_required =
+            $registrationRequired;
 
         $event->max_participants =
             $validated['max_participants'] ?? null;
 
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Fee
-        |--------------------------------------------------------------------------
-        */
-
         $event->event_fee =
             $validated['event_fee'] ?? null;
-
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Deadline
-        |--------------------------------------------------------------------------
-        */
 
         $event->registration_deadline =
             $validated['registration_deadline'] ?? null;
 
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Fee Deadline
-        |--------------------------------------------------------------------------
-        */
-
         $event->registration_fee_deadline =
             $validated['registration_fee_deadline'] ?? null;
 
-        /*
-        |--------------------------------------------------------------------------
-        | Initial Status
-        |--------------------------------------------------------------------------
-        */
+        $event->registration_status =
+            'open';
 
-        $event->registration_status = 'open';
+        $event->event_status =
+            'upcoming';
 
-        $event->event_status = 'upcoming';
-
-        $event->created_by = auth()->id();
+        $event->created_by =
+            auth()->id();
 
         /*
         |--------------------------------------------------------------------------
@@ -538,22 +480,22 @@ class EventController extends Controller
 
             $event->poster = $request
                 ->file('poster')
-                ->store('event-posters', config('filesystems.default'));
+                ->store(
+                    'event-posters',
+                    config('filesystems.default')
+                );
         }
 
         $event->save();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Update Registration Status
-        |--------------------------------------------------------------------------
-        */
 
         $event->updateRegistrationStatus();
 
         return redirect()
             ->route('admin.events.index')
-            ->with('success', 'Event created successfully.');
+            ->with(
+                'success',
+                'Event created successfully.'
+            );
     }
 
     /*
@@ -579,16 +521,20 @@ class EventController extends Controller
         if ($event->event_status === 'finished') {
 
             return back()
-                ->with('error', 'Finished events cannot be edited.');
+                ->with(
+                    'error',
+                    'Finished events cannot be edited.'
+                );
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Validate Event Details
+        | Validate Event
         |--------------------------------------------------------------------------
         */
 
         $validated = $request->validate([
+
             'title' => [
                 'required',
                 'string',
@@ -625,27 +571,10 @@ class EventController extends Controller
                 'max:51200',
             ],
 
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Method
-            |--------------------------------------------------------------------------
-            */
-
             'registration_required' => [
                 'required',
                 'boolean',
             ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Maximum Participant
-            |--------------------------------------------------------------------------
-            |
-            | Optional for both registration methods.
-            | Whole numbers only.
-            | Maximum 9,999.
-            |
-            */
 
             'max_participants' => [
                 'nullable',
@@ -653,16 +582,6 @@ class EventController extends Controller
                 'min:1',
                 'max:9999',
             ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Fee
-            |--------------------------------------------------------------------------
-            |
-            | Maximum 99,999.99
-            | Maximum 2 decimal places.
-            |
-            */
 
             'event_fee' => [
                 'nullable',
@@ -672,12 +591,6 @@ class EventController extends Controller
                 'decimal:0,2',
             ],
 
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Deadline
-            |--------------------------------------------------------------------------
-            */
-
             'registration_deadline' => [
                 'nullable',
                 'date',
@@ -685,18 +598,13 @@ class EventController extends Controller
                 'before_or_equal:2100-12-31',
             ],
 
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Fee Deadline
-            |--------------------------------------------------------------------------
-            */
-
             'registration_fee_deadline' => [
                 'nullable',
                 'date',
                 'after_or_equal:today',
                 'before_or_equal:2100-12-31',
             ],
+
         ]);
 
         /*
@@ -705,15 +613,13 @@ class EventController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $registrationRequired = (bool) $request->registration_required;
+        $registrationRequired =
+            (bool) $request->registration_required;
 
         /*
         |--------------------------------------------------------------------------
         | No Pre-Registration
         |--------------------------------------------------------------------------
-        |
-        | Registration fee and registration deadlines do not apply.
-        |
         */
 
         if (! $registrationRequired) {
@@ -733,13 +639,11 @@ class EventController extends Controller
 
         if ($registrationRequired) {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Registration Deadline Is Required
-            |--------------------------------------------------------------------------
-            */
-
-            if (! $request->filled('registration_deadline')) {
+            if (
+                ! $request->filled(
+                    'registration_deadline'
+                )
+            ) {
 
                 return back()
                     ->withErrors([
@@ -750,13 +654,13 @@ class EventController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Registration Deadline Cannot Be After Event Date
+            | Registration Deadline Cannot Be Later Than Event Date
             |--------------------------------------------------------------------------
             */
 
             if (
-                $request->registration_deadline
-                > $request->event_date
+                $request->registration_deadline >
+                $request->event_date
             ) {
 
                 return back()
@@ -770,12 +674,10 @@ class EventController extends Controller
             |--------------------------------------------------------------------------
             | Registration Fee Deadline
             |--------------------------------------------------------------------------
-            |
-            | Only paid pre-registration events require this.
-            |
             */
 
-            $eventFee = $request->input('event_fee');
+            $eventFee =
+                $request->input('event_fee');
 
             if (
                 $eventFee !== null
@@ -783,7 +685,11 @@ class EventController extends Controller
                 && (float) $eventFee > 0
             ) {
 
-                if (! $request->filled('registration_fee_deadline')) {
+                if (
+                    ! $request->filled(
+                        'registration_fee_deadline'
+                    )
+                ) {
 
                     return back()
                         ->withErrors([
@@ -794,13 +700,13 @@ class EventController extends Controller
 
                 /*
                 |--------------------------------------------------------------------------
-                | Fee Deadline Cannot Be After Registration Deadline
+                | Fee Deadline Cannot Be Later Than Registration Deadline
                 |--------------------------------------------------------------------------
                 */
 
                 if (
-                    $request->registration_fee_deadline
-                    > $request->registration_deadline
+                    $request->registration_fee_deadline >
+                    $request->registration_deadline
                 ) {
 
                     return back()
@@ -812,13 +718,13 @@ class EventController extends Controller
 
                 /*
                 |--------------------------------------------------------------------------
-                | Fee Deadline Cannot Be After Event Date
+                | Fee Deadline Cannot Be Later Than Event Date
                 |--------------------------------------------------------------------------
                 */
 
                 if (
-                    $request->registration_fee_deadline
-                    > $request->event_date
+                    $request->registration_fee_deadline >
+                    $request->event_date
                 ) {
 
                     return back()
@@ -829,12 +735,6 @@ class EventController extends Controller
                 }
 
             } else {
-
-                /*
-                |--------------------------------------------------------------------------
-                | Free Pre-Registration
-                |--------------------------------------------------------------------------
-                */
 
                 $validated['event_fee'] = null;
 
@@ -848,60 +748,39 @@ class EventController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $event->title = $validated['title'];
+        $event->title =
+            $validated['title'];
 
-        $event->description = $validated['description'];
+        $event->description =
+            $validated['description'];
 
-        $event->venue = $validated['venue'];
+        $event->venue =
+            $validated['venue'];
 
-        $event->event_date = $validated['event_date'];
+        $event->event_date =
+            $validated['event_date'];
 
-        $event->event_time = $validated['event_time'];
+        $event->event_time =
+            $validated['event_time'];
 
-        $event->registration_required = $registrationRequired;
-
-        /*
-        |--------------------------------------------------------------------------
-        | Maximum Participants
-        |--------------------------------------------------------------------------
-        |
-        | Allowed for both pre-registration and open-attendance events.
-        |
-        */
+        $event->registration_required =
+            $registrationRequired;
 
         $event->max_participants =
             $validated['max_participants'] ?? null;
 
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Fee
-        |--------------------------------------------------------------------------
-        */
-
         $event->event_fee =
             $validated['event_fee'] ?? null;
 
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Deadline
-        |--------------------------------------------------------------------------
-        */
-
         $event->registration_deadline =
             $validated['registration_deadline'] ?? null;
-
-        /*
-        |--------------------------------------------------------------------------
-        | Registration Fee Deadline
-        |--------------------------------------------------------------------------
-        */
 
         $event->registration_fee_deadline =
             $validated['registration_fee_deadline'] ?? null;
 
         /*
         |--------------------------------------------------------------------------
-        | Poster Upload
+        | Upload Poster
         |--------------------------------------------------------------------------
         */
 
@@ -917,17 +796,14 @@ class EventController extends Controller
 
         $event->save();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Recalculate Registration Status
-        |--------------------------------------------------------------------------
-        */
-
         $event->updateRegistrationStatus();
 
         return redirect()
             ->route('admin.events.index')
-            ->with('success', 'Event updated successfully.');
+            ->with(
+                'success',
+                'Event updated successfully.'
+            );
     }
 
     /*
@@ -1013,7 +889,6 @@ class EventController extends Controller
             )->delete(
                 $event->poster
             );
-
         }
 
         $event->forceDelete();
@@ -1025,10 +900,23 @@ class EventController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Participants Data
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Participants Data
+    |--------------------------------------------------------------------------
+    |
+    | Participant information displayed in the Event Participants list.
+    |
+    | Columns:
+    |
+    | Student No.
+    | Name
+    | Year Level
+    | Section
+    | Registration Status
+    | Attendance Status
+    | Check-in Time
+    |
+    */
 
     public function participantsData($id)
     {
@@ -1065,28 +953,40 @@ class EventController extends Controller
             | Approved Event Payments
             |--------------------------------------------------------------------------
             |
-            | An approved payment means the pre-registered participant
-            | successfully secured their slot.
+            | For paid events:
+            |
+            | Approved payment = Registered
+            | No approved payment = Pre-registered
             |
             */
 
             $approvedPayments = MembershipPayment::query()
-                ->where('event_id', $event->id)
-                ->where('payment_status', 'approved')
+                ->where(
+                    'event_id',
+                    $event->id
+                )
+                ->where(
+                    'payment_status',
+                    'approved'
+                )
                 ->pluck('user_id')
                 ->flip();
 
             $participants = $event->registrations
+
+                /*
+                |--------------------------------------------------------------------------
+                | Do Not Show Cancelled Registrations
+                |--------------------------------------------------------------------------
+                */
+
                 ->filter(function ($registration) {
 
-                    /*
-                    | Cancelled registrations should not appear in
-                    | the active participant list.
-                    */
-
-                    return $registration->status !== 'cancelled';
+                    return $registration->status !==
+                        'cancelled';
 
                 })
+
                 ->map(function ($registration) use (
                     $event,
                     $attendanceMap,
@@ -1094,7 +994,9 @@ class EventController extends Controller
                 ) {
 
                     $memberProfile =
-                        $registration->user->memberProfile;
+                        $registration
+                            ->user
+                            ->memberProfile;
 
                     /*
                     |--------------------------------------------------------------------------
@@ -1102,11 +1004,13 @@ class EventController extends Controller
                     |--------------------------------------------------------------------------
                     */
 
-                    $registrationStatus = 'Registered';
+                    $registrationStatus =
+                        'Registered';
 
                     /*
-                    | Paid pre-registration:
-                    | no approved payment = Pre-registered
+                    |--------------------------------------------------------------------------
+                    | Paid Pre-Registration
+                    |--------------------------------------------------------------------------
                     */
 
                     if (
@@ -1117,7 +1021,8 @@ class EventController extends Controller
                         )
                     ) {
 
-                        $registrationStatus = 'Pre-registered';
+                        $registrationStatus =
+                            'Pre-registered';
                     }
 
                     /*
@@ -1133,31 +1038,47 @@ class EventController extends Controller
 
                     if ($attendance) {
 
-                        $attendanceStatus = 'Present';
+                        $attendanceStatus =
+                            'Present';
 
-                    } elseif ($event->event_status === 'finished') {
+                    } elseif (
+                        $event->event_status ===
+                        'finished'
+                    ) {
 
-                        $attendanceStatus = 'Absent';
+                        $attendanceStatus =
+                            'Absent';
 
                     } else {
 
                         /*
-                        | Before the event is finished, absence cannot
-                        | yet be considered final.
+                        |--------------------------------------------------------------------------
+                        | Before Event Completion
+                        |--------------------------------------------------------------------------
+                        |
+                        | The adviser requires Present/Absent.
+                        | Until the event is finished, a participant
+                        | without attendance is displayed as Absent.
+                        |
                         */
 
-                        $attendanceStatus = 'Absent';
+                        $attendanceStatus =
+                            'Absent';
                     }
 
                     return [
 
-                        'student_number' => $memberProfile->student_number,
+                        'student_number' => $memberProfile
+                            ->student_number,
 
-                        'name' => $memberProfile->fullName(),
+                        'name' => $memberProfile
+                            ->fullName(),
 
-                        'year_level' => $memberProfile->year_level,
+                        'year_level' => $memberProfile
+                            ->year_level,
 
-                        'section' => $memberProfile->section,
+                        'section' => $memberProfile
+                            ->section,
 
                         'registration_status' => $registrationStatus,
 
@@ -1165,17 +1086,27 @@ class EventController extends Controller
 
                         'check_in_time' => $attendance &&
                             $attendance->time_in
-                                ? $attendance->time_in->format('h:i A')
+                                ? $attendance->time_in
+                                    ->format('h:i A')
                                 : '-',
 
                         /*
-                        | Used internally for sorting.
+                        |--------------------------------------------------------------------------
+                        | Internal Sorting Date
+                        |--------------------------------------------------------------------------
+                        |
+                        | Not displayed in the participant table.
+                        |
                         */
 
-                        'sort_date' => $registration->created_at
-                            ->format('Y-m-d H:i:s'),
+                        'sort_date' => $registration
+                            ->created_at
+                            ->format(
+                                'Y-m-d H:i:s'
+                            ),
                     ];
                 })
+
                 ->values();
 
         } else {
@@ -1191,24 +1122,36 @@ class EventController extends Controller
             ]);
 
             $participants = $event->attendances
+
                 ->map(function ($attendance) {
 
                     $memberProfile =
-                        $attendance->user->memberProfile;
+                        $attendance
+                            ->user
+                            ->memberProfile;
 
                     return [
 
-                        'student_number' => $memberProfile->student_number,
+                        'student_number' => $memberProfile
+                            ->student_number,
 
-                        'name' => $memberProfile->fullName(),
+                        'name' => $memberProfile
+                            ->fullName(),
 
-                        'year_level' => $memberProfile->year_level,
+                        'year_level' => $memberProfile
+                            ->year_level,
 
-                        'section' => $memberProfile->section,
+                        'section' => $memberProfile
+                            ->section,
 
                         /*
-                        | No pre-registration means the participant
-                        | becomes registered through attendance.
+                        |--------------------------------------------------------------------------
+                        | No pre-registration
+                        |--------------------------------------------------------------------------
+                        |
+                        | The participant is registered through
+                        | attendance.
+                        |
                         */
 
                         'registration_status' => 'Registered',
@@ -1216,33 +1159,44 @@ class EventController extends Controller
                         'attendance_status' => 'Present',
 
                         'check_in_time' => $attendance->time_in
-                                ? $attendance->time_in->format('h:i A')
+                                ? $attendance->time_in
+                                    ->format('h:i A')
                                 : '-',
 
                         /*
-                        | Used internally for sorting.
+                        |--------------------------------------------------------------------------
+                        | Internal Sorting Date
+                        |--------------------------------------------------------------------------
                         */
 
-                        'sort_date' => $attendance->created_at
-                            ->format('Y-m-d H:i:s'),
+                        'sort_date' => $attendance
+                            ->created_at
+                            ->format(
+                                'Y-m-d H:i:s'
+                            ),
                     ];
                 })
+
                 ->values();
         }
 
         return response()->json([
+
             'participants' => $participants,
+
         ]);
     }
 
     /*
-|--------------------------------------------------------------------------
-| Event Participant / Attendance Report
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Event Participant / Attendance Report
+    |--------------------------------------------------------------------------
+    */
 
-    public function report(Request $request, Event $event)
-    {
+    public function report(
+        Request $request,
+        Event $event
+    ) {
         $this->authorizeEventManagement();
 
         /*
@@ -1251,36 +1205,49 @@ class EventController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $type = $request->input('type');
+        $type =
+            $request->input('type');
 
         /*
         |--------------------------------------------------------------------------
         | Applied Filters
         |--------------------------------------------------------------------------
         |
-        | These values should come from the participant filters AFTER the
-        | user clicks "Apply Filters".
+        | These must come from the filters AFTER
+        | the user clicks Apply Filters.
         |
         */
 
-        $yearLevel = $request->input('year_level');
+        $yearLevel =
+            $request->input('year_level');
 
-        $section = $request->input('section');
+        $section =
+            $request->input('section');
 
-        $registeredDate = $request->input('registered_date');
+        $registrationStatus =
+            $request->input(
+                'registration_status'
+            );
 
-        $statusFilter = $request->input('status');
+        $attendanceStatus =
+            $request->input(
+                'attendance_status'
+            );
 
         $search = trim(
             strtolower(
-                $request->input('search', '')
+                $request->input(
+                    'search',
+                    ''
+                )
             )
         );
 
-        $sort = $request->input(
-            'sort',
-            'az'
-        );
+        $sort =
+            $request->input(
+                'sort',
+                'newest'
+            );
 
         /*
         |--------------------------------------------------------------------------
@@ -1289,8 +1256,11 @@ class EventController extends Controller
         */
 
         $event->load([
+
             'registrations.user.memberProfile',
+
             'attendances.user.memberProfile',
+
         ]);
 
         /*
@@ -1299,207 +1269,218 @@ class EventController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $participants = collect();
+        $participants =
+            collect();
 
         /*
         |--------------------------------------------------------------------------
-        | EVENT WITH PRE-REGISTRATION
+        | PRE-REGISTRATION EVENT
         |--------------------------------------------------------------------------
         */
 
         if ($event->registration_required) {
 
-            $attendanceMap = $event->attendances
-                ->keyBy('user_id');
+            $attendanceMap =
+                $event->attendances
+                    ->keyBy('user_id');
 
-            $attendanceUserIds = $event->attendances
-                ->pluck('user_id')
-                ->toArray();
+            /*
+            |--------------------------------------------------------------------------
+            | Approved Payments
+            |--------------------------------------------------------------------------
+            */
 
-            $participants = $event->registrations->map(
-                function ($registration) use (
-                    $attendanceUserIds,
-                    $attendanceMap,
-                    $event
-                ) {
+            $approvedPayments =
+                MembershipPayment::query()
+                    ->where(
+                        'event_id',
+                        $event->id
+                    )
+                    ->where(
+                        'payment_status',
+                        'approved'
+                    )
+                    ->pluck('user_id')
+                    ->flip();
 
-                    $memberProfile =
+            $participants =
+                $event->registrations
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Remove Cancelled Registrations
+                    |--------------------------------------------------------------------------
+                    */
+
+                    ->filter(function (
                         $registration
-                            ->user
-                            ->memberProfile;
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Determine Participant Status
-                    |--------------------------------------------------------------------------
-                    */
-
-                    $status = 'registered';
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Cancelled Registration
-                    |--------------------------------------------------------------------------
-                    */
-
-                    if (
-                        $registration->status ===
-                        'cancelled'
                     ) {
 
-                        $status = 'cancelled';
+                        return $registration->status !==
+                            'cancelled';
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Present
-                        |--------------------------------------------------------------------------
-                        */
+                    })
 
-                    } elseif (
-                        in_array(
-                            $registration->user_id,
-                            $attendanceUserIds
-                        )
+                    ->map(function (
+                        $registration
+                    ) use (
+                        $event,
+                        $attendanceMap,
+                        $approvedPayments
                     ) {
 
-                        $status = 'present';
+                        $memberProfile =
+                            $registration
+                                ->user
+                                ->memberProfile;
 
                         /*
                         |--------------------------------------------------------------------------
-                        | Absent
+                        | Registration Status
                         |--------------------------------------------------------------------------
                         */
 
-                    } elseif (
-                        $event->event_status ===
-                        'finished'
-                    ) {
+                        $registrationStatus =
+                            'Registered';
 
-                        $status = 'absent';
-                    }
+                        if (
+                            $event->event_fee !== null
+                            && (float) $event->event_fee > 0
+                            && ! $approvedPayments->has(
+                                $registration->user_id
+                            )
+                        ) {
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Attendance Record
-                    |--------------------------------------------------------------------------
-                    */
-
-                    $attendance =
-                        $attendanceMap->get(
-                            $registration->user_id
-                        );
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Participant Data
-                    |--------------------------------------------------------------------------
-                    */
-
-                    return [
-
-                        'name' => $memberProfile->fullName(),
-
-                        'student_number' => $memberProfile->student_number,
-
-                        'membership_id' => $memberProfile->membership_id,
-
-                        'year_level' => $memberProfile->year_level,
-
-                        'section' => $memberProfile->section,
+                            $registrationStatus =
+                                'Pre-registered';
+                        }
 
                         /*
-                        | Registration date is used for
-                        | pre-registration events.
+                        |--------------------------------------------------------------------------
+                        | Attendance Status
+                        |--------------------------------------------------------------------------
                         */
 
-                        'date' => $registration->created_at,
+                        $attendance =
+                            $attendanceMap->get(
+                                $registration->user_id
+                            );
 
-                        'display_date' => $registration->created_at
-                            ->format('M d, Y'),
+                        if ($attendance) {
 
-                        /*
-                        | Time the attendance was recorded.
-                        */
+                            $attendanceStatus =
+                                'Present';
 
-                        'recorded_date' => $attendance &&
-                            $attendance->time_in
-                                ? $attendance->time_in
-                                : null,
+                        } elseif (
+                            $event->event_status ===
+                            'finished'
+                        ) {
 
-                        'recorded_time' => $attendance &&
-                            $attendance->time_in
-                                ? $attendance->time_in
-                                    ->format('h:i A')
-                                : '-',
+                            $attendanceStatus =
+                                'Absent';
 
-                        'status' => $status,
-                    ];
-                }
-            );
+                        } else {
+
+                            $attendanceStatus =
+                                'Absent';
+                        }
+
+                        return [
+
+                            'student_number' => $memberProfile
+                                ->student_number,
+
+                            'name' => $memberProfile
+                                ->fullName(),
+
+                            'year_level' => $memberProfile
+                                ->year_level,
+
+                            'section' => $memberProfile
+                                ->section,
+
+                            'registration_status' => $registrationStatus,
+
+                            'attendance_status' => $attendanceStatus,
+
+                            'check_in_time' => $attendance &&
+                                $attendance->time_in
+                                    ? $attendance->time_in
+                                        ->format('h:i A')
+                                    : '-',
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Internal Sorting Date
+                            |--------------------------------------------------------------------------
+                            */
+
+                            'sort_date' => $registration
+                                ->created_at
+                                ->format(
+                                    'Y-m-d H:i:s'
+                                ),
+
+                        ];
+                    });
 
         } else {
 
             /*
             |--------------------------------------------------------------------------
-            | EVENT WITHOUT PRE-REGISTRATION
+            | NO PRE-REGISTRATION EVENT
             |--------------------------------------------------------------------------
-            |
-            | Open-attendance events do not have registrations.
-            | Every attendance record represents a participant.
-            |
             */
 
             $participants =
-                $event->attendances->map(
-                    function ($attendance) {
+                $event->attendances
+
+                    ->map(function (
+                        $attendance
+                    ) {
 
                         $memberProfile =
                             $attendance
                                 ->user
                                 ->memberProfile;
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Participant Data
-                        |--------------------------------------------------------------------------
-                        */
-
                         return [
 
-                            'name' => $memberProfile->fullName(),
+                            'student_number' => $memberProfile
+                                ->student_number,
 
-                            'student_number' => $memberProfile->student_number,
+                            'name' => $memberProfile
+                                ->fullName(),
 
-                            'membership_id' => $memberProfile->membership_id,
+                            'year_level' => $memberProfile
+                                ->year_level,
 
-                            'year_level' => $memberProfile->year_level,
+                            'section' => $memberProfile
+                                ->section,
 
-                            'section' => $memberProfile->section,
+                            'registration_status' => 'Registered',
 
-                            /*
-                            | Open-attendance events do not have
-                            | registration records, so the attendance
-                            | creation date is used as the participant date.
-                            */
+                            'attendance_status' => 'Present',
 
-                            'date' => $attendance->created_at,
-
-                            'display_date' => $attendance->created_at
-                                ->format('M d, Y'),
-
-                            'recorded_date' => $attendance->time_in
-                                    ? $attendance->time_in
-                                    : null,
-
-                            'recorded_time' => $attendance->time_in
+                            'check_in_time' => $attendance->time_in
                                     ? $attendance->time_in
                                         ->format('h:i A')
                                     : '-',
 
-                            'status' => 'present',
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Internal Sorting Date
+                            |--------------------------------------------------------------------------
+                            */
+
+                            'sort_date' => $attendance
+                                ->created_at
+                                ->format(
+                                    'Y-m-d H:i:s'
+                                ),
+
                         ];
-                    }
-                );
+                    });
         }
 
         /*
@@ -1512,13 +1493,20 @@ class EventController extends Controller
 
             $participants =
                 $participants->filter(
-                    function ($participant) use (
+                    function (
+                        $participant
+                    ) use (
                         $yearLevel
                     ) {
 
                         return
-                            $participant['year_level'] ===
+                            (string)
+                            $participant[
+                                'year_level'
+                            ] ===
+                            (string)
                             $yearLevel;
+
                     }
                 );
         }
@@ -1533,88 +1521,88 @@ class EventController extends Controller
 
             $participants =
                 $participants->filter(
-                    function ($participant) use (
+                    function (
+                        $participant
+                    ) use (
                         $section
                     ) {
 
                         return
-                            $participant['section'] ===
+                            (string)
+                            $participant[
+                                'section'
+                            ] ===
+                            (string)
                             $section;
+
                     }
                 );
         }
 
         /*
         |--------------------------------------------------------------------------
-        | REGISTERED DATE FILTER
+        | REGISTRATION STATUS FILTER
         |--------------------------------------------------------------------------
-        |
-        | For pre-registration events:
-        |     registration date
-        |
-        | For open-attendance events:
-        |     attendance date
-        |
         */
 
-        if ($registeredDate) {
+        if ($registrationStatus) {
 
-            $filterDate =
-                substr(
-                    $registeredDate,
-                    0,
-                    10
+            $normalizedRegistrationStatus =
+                strtolower(
+                    $registrationStatus
                 );
 
             $participants =
                 $participants->filter(
-                    function ($participant) use (
-                        $filterDate
+                    function (
+                        $participant
+                    ) use (
+                        $normalizedRegistrationStatus
                     ) {
 
-                        if (
-                            empty(
-                                $participant['date']
-                            )
-                        ) {
+                        return strtolower(
+                            $participant[
+                                'registration_status'
+                            ]
+                        ) ===
+                        str_replace(
+                            '-',
+                            ' ',
+                            $normalizedRegistrationStatus
+                        );
 
-                            return false;
-                        }
-
-                        return
-                            $participant['date']
-                                ->format('Y-m-d') ===
-                            $filterDate;
                     }
                 );
         }
 
         /*
         |--------------------------------------------------------------------------
-        | STATUS FILTER
+        | ATTENDANCE STATUS FILTER
         |--------------------------------------------------------------------------
-        |
-        | Supported participant statuses:
-        |
-        | registered
-        | present
-        | absent
-        |
-        | Existing cancelled records are preserved.
-        |
         */
 
-        if ($statusFilter) {
+        if ($attendanceStatus) {
+
+            $normalizedAttendanceStatus =
+                strtolower(
+                    $attendanceStatus
+                );
 
             $participants =
                 $participants->filter(
-                    function ($participant) use (
-                        $statusFilter
+                    function (
+                        $participant
+                    ) use (
+                        $normalizedAttendanceStatus
                     ) {
 
-                        return
-                            $participant['status'] ===
-                            $statusFilter;
+                        return strtolower(
+                            $participant[
+                                'attendance_status'
+                            ]
+                        ) ===
+                        $normalizedAttendanceStatus;
+
                     }
                 );
         }
@@ -1624,7 +1612,7 @@ class EventController extends Controller
         | SEARCH FILTER
         |--------------------------------------------------------------------------
         |
-        | Search by:
+        | Search:
         |
         | - Name
         | - Student Number
@@ -1635,13 +1623,17 @@ class EventController extends Controller
 
             $participants =
                 $participants->filter(
-                    function ($participant) use (
+                    function (
+                        $participant
+                    ) use (
                         $search
                     ) {
 
                         $name =
                             strtolower(
-                                $participant['name'] ?? ''
+                                $participant[
+                                    'name'
+                                ] ?? ''
                             );
 
                         $studentNumber =
@@ -1655,25 +1647,27 @@ class EventController extends Controller
                             str_contains(
                                 $name,
                                 $search
-                            ) ||
+                            )
+                            ||
                             str_contains(
                                 $studentNumber,
                                 $search
                             );
+
                     }
                 );
         }
 
         /*
         |--------------------------------------------------------------------------
-        | SORTING
+        | SORT
         |--------------------------------------------------------------------------
         |
-        | A-Z:
-        |     Ascending by participant name
+        | newest:
+        | Newest to Oldest
         |
-        | Z-A:
-        |     Descending by participant name
+        | oldest:
+        | Oldest to Newest
         |
         */
 
@@ -1683,36 +1677,35 @@ class EventController extends Controller
                     function (
                         $a,
                         $b
-                    ) use ($sort) {
+                    ) use (
+                        $sort
+                    ) {
 
-                        $nameA =
-                            strtolower(
-                                $a['name'] ?? ''
-                            );
+                        $dateA =
+                            $a['sort_date'] ??
+                            '';
 
-                        $nameB =
-                            strtolower(
-                                $b['name'] ?? ''
-                            );
+                        $dateB =
+                            $b['sort_date'] ??
+                            '';
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Z-A
-                        |--------------------------------------------------------------------------
-                        */
+                        if (
+                            $sort ===
+                            'oldest'
+                        ) {
 
-                        if ($sort === 'za') {
-
-                            return $nameB <=> $nameA;
+                            return
+                                strcmp(
+                                    $dateA,
+                                    $dateB
+                                );
                         }
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | A-Z
-                        |--------------------------------------------------------------------------
-                        */
-
-                        return $nameA <=> $nameB;
+                        return
+                            strcmp(
+                                $dateB,
+                                $dateA
+                            );
                     }
                 )
                 ->values();
@@ -1727,11 +1720,13 @@ class EventController extends Controller
             Pdf::loadView(
                 'admin.events.reports.event-report',
                 [
+
                     'event' => $event,
 
                     'participants' => $participants,
 
                     'type' => $type,
+
                 ]
             );
 
@@ -1755,7 +1750,9 @@ class EventController extends Controller
         return $pdf->stream(
 
             $type === 'attendance'
+
                 ? 'event-attendance-report.pdf'
+
                 : 'event-participant-list.pdf'
         );
     }
@@ -1770,7 +1767,8 @@ class EventController extends Controller
     {
         $this->authorizeEventManagement();
 
-        $event = Event::findOrFail($id);
+        $event =
+            Event::findOrFail($id);
 
         $event->update([
 
@@ -1794,7 +1792,8 @@ class EventController extends Controller
     {
         $this->authorizeEventManagement();
 
-        $event = Event::findOrFail($id);
+        $event =
+            Event::findOrFail($id);
 
         $event->update([
 
@@ -1819,16 +1818,29 @@ class EventController extends Controller
 
     private function authorizeEventManagement(): void
     {
-        $user = auth()->user();
+        $user =
+            auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
 
         if ($user->role === 'admin') {
 
             return;
-
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | President / VP Internal
+        |--------------------------------------------------------------------------
+        */
+
         if (
-            $user->role === 'officer' &&
+            $user->role === 'officer'
+            &&
             in_array(
                 $user->officer_position,
                 [
@@ -1840,7 +1852,6 @@ class EventController extends Controller
         ) {
 
             return;
-
         }
 
         abort(403);
@@ -1857,21 +1868,34 @@ class EventController extends Controller
 
     private function authorizeArchiveManagement(): void
     {
-        $user = auth()->user();
+        $user =
+            auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
 
         if ($user->role === 'admin') {
 
             return;
-
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | President
+        |--------------------------------------------------------------------------
+        */
+
         if (
-            $user->role === 'officer' &&
-            $user->officer_position === 'president'
+            $user->role === 'officer'
+            &&
+            $user->officer_position ===
+                'president'
         ) {
 
             return;
-
         }
 
         abort(403);
@@ -1888,10 +1912,12 @@ class EventController extends Controller
 
     private function authorizePermanentDeletion(): void
     {
-        if (auth()->user()->role !== 'admin') {
+        if (
+            auth()->user()->role !==
+            'admin'
+        ) {
 
             abort(403);
-
         }
     }
 }
