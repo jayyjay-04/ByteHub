@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
-use App\Services\NotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -199,13 +198,29 @@ class EventController extends Controller
     {
         $this->authorizeEventManagement();
 
-        $request->validate([
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Event Details
+        |--------------------------------------------------------------------------
+        */
 
-            'title' => 'required|string|max:255',
+        $validated = $request->validate([
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+            ],
 
-            'description' => 'required|string',
+            'description' => [
+                'required',
+                'string',
+            ],
 
-            'venue' => 'required|string|max:255',
+            'venue' => [
+                'required',
+                'string',
+                'max:255',
+            ],
 
             'event_date' => [
                 'required',
@@ -214,7 +229,10 @@ class EventController extends Controller
                 'before_or_equal:2100-12-31',
             ],
 
-            'event_time' => 'required',
+            'event_time' => [
+                'required',
+                'date_format:H:i',
+            ],
 
             'poster' => [
                 'nullable',
@@ -223,10 +241,44 @@ class EventController extends Controller
                 'max:51200',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Method
+            |--------------------------------------------------------------------------
+            */
+
             'registration_required' => [
                 'required',
                 'boolean',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Maximum Participant
+            |--------------------------------------------------------------------------
+            |
+            | Optional for both registration methods.
+            | Maximum: 9,999 participants.
+            | Whole numbers only.
+            |
+            */
+
+            'max_participants' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:9999',
+            ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Fee
+            |--------------------------------------------------------------------------
+            |
+            | Maximum: 99,999.99
+            | Maximum 2 decimal places.
+            |
+            */
 
             'event_fee' => [
                 'nullable',
@@ -236,140 +288,271 @@ class EventController extends Controller
                 'decimal:0,2',
             ],
 
-            'max_participants' => [
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Deadline
+            |--------------------------------------------------------------------------
+            */
+
+            'registration_deadline' => [
                 'nullable',
-                'integer',
-                'min:1',
-                'max:9999',
+                'date',
+                'after_or_equal:today',
+                'before_or_equal:2100-12-31',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Fee Deadline
+            |--------------------------------------------------------------------------
+            */
+
+            'registration_fee_deadline' => [
+                'nullable',
+                'date',
+                'after_or_equal:today',
+                'before_or_equal:2100-12-31',
+            ],
         ]);
-        if ($request->registration_required == 1) {
 
-            $request->validate([
+        /*
+        |--------------------------------------------------------------------------
+        | Registration Method Rules
+        |--------------------------------------------------------------------------
+        */
 
-                'registration_deadline' => [
-                    'required',
-                    'date',
-                    'after_or_equal:today',
-                    'before_or_equal:2100-12-31',
-                    'before_or_equal:event_date',
-                ],
+        $registrationRequired = (bool) $request->registration_required;
 
-            ]);
+        /*
+        |--------------------------------------------------------------------------
+        | No Pre-Registration
+        |--------------------------------------------------------------------------
+        |
+        | Registration fee and registration deadline do not apply.
+        |
+        */
+
+        if (! $registrationRequired) {
+
+            $validated['event_fee'] = null;
+
+            $validated['registration_deadline'] = null;
+
+            $validated['registration_fee_deadline'] = null;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Required Pre-Registration
+        |--------------------------------------------------------------------------
+        */
+
+        if ($registrationRequired) {
+
+            if (! $request->filled('registration_deadline')) {
+
+                return back()
+                    ->withErrors([
+                        'registration_deadline' => 'Registration Deadline is required when pre-registration is enabled.',
+                    ])
+                    ->withInput();
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Deadline Cannot Be After Event Date
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                $request->filled('event_date')
+                && $request->filled('registration_deadline')
+                && $request->registration_deadline > $request->event_date
+            ) {
+
+                return back()
+                    ->withErrors([
+                        'registration_deadline' => 'Registration Deadline cannot be later than the Event Date.',
+                    ])
+                    ->withInput();
+            }
 
             /*
             |--------------------------------------------------------------------------
             | Registration Fee Deadline
             |--------------------------------------------------------------------------
             |
-            | A fee deadline only applies when the event has a registration fee.
+            | Only required for paid pre-registration events.
             |
             */
 
+            $eventFee = $request->input('event_fee');
+
             if (
-                $request->filled('event_fee') &&
-                (float) $request->event_fee > 0
+                $eventFee !== null
+                && $eventFee !== ''
+                && (float) $eventFee > 0
             ) {
 
-                $request->validate([
+                if (! $request->filled('registration_fee_deadline')) {
 
-                    'registration_fee_deadline' => [
-                        'required',
-                        'date',
-                        'after_or_equal:today',
-                        'before_or_equal:2100-12-31',
-                        'before_or_equal:registration_deadline',
-                    ],
+                    return back()
+                        ->withErrors([
+                            'registration_fee_deadline' => 'Registration Fee Deadline is required for paid events.',
+                        ])
+                        ->withInput();
+                }
 
-                ]);
+                /*
+                |--------------------------------------------------------------------------
+                | Fee Deadline Cannot Be After Registration Deadline
+                |--------------------------------------------------------------------------
+                */
 
+                if (
+                    $request->registration_fee_deadline
+                    > $request->registration_deadline
+                ) {
+
+                    return back()
+                        ->withErrors([
+                            'registration_fee_deadline' => 'Registration Fee Deadline cannot be later than the Registration Deadline.',
+                        ])
+                        ->withInput();
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Fee Deadline Cannot Be After Event Date
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    $request->registration_fee_deadline
+                    > $request->event_date
+                ) {
+
+                    return back()
+                        ->withErrors([
+                            'registration_fee_deadline' => 'Registration Fee Deadline cannot be later than the Event Date.',
+                        ])
+                        ->withInput();
+                }
+
+            } else {
+
+                /*
+                |--------------------------------------------------------------------------
+                | Free Pre-Registration
+                |--------------------------------------------------------------------------
+                |
+                | No payment deadline is needed when the event is free.
+                |
+                */
+
+                $validated['event_fee'] = null;
+
+                $validated['registration_fee_deadline'] = null;
             }
-
         }
 
-        try {
+        /*
+        |--------------------------------------------------------------------------
+        | Create Event
+        |--------------------------------------------------------------------------
+        */
 
-            $posterPath = null;
+        $event = new Event;
 
-            if ($request->hasFile('poster')) {
+        $event->title = $validated['title'];
 
-                $posterPath = Storage::disk(
-                    config('filesystems.default')
-                )->putFile(
-                    'event-posters',
-                    $request->file('poster')
-                );
+        $event->description = $validated['description'];
 
-            }
+        $event->venue = $validated['venue'];
 
-            $event = Event::create([
+        $event->event_date = $validated['event_date'];
 
-                'title' => $request->title,
+        $event->event_time = $validated['event_time'];
 
-                'description' => $request->description,
+        $event->registration_required = $registrationRequired;
 
-                'venue' => $request->venue,
+        /*
+        |--------------------------------------------------------------------------
+        | Maximum Participants
+        |--------------------------------------------------------------------------
+        |
+        | This is allowed for BOTH registration methods.
+        |
+        */
 
-                'event_date' => $request->event_date,
+        $event->max_participants =
+            $validated['max_participants'] ?? null;
 
-                'event_time' => $request->event_time,
+        /*
+        |--------------------------------------------------------------------------
+        | Registration Fee
+        |--------------------------------------------------------------------------
+        */
 
-                'poster' => $posterPath,
+        $event->event_fee =
+            $validated['event_fee'] ?? null;
 
-                'registration_required' => $request->registration_required,
+        /*
+        |--------------------------------------------------------------------------
+        | Registration Deadline
+        |--------------------------------------------------------------------------
+        */
 
-                'event_fee' => $request->registration_required == 1
-                        ? ($request->event_fee ?: null)
-                        : null,
+        $event->registration_deadline =
+            $validated['registration_deadline'] ?? null;
 
-                'registration_fee_deadline' => $request->registration_required == 1 &&
-                    $request->filled('event_fee') &&
-                    (float) $request->event_fee > 0
-                        ? $request->registration_fee_deadline
-                        : null,
+        /*
+        |--------------------------------------------------------------------------
+        | Registration Fee Deadline
+        |--------------------------------------------------------------------------
+        */
 
-                'max_participants' => $request->filled('max_participants')
-                        ? $request->max_participants
-                        : null,
+        $event->registration_fee_deadline =
+            $validated['registration_fee_deadline'] ?? null;
 
-                'registration_deadline' => $request->registration_required == 1
-                        ? $request->registration_deadline
-                        : null,
+        /*
+        |--------------------------------------------------------------------------
+        | Initial Status
+        |--------------------------------------------------------------------------
+        */
 
-                'registration_status' => 'open',
+        $event->registration_status = 'open';
 
-                'event_status' => 'upcoming',
+        $event->event_status = 'upcoming';
 
-                'created_by' => auth()->id(),
+        $event->created_by = auth()->id();
 
-            ]);
+        /*
+        |--------------------------------------------------------------------------
+        | Upload Poster
+        |--------------------------------------------------------------------------
+        */
 
-            NotificationService::notifyMembers(
+        if ($request->hasFile('poster')) {
 
-                'New Event',
-
-                '"'.$event->title.
-                '" has been posted. Check the Events page for more information.',
-
-                'event',
-
-                route('member.events.index')
-
-            );
-
-        } catch (\Exception $e) {
-
-            dd($e->getMessage());
-
+            $event->poster = $request
+                ->file('poster')
+                ->store('event-posters', config('filesystems.default'));
         }
+
+        $event->save();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Registration Status
+        |--------------------------------------------------------------------------
+        */
+
+        $event->updateRegistrationStatus();
 
         return redirect()
             ->route('admin.events.index')
-            ->with(
-                'success',
-                'Event created successfully.'
-            );
+            ->with('success', 'Event created successfully.');
     }
 
     /*
@@ -384,21 +567,43 @@ class EventController extends Controller
 
         $event = Event::findOrFail($id);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Editing Finished Events
+        |--------------------------------------------------------------------------
+        */
+
+        $event->updateEventStatus();
+
         if ($event->event_status === 'finished') {
 
-            return back()->with(
-                'error',
-                'Finished events cannot be edited.'
-            );
+            return back()
+                ->with('error', 'Finished events cannot be edited.');
         }
 
-        $request->validate([
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Event Details
+        |--------------------------------------------------------------------------
+        */
 
-            'title' => 'required|string|max:255',
+        $validated = $request->validate([
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+            ],
 
-            'description' => 'required|string',
+            'description' => [
+                'required',
+                'string',
+            ],
 
-            'venue' => 'required|string|max:255',
+            'venue' => [
+                'required',
+                'string',
+                'max:255',
+            ],
 
             'event_date' => [
                 'required',
@@ -407,7 +612,10 @@ class EventController extends Controller
                 'before_or_equal:2100-12-31',
             ],
 
-            'event_time' => 'required',
+            'event_time' => [
+                'required',
+                'date_format:H:i',
+            ],
 
             'poster' => [
                 'nullable',
@@ -416,10 +624,44 @@ class EventController extends Controller
                 'max:51200',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Method
+            |--------------------------------------------------------------------------
+            */
+
             'registration_required' => [
                 'required',
                 'boolean',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Maximum Participant
+            |--------------------------------------------------------------------------
+            |
+            | Optional for both registration methods.
+            | Whole numbers only.
+            | Maximum 9,999.
+            |
+            */
+
+            'max_participants' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:9999',
+            ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Fee
+            |--------------------------------------------------------------------------
+            |
+            | Maximum 99,999.99
+            | Maximum 2 decimal places.
+            |
+            */
 
             'event_fee' => [
                 'nullable',
@@ -429,28 +671,18 @@ class EventController extends Controller
                 'decimal:0,2',
             ],
 
-            'max_participants' => [
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Deadline
+            |--------------------------------------------------------------------------
+            */
+
+            'registration_deadline' => [
                 'nullable',
-                'integer',
-                'min:1',
-                'max:9999',
+                'date',
+                'after_or_equal:today',
+                'before_or_equal:2100-12-31',
             ],
-
-        ]);
-
-        if ($request->registration_required == 1) {
-
-            $request->validate([
-
-                'registration_deadline' => [
-                    'required',
-                    'date',
-                    'after_or_equal:today',
-                    'before_or_equal:2100-12-31',
-                    'before_or_equal:event_date',
-                ],
-
-            ]);
 
             /*
             |--------------------------------------------------------------------------
@@ -458,91 +690,243 @@ class EventController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            if (
-                $request->filled('event_fee') &&
-                (float) $request->event_fee > 0
-            ) {
+            'registration_fee_deadline' => [
+                'nullable',
+                'date',
+                'after_or_equal:today',
+                'before_or_equal:2100-12-31',
+            ],
+        ]);
 
-                $request->validate([
+        /*
+        |--------------------------------------------------------------------------
+        | Registration Method
+        |--------------------------------------------------------------------------
+        */
 
-                    'registration_fee_deadline' => [
-                        'required',
-                        'date',
-                        'after_or_equal:today',
-                        'before_or_equal:2100-12-31',
-                        'before_or_equal:registration_deadline',
-                    ],
+        $registrationRequired = (bool) $request->registration_required;
 
-                ]);
+        /*
+        |--------------------------------------------------------------------------
+        | No Pre-Registration
+        |--------------------------------------------------------------------------
+        |
+        | Registration fee and registration deadlines do not apply.
+        |
+        */
 
-            }
+        if (! $registrationRequired) {
 
+            $validated['event_fee'] = null;
+
+            $validated['registration_deadline'] = null;
+
+            $validated['registration_fee_deadline'] = null;
         }
 
-        $posterPath = $event->poster;
+        /*
+        |--------------------------------------------------------------------------
+        | Required Pre-Registration
+        |--------------------------------------------------------------------------
+        */
+
+        if ($registrationRequired) {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Deadline Is Required
+            |--------------------------------------------------------------------------
+            */
+
+            if (! $request->filled('registration_deadline')) {
+
+                return back()
+                    ->withErrors([
+                        'registration_deadline' => 'Registration Deadline is required when pre-registration is enabled.',
+                    ])
+                    ->withInput();
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Deadline Cannot Be After Event Date
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                $request->registration_deadline
+                > $request->event_date
+            ) {
+
+                return back()
+                    ->withErrors([
+                        'registration_deadline' => 'Registration Deadline cannot be later than the Event Date.',
+                    ])
+                    ->withInput();
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Fee Deadline
+            |--------------------------------------------------------------------------
+            |
+            | Only paid pre-registration events require this.
+            |
+            */
+
+            $eventFee = $request->input('event_fee');
+
+            if (
+                $eventFee !== null
+                && $eventFee !== ''
+                && (float) $eventFee > 0
+            ) {
+
+                if (! $request->filled('registration_fee_deadline')) {
+
+                    return back()
+                        ->withErrors([
+                            'registration_fee_deadline' => 'Registration Fee Deadline is required for paid events.',
+                        ])
+                        ->withInput();
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Fee Deadline Cannot Be After Registration Deadline
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    $request->registration_fee_deadline
+                    > $request->registration_deadline
+                ) {
+
+                    return back()
+                        ->withErrors([
+                            'registration_fee_deadline' => 'Registration Fee Deadline cannot be later than the Registration Deadline.',
+                        ])
+                        ->withInput();
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Fee Deadline Cannot Be After Event Date
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    $request->registration_fee_deadline
+                    > $request->event_date
+                ) {
+
+                    return back()
+                        ->withErrors([
+                            'registration_fee_deadline' => 'Registration Fee Deadline cannot be later than the Event Date.',
+                        ])
+                        ->withInput();
+                }
+
+            } else {
+
+                /*
+                |--------------------------------------------------------------------------
+                | Free Pre-Registration
+                |--------------------------------------------------------------------------
+                */
+
+                $validated['event_fee'] = null;
+
+                $validated['registration_fee_deadline'] = null;
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Event
+        |--------------------------------------------------------------------------
+        */
+
+        $event->title = $validated['title'];
+
+        $event->description = $validated['description'];
+
+        $event->venue = $validated['venue'];
+
+        $event->event_date = $validated['event_date'];
+
+        $event->event_time = $validated['event_time'];
+
+        $event->registration_required = $registrationRequired;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Maximum Participants
+        |--------------------------------------------------------------------------
+        |
+        | Allowed for both pre-registration and open-attendance events.
+        |
+        */
+
+        $event->max_participants =
+            $validated['max_participants'] ?? null;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Registration Fee
+        |--------------------------------------------------------------------------
+        */
+
+        $event->event_fee =
+            $validated['event_fee'] ?? null;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Registration Deadline
+        |--------------------------------------------------------------------------
+        */
+
+        $event->registration_deadline =
+            $validated['registration_deadline'] ?? null;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Registration Fee Deadline
+        |--------------------------------------------------------------------------
+        */
+
+        $event->registration_fee_deadline =
+            $validated['registration_fee_deadline'] ?? null;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Poster Upload
+        |--------------------------------------------------------------------------
+        */
 
         if ($request->hasFile('poster')) {
 
-            if ($event->poster) {
-
-                Storage::disk(
+            $event->poster = $request
+                ->file('poster')
+                ->store(
+                    'event-posters',
                     config('filesystems.default')
-                )->delete(
-                    $event->poster
                 );
-
-            }
-
-            $posterPath = Storage::disk(
-                config('filesystems.default')
-            )->putFile(
-                'event-posters',
-                $request->file('poster')
-            );
-
         }
-        $event->update([
 
-            'title' => $request->title,
+        $event->save();
 
-            'description' => $request->description,
+        /*
+        |--------------------------------------------------------------------------
+        | Recalculate Registration Status
+        |--------------------------------------------------------------------------
+        */
 
-            'venue' => $request->venue,
-
-            'event_date' => $request->event_date,
-
-            'event_time' => $request->event_time,
-
-            'poster' => $posterPath,
-
-            'registration_required' => $request->registration_required,
-
-            'event_fee' => $request->registration_required == 1
-                    ? ($request->event_fee ?: null)
-                    : null,
-
-            'registration_fee_deadline' => $request->registration_required == 1 &&
-                $request->filled('event_fee') &&
-                (float) $request->event_fee > 0
-                    ? $request->registration_fee_deadline
-                    : null,
-
-            'max_participants' => $request->filled('max_participants')
-                    ? $request->max_participants
-                    : null,
-
-            'registration_deadline' => $request->registration_required == 1
-                    ? $request->registration_deadline
-                    : null,
-
-        ]);
+        $event->updateRegistrationStatus();
 
         return redirect()
             ->route('admin.events.index')
-            ->with(
-                'success',
-                'Event updated successfully.'
-            );
+            ->with('success', 'Event updated successfully.');
     }
 
     /*

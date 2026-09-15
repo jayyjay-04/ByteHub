@@ -236,10 +236,10 @@ class Event extends Model
     }
 
     /*
-    |--------------------------------------------------------------------------
-    | Update Registration Status
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| Update Registration Status
+|--------------------------------------------------------------------------
+*/
 
     public function updateRegistrationStatus()
     {
@@ -252,41 +252,90 @@ class Event extends Model
         if (! $this->registration_required) {
 
             $this->update([
-
                 'registration_status' => 'open',
-
             ]);
 
             return;
-
         }
+
+        $now = now();
 
         /*
         |--------------------------------------------------------------------------
-        | Only Automatically Close Registration
+        | Registration Deadline
+        |--------------------------------------------------------------------------
+        */
+
+        $registrationDeadlinePassed =
+            $this->registration_deadline
+            && $now->greaterThan(
+                Carbon::parse($this->registration_deadline)->endOfDay()
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Registration Fee Deadline
+        |--------------------------------------------------------------------------
+        |
+        | This only applies to paid pre-registration events.
+        |
+        */
+
+        $registrationFeeDeadlinePassed =
+            $this->event_fee !== null
+            && (float) $this->event_fee > 0
+            && $this->registration_fee_deadline
+            && $now->greaterThan(
+                Carbon::parse($this->registration_fee_deadline)->endOfDay()
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Maximum Participant Limit
+        |--------------------------------------------------------------------------
+        |
+        | Maximum Participant is optional.
+        | Only enforce the limit when a value was actually provided.
+        |
+        */
+
+        $maximumParticipantsReached =
+            $this->max_participants !== null
+            && $this->registeredCount() >= $this->max_participants;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Close Registration
         |--------------------------------------------------------------------------
         */
 
         if (
-
-            now()->greaterThan($this->registration_deadline)
-
-            ||
-
-            $this->registeredCount() >= $this->max_participants
-
+            $registrationDeadlinePassed
+            || $registrationFeeDeadlinePassed
+            || $maximumParticipantsReached
         ) {
 
             if ($this->registration_status !== 'closed') {
 
                 $this->update([
-
                     'registration_status' => 'closed',
-
                 ]);
-
             }
 
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Keep Registration Open
+        |--------------------------------------------------------------------------
+        */
+
+        if ($this->registration_status !== 'open') {
+
+            $this->update([
+                'registration_status' => 'open',
+            ]);
         }
     }
 }

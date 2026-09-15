@@ -93,7 +93,7 @@ class MemberFeeController extends Controller
 
                     'amount' => $event->event_fee,
 
-                    'due_date' => Carbon::parse($event->event_date),
+                    'due_date' => Carbon::parse($event->registration_fee_deadline),
 
                     'payment' => $payments
                         ->where('event_id', $event->id)
