@@ -63,9 +63,7 @@
 
             <button type="button" onclick="createParticipantReport()"
                 class="h-10 shrink-0 border border-gray-300 px-4 rounded-lg text-sm hover:bg-gray-50">
-
                 Create Report
-
             </button>
 
         </div>
@@ -157,6 +155,18 @@
         </div>
 
 
+        <!-- APPLY / CLEAR FILTERS -->
+
+        <div class="flex justify-end mb-4">
+
+            <button type="button" id="participantFilterButton"
+                class="h-10 border border-gray-300 px-4 rounded-lg text-sm hover:bg-gray-50">
+                Apply Filters
+            </button>
+
+        </div>
+
+
         <!-- MEMBERS TABLE -->
 
         <div class="border rounded-lg mb-5 overflow-x-auto overflow-y-auto max-h-[350px]">
@@ -204,9 +214,7 @@
                     <tr>
 
                         <td colspan="7" class="text-center py-6 text-gray-400">
-
                             Loading...
-
                         </td>
 
                     </tr>
@@ -224,9 +232,7 @@
 
             <button type="button" onclick="closeParticipantsModal()"
                 class="border px-5 py-2 rounded-lg hover:bg-gray-50">
-
                 Cancel
-
             </button>
 
         </div>
@@ -269,26 +275,30 @@
 
         currentEventId = eventId;
 
-        document
-            .getElementById("modalEventTitle")
-            .innerText = title;
 
-        document
-            .getElementById("modalEventDate")
-            .innerText = date;
+        document.getElementById(
+            "modalEventTitle"
+        ).innerText = title || "-";
 
-        document
-            .getElementById("modalEventFee")
-            .innerText = fee;
 
-        document
-            .getElementById("modalRegisteredCount")
-            .innerText = registered;
+        document.getElementById(
+            "modalEventDate"
+        ).innerText = date || "-";
 
-        document
-            .getElementById("participantsModal")
-            .classList
-            .remove("hidden");
+
+        document.getElementById(
+            "modalEventFee"
+        ).innerText = fee || "-";
+
+
+        document.getElementById(
+            "modalRegisteredCount"
+        ).innerText = registered ?? "-";
+
+
+        document.getElementById(
+            "participantsModal"
+        ).classList.remove("hidden");
 
 
         resetParticipantFilters();
@@ -311,16 +321,16 @@
                 "participantsTableBody"
             );
 
+
         tbody.innerHTML = `
 
             <tr>
 
                 <td
                     colspan="7"
-                    class="text-center py-6 text-gray-400">
-
+                    class="text-center py-6 text-gray-400"
+                >
                     Loading...
-
                 </td>
 
             </tr>
@@ -337,9 +347,11 @@
             .then(response => {
 
                 if (!response.ok) {
+
                     throw new Error(
                         "Failed to load participants."
                     );
+
                 }
 
                 return response.json();
@@ -350,12 +362,18 @@
 
                 allParticipants =
                     Array.isArray(data.participants) ?
-                    data.participants : [];
+                    data.participants :
+                    [];
+
 
                 displayedParticipants = [...allParticipants];
 
 
                 populateParticipantFilters();
+
+
+                applyDefaultParticipantSort();
+
 
                 renderParticipants(
                     displayedParticipants
@@ -367,16 +385,16 @@
 
                 console.error(error);
 
+
                 tbody.innerHTML = `
 
                 <tr>
 
                     <td
                         colspan="7"
-                        class="text-center py-6 text-red-500">
-
+                        class="text-center py-6 text-red-500"
+                    >
                         Failed to load participants.
-
                     </td>
 
                 </tr>
@@ -390,7 +408,7 @@
 
     /*
     |--------------------------------------------------------------------------
-    | POPULATE DYNAMIC FILTER OPTIONS
+    | POPULATE FILTER OPTIONS
     |--------------------------------------------------------------------------
     */
 
@@ -401,14 +419,16 @@
                 "participantYearFilter"
             );
 
+
         const sectionFilter =
             document.getElementById(
                 "participantSectionFilter"
             );
 
+
         /*
         |--------------------------------------------------------------------------
-        | YEAR
+        | YEAR LEVEL
         |--------------------------------------------------------------------------
         */
 
@@ -434,6 +454,7 @@
                     "4th Year": 4
                 };
 
+
                 return (
                     (order[a] || 99) -
                     (order[b] || 99)
@@ -452,13 +473,16 @@
 
         years.forEach(year => {
 
-            yearFilter.innerHTML += `
+            const option =
+                document.createElement("option");
 
-                <option value="${escapeHtml(year)}">
-                    ${escapeHtml(year)}
-                </option>
 
-            `;
+            option.value = year;
+
+            option.textContent = year;
+
+
+            yearFilter.appendChild(option);
 
         });
 
@@ -481,7 +505,12 @@
         ];
 
 
-        sections.sort();
+        sections.sort(
+            (a, b) =>
+            String(a).localeCompare(
+                String(b)
+            )
+        );
 
 
         sectionFilter.innerHTML = `
@@ -493,73 +522,96 @@
 
         sections.forEach(section => {
 
-            sectionFilter.innerHTML += `
+            const option =
+                document.createElement("option");
 
-                <option value="${escapeHtml(section)}">
-                    ${escapeHtml(section)}
-                </option>
 
-            `;
+            option.value = section;
+
+            option.textContent = section;
+
+
+            sectionFilter.appendChild(option);
 
         });
 
     }
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | APPLY PARTICIPANT FILTERS
+    |--------------------------------------------------------------------------
+    */
+
     function applyParticipantFilters() {
 
         const search =
             document
-            .getElementById("participantSearch")
+            .getElementById(
+                "participantSearch"
+            )
             .value
             .trim()
             .toLowerCase();
 
+
         const year =
-            document
-            .getElementById("participantYearFilter")
-            .value;
+            document.getElementById(
+                "participantYearFilter"
+            ).value;
+
 
         const section =
-            document
-            .getElementById("participantSectionFilter")
-            .value;
+            document.getElementById(
+                "participantSectionFilter"
+            ).value;
+
 
         const registrationStatus =
-            document
-            .getElementById("participantRegistrationStatusFilter")
-            .value;
+            document.getElementById(
+                "participantRegistrationStatusFilter"
+            ).value;
+
 
         const attendanceStatus =
-            document
-            .getElementById("participantAttendanceStatusFilter")
-            .value;
+            document.getElementById(
+                "participantAttendanceStatusFilter"
+            ).value;
+
 
         const sort =
-            document
-            .getElementById("participantSortFilter")
-            .value;
+            document.getElementById(
+                "participantSortFilter"
+            ).value;
 
 
         /*
         |--------------------------------------------------------------------------
-        | SAVE ONLY THE APPLIED FILTERS
+        | SAVE APPLIED FILTERS
         |--------------------------------------------------------------------------
         */
 
         appliedParticipantFilters = {
+
             search: search,
+
             year: year,
+
             section: section,
+
             registration_status: registrationStatus,
+
             attendance_status: attendanceStatus,
+
             sort: sort
+
         };
 
 
         /*
         |--------------------------------------------------------------------------
-        | FILTER PARTICIPANTS
+        | FILTER
         |--------------------------------------------------------------------------
         */
 
@@ -567,19 +619,36 @@
             allParticipants.filter(
                 participant => {
 
+                    const participantName =
+                        String(
+                            participant.name || ""
+                        ).toLowerCase();
+
+
+                    const studentNumber =
+                        String(
+                            participant.student_number || ""
+                        ).toLowerCase();
+
+
+                    const participantRegistrationStatus =
+                        String(
+                            participant.registration_status || ""
+                        )
+                        .toLowerCase()
+                        .replace(/\s+/g, "-");
+
+
+                    const participantAttendanceStatus =
+                        String(
+                            participant.attendance_status || ""
+                        )
+                        .toLowerCase();
+
+
                     const matchesSearch = !search ||
-                        (
-                            participant.name &&
-                            participant.name
-                            .toLowerCase()
-                            .includes(search)
-                        ) ||
-                        (
-                            participant.student_number &&
-                            participant.student_number
-                            .toLowerCase()
-                            .includes(search)
-                        );
+                        participantName.includes(search) ||
+                        studentNumber.includes(search);
 
 
                     const matchesYear = !year ||
@@ -591,15 +660,12 @@
 
 
                     const matchesRegistrationStatus = !registrationStatus ||
-                        participant.registration_status
-                        .toLowerCase()
-                        .replace(/\s+/g, '-') ===
+                        participantRegistrationStatus ===
                         registrationStatus;
 
 
                     const matchesAttendanceStatus = !attendanceStatus ||
-                        participant.attendance_status
-                        .toLowerCase() ===
+                        participantAttendanceStatus ===
                         attendanceStatus;
 
 
@@ -621,25 +687,9 @@
         |--------------------------------------------------------------------------
         */
 
-        displayedParticipants.sort(
-            (a, b) => {
-
-                const dateA =
-                    new Date(a.sort_date);
-
-                const dateB =
-                    new Date(b.sort_date);
-
-
-                if (sort === "oldest") {
-
-                    return dateA - dateB;
-
-                }
-
-                return dateB - dateA;
-
-            }
+        sortParticipants(
+            displayedParticipants,
+            sort
         );
 
 
@@ -648,11 +698,119 @@
         );
 
 
-        document
-            .getElementById(
-                "participantFilterButton"
-            )
-            .innerText = "Clear Filters";
+        document.getElementById(
+            "participantFilterButton"
+        ).innerText = "Clear Filters";
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | SORT PARTICIPANTS
+    |--------------------------------------------------------------------------
+    */
+
+    function sortParticipants(
+        participants,
+        sort
+    ) {
+
+        participants.sort(
+            (a, b) => {
+
+                const timestampA =
+                    getParticipantSortTimestamp(a);
+
+
+                const timestampB =
+                    getParticipantSortTimestamp(b);
+
+
+                if (
+                    timestampA === null &&
+                    timestampB === null
+                ) {
+
+                    return 0;
+
+                }
+
+
+                if (timestampA === null) {
+
+                    return 1;
+
+                }
+
+
+                if (timestampB === null) {
+
+                    return -1;
+
+                }
+
+
+                if (sort === "oldest") {
+
+                    return timestampA -
+                        timestampB;
+
+                }
+
+
+                return timestampB -
+                    timestampA;
+
+            }
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET SORT TIMESTAMP
+    |--------------------------------------------------------------------------
+    */
+
+    function getParticipantSortTimestamp(
+        participant
+    ) {
+
+        if (!participant.sort_date) {
+
+            return null;
+
+        }
+
+
+        const timestamp =
+            new Date(
+                participant.sort_date
+            ).getTime();
+
+
+        return Number.isNaN(timestamp) ?
+            null :
+            timestamp;
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DEFAULT SORT
+    |--------------------------------------------------------------------------
+    */
+
+    function applyDefaultParticipantSort() {
+
+        sortParticipants(
+            displayedParticipants,
+            "newest"
+        );
+
     }
 
 
@@ -664,29 +822,34 @@
 
     function clearParticipantFilters() {
 
-        document
-            .getElementById("participantSearch")
-            .value = "";
+        document.getElementById(
+            "participantSearch"
+        ).value = "";
 
-        document
-            .getElementById("participantYearFilter")
-            .value = "";
 
-        document
-            .getElementById("participantSectionFilter")
-            .value = "";
+        document.getElementById(
+            "participantYearFilter"
+        ).value = "";
 
-        document
-            .getElementById("participantDateFilter")
-            .value = "";
 
-        document
-            .getElementById("participantStatusFilter")
-            .value = "";
+        document.getElementById(
+            "participantSectionFilter"
+        ).value = "";
 
-        document
-            .getElementById("participantSortFilter")
-            .value = "az";
+
+        document.getElementById(
+            "participantRegistrationStatusFilter"
+        ).value = "";
+
+
+        document.getElementById(
+            "participantAttendanceStatusFilter"
+        ).value = "";
+
+
+        document.getElementById(
+            "participantSortFilter"
+        ).value = "newest";
 
 
         /*
@@ -696,12 +859,19 @@
         */
 
         appliedParticipantFilters = {
+
             search: "",
+
             year: "",
+
             section: "",
-            date: "",
-            status: "",
-            sort: "az"
+
+            registration_status: "",
+
+            attendance_status: "",
+
+            sort: "newest"
+
         };
 
 
@@ -714,21 +884,7 @@
         displayedParticipants = [...allParticipants];
 
 
-        displayedParticipants.sort(
-            (a, b) => {
-
-                const nameA =
-                    (a.name || "").toLowerCase();
-
-                const nameB =
-                    (b.name || "").toLowerCase();
-
-                return nameA.localeCompare(
-                    nameB
-                );
-
-            }
-        );
+        applyDefaultParticipantSort();
 
 
         renderParticipants(
@@ -736,11 +892,10 @@
         );
 
 
-        document
-            .getElementById(
-                "participantFilterButton"
-            )
-            .innerText = "Apply Filters";
+        document.getElementById(
+            "participantFilterButton"
+        ).innerText = "Apply Filters";
+
     }
 
 
@@ -777,59 +932,62 @@
 
     /*
     |--------------------------------------------------------------------------
-    | RESET
+    | RESET FILTER CONTROLS
     |--------------------------------------------------------------------------
     */
 
     function resetParticipantFilters() {
 
-        document
-            .getElementById(
-                "participantSearch"
-            )
-            .value = "";
+        document.getElementById(
+            "participantSearch"
+        ).value = "";
 
 
-        document
-            .getElementById(
-                "participantYearFilter"
-            )
-            .value = "";
+        document.getElementById(
+            "participantYearFilter"
+        ).value = "";
 
 
-        document
-            .getElementById(
-                "participantSectionFilter"
-            )
-            .value = "";
+        document.getElementById(
+            "participantSectionFilter"
+        ).value = "";
 
 
-        document
-            .getElementById(
-                "participantDateFilter"
-            )
-            .value = "";
+        document.getElementById(
+            "participantRegistrationStatusFilter"
+        ).value = "";
 
 
-        document
-            .getElementById(
-                "participantStatusFilter"
-            )
-            .value = "";
+        document.getElementById(
+            "participantAttendanceStatusFilter"
+        ).value = "";
 
 
-        document
-            .getElementById(
-                "participantSortFilter"
-            )
-            .value = "az";
+        document.getElementById(
+            "participantSortFilter"
+        ).value = "newest";
 
 
-        document
-            .getElementById(
-                "participantFilterButton"
-            )
-            .innerText = "Apply Filters";
+        appliedParticipantFilters = {
+
+            search: "",
+
+            year: "",
+
+            section: "",
+
+            registration_status: "",
+
+            attendance_status: "",
+
+            sort: "newest"
+
+        };
+
+
+        document.getElementById(
+            "participantFilterButton"
+        ).innerText = "Apply Filters";
 
     }
 
@@ -863,10 +1021,9 @@
 
                     <td
                         colspan="7"
-                        class="text-center py-6 text-gray-400">
-
+                        class="text-center py-6 text-gray-400"
+                    >
                         No participants found.
-
                     </td>
 
                 </tr>
@@ -879,51 +1036,28 @@
 
 
         participants.forEach(
-            (participant, index) => {
+            participant => {
 
-                let statusColor =
-                    "text-blue-600";
-
-
-                if (
-                    participant.status ===
-                    "present"
-                ) {
-
-                    statusColor =
-                        "text-green-600";
-
-                } else if (
-                    participant.status ===
-                    "absent"
-                ) {
-
-                    statusColor =
-                        "text-red-600";
-
-                } else if (
-                    participant.status ===
-                    "registered"
-                ) {
-
-                    statusColor =
-                        "text-blue-600";
-
-                } else if (
-                    participant.status ===
-                    "cancelled"
-                ) {
-
-                    statusColor =
-                        "text-gray-600";
-
-                }
-
-
-                const displayDate =
-                    participant.display_date ||
-                    participant.date ||
+                const registrationStatus =
+                    participant.registration_status ||
                     "-";
+
+
+                const attendanceStatus =
+                    participant.attendance_status ||
+                    "-";
+
+
+                const registrationStatusClass =
+                    getRegistrationStatusClass(
+                        registrationStatus
+                    );
+
+
+                const attendanceStatusClass =
+                    getAttendanceStatusClass(
+                        attendanceStatus
+                    );
 
 
                 tbody.innerHTML += `
@@ -931,7 +1065,9 @@
                     <tr class="border-t">
 
                         <td class="p-3">
-                            ${index + 1}
+                            ${escapeHtml(
+                                participant.student_number || "-"
+                            )}
                         </td>
 
                         <td class="p-3">
@@ -942,31 +1078,35 @@
 
                         <td class="p-3">
                             ${escapeHtml(
-                                participant.student_number || "-"
+                                participant.year_level || "-"
                             )}
                         </td>
 
                         <td class="p-3">
                             ${escapeHtml(
-                                participant.membership_id || "-"
+                                participant.section || "-"
+                            )}
+                        </td>
+
+                        <td
+                            class="p-3 ${registrationStatusClass}"
+                        >
+                            ${escapeHtml(
+                                registrationStatus
+                            )}
+                        </td>
+
+                        <td
+                            class="p-3 ${attendanceStatusClass}"
+                        >
+                            ${escapeHtml(
+                                attendanceStatus
                             )}
                         </td>
 
                         <td class="p-3">
                             ${escapeHtml(
-                                displayDate
-                            )}
-                        </td>
-
-                        <td class="p-3">
-                            ${escapeHtml(
-                                participant.recorded_time || "-"
-                            )}
-                        </td>
-
-                        <td class="p-3 ${statusColor}">
-                            ${formatParticipantStatus(
-                                participant.status
+                                participant.check_in_time || "-"
                             )}
                         </td>
 
@@ -982,31 +1122,81 @@
 
     /*
     |--------------------------------------------------------------------------
-    | FORMAT STATUS
+    | REGISTRATION STATUS COLOR
     |--------------------------------------------------------------------------
     */
 
-    function formatParticipantStatus(
+    function getRegistrationStatusClass(
         status
     ) {
 
-        if (status === "present") {
-            return "Present";
+        const normalized =
+            String(status)
+            .toLowerCase()
+            .replace(/\s+/g, "-");
+
+
+        if (
+            normalized ===
+            "registered"
+        ) {
+
+            return "text-blue-600";
+
         }
 
-        if (status === "registered") {
-            return "Registered";
+
+        if (
+            normalized ===
+            "pre-registered"
+        ) {
+
+            return "text-yellow-600";
+
         }
 
-        if (status === "absent") {
-            return "Absent";
+
+        return "text-gray-600";
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ATTENDANCE STATUS COLOR
+    |--------------------------------------------------------------------------
+    */
+
+    function getAttendanceStatusClass(
+        status
+    ) {
+
+        const normalized =
+            String(status)
+            .toLowerCase();
+
+
+        if (
+            normalized ===
+            "present"
+        ) {
+
+            return "text-green-600";
+
         }
 
-        if (status === "cancelled") {
-            return "Cancelled";
+
+        if (
+            normalized ===
+            "absent"
+        ) {
+
+            return "text-red-600";
+
         }
 
-        return status || "-";
+
+        return "text-gray-600";
 
     }
 
@@ -1020,11 +1210,26 @@
     function escapeHtml(value) {
 
         return String(value)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
+            .replace(
+                /&/g,
+                "&amp;"
+            )
+            .replace(
+                /</g,
+                "&lt;"
+            )
+            .replace(
+                />/g,
+                "&gt;"
+            )
+            .replace(
+                /"/g,
+                "&quot;"
+            )
+            .replace(
+                /'/g,
+                "&#039;"
+            );
 
     }
 
@@ -1064,32 +1269,31 @@
 
     function closeParticipantsModal() {
 
-        document
-            .getElementById("participantsModal")
-            .classList.add("hidden");
+        document.getElementById(
+            "participantsModal"
+        ).classList.add("hidden");
+
 
         currentEventId = null;
 
     }
 
+
     /*
-|--------------------------------------------------------------------------
-| CREATE PARTICIPANT REPORT
-|--------------------------------------------------------------------------
-|
-| Opens the generated PDF directly in a new browser tab.
-|
-| IMPORTANT:
-| Only the APPLIED filters are sent to the report.
-| Unapplied changes in the filter controls are ignored.
-|
-*/
+    |--------------------------------------------------------------------------
+    | CREATE PARTICIPANT REPORT
+    |--------------------------------------------------------------------------
+    |
+    | Only the APPLIED filters are sent to the report.
+    | Unapplied changes in the filter controls are ignored.
+    |
+    */
 
     function createParticipantReport() {
 
         /*
         |--------------------------------------------------------------------------
-        | Check Event
+        | CHECK EVENT
         |--------------------------------------------------------------------------
         */
 
@@ -1100,31 +1304,13 @@
             );
 
             return;
+
         }
 
 
         /*
         |--------------------------------------------------------------------------
-        | Check Applied Filters
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            typeof appliedParticipantFilters ===
-            "undefined"
-        ) {
-
-            console.error(
-                "Applied participant filters are not available."
-            );
-
-            return;
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Build Report URL
+        | BUILD PARAMETERS
         |--------------------------------------------------------------------------
         */
 
@@ -1134,7 +1320,7 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Applied Year Level
+        | YEAR LEVEL
         |--------------------------------------------------------------------------
         */
 
@@ -1146,12 +1332,13 @@
                 "year_level",
                 appliedParticipantFilters.year
             );
+
         }
 
 
         /*
         |--------------------------------------------------------------------------
-        | Applied Section
+        | SECTION
         |--------------------------------------------------------------------------
         */
 
@@ -1163,46 +1350,49 @@
                 "section",
                 appliedParticipantFilters.section
             );
+
         }
 
 
         /*
         |--------------------------------------------------------------------------
-        | Applied Registered Date
+        | REGISTRATION STATUS
         |--------------------------------------------------------------------------
         */
 
         if (
-            appliedParticipantFilters.date
+            appliedParticipantFilters.registration_status
         ) {
 
             params.set(
-                "registered_date",
-                appliedParticipantFilters.date
+                "registration_status",
+                appliedParticipantFilters.registration_status
             );
+
         }
 
 
         /*
         |--------------------------------------------------------------------------
-        | Applied Status
+        | ATTENDANCE STATUS
         |--------------------------------------------------------------------------
         */
 
         if (
-            appliedParticipantFilters.status
+            appliedParticipantFilters.attendance_status
         ) {
 
             params.set(
-                "status",
-                appliedParticipantFilters.status
+                "attendance_status",
+                appliedParticipantFilters.attendance_status
             );
+
         }
 
 
         /*
         |--------------------------------------------------------------------------
-        | Applied Search
+        | SEARCH
         |--------------------------------------------------------------------------
         */
 
@@ -1214,37 +1404,48 @@
                 "search",
                 appliedParticipantFilters.search
             );
+
         }
 
 
         /*
         |--------------------------------------------------------------------------
-        | Applied Sort
+        | SORT
         |--------------------------------------------------------------------------
         */
 
         params.set(
             "sort",
-            appliedParticipantFilters.sort || "az"
+            appliedParticipantFilters.sort ||
+            "newest"
         );
 
 
         /*
         |--------------------------------------------------------------------------
-        | Open PDF In New Tab
+        | OPEN PDF
         |--------------------------------------------------------------------------
         */
+
+        const queryString =
+            params.toString();
+
 
         const reportUrl =
             "/admin/events/" +
             currentEventId +
-            "/report?" +
-            params.toString();
+            "/report" +
+            (
+                queryString ?
+                "?" + queryString :
+                ""
+            );
 
 
         window.open(
             reportUrl,
             "_blank"
         );
+
     }
 </script>
