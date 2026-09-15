@@ -29,6 +29,8 @@ class Event extends Model
 
         'registration_deadline',
 
+        'registration_fee_deadline',
+
         'registration_required',
 
         'event_fee',

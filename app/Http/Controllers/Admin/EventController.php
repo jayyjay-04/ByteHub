@@ -202,14 +202,16 @@ class EventController extends Controller
         $request->validate([
 
             'title' => 'required|string|max:255',
+
             'description' => 'required|string',
+
             'venue' => 'required|string|max:255',
 
             'event_date' => [
                 'required',
                 'date',
                 'after_or_equal:today',
-                'before_or_equal:'.now()->addYears(4)->toDateString(),
+                'before_or_equal:2100-12-31',
             ],
 
             'event_time' => 'required',
@@ -218,27 +220,72 @@ class EventController extends Controller
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png',
-                'max:25600',
+                'max:51200',
             ],
 
-            'registration_required' => 'required',
-            'event_fee' => 'nullable|numeric|min:0',
+            'registration_required' => [
+                'required',
+                'boolean',
+            ],
+
+            'event_fee' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'max:99999.99',
+                'decimal:0,2',
+            ],
+
+            'max_participants' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:9999',
+            ],
 
         ]);
-
         if ($request->registration_required == 1) {
 
             $request->validate([
 
-                'max_participants' => 'required|integer|min:1',
-
                 'registration_deadline' => [
                     'required',
                     'date',
+                    'after_or_equal:today',
+                    'before_or_equal:2100-12-31',
                     'before_or_equal:event_date',
                 ],
 
             ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Fee Deadline
+            |--------------------------------------------------------------------------
+            |
+            | A fee deadline only applies when the event has a registration fee.
+            |
+            */
+
+            if (
+                $request->filled('event_fee') &&
+                (float) $request->event_fee > 0
+            ) {
+
+                $request->validate([
+
+                    'registration_fee_deadline' => [
+                        'required',
+                        'date',
+                        'after_or_equal:today',
+                        'before_or_equal:2100-12-31',
+                        'before_or_equal:registration_deadline',
+                    ],
+
+                ]);
+
+            }
+
         }
 
         try {
@@ -272,9 +319,17 @@ class EventController extends Controller
 
                 'registration_required' => $request->registration_required,
 
-                'event_fee' => $request->event_fee ?: null,
+                'event_fee' => $request->registration_required == 1
+                        ? ($request->event_fee ?: null)
+                        : null,
 
-                'max_participants' => $request->registration_required == 1
+                'registration_fee_deadline' => $request->registration_required == 1 &&
+                    $request->filled('event_fee') &&
+                    (float) $request->event_fee > 0
+                        ? $request->registration_fee_deadline
+                        : null,
+
+                'max_participants' => $request->filled('max_participants')
                         ? $request->max_participants
                         : null,
 
@@ -345,15 +400,41 @@ class EventController extends Controller
 
             'venue' => 'required|string|max:255',
 
-            'event_date' => 'required|date|after_or_equal:today',
+            'event_date' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+                'before_or_equal:2100-12-31',
+            ],
 
             'event_time' => 'required',
 
-            'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:25600',
+            'poster' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:51200',
+            ],
 
-            'registration_required' => 'required',
+            'registration_required' => [
+                'required',
+                'boolean',
+            ],
 
-            'event_fee' => 'nullable|numeric|min:0',
+            'event_fee' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'max:99999.99',
+                'decimal:0,2',
+            ],
+
+            'max_participants' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:9999',
+            ],
 
         ]);
 
@@ -361,15 +442,41 @@ class EventController extends Controller
 
             $request->validate([
 
-                'max_participants' => 'required|integer|min:1',
-
                 'registration_deadline' => [
                     'required',
                     'date',
+                    'after_or_equal:today',
+                    'before_or_equal:2100-12-31',
                     'before_or_equal:event_date',
                 ],
 
             ]);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Fee Deadline
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                $request->filled('event_fee') &&
+                (float) $request->event_fee > 0
+            ) {
+
+                $request->validate([
+
+                    'registration_fee_deadline' => [
+                        'required',
+                        'date',
+                        'after_or_equal:today',
+                        'before_or_equal:2100-12-31',
+                        'before_or_equal:registration_deadline',
+                    ],
+
+                ]);
+
+            }
+
         }
 
         $posterPath = $event->poster;
@@ -394,7 +501,6 @@ class EventController extends Controller
             );
 
         }
-
         $event->update([
 
             'title' => $request->title,
@@ -411,9 +517,17 @@ class EventController extends Controller
 
             'registration_required' => $request->registration_required,
 
-            'event_fee' => $request->event_fee ?: null,
+            'event_fee' => $request->registration_required == 1
+                    ? ($request->event_fee ?: null)
+                    : null,
 
-            'max_participants' => $request->registration_required == 1
+            'registration_fee_deadline' => $request->registration_required == 1 &&
+                $request->filled('event_fee') &&
+                (float) $request->event_fee > 0
+                    ? $request->registration_fee_deadline
+                    : null,
+
+            'max_participants' => $request->filled('max_participants')
                     ? $request->max_participants
                     : null,
 
