@@ -184,7 +184,7 @@
         <div class="flex justify-end mb-4">
 
             <button type="button" id="participantFilterButton"
-                class="h-10 rounded-lg bg-blue-600 px-4 text-sm text-white transition hover:bg-blue-700">
+                class="h-10 rounded-lg px-4 text-sm text-white transition" style="background-color: #133a50;">
                 Apply Filters
             </button>
 
@@ -897,10 +897,17 @@
 
 
         filterButton.classList.remove(
-            "bg-blue-600",
-            "text-white",
-            "hover:bg-blue-700"
+            "text-white"
         );
+
+
+        filterButton.classList.remove(
+            "border"
+        );
+
+
+        filterButton.style.backgroundColor =
+            "";
 
 
         filterButton.classList.add(
@@ -1145,10 +1152,12 @@
 
 
         filterButton.classList.add(
-            "bg-blue-600",
-            "text-white",
-            "hover:bg-blue-700"
+            "text-white"
         );
+
+
+        filterButton.style.backgroundColor =
+            "#133a50";
 
     }
 
@@ -1241,7 +1250,7 @@
 
         /*
         |--------------------------------------------------------------------------
-        | RESET BUTTON TO BLUE APPLY FILTERS
+        | RESET BUTTON TO APPLY FILTERS
         |--------------------------------------------------------------------------
         */
 
@@ -1265,10 +1274,12 @@
 
 
         filterButton.classList.add(
-            "bg-blue-600",
-            "text-white",
-            "hover:bg-blue-700"
+            "text-white"
         );
+
+
+        filterButton.style.backgroundColor =
+            "#133a50";
 
     }
 
