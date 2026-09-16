@@ -184,7 +184,7 @@
         <div class="flex justify-end mb-4">
 
             <button type="button" id="participantFilterButton"
-                class="h-10 border border-gray-300 px-4 rounded-lg text-sm hover:bg-gray-50">
+                class="h-10 rounded-lg bg-blue-600 px-4 text-sm text-white transition hover:bg-blue-700">
                 Apply Filters
             </button>
 
@@ -392,73 +392,153 @@
             })
 
             .then(data => {
+
                 const event = data.event || {};
 
-                document.getElementById("modalEventTitle").innerText =
+
+                /*
+                |--------------------------------------------------------------------------
+                | EVENT DETAILS
+                |--------------------------------------------------------------------------
+                */
+
+                document.getElementById(
+                        "modalEventTitle"
+                    ).innerText =
                     event.title || "-";
 
-                document.getElementById("modalEventDate").innerText =
+
+                document.getElementById(
+                        "modalEventDate"
+                    ).innerText =
                     event.event_date ?
-                    new Date(event.event_date).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric"
-                    }) :
+                    new Date(
+                        event.event_date
+                    ).toLocaleDateString(
+                        "en-US", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric"
+                        }
+                    ) :
                     "-";
 
-                document.getElementById("modalRegistrationDeadline").innerText =
+
+                document.getElementById(
+                        "modalRegistrationDeadline"
+                    ).innerText =
                     event.registration_deadline ?
-                    new Date(event.registration_deadline).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric"
-                    }) :
+                    new Date(
+                        event.registration_deadline
+                    ).toLocaleDateString(
+                        "en-US", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric"
+                        }
+                    ) :
                     "-";
 
-                document.getElementById("modalEventFee").innerText =
+
+                document.getElementById(
+                        "modalEventFee"
+                    ).innerText =
                     event.event_fee !== null &&
                     event.event_fee !== undefined &&
                     event.event_fee !== "" ?
-                    "₱" + Number(event.event_fee).toLocaleString("en-PH", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    }) :
+                    "₱" +
+                    Number(
+                        event.event_fee
+                    ).toLocaleString(
+                        "en-PH", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }
+                    ) :
                     "Free";
 
-                document.getElementById("modalRegistrationFeeDeadline").innerText =
+
+                document.getElementById(
+                        "modalRegistrationFeeDeadline"
+                    ).innerText =
                     event.registration_fee_deadline ?
-                    new Date(event.registration_fee_deadline).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric"
-                    }) :
+                    new Date(
+                        event.registration_fee_deadline
+                    ).toLocaleDateString(
+                        "en-US", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric"
+                        }
+                    ) :
                     "-";
 
+
+                /*
+                |--------------------------------------------------------------------------
+                | PARTICIPANTS
+                |--------------------------------------------------------------------------
+                */
+
                 allParticipants =
-                    Array.isArray(data.participants) ?
+                    Array.isArray(
+                        data.participants
+                    ) ?
                     data.participants :
                     [];
 
-                const preRegisteredCount = allParticipants.filter(
-                    participant => participant.registration_status === "Pre-registered"
-                ).length;
 
-                const registeredCount = allParticipants.filter(
-                    participant => participant.registration_status === "Registered"
-                ).length;
+                /*
+                |--------------------------------------------------------------------------
+                | PARTICIPANT COUNTS
+                |--------------------------------------------------------------------------
+                */
 
-                document.getElementById("modalPreRegisteredCount").innerText =
+                const preRegisteredCount =
+                    allParticipants.filter(
+                        participant =>
+                        participant.registration_status ===
+                        "Pre-registered"
+                    ).length;
+
+
+                const registeredCount =
+                    allParticipants.filter(
+                        participant =>
+                        participant.registration_status ===
+                        "Registered"
+                    ).length;
+
+
+                document.getElementById(
+                        "modalPreRegisteredCount"
+                    ).innerText =
                     preRegisteredCount;
 
-                document.getElementById("modalRegisteredCount").innerText =
+
+                document.getElementById(
+                        "modalRegisteredCount"
+                    ).innerText =
                     registeredCount;
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | INITIAL DISPLAY
+                |--------------------------------------------------------------------------
+                */
 
                 displayedParticipants = [...allParticipants];
 
+
                 populateParticipantFilters();
+
                 applyDefaultParticipantSort();
 
-                renderParticipants(displayedParticipants);
+                renderParticipants(
+                    displayedParticipants
+                );
+
             })
 
             .catch(error => {
@@ -554,7 +634,9 @@
         years.forEach(year => {
 
             const option =
-                document.createElement("option");
+                document.createElement(
+                    "option"
+                );
 
 
             option.value = year;
@@ -562,7 +644,9 @@
             option.textContent = year;
 
 
-            yearFilter.appendChild(option);
+            yearFilter.appendChild(
+                option
+            );
 
         });
 
@@ -603,7 +687,9 @@
         sections.forEach(section => {
 
             const option =
-                document.createElement("option");
+                document.createElement(
+                    "option"
+                );
 
 
             option.value = section;
@@ -611,7 +697,9 @@
             option.textContent = section;
 
 
-            sectionFilter.appendChild(option);
+            sectionFilter.appendChild(
+                option
+            );
 
         });
 
@@ -716,27 +804,35 @@
                             participant.registration_status || ""
                         )
                         .toLowerCase()
-                        .replace(/\s+/g, "-");
+                        .replace(
+                            /\s+/g,
+                            "-"
+                        );
 
 
                     const participantAttendanceStatus =
                         String(
                             participant.attendance_status || ""
-                        )
-                        .toLowerCase();
+                        ).toLowerCase();
 
 
                     const matchesSearch = !search ||
-                        participantName.includes(search) ||
-                        studentNumber.includes(search);
+                        participantName.includes(
+                            search
+                        ) ||
+                        studentNumber.includes(
+                            search
+                        );
 
 
                     const matchesYear = !year ||
-                        participant.year_level === year;
+                        participant.year_level ===
+                        year;
 
 
                     const matchesSection = !section ||
-                        participant.section === section;
+                        participant.section ===
+                        section;
 
 
                     const matchesRegistrationStatus = !registrationStatus ||
@@ -773,14 +869,47 @@
         );
 
 
+        /*
+        |--------------------------------------------------------------------------
+        | RENDER
+        |--------------------------------------------------------------------------
+        */
+
         renderParticipants(
             displayedParticipants
         );
 
 
-        document.getElementById(
-            "participantFilterButton"
-        ).innerText = "Clear Filters";
+        /*
+        |--------------------------------------------------------------------------
+        | CHANGE BUTTON TO CLEAR FILTERS
+        |--------------------------------------------------------------------------
+        */
+
+        const filterButton =
+            document.getElementById(
+                "participantFilterButton"
+            );
+
+
+        filterButton.innerText =
+            "Clear Filters";
+
+
+        filterButton.classList.remove(
+            "bg-blue-600",
+            "text-white",
+            "hover:bg-blue-700"
+        );
+
+
+        filterButton.classList.add(
+            "bg-gray-100",
+            "text-gray-700",
+            "border",
+            "border-gray-300",
+            "hover:bg-gray-200"
+        );
 
     }
 
@@ -800,11 +929,15 @@
             (a, b) => {
 
                 const timestampA =
-                    getParticipantSortTimestamp(a);
+                    getParticipantSortTimestamp(
+                        a
+                    );
 
 
                 const timestampB =
-                    getParticipantSortTimestamp(b);
+                    getParticipantSortTimestamp(
+                        b
+                    );
 
 
                 if (
@@ -817,30 +950,40 @@
                 }
 
 
-                if (timestampA === null) {
+                if (
+                    timestampA === null
+                ) {
 
                     return 1;
 
                 }
 
 
-                if (timestampB === null) {
+                if (
+                    timestampB === null
+                ) {
 
                     return -1;
 
                 }
 
 
-                if (sort === "oldest") {
+                if (
+                    sort === "oldest"
+                ) {
 
-                    return timestampA -
-                        timestampB;
+                    return (
+                        timestampA -
+                        timestampB
+                    );
 
                 }
 
 
-                return timestampB -
-                    timestampA;
+                return (
+                    timestampB -
+                    timestampA
+                );
 
             }
         );
@@ -858,7 +1001,9 @@
         participant
     ) {
 
-        if (!participant.sort_date) {
+        if (
+            !participant.sort_date
+        ) {
 
             return null;
 
@@ -871,7 +1016,9 @@
             ).getTime();
 
 
-        return Number.isNaN(timestamp) ?
+        return Number.isNaN(
+                timestamp
+            ) ?
             null :
             timestamp;
 
@@ -972,9 +1119,36 @@
         );
 
 
-        document.getElementById(
-            "participantFilterButton"
-        ).innerText = "Apply Filters";
+        /*
+        |--------------------------------------------------------------------------
+        | CHANGE BUTTON BACK TO APPLY FILTERS
+        |--------------------------------------------------------------------------
+        */
+
+        const filterButton =
+            document.getElementById(
+                "participantFilterButton"
+            );
+
+
+        filterButton.innerText =
+            "Apply Filters";
+
+
+        filterButton.classList.remove(
+            "bg-gray-100",
+            "text-gray-700",
+            "border",
+            "border-gray-300",
+            "hover:bg-gray-200"
+        );
+
+
+        filterButton.classList.add(
+            "bg-blue-600",
+            "text-white",
+            "hover:bg-blue-700"
+        );
 
     }
 
@@ -1065,9 +1239,36 @@
         };
 
 
-        document.getElementById(
-            "participantFilterButton"
-        ).innerText = "Apply Filters";
+        /*
+        |--------------------------------------------------------------------------
+        | RESET BUTTON TO BLUE APPLY FILTERS
+        |--------------------------------------------------------------------------
+        */
+
+        const filterButton =
+            document.getElementById(
+                "participantFilterButton"
+            );
+
+
+        filterButton.innerText =
+            "Apply Filters";
+
+
+        filterButton.classList.remove(
+            "bg-gray-100",
+            "text-gray-700",
+            "border",
+            "border-gray-300",
+            "hover:bg-gray-200"
+        );
+
+
+        filterButton.classList.add(
+            "bg-blue-600",
+            "text-white",
+            "hover:bg-blue-700"
+        );
 
     }
 
@@ -1146,39 +1347,39 @@
 
                         <td class="p-3">
                             ${escapeHtml(
-                                participant.student_number || "-"
+                                participant.student_number ||
+                                "-"
                             )}
                         </td>
 
                         <td class="p-3">
                             ${escapeHtml(
-                                participant.name || "-"
+                                participant.name ||
+                                "-"
                             )}
                         </td>
 
                         <td class="p-3">
                             ${escapeHtml(
-                                participant.year_level || "-"
+                                participant.year_level ||
+                                "-"
                             )}
                         </td>
 
                         <td class="p-3">
                             ${escapeHtml(
-                                participant.section || "-"
+                                participant.section ||
+                                "-"
                             )}
                         </td>
 
-                        <td
-                            class="p-3 ${registrationStatusClass}"
-                        >
+                        <td class="p-3 ${registrationStatusClass}">
                             ${escapeHtml(
                                 registrationStatus
                             )}
                         </td>
 
-                        <td
-                            class="p-3 ${attendanceStatusClass}"
-                        >
+                        <td class="p-3 ${attendanceStatusClass}">
                             ${escapeHtml(
                                 attendanceStatus
                             )}
@@ -1186,7 +1387,8 @@
 
                         <td class="p-3">
                             ${escapeHtml(
-                                participant.check_in_time || "-"
+                                participant.check_in_time ||
+                                "-"
                             )}
                         </td>
 
@@ -1213,7 +1415,10 @@
         const normalized =
             String(status)
             .toLowerCase()
-            .replace(/\s+/g, "-");
+            .replace(
+                /\s+/g,
+                "-"
+            );
 
 
         if (
@@ -1287,7 +1492,9 @@
     |--------------------------------------------------------------------------
     */
 
-    function escapeHtml(value) {
+    function escapeHtml(
+        value
+    ) {
 
         return String(value)
             .replace(
@@ -1351,7 +1558,9 @@
 
         document.getElementById(
             "participantsModal"
-        ).classList.add("hidden");
+        ).classList.add(
+            "hidden"
+        );
 
 
         currentEventId = null;

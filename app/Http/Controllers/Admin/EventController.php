@@ -1051,19 +1051,8 @@ class EventController extends Controller
 
                     } else {
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Before Event Completion
-                        |--------------------------------------------------------------------------
-                        |
-                        | The adviser requires Present/Absent.
-                        | Until the event is finished, a participant
-                        | without attendance is displayed as Absent.
-                        |
-                        */
-
                         $attendanceStatus =
-                            'Absent';
+                            '-';
                     }
 
                     return [
@@ -1396,7 +1385,7 @@ class EventController extends Controller
                         } else {
 
                             $attendanceStatus =
-                                'Absent';
+                                '-';
                         }
 
                         return [
