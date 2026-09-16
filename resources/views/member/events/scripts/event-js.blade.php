@@ -1,15 +1,34 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => {
 
-        const eventModal = document.getElementById('eventDetailsModal');
+        const eventModal =
+            document.getElementById('eventDetailsModal');
 
-        const registerModal = document.getElementById('preRegisterModal');
+        const registerModal =
+            document.getElementById('preRegisterModal');
 
-        const registerForm = document.getElementById('preRegisterForm');
+        const registerForm =
+            document.getElementById('preRegisterForm');
 
-        const registerSection = document.getElementById('registerSection');
+        const registerSection =
+            document.getElementById('registerSection');
 
-        const registerButton = document.getElementById('preRegisterBtn');
+        const registerButton =
+            document.getElementById('preRegisterBtn');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Current Event Registration Data
+        |--------------------------------------------------------------------------
+        */
+
+        let currentEvent = {
+            id: null,
+            title: '',
+            fee: '',
+            feeDeadline: ''
+        };
 
 
         /*
@@ -22,9 +41,11 @@
 
             button.addEventListener('click', function() {
 
-                const modalPoster = document.getElementById('modalPoster');
+                const modalPoster =
+                    document.getElementById('modalPoster');
 
-                const modalNoPoster = document.getElementById('modalNoPoster');
+                const modalNoPoster =
+                    document.getElementById('modalNoPoster');
 
 
                 /*
@@ -33,9 +54,13 @@
                 |--------------------------------------------------------------------------
                 */
 
-                if (this.dataset.poster && this.dataset.poster !== "") {
+                if (
+                    this.dataset.poster &&
+                    this.dataset.poster !== ""
+                ) {
 
-                    modalPoster.src = this.dataset.poster;
+                    modalPoster.src =
+                        this.dataset.poster;
 
                     modalPoster.classList.remove('hidden');
 
@@ -58,33 +83,68 @@
                 |--------------------------------------------------------------------------
                 */
 
-                document.getElementById('modalEventTitle').textContent =
-                    this.dataset.title;
+                document
+                    .getElementById('modalEventTitle')
+                    .textContent =
+                    this.dataset.title || '';
 
-                document.getElementById('modalDescription').innerHTML =
-                    this.dataset.description;
 
-                document.getElementById('modalDate').textContent =
-                    this.dataset.date;
+                document
+                    .getElementById('modalDescription')
+                    .innerHTML =
+                    this.dataset.description || '';
 
-                document.getElementById('modalTime').textContent =
-                    this.dataset.time;
 
-                document.getElementById('modalVenue').textContent =
-                    this.dataset.venue;
+                document
+                    .getElementById('modalDate')
+                    .textContent =
+                    this.dataset.date || '';
+
+
+                document
+                    .getElementById('modalTime')
+                    .textContent =
+                    this.dataset.time || '';
+
+
+                document
+                    .getElementById('modalVenue')
+                    .textContent =
+                    this.dataset.venue || '';
 
 
                 /*
                 |--------------------------------------------------------------------------
-                | Pre-registration Confirmation
+                | Store Current Event
                 |--------------------------------------------------------------------------
+                |
+                | IMPORTANT:
+                |
+                | The event card uses:
+                |
+                | data-fee
+                |
+                | Therefore the JavaScript property is:
+                |
+                | this.dataset.fee
+                |
+                | NOT:
+                |
+                | this.dataset.eventFee
+                |
                 */
 
-                document.getElementById('confirmEventTitle').textContent =
-                    this.dataset.title;
+                currentEvent = {
 
-                registerForm.action =
-                    "{{ url('/member/events') }}/" + this.dataset.id + "/register";
+                    id: this.dataset.id,
+
+                    title: this.dataset.title || '',
+
+                    fee: this.dataset.fee || '',
+
+                    feeDeadline: this.dataset.registrationFeeDeadline || ''
+
+                };
 
 
                 /*
@@ -93,13 +153,17 @@
                 |--------------------------------------------------------------------------
                 */
 
-                const status = this.dataset.status;
+                const status =
+                    this.dataset.status;
 
-                const registration = this.dataset.registration;
+                const registration =
+                    this.dataset.registration;
 
-                const required = this.dataset.required == "1";
+                const required =
+                    this.dataset.required === "1";
 
-                const registered = this.dataset.registered == "1";
+                const registered =
+                    this.dataset.registered === "1";
 
 
                 /*
@@ -108,9 +172,11 @@
                 |--------------------------------------------------------------------------
                 */
 
-                const eventFee = this.dataset.eventFee;
+                const eventFee =
+                    currentEvent.fee;
 
-                const feeDeadline = this.dataset.registrationFeeDeadline;
+                const feeDeadline =
+                    currentEvent.feeDeadline;
 
 
                 /*
@@ -120,25 +186,39 @@
                 */
 
                 const confirmRegistrationFee =
-                    document.getElementById('confirmRegistrationFee');
+                    document.getElementById(
+                        'confirmRegistrationFee'
+                    );
 
                 const confirmRegistrationFeeDeadline =
-                    document.getElementById('confirmRegistrationFeeDeadline');
+                    document.getElementById(
+                        'confirmRegistrationFeeDeadline'
+                    );
 
                 const confirmDeadlineText =
-                    document.getElementById('confirmDeadlineText');
+                    document.getElementById(
+                        'confirmDeadlineText'
+                    );
 
                 const paidEventDetails =
-                    document.getElementById('paidEventDetails');
+                    document.getElementById(
+                        'paidEventDetails'
+                    );
 
                 const freeEventDetails =
-                    document.getElementById('freeEventDetails');
+                    document.getElementById(
+                        'freeEventDetails'
+                    );
 
                 const paidEventMessage =
-                    document.getElementById('paidEventMessage');
+                    document.getElementById(
+                        'paidEventMessage'
+                    );
 
                 const freeEventMessage =
-                    document.getElementById('freeEventMessage');
+                    document.getElementById(
+                        'freeEventMessage'
+                    );
 
 
                 /*
@@ -147,11 +227,16 @@
                 |--------------------------------------------------------------------------
                 */
 
-                const isPaidEvent =
-                    eventFee !== null &&
-                    eventFee !== undefined &&
-                    eventFee !== '' &&
-                    parseFloat(eventFee) > 0;
+                const numericFee =
+                    parseFloat(
+                        String(eventFee)
+                        .replace(/,/g, '')
+                        .replace(/₱/g, '')
+                    );
+
+
+                const isPaidEvent = !isNaN(numericFee) &&
+                    numericFee > 0;
 
 
                 /*
@@ -171,18 +256,36 @@
                     freeEventMessage?.classList.add('hidden');
 
 
+                    /*
+                    | Display Registration Fee
+                    */
+
                     if (confirmRegistrationFee) {
 
                         confirmRegistrationFee.textContent =
-                            '₱' + parseFloat(eventFee).toFixed(2);
+                            '₱' +
+                            numericFee.toLocaleString(
+                                'en-PH', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                }
+                            );
 
                     }
+
+
+                    /*
+                    | Display Registration Fee Deadline
+                    */
+
+                    const formattedDeadline =
+                        formatEventDate(feeDeadline);
 
 
                     if (confirmRegistrationFeeDeadline) {
 
                         confirmRegistrationFeeDeadline.textContent =
-                            formatEventDate(feeDeadline);
+                            formattedDeadline;
 
                     }
 
@@ -190,7 +293,9 @@
                     if (confirmDeadlineText) {
 
                         confirmDeadlineText.textContent =
-                            formatEventDate(feeDeadline);
+                            formattedDeadline !== '-' ?
+                            formattedDeadline :
+                            'the deadline';
 
                     }
 
@@ -211,6 +316,30 @@
                     freeEventDetails?.classList.remove('hidden');
 
                     freeEventMessage?.classList.remove('hidden');
+
+
+                    if (confirmRegistrationFee) {
+
+                        confirmRegistrationFee.textContent =
+                            '-';
+
+                    }
+
+
+                    if (confirmRegistrationFeeDeadline) {
+
+                        confirmRegistrationFeeDeadline.textContent =
+                            '-';
+
+                    }
+
+
+                    if (confirmDeadlineText) {
+
+                        confirmDeadlineText.textContent =
+                            'the deadline';
+
+                    }
 
                 }
 
@@ -318,11 +447,12 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Close Event Modal
+        | Close Event Details Modal
         |--------------------------------------------------------------------------
         */
 
-        document.getElementById('closeEventModal')
+        document
+            .getElementById('closeEventModal')
             ?.addEventListener('click', () => {
 
                 eventModal.classList.add('hidden');
@@ -332,7 +462,7 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Close Event Modal By Clicking Outside
+        | Close Event Details Modal By Clicking Outside
         |--------------------------------------------------------------------------
         */
 
@@ -349,7 +479,7 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Open Pre-registration
+        | Open Pre-registration Confirmation
         |--------------------------------------------------------------------------
         */
 
@@ -361,9 +491,31 @@
 
             }
 
+
+            /*
+            | Close Event Details Modal
+            */
+
             eventModal.classList.add('hidden');
 
-            registerModal.classList.remove('hidden');
+
+            /*
+            | Open Confirmation Modal
+            |
+            | Pass the actual event data:
+            |
+            | 1. Event ID
+            | 2. Event title
+            | 3. Event fee
+            | 4. Registration fee deadline
+            */
+
+            openPreRegisterModal(
+                currentEvent.id,
+                currentEvent.title,
+                currentEvent.fee,
+                currentEvent.feeDeadline
+            );
 
         });
 
@@ -374,7 +526,8 @@
         |--------------------------------------------------------------------------
         */
 
-        document.getElementById('cancelPreRegister')
+        document
+            .getElementById('cancelPreRegister')
             ?.addEventListener('click', () => {
 
                 registerModal.classList.add('hidden');
@@ -413,7 +566,12 @@
 
             }
 
-            const date = new Date(dateString + 'T00:00:00');
+
+            const date =
+                new Date(
+                    dateString + 'T00:00:00'
+                );
+
 
             if (isNaN(date.getTime())) {
 
@@ -421,15 +579,14 @@
 
             }
 
-            return date.toLocaleDateString('en-US', {
 
-                month: 'long',
-
-                day: 'numeric',
-
-                year: 'numeric'
-
-            });
+            return date.toLocaleDateString(
+                'en-US', {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                }
+            );
 
         }
 
@@ -442,11 +599,14 @@
     |--------------------------------------------------------------------------
     */
 
-    const qrPreview = document.getElementById('qrPreview');
+    const qrPreview =
+        document.getElementById('qrPreview');
 
-    const qrModal = document.getElementById('qrModal');
+    const qrModal =
+        document.getElementById('qrModal');
 
-    const closeQrModal = document.getElementById('closeQrModal');
+    const closeQrModal =
+        document.getElementById('closeQrModal');
 
 
     if (qrPreview) {
@@ -492,18 +652,23 @@
     |--------------------------------------------------------------------------
     */
 
-    const slider = document.getElementById('eventsSlider');
+    const slider =
+        document.getElementById('eventsSlider');
 
-    const prevBtn = document.getElementById('prevEvents');
+    const prevBtn =
+        document.getElementById('prevEvents');
 
-    const nextBtn = document.getElementById('nextEvents');
+    const nextBtn =
+        document.getElementById('nextEvents');
 
-    const dotsContainer = document.getElementById('eventDots');
+    const dotsContainer =
+        document.getElementById('eventDots');
 
 
     if (slider) {
 
-        const totalPages = slider.children.length;
+        const totalPages =
+            slider.children.length;
 
         let currentPage = 0;
 
@@ -531,12 +696,17 @@
 
             }
 
+
             dotsContainer.innerHTML = '';
 
 
-            for (let i = 0; i < totalPages; i++) {
+            for (
+                let i = 0; i < totalPages; i++
+            ) {
 
-                const dot = document.createElement('button');
+                const dot =
+                    document.createElement('button');
+
 
                 dot.className =
                     'w-3 h-3 rounded-full transition-all duration-300';
@@ -584,6 +754,7 @@
 
             slider.style.transform =
                 `translateX(-${currentPage * 100}%)`;
+
 
             renderDots();
 
@@ -643,7 +814,10 @@
 
         nextBtn?.addEventListener('click', () => {
 
-            if (currentPage < totalPages - 1) {
+            if (
+                currentPage <
+                totalPages - 1
+            ) {
 
                 currentPage++;
 
@@ -663,96 +837,4 @@
         updateCarousel();
 
     }
-</script>
-
-
-<script>
-    /*
-    |--------------------------------------------------------------------------
-    | CALENDAR EVENT AUTO-OPEN
-    |--------------------------------------------------------------------------
-    */
-
-    document.addEventListener('DOMContentLoaded', () => {
-
-        const urlParams =
-            new URLSearchParams(window.location.search);
-
-        const openEventId =
-            urlParams.get('openEvent');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | No Event To Open
-        |--------------------------------------------------------------------------
-        */
-
-        if (!openEventId) {
-
-            return;
-
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Wait For Event Cards
-        |--------------------------------------------------------------------------
-        */
-
-        setTimeout(() => {
-
-            const targetBtn =
-                document.querySelector(
-                    `.readMoreBtn[data-id="${openEventId}"]`
-                );
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Event Found
-            |--------------------------------------------------------------------------
-            */
-
-            if (targetBtn) {
-
-                targetBtn.click();
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | Remove openEvent From URL
-                |--------------------------------------------------------------------------
-                */
-
-                window.history.replaceState({},
-                    document.title,
-                    window.location.pathname +
-                    window.location.search
-                    .replace(
-                        /([?&])openEvent=[^&]*(&?)/,
-                        '$1'
-                    )
-                    .replace(/[?&]$/, '')
-                );
-
-                return;
-
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Event Not Found
-            |--------------------------------------------------------------------------
-            */
-
-            console.log(
-                'Calendar event was not found on the current event list.'
-            );
-
-        }, 500);
-
-    });
 </script>
