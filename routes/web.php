@@ -636,27 +636,43 @@ Route::middleware([
         });
 
         /*
-        |--------------------------------------------------------------------------
-        | Event Restore / Permanent Deletion
-        |--------------------------------------------------------------------------
-        |
-        | Admin and President only.
-        |
-        */
+|--------------------------------------------------------------------------
+| Event Archive / Restore / Permanent Deletion
+|--------------------------------------------------------------------------
+|
+| Admin, President and VP Internal.
+|
+*/
 
-        Route::middleware('officer.position:president')->group(function () {
+        Route::middleware(
+            'officer.position:president,vice_president_internal'
+        )->group(function () {
 
-            Route::get('/events/{event}', [EventController::class, 'show'])
-                ->name('events.show');
+            Route::delete('/events/{event}', [EventController::class, 'destroy'])
+                ->name('events.destroy');
 
             Route::patch('/events/{id}/restore', [EventController::class, 'restore'])
                 ->name('events.restore');
 
             Route::delete('/events/{id}/force-delete', [EventController::class, 'forceDelete'])
                 ->name('events.forceDelete');
+        });
 
-            Route::delete('/events/{event}', [EventController::class, 'destroy'])
-                ->name('events.destroy');
+        /*
+        |--------------------------------------------------------------------------
+        | Event Details
+        |--------------------------------------------------------------------------
+        |
+        | Admin, President and VP Internal.
+        |
+        */
+
+        Route::middleware(
+            'officer.position:president,vice_president_internal'
+        )->group(function () {
+
+            Route::get('/events/{event}', [EventController::class, 'show'])
+                ->name('events.show');
         });
 
         /*
