@@ -115,23 +115,71 @@
 
                 /*
                 |--------------------------------------------------------------------------
-                | Store Current Event
+                | Registration Fee In Event Details
                 |--------------------------------------------------------------------------
-                |
-                | IMPORTANT:
                 |
                 | The event card uses:
                 |
                 | data-fee
                 |
-                | Therefore the JavaScript property is:
+                | Therefore use:
                 |
                 | this.dataset.fee
                 |
-                | NOT:
-                |
-                | this.dataset.eventFee
-                |
+                */
+
+                const modalFee =
+                    document.getElementById('modalFee');
+
+                const modalFeeContainer =
+                    document.getElementById('modalFeeContainer');
+
+
+                const numericModalFee =
+                    parseFloat(
+                        String(this.dataset.fee || '')
+                        .replace(/,/g, '')
+                        .replace(/₱/g, '')
+                    );
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Show Fee Only If Event Has A Fee
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    modalFee &&
+                    modalFeeContainer &&
+                    !isNaN(numericModalFee) &&
+                    numericModalFee > 0
+                ) {
+
+                    modalFee.textContent =
+                        '₱' +
+                        numericModalFee.toLocaleString(
+                            'en-PH', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            }
+                        );
+
+                    modalFeeContainer.classList.remove('hidden');
+
+                } else if (modalFeeContainer) {
+
+                    modalFee.textContent = '';
+
+                    modalFeeContainer.classList.add('hidden');
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Store Current Event
+                |--------------------------------------------------------------------------
                 */
 
                 currentEvent = {
@@ -257,7 +305,9 @@
 
 
                     /*
+                    |--------------------------------------------------------------------------
                     | Display Registration Fee
+                    |--------------------------------------------------------------------------
                     */
 
                     if (confirmRegistrationFee) {
@@ -275,7 +325,9 @@
 
 
                     /*
+                    |--------------------------------------------------------------------------
                     | Display Registration Fee Deadline
+                    |--------------------------------------------------------------------------
                     */
 
                     const formattedDeadline =
@@ -493,14 +545,18 @@
 
 
             /*
+            |--------------------------------------------------------------------------
             | Close Event Details Modal
+            |--------------------------------------------------------------------------
             */
 
             eventModal.classList.add('hidden');
 
 
             /*
+            |--------------------------------------------------------------------------
             | Open Confirmation Modal
+            |--------------------------------------------------------------------------
             |
             | Pass the actual event data:
             |
@@ -508,6 +564,7 @@
             | 2. Event title
             | 3. Event fee
             | 4. Registration fee deadline
+            |
             */
 
             openPreRegisterModal(

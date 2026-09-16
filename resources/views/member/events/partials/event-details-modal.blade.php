@@ -100,13 +100,10 @@
                     <div id="modalFeeContainer" class="hidden flex items-center gap-2">
 
                         <span class="text-xs text-gray-400">
-
                             Fee
-
                         </span>
 
                         <span id="modalFee" class="text-xs text-gray-700">
-
                         </span>
 
                     </div>
