@@ -98,6 +98,7 @@
     function openQrScannerModal(eventId, eventTitle) {
 
         selectedEventId = eventId;
+
         scanLocked = false;
 
         document.getElementById('scanEventTitle').innerText =
@@ -106,10 +107,13 @@
         document.getElementById('scanStatus').innerText =
             'Starting camera...';
 
-        document.getElementById('nextScanBtn').classList.add('hidden');
+        document.getElementById('nextScanBtn')
+            .classList
+            .add('hidden');
 
         document.getElementById('qrScannerModal')
-            .classList.remove('hidden');
+            .classList
+            .remove('hidden');
 
 
         /*
@@ -151,7 +155,6 @@
                 'QR scanner library failed to load.';
 
             return;
-
         }
 
 
@@ -280,7 +283,6 @@
                         aspectRatio: 1,
 
                         disableFlip: false
-
                     },
 
                     function(decodedText) {
@@ -294,12 +296,8 @@
                     function(errorMessage) {
 
                         /*
-                        |--------------------------------------------------------------------------
-                        | QR NOT FOUND
-                        |--------------------------------------------------------------------------
-                        |
-                        | This is normal while the camera is scanning.
-                        |
+                        | QR not found.
+                        | This is normal while scanning.
                         */
 
                     }
@@ -330,7 +328,6 @@
                     error
                 );
 
-
                 document.getElementById('scanStatus').innerText =
                     'Unable to access camera. Check camera permission.';
 
@@ -354,11 +351,21 @@
         }
 
 
+        /*
+        |--------------------------------------------------------------------------
+        | Lock Scanner
+        |--------------------------------------------------------------------------
+        |
+        | Prevent the same QR from being submitted multiple times while
+        | the request is being processed.
+        |
+        */
+
         scanLocked = true;
 
 
         document.getElementById('scanStatus').innerText =
-            'QR detected. Recording attendance...';
+            'QR detected. Checking...';
 
 
         submitAttendance(
@@ -403,31 +410,143 @@
 
             )
 
-            .then(function(response) {
+            /*
+            |--------------------------------------------------------------------------
+            | Read Response
+            |--------------------------------------------------------------------------
+            */
 
-                if (!response.ok) {
+            .then(async function(response) {
+
+                let data = null;
+
+
+                try {
+
+                    data = await response.json();
+
+                } catch (error) {
 
                     throw new Error(
-                        'HTTP error: ' +
-                        response.status
+                        'Invalid server response.'
                     );
 
                 }
 
-                return response.json();
+
+                return {
+
+                    ok: response.ok,
+
+                    status: response.status,
+
+                    data: data
+
+                };
 
             })
 
-            .then(function(data) {
 
-                document.getElementById('scanStatus').innerText =
-                    data.message || 'Attendance recorded.';
+            /*
+            |--------------------------------------------------------------------------
+            | Handle Result
+            |--------------------------------------------------------------------------
+            */
+
+            .then(function(result) {
+
+                const data =
+                    result.data;
+
+
+                const message =
+                    data?.message ||
+                    'Scan failed. Please try again.';
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | SUCCESS
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    result.ok &&
+                    data.success === true
+                ) {
+
+                    document.getElementById('scanStatus')
+                        .innerText =
+                        message;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | QR ALREADY SCANNED
+                |--------------------------------------------------------------------------
+                */
+                else if (
+                    result.status === 409 &&
+                    message === 'QR already scanned.'
+                ) {
+
+                    document.getElementById('scanStatus')
+                        .innerText =
+                        'QR already scanned.';
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | INVALID QR
+                |--------------------------------------------------------------------------
+                */
+                else if (
+                    message === 'Invalid QR.'
+                ) {
+
+                    document.getElementById('scanStatus')
+                        .innerText =
+                        'Invalid QR.';
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | OTHER SERVER VALIDATION / ACCOUNT ERRORS
+                |--------------------------------------------------------------------------
+                */
+                else {
+
+                    document.getElementById('scanStatus')
+                        .innerText =
+                        message;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Show Next Scan
+                |--------------------------------------------------------------------------
+                */
 
                 document.getElementById('nextScanBtn')
                     .classList
                     .remove('hidden');
 
             })
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | NETWORK / SERVER ERROR
+            |--------------------------------------------------------------------------
+            */
 
             .catch(function(error) {
 
@@ -436,8 +555,11 @@
                     error
                 );
 
-                document.getElementById('scanStatus').innerText =
+
+                document.getElementById('scanStatus')
+                    .innerText =
                     'Scan failed. Please try again.';
+
 
                 document.getElementById('nextScanBtn')
                     .classList
@@ -489,7 +611,10 @@
             .add('hidden');
 
 
-        if (html5QrCode && scannerRunning) {
+        if (
+            html5QrCode &&
+            scannerRunning
+        ) {
 
             html5QrCode.stop()
 
@@ -498,6 +623,7 @@
                     console.log(
                         'QR scanner stopped.'
                     );
+
 
                     html5QrCode.clear();
 
@@ -513,6 +639,7 @@
                         'Error stopping scanner:',
                         error
                     );
+
 
                     html5QrCode = null;
 

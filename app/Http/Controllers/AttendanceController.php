@@ -41,20 +41,42 @@ class AttendanceController extends Controller
 
         )->first();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Invalid QR
+        |--------------------------------------------------------------------------
+        */
+
         if (! $member) {
 
             return response()->json([
 
                 'success' => false,
 
-                'message' => 'Invalid QR Code.',
+                'message' => 'Invalid QR.',
 
             ], 404);
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Get Member User
+        |--------------------------------------------------------------------------
+        */
+
         $user = $member->user;
 
-        if (in_array($user->status, ['inactive', 'suspended', 'pending'])) {
+        /*
+        |--------------------------------------------------------------------------
+        | Check Account Status
+        |--------------------------------------------------------------------------
+        */
+
+        if (in_array($user->status, [
+            'inactive',
+            'suspended',
+            'pending',
+        ])) {
 
             $messages = [
 
@@ -73,7 +95,6 @@ class AttendanceController extends Controller
                 'message' => $messages[$user->status],
 
             ], 403);
-
         }
 
         $userId = $user->id;
@@ -141,9 +162,9 @@ class AttendanceController extends Controller
 
                 'success' => false,
 
-                'message' => 'Attendance already recorded.',
+                'message' => 'QR already scanned.',
 
-            ], 400);
+            ], 409);
         }
 
         $registration = null;
@@ -176,13 +197,23 @@ class AttendanceController extends Controller
 
             )->first();
 
+            /*
+            |--------------------------------------------------------------------------
+            | Invalid QR For This Event
+            |--------------------------------------------------------------------------
+            |
+            | The QR belongs to a valid member, but the member is not
+            | registered for this registration-required event.
+            |
+            */
+
             if (! $registration) {
 
                 return response()->json([
 
                     'success' => false,
 
-                    'message' => 'Member is not registered for this event.',
+                    'message' => 'Invalid QR.',
 
                 ], 400);
             }
@@ -225,6 +256,12 @@ class AttendanceController extends Controller
                 ]);
             }
         });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Success
+        |--------------------------------------------------------------------------
+        */
 
         return response()->json([
 
