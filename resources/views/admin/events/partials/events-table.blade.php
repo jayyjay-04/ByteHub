@@ -196,19 +196,14 @@
 
                                         @if ($event->event_status !== 'finished')
                                             <button type="button"
-                                                onclick="openEditModal(
-                    '{{ $event->id }}',
-                    @js($event->title),
-                    @js($event->description),
-                    @js($event->venue),
-                    '{{ $event->event_date }}',
-                    '{{ $event->event_time }}',
-                    '{{ $event->registration_required }}',
-                    '{{ $event->event_fee }}',
-                    '{{ $event->max_participants }}',
-                    '{{ $event->registration_deadline }}',
-                    '{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}'
-                )"
+                                                onclick="onclick="openEditModal( '{{ $event->id }}' ,
+                                                @js($event->title), @js($event->description),
+                                                @js($event->venue), '{{ $event->event_date }}'
+                                                , '{{ $event->event_time }}' , '{{ $event->registration_required }}'
+                                                , '{{ $event->event_fee }}' , '{{ $event->max_participants }}'
+                                                , '{{ $event->registration_deadline }}'
+                                                , '{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}'
+                                                , '{{ $event->registration_fee_deadline }}' )"
                                                 class="w-8 h-8 rounded-lg hover:bg-green-50 transition flex items-center justify-center"
                                                 title="Edit Event" aria-label="Edit Event">
 

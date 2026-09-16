@@ -421,7 +421,7 @@
 
         document
             .getElementById('editTime')
-            .value = time ?? '';
+            .value = time ? time.substring(0, 5) : '';
 
 
         /*
