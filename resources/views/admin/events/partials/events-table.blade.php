@@ -196,7 +196,7 @@
 
                                         @if ($event->event_status !== 'finished')
                                             <button type="button"
-                                                onclick="onclick="openEditModal( '{{ $event->id }}' ,
+                                                onclick="openEditModal( '{{ $event->id }}' ,
                                                 @js($event->title), @js($event->description),
                                                 @js($event->venue), '{{ $event->event_date }}'
                                                 , '{{ $event->event_time }}' , '{{ $event->registration_required }}'
