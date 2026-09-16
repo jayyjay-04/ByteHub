@@ -372,6 +372,12 @@
 
 </div>
 
+@if ($events->hasPages())
+    <div class="px-4 pb-4">
+        {{ $events->onEachSide(1)->links() }}
+    </div>
+@endif
+
 <script>
     function toggleDropdown(eventId) {
 
