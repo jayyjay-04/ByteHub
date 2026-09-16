@@ -2,7 +2,7 @@
 
     <!-- MODAL -->
 
-    <div class="bg-white rounded-2xl shadow-xl" style="width: 515px; max-width: calc(100vw - 42px);">
+    <div class="bg-white rounded-2xl shadow-xl" style="width: 565px; max-width: calc(100vw - 42px);">
 
         <div class="relative p-5">
 
@@ -23,7 +23,7 @@
                 <!-- Poster -->
 
                 <div
-                    class="shrink-0 w-full h-[231px] sm:w-[231px] sm:h-[231px] rounded-lg shadow bg-gray-100 flex items-center justify-center overflow-hidden">
+                    class="shrink-0 w-full h-[254px] sm:w-[254px] sm:h-[254px] rounded-lg shadow bg-gray-100 flex items-center justify-center overflow-hidden">
 
                     <img id="modalPoster" class="hidden w-full h-full object-cover">
 
@@ -104,6 +104,7 @@
                         </span>
 
                         <span id="modalFee" class="text-xs text-gray-700">
+
                         </span>
 
                     </div>
