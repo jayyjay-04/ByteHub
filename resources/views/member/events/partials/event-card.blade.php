@@ -10,8 +10,6 @@
 
     <!-- Poster -->
 
-    <!-- Poster -->
-
     <div class="h-44 bg-gray-100 overflow-hidden flex items-center justify-center">
 
         @if ($event->poster)
@@ -19,13 +17,12 @@
                 class="w-full h-full object-cover transition duration-300 hover:scale-105">
         @else
             <span class="text-gray-400 text-sm font-medium">
-
                 No Poster
-
             </span>
         @endif
 
     </div>
+
 
     <!-- Content -->
 
@@ -37,11 +34,13 @@
 
         </h2>
 
+
         <p class="mt-2 text-[12px] text-gray-600 leading-5 line-clamp-2 flex-1">
 
             {{ $event->description }}
 
         </p>
+
 
         <div class="mt-4 flex justify-end">
 
@@ -53,6 +52,7 @@
                 data-poster="{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}"
                 data-status="{{ $event->event_status }}" data-registration="{{ $event->registration_status }}"
                 data-required="{{ $event->registration_required }}" data-fee="{{ $event->event_fee }}"
+                data-registration-fee-deadline="{{ $event->registration_fee_deadline }}"
                 data-slots="{{ $event->participantSlots() }}"
                 data-registered="{{ $registration && $registration->status == 'registered' ? 1 : 0 }}">
 

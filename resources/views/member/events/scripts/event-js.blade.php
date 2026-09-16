@@ -11,6 +11,7 @@
 
         const registerButton = document.getElementById('preRegisterBtn');
 
+
         /*
         |--------------------------------------------------------------------------
         | Read More
@@ -24,6 +25,13 @@
                 const modalPoster = document.getElementById('modalPoster');
 
                 const modalNoPoster = document.getElementById('modalNoPoster');
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Poster
+                |--------------------------------------------------------------------------
+                */
 
                 if (this.dataset.poster && this.dataset.poster !== "") {
 
@@ -43,6 +51,13 @@
 
                 }
 
+
+                /*
+                |--------------------------------------------------------------------------
+                | Event Details
+                |--------------------------------------------------------------------------
+                */
+
                 document.getElementById('modalEventTitle').textContent =
                     this.dataset.title;
 
@@ -58,11 +73,25 @@
                 document.getElementById('modalVenue').textContent =
                     this.dataset.venue;
 
-                document.getElementById('confirmEventTitle').value =
+
+                /*
+                |--------------------------------------------------------------------------
+                | Pre-registration Confirmation
+                |--------------------------------------------------------------------------
+                */
+
+                document.getElementById('confirmEventTitle').textContent =
                     this.dataset.title;
 
                 registerForm.action =
                     "{{ url('/member/events') }}/" + this.dataset.id + "/register";
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Event Registration Data
+                |--------------------------------------------------------------------------
+                */
 
                 const status = this.dataset.status;
 
@@ -71,6 +100,120 @@
                 const required = this.dataset.required == "1";
 
                 const registered = this.dataset.registered == "1";
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Registration Fee Data
+                |--------------------------------------------------------------------------
+                */
+
+                const eventFee = this.dataset.eventFee;
+
+                const feeDeadline = this.dataset.registrationFeeDeadline;
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Confirmation Modal Elements
+                |--------------------------------------------------------------------------
+                */
+
+                const confirmRegistrationFee =
+                    document.getElementById('confirmRegistrationFee');
+
+                const confirmRegistrationFeeDeadline =
+                    document.getElementById('confirmRegistrationFeeDeadline');
+
+                const confirmDeadlineText =
+                    document.getElementById('confirmDeadlineText');
+
+                const paidEventDetails =
+                    document.getElementById('paidEventDetails');
+
+                const freeEventDetails =
+                    document.getElementById('freeEventDetails');
+
+                const paidEventMessage =
+                    document.getElementById('paidEventMessage');
+
+                const freeEventMessage =
+                    document.getElementById('freeEventMessage');
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Determine Paid / Free Event
+                |--------------------------------------------------------------------------
+                */
+
+                const isPaidEvent =
+                    eventFee !== null &&
+                    eventFee !== undefined &&
+                    eventFee !== '' &&
+                    parseFloat(eventFee) > 0;
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Paid Event
+                |--------------------------------------------------------------------------
+                */
+
+                if (isPaidEvent) {
+
+                    paidEventDetails?.classList.remove('hidden');
+
+                    paidEventMessage?.classList.remove('hidden');
+
+                    freeEventDetails?.classList.add('hidden');
+
+                    freeEventMessage?.classList.add('hidden');
+
+
+                    if (confirmRegistrationFee) {
+
+                        confirmRegistrationFee.textContent =
+                            '₱' + parseFloat(eventFee).toFixed(2);
+
+                    }
+
+
+                    if (confirmRegistrationFeeDeadline) {
+
+                        confirmRegistrationFeeDeadline.textContent =
+                            formatEventDate(feeDeadline);
+
+                    }
+
+
+                    if (confirmDeadlineText) {
+
+                        confirmDeadlineText.textContent =
+                            formatEventDate(feeDeadline);
+
+                    }
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Free / Open Event
+                |--------------------------------------------------------------------------
+                */
+                else {
+
+                    paidEventDetails?.classList.add('hidden');
+
+                    paidEventMessage?.classList.add('hidden');
+
+                    freeEventDetails?.classList.remove('hidden');
+
+                    freeEventMessage?.classList.remove('hidden');
+
+                }
+
 
                 /*
                 |--------------------------------------------------------------------------
@@ -83,6 +226,7 @@
                     registerSection.classList.add('hidden');
 
                 }
+
 
                 /*
                 |--------------------------------------------------------------------------
@@ -100,6 +244,7 @@
 
                     registerButton.textContent =
                         "PRE REGISTER NOW";
+
 
                     /*
                     |--------------------------------------------------------------------------
@@ -119,6 +264,7 @@
 
                     }
 
+
                     /*
                     |--------------------------------------------------------------------------
                     | Registration Closed
@@ -135,6 +281,7 @@
                             "w-full bg-gray-300 text-gray-600 py-3 rounded-lg cursor-not-allowed";
 
                     }
+
 
                     /*
                     |--------------------------------------------------------------------------
@@ -155,11 +302,19 @@
 
                 }
 
+
+                /*
+                |--------------------------------------------------------------------------
+                | Open Event Details Modal
+                |--------------------------------------------------------------------------
+                */
+
                 eventModal.classList.remove('hidden');
 
             });
 
         });
+
 
         /*
         |--------------------------------------------------------------------------
@@ -174,7 +329,14 @@
 
             });
 
-        eventModal.addEventListener('click', e => {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Close Event Modal By Clicking Outside
+        |--------------------------------------------------------------------------
+        */
+
+        eventModal?.addEventListener('click', e => {
 
             if (e.target === eventModal) {
 
@@ -184,13 +346,14 @@
 
         });
 
+
         /*
         |--------------------------------------------------------------------------
         | Open Pre-registration
         |--------------------------------------------------------------------------
         */
 
-        registerButton.addEventListener('click', () => {
+        registerButton?.addEventListener('click', () => {
 
             if (registerButton.disabled) {
 
@@ -203,6 +366,7 @@
             registerModal.classList.remove('hidden');
 
         });
+
 
         /*
         |--------------------------------------------------------------------------
@@ -217,7 +381,14 @@
 
             });
 
-        registerModal.addEventListener('click', e => {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Close Pre-registration By Clicking Outside
+        |--------------------------------------------------------------------------
+        */
+
+        registerModal?.addEventListener('click', e => {
 
             if (e.target === registerModal) {
 
@@ -227,13 +398,56 @@
 
         });
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Event Date Formatter
+        |--------------------------------------------------------------------------
+        */
+
+        function formatEventDate(dateString) {
+
+            if (!dateString) {
+
+                return '-';
+
+            }
+
+            const date = new Date(dateString + 'T00:00:00');
+
+            if (isNaN(date.getTime())) {
+
+                return '-';
+
+            }
+
+            return date.toLocaleDateString('en-US', {
+
+                month: 'long',
+
+                day: 'numeric',
+
+                year: 'numeric'
+
+            });
+
+        }
+
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | QR CODE MODAL
+    |--------------------------------------------------------------------------
+    */
 
     const qrPreview = document.getElementById('qrPreview');
 
     const qrModal = document.getElementById('qrModal');
 
     const closeQrModal = document.getElementById('closeQrModal');
+
 
     if (qrPreview) {
 
@@ -245,6 +459,7 @@
 
     }
 
+
     if (closeQrModal) {
 
         closeQrModal.addEventListener('click', () => {
@@ -255,21 +470,27 @@
 
     }
 
-    qrModal.addEventListener('click', function(e) {
 
-        if (e.target === qrModal) {
+    if (qrModal) {
 
-            qrModal.classList.add('hidden');
+        qrModal.addEventListener('click', function(e) {
 
-        }
+            if (e.target === qrModal) {
 
-    });
+                qrModal.classList.add('hidden');
+
+            }
+
+        });
+
+    }
+
 
     /*
-|--------------------------------------------------------------------------
-| Event Carousel
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Event Carousel
+    |--------------------------------------------------------------------------
+    */
 
     const slider = document.getElementById('eventsSlider');
 
@@ -279,23 +500,39 @@
 
     const dotsContainer = document.getElementById('eventDots');
 
+
     if (slider) {
 
         const totalPages = slider.children.length;
 
         let currentPage = 0;
 
+
         if (totalPages > 1) {
 
-            prevBtn.classList.remove('hidden');
+            prevBtn?.classList.remove('hidden');
 
-            nextBtn.classList.remove('hidden');
+            nextBtn?.classList.remove('hidden');
 
         }
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Render Carousel Dots
+        |--------------------------------------------------------------------------
+        */
+
         function renderDots() {
 
+            if (!dotsContainer) {
+
+                return;
+
+            }
+
             dotsContainer.innerHTML = '';
+
 
             for (let i = 0; i < totalPages; i++) {
 
@@ -304,15 +541,22 @@
                 dot.className =
                     'w-3 h-3 rounded-full transition-all duration-300';
 
+
                 if (i === currentPage) {
 
-                    dot.classList.add('bg-[#123f5e]', 'w-7');
+                    dot.classList.add(
+                        'bg-[#123f5e]',
+                        'w-7'
+                    );
 
                 } else {
 
-                    dot.classList.add('bg-gray-300');
+                    dot.classList.add(
+                        'bg-gray-300'
+                    );
 
                 }
+
 
                 dot.addEventListener('click', () => {
 
@@ -322,11 +566,19 @@
 
                 });
 
+
                 dotsContainer.appendChild(dot);
 
             }
 
         }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Carousel
+        |--------------------------------------------------------------------------
+        */
 
         function updateCarousel() {
 
@@ -335,17 +587,42 @@
 
             renderDots();
 
-            prevBtn.disabled = currentPage === 0;
 
-            nextBtn.disabled = currentPage === totalPages - 1;
+            if (prevBtn) {
 
-            prevBtn.classList.toggle('opacity-40', currentPage === 0);
+                prevBtn.disabled =
+                    currentPage === 0;
 
-            nextBtn.classList.toggle('opacity-40', currentPage === totalPages - 1);
+                prevBtn.classList.toggle(
+                    'opacity-40',
+                    currentPage === 0
+                );
+
+            }
+
+
+            if (nextBtn) {
+
+                nextBtn.disabled =
+                    currentPage === totalPages - 1;
+
+                nextBtn.classList.toggle(
+                    'opacity-40',
+                    currentPage === totalPages - 1
+                );
+
+            }
 
         }
 
-        prevBtn.addEventListener('click', () => {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Previous Page
+        |--------------------------------------------------------------------------
+        */
+
+        prevBtn?.addEventListener('click', () => {
 
             if (currentPage > 0) {
 
@@ -357,7 +634,14 @@
 
         });
 
-        nextBtn.addEventListener('click', () => {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Next Page
+        |--------------------------------------------------------------------------
+        */
+
+        nextBtn?.addEventListener('click', () => {
 
             if (currentPage < totalPages - 1) {
 
@@ -369,10 +653,18 @@
 
         });
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Initial Carousel State
+        |--------------------------------------------------------------------------
+        */
+
         updateCarousel();
 
     }
 </script>
+
 
 <script>
     /*
@@ -389,6 +681,12 @@
         const openEventId =
             urlParams.get('openEvent');
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | No Event To Open
+        |--------------------------------------------------------------------------
+        */
 
         if (!openEventId) {
 
@@ -421,6 +719,7 @@
 
                 targetBtn.click();
 
+
                 /*
                 |--------------------------------------------------------------------------
                 | Remove openEvent From URL
@@ -431,7 +730,10 @@
                     document.title,
                     window.location.pathname +
                     window.location.search
-                    .replace(/([?&])openEvent=[^&]*(&?)/, '$1')
+                    .replace(
+                        /([?&])openEvent=[^&]*(&?)/,
+                        '$1'
+                    )
                     .replace(/[?&]$/, '')
                 );
 

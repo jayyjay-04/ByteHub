@@ -250,7 +250,7 @@
 
                         <!-- REGISTRATION FEE DEADLINE -->
 
-                        <div id="registrationFeeDeadlineField" class="mb-3">
+                        <div id="registrationFeeDeadlineField" class="hidden mb-3">
 
                             <label class="block text-sm font-medium text-gray-800 mb-1">
 
@@ -506,7 +506,7 @@
 
     /*
     |--------------------------------------------------------------------------
-    | Registration Method
+    | Registration Method Elements
     |--------------------------------------------------------------------------
     */
 
@@ -535,6 +535,11 @@
             'registrationFeeDeadline'
         );
 
+    const registrationDeadlineField =
+        document.getElementById(
+            'registrationDeadlineField'
+        );
+
     const registrationDeadline =
         document.getElementById(
             'registrationDeadline'
@@ -546,47 +551,67 @@
         );
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Registration Method
+    |--------------------------------------------------------------------------
+    */
+
     function toggleRegistrationFields() {
 
-        const isRequiredPreRegistration =
+        const isPreRegistration =
             registrationRequired.value === '1';
+
 
         /*
         |--------------------------------------------------------------------------
-        | No pre-registration
+        | NO PRE-REGISTRATION
         |--------------------------------------------------------------------------
-        |
-        | Maximum Participant remains visible.
-        | Registration Fee, Registration Fee Deadline,
-        | and Registration Deadline do not apply.
-        |
         */
 
-        if (!isRequiredPreRegistration) {
+        if (!isPreRegistration) {
+
+            /*
+            | Registration Fee
+            */
 
             registrationFeeField
                 .classList
                 .add('hidden');
 
+            eventFee.value = '';
+
+
+            /*
+            | Registration Fee Deadline
+            */
+
             registrationFeeDeadlineField
                 .classList
                 .add('hidden');
 
-            eventFee.value = '';
+            registrationFeeDeadline.disabled = true;
+
+            registrationFeeDeadline
+                .removeAttribute('required');
 
             registrationFeeDeadline.value = '';
 
-            registrationFeeDeadline.disabled = true;
 
-            registrationDeadline.value = '';
+            /*
+            | Registration Deadline
+            */
+
+            registrationDeadlineField
+                .classList
+                .add('hidden');
 
             registrationDeadline.disabled = true;
 
             registrationDeadline
                 .removeAttribute('required');
 
-            registrationFeeDeadline
-                .removeAttribute('required');
+            registrationDeadline.value = '';
 
             registrationDeadlineRequired
                 .classList
@@ -598,16 +623,28 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Required pre-registration
+        | PRE-REGISTRATION
         |--------------------------------------------------------------------------
+        */
+
+        /*
+        | Registration Fee
         */
 
         registrationFeeField
             .classList
             .remove('hidden');
 
-        registrationDeadline
-            .disabled = false;
+
+        /*
+        | Registration Deadline
+        */
+
+        registrationDeadlineField
+            .classList
+            .remove('hidden');
+
+        registrationDeadline.disabled = false;
 
         registrationDeadline
             .setAttribute(
@@ -621,50 +658,70 @@
 
 
         /*
-        |--------------------------------------------------------------------------
         | Registration Fee Deadline
-        |--------------------------------------------------------------------------
         |
-        | Only display this field when the event actually has
-        | a registration fee greater than 0.
-        |
+        | Visibility depends on whether the event
+        | has a registration fee greater than 0.
         */
 
         updateRegistrationFeeDeadline();
+
     }
 
+
     /*
-|--------------------------------------------------------------------------
-| Registration Fee Deadline
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Registration Fee Deadline
+    |--------------------------------------------------------------------------
+    */
 
     function updateRegistrationFeeDeadline() {
 
-        const isRequiredPreRegistration =
-            registrationRequired.value === '1';
+        /*
+        | Never show this field when there is
+        | no pre-registration.
+        */
+
+        if (registrationRequired.value !== '1') {
+
+            registrationFeeDeadlineField
+                .classList
+                .add('hidden');
+
+            registrationFeeDeadline.disabled = true;
+
+            registrationFeeDeadline
+                .removeAttribute('required');
+
+            registrationFeeDeadline.value = '';
+
+            return;
+        }
+
+
+        /*
+        | Get registration fee.
+        */
 
         const fee =
-            parseFloat(eventFee.value || 0);
+            parseFloat(
+                eventFee.value || 0
+            );
 
 
         /*
         |--------------------------------------------------------------------------
-        | Paid pre-registration event
+        | Paid Pre-Registration Event
         |--------------------------------------------------------------------------
         */
 
-        if (
-            isRequiredPreRegistration &&
-            fee > 0
-        ) {
+        if (fee > 0) {
 
             registrationFeeDeadlineField
                 .classList
                 .remove('hidden');
 
-            registrationFeeDeadline
-                .disabled = false;
+            registrationFeeDeadline.disabled = false;
 
             registrationFeeDeadline
                 .setAttribute(
@@ -678,7 +735,7 @@
 
         /*
         |--------------------------------------------------------------------------
-        | Free / No pre-registration
+        | Free Pre-Registration Event
         |--------------------------------------------------------------------------
         */
 
@@ -686,19 +743,31 @@
             .classList
             .add('hidden');
 
-        registrationFeeDeadline
-            .disabled = true;
+        registrationFeeDeadline.disabled = true;
 
         registrationFeeDeadline
             .removeAttribute('required');
 
         registrationFeeDeadline.value = '';
+
     }
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Registration Method Change
+    |--------------------------------------------------------------------------
+    */
+
     registrationRequired.addEventListener(
         'change',
-        toggleRegistrationFields
+        function() {
+
+            toggleRegistrationFields();
+
+            updateDeadlineLimits();
+
+        }
     );
 
 
@@ -719,11 +788,11 @@
         function() {
 
             this.value =
-                this.value
-                .replace(
+                this.value.replace(
                     /[^0-9]/g,
                     ''
                 );
+
 
             if (
                 this.value !== '' &&
@@ -751,10 +820,9 @@
             let value =
                 this.value;
 
+
             /*
-            |------------------------------------------------------------------
             | Remove invalid characters
-            |------------------------------------------------------------------
             */
 
             value =
@@ -765,13 +833,12 @@
 
 
             /*
-            |------------------------------------------------------------------
             | Allow only one decimal point
-            |------------------------------------------------------------------
             */
 
             const firstDot =
                 value.indexOf('.');
+
 
             if (firstDot !== -1) {
 
@@ -793,9 +860,7 @@
 
 
             /*
-            |------------------------------------------------------------------
             | Maximum 2 decimal places
-            |------------------------------------------------------------------
             */
 
             if (value.includes('.')) {
@@ -815,9 +880,7 @@
 
 
             /*
-            |------------------------------------------------------------------
             | Maximum 99,999.99
-            |------------------------------------------------------------------
             */
 
             if (
@@ -829,7 +892,13 @@
 
             }
 
+
             this.value = value;
+
+
+            /*
+            | Update deadline visibility
+            */
 
             updateRegistrationFeeDeadline();
 
@@ -866,6 +935,11 @@
 
 
     eventDate.setAttribute(
+        'min',
+        formattedToday
+    );
+
+    eventDate.setAttribute(
         'max',
         '2100-12-31'
     );
@@ -893,6 +967,11 @@
             eventDate.value;
 
 
+        /*
+        | Registration deadline cannot be
+        | after the event date.
+        */
+
         if (selectedEventDate) {
 
             registrationDeadline.setAttribute(
@@ -907,6 +986,11 @@
 
         }
 
+
+        /*
+        | Fee deadline cannot be after
+        | registration deadline.
+        */
 
         const selectedRegistrationDeadline =
             registrationDeadline.value;
@@ -923,6 +1007,12 @@
 
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Date Change Events
+    |--------------------------------------------------------------------------
+    */
 
     eventDate.addEventListener(
         'change',
