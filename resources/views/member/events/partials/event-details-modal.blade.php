@@ -2,7 +2,7 @@
 
     <!-- MODAL -->
 
-    <div class="bg-white rounded-2xl shadow-xl" style="width: 565px; max-width: calc(100vw - 42px);">
+    <div class="bg-white rounded-2xl shadow-xl w-[565px] lg:w-[622px] max-w-[calc(100vw-42px)]">
 
         <div class="relative p-5">
 

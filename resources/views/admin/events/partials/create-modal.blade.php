@@ -179,7 +179,7 @@
 
                                     <option value="1"
                                         {{ old('registration_required', '1') == '1' ? 'selected' : '' }}>
-                                        pre-registration
+                                        Req. pre-registration
                                     </option>
 
                                     <option value="0"

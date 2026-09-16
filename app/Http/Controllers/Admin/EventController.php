@@ -1858,13 +1858,13 @@ class EventController extends Controller
     }
 
     /*
-    |--------------------------------------------------------------------------
-    | Authorization: Archive Management
-    |--------------------------------------------------------------------------
-    |
-    | Admin and President only.
-    |
-    */
+|--------------------------------------------------------------------------
+| Authorization: Archive Management
+|--------------------------------------------------------------------------
+|
+| Admin, President and VP Internal.
+|
+*/
 
     private function authorizeArchiveManagement(): void
     {
@@ -1884,15 +1884,21 @@ class EventController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | President
+        | President / VP Internal
         |--------------------------------------------------------------------------
         */
 
         if (
             $user->role === 'officer'
             &&
-            $user->officer_position ===
-                'president'
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'vice_president_internal',
+                ],
+                true
+            )
         ) {
 
             return;
