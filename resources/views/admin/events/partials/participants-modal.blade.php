@@ -392,25 +392,73 @@
             })
 
             .then(data => {
+                const event = data.event || {};
+
+                document.getElementById("modalEventTitle").innerText =
+                    event.title || "-";
+
+                document.getElementById("modalEventDate").innerText =
+                    event.event_date ?
+                    new Date(event.event_date).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric"
+                    }) :
+                    "-";
+
+                document.getElementById("modalRegistrationDeadline").innerText =
+                    event.registration_deadline ?
+                    new Date(event.registration_deadline).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric"
+                    }) :
+                    "-";
+
+                document.getElementById("modalEventFee").innerText =
+                    event.event_fee !== null &&
+                    event.event_fee !== undefined &&
+                    event.event_fee !== "" ?
+                    "₱" + Number(event.event_fee).toLocaleString("en-PH", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }) :
+                    "Free";
+
+                document.getElementById("modalRegistrationFeeDeadline").innerText =
+                    event.registration_fee_deadline ?
+                    new Date(event.registration_fee_deadline).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric"
+                    }) :
+                    "-";
 
                 allParticipants =
                     Array.isArray(data.participants) ?
-                    data.participants : [];
+                    data.participants :
+                    [];
 
+                const preRegisteredCount = allParticipants.filter(
+                    participant => participant.registration_status === "Pre-registered"
+                ).length;
+
+                const registeredCount = allParticipants.filter(
+                    participant => participant.registration_status === "Registered"
+                ).length;
+
+                document.getElementById("modalPreRegisteredCount").innerText =
+                    preRegisteredCount;
+
+                document.getElementById("modalRegisteredCount").innerText =
+                    registeredCount;
 
                 displayedParticipants = [...allParticipants];
 
-
                 populateParticipantFilters();
-
-
                 applyDefaultParticipantSort();
 
-
-                renderParticipants(
-                    displayedParticipants
-                );
-
+                renderParticipants(displayedParticipants);
             })
 
             .catch(error => {
