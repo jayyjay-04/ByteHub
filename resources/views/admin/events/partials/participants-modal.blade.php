@@ -36,6 +36,14 @@
             </p>
 
             <p>
+                <b>Registration Deadline:</b>
+
+                <span id="modalRegistrationDeadline">
+                    -
+                </span>
+            </p>
+
+            <p>
                 <b>Fee:</b>
 
                 <span id="modalEventFee">
@@ -44,10 +52,26 @@
             </p>
 
             <p>
-                <b>Total Participants:</b>
+                <b>Registration Fee Deadline:</b>
+
+                <span id="modalRegistrationFeeDeadline">
+                    -
+                </span>
+            </p>
+
+            <p>
+                <b>Total Pre-Registered:</b>
+
+                <span id="modalPreRegisteredCount">
+                    0
+                </span>
+            </p>
+
+            <p>
+                <b>Total Registered:</b>
 
                 <span id="modalRegisteredCount">
-                    -
+                    0
                 </span>
             </p>
 
@@ -265,35 +289,44 @@
     |--------------------------------------------------------------------------
     */
 
-    function openParticipantsModal(
-        eventId,
-        title,
-        date,
-        fee,
-        registered
-    ) {
+    function openParticipantsModal(eventId) {
 
         currentEventId = eventId;
 
 
         document.getElementById(
             "modalEventTitle"
-        ).innerText = title || "-";
+        ).innerText = "-";
 
 
         document.getElementById(
             "modalEventDate"
-        ).innerText = date || "-";
+        ).innerText = "-";
+
+
+        document.getElementById(
+            "modalRegistrationDeadline"
+        ).innerText = "-";
 
 
         document.getElementById(
             "modalEventFee"
-        ).innerText = fee || "-";
+        ).innerText = "-";
+
+
+        document.getElementById(
+            "modalRegistrationFeeDeadline"
+        ).innerText = "-";
+
+
+        document.getElementById(
+            "modalPreRegisteredCount"
+        ).innerText = "0";
 
 
         document.getElementById(
             "modalRegisteredCount"
-        ).innerText = registered ?? "-";
+        ).innerText = "0";
 
 
         document.getElementById(

@@ -1182,6 +1182,20 @@ class EventController extends Controller
 
         return response()->json([
 
+            'event' => [
+
+                'title' => $event->title,
+
+                'event_date' => $event->event_date,
+
+                'registration_deadline' => $event->registration_deadline,
+
+                'event_fee' => $event->event_fee,
+
+                'registration_fee_deadline' => $event->registration_fee_deadline,
+
+            ],
+
             'participants' => $participants,
 
         ]);

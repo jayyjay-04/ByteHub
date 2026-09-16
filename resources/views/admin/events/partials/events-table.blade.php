@@ -175,14 +175,9 @@
 
                                         <!-- VIEW PARTICIPANTS -->
 
-                                        <button type="button"
-                                            onclick="openParticipantsModal(
-                {{ $event->id }},
-                '{{ $event->title }}',
-                '{{ \Carbon\Carbon::parse($event->event_date)->format('F d, Y') }}',
-                '{{ $event->isFreeEvent() ? 'Free Event' : '₱' . $event->event_fee }}',
-                '{{ $event->participantSlots() }}'
-            )"
+                                        <!-- VIEW PARTICIPANTS -->
+
+                                        <button type="button" onclick="openParticipantsModal({{ $event->id }})"
                                             class="w-8 h-8 rounded-lg hover:bg-blue-50 transition flex items-center justify-center"
                                             title="View Participants" aria-label="View Participants">
 
