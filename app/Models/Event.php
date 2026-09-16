@@ -236,10 +236,10 @@ class Event extends Model
     }
 
     /*
-|--------------------------------------------------------------------------
-| Update Registration Status
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Update Registration Status
+    |--------------------------------------------------------------------------
+    */
 
     public function updateRegistrationStatus()
     {
@@ -251,9 +251,12 @@ class Event extends Model
 
         if (! $this->registration_required) {
 
-            $this->update([
-                'registration_status' => 'open',
-            ]);
+            if ($this->registration_status !== 'open') {
+
+                $this->update([
+                    'registration_status' => 'open',
+                ]);
+            }
 
             return;
         }
@@ -305,7 +308,7 @@ class Event extends Model
 
         /*
         |--------------------------------------------------------------------------
-        | Close Registration
+        | Automatically Close Registration
         |--------------------------------------------------------------------------
         */
 
@@ -321,21 +324,6 @@ class Event extends Model
                     'registration_status' => 'closed',
                 ]);
             }
-
-            return;
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Keep Registration Open
-        |--------------------------------------------------------------------------
-        */
-
-        if ($this->registration_status !== 'open') {
-
-            $this->update([
-                'registration_status' => 'open',
-            ]);
         }
     }
 }
