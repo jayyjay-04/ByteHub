@@ -6,10 +6,10 @@
 
     <button id="prevEvents" type="button" title="Previous"
         class="hidden absolute left-2 top-1/2 z-20 -translate-y-1/2
-               w-9 h-9 sm:w-10 sm:h-10
-               rounded-full bg-white shadow-md
-               hover:bg-gray-100 transition
-               items-center justify-center">
+           w-9 h-9 sm:w-10 sm:h-10
+           rounded-full bg-white shadow-md
+           hover:bg-gray-100 transition
+           flex items-center justify-center">
 
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-[#123f5e]" fill="none"
             viewBox="0 0 24 24" stroke="currentColor">
@@ -25,10 +25,10 @@
 
     <button id="nextEvents" type="button" title="Next"
         class="hidden absolute right-2 top-1/2 z-20 -translate-y-1/2
-               w-9 h-9 sm:w-10 sm:h-10
-               rounded-full bg-white shadow-md
-               hover:bg-gray-100 transition
-               items-center justify-center">
+           w-9 h-9 sm:w-10 sm:h-10
+           rounded-full bg-white shadow-md
+           hover:bg-gray-100 transition
+           flex items-center justify-center">
 
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-[#123f5e]" fill="none"
             viewBox="0 0 24 24" stroke="currentColor">
