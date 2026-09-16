@@ -62,8 +62,8 @@
                 class="h-10 flex-1 min-w-0 border border-gray-300 rounded-lg px-4 text-sm focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]/20">
 
             <button type="button" onclick="createParticipantReport()"
-                class="h-10 shrink-0 border border-gray-300 px-4 rounded-lg text-sm hover:bg-gray-50">
-                Create Report
+                class="flex h-10 items-center whitespace-nowrap rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
+                Generate Report
             </button>
 
         </div>
@@ -362,8 +362,7 @@
 
                 allParticipants =
                     Array.isArray(data.participants) ?
-                    data.participants :
-                    [];
+                    data.participants : [];
 
 
                 displayedParticipants = [...allParticipants];

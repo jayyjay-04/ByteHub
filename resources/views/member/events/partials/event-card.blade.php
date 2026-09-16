@@ -6,14 +6,35 @@
 
     @php
         $registration = $event->registrations->first();
+
+        $eventData = [
+            'data-id' => $event->id,
+            'data-title' => $event->title,
+            'data-description' => e($event->description),
+            'data-date' => $event->event_date,
+            'data-time' => $event->event_time,
+            'data-venue' => $event->venue,
+            'data-poster' => $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '',
+            'data-status' => $event->event_status,
+            'data-registration' => $event->registration_status,
+            'data-required' => $event->registration_required,
+            'data-fee' => $event->event_fee,
+            'data-registration-fee-deadline' => $event->registration_fee_deadline,
+            'data-slots' => $event->participantSlots(),
+            'data-registered' => $registration && $registration->status == 'registered' ? 1 : 0,
+        ];
     @endphp
+
 
     <!-- Poster -->
 
-    <div class="h-44 bg-gray-100 overflow-hidden flex items-center justify-center">
+    <button type="button"
+        class="readMoreBtn block w-full h-44 bg-gray-100 overflow-hidden flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#123f5e] focus:ring-inset"
+        @foreach ($eventData as $attribute => $value)
+        {{ $attribute }}="{{ $value }}" @endforeach>
 
         @if ($event->poster)
-            <img src="{{ Storage::disk(config('filesystems.default'))->url($event->poster) }}"
+            <img src="{{ Storage::disk(config('filesystems.default'))->url($event->poster) }}" alt="{{ $event->title }}"
                 class="w-full h-full object-cover transition duration-300 hover:scale-105">
         @else
             <span class="text-gray-400 text-sm font-medium">
@@ -21,7 +42,7 @@
             </span>
         @endif
 
-    </div>
+    </button>
 
 
     <!-- Content -->
@@ -46,15 +67,8 @@
 
             <button type="button"
                 class="readMoreBtn inline-flex items-center gap-1 bg-[#123f5e] hover:bg-[#0f3650] text-white text-[10px] px-2.5 py-1 rounded-md transition"
-                data-id="{{ $event->id }}" data-title="{{ $event->title }}"
-                data-description="{{ e($event->description) }}" data-date="{{ $event->event_date }}"
-                data-time="{{ $event->event_time }}" data-venue="{{ $event->venue }}"
-                data-poster="{{ $event->poster ? Storage::disk(config('filesystems.default'))->url($event->poster) : '' }}"
-                data-status="{{ $event->event_status }}" data-registration="{{ $event->registration_status }}"
-                data-required="{{ $event->registration_required }}" data-fee="{{ $event->event_fee }}"
-                data-registration-fee-deadline="{{ $event->registration_fee_deadline }}"
-                data-slots="{{ $event->participantSlots() }}"
-                data-registered="{{ $registration && $registration->status == 'registered' ? 1 : 0 }}">
+                @foreach ($eventData as $attribute => $value)
+                {{ $attribute }}="{{ $value }}" @endforeach>
 
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
