@@ -41,30 +41,87 @@ class FeeReportController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Search Member
+            | Search Member / Fee Title
             |--------------------------------------------------------------------------
             */
 
-            if ($request->filled('search')) {
+            if ($request->filled('payment_search')) {
 
-                $search = $request->search;
+                $search = $request->payment_search;
+
+                $query->where(function ($q) use ($search) {
+
+                    $q->where(
+                        'payment_title',
+                        'like',
+                        "%{$search}%"
+                    )
+                        ->orWhereHas(
+                            'user.memberProfile',
+                            function ($q) use ($search) {
+
+                                $q->where(function ($q) use ($search) {
+
+                                    $q->where(
+                                        'first_name',
+                                        'like',
+                                        "%{$search}%"
+                                    )
+                                        ->orWhere(
+                                            'last_name',
+                                            'like',
+                                            "%{$search}%"
+                                        )
+                                        ->orWhere(
+                                            'student_number',
+                                            'like',
+                                            "%{$search}%"
+                                        );
+
+                                });
+
+                            }
+                        );
+
+                });
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Year
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('payment_year')) {
 
                 $query->whereHas(
                     'user.memberProfile',
-                    function ($q) use ($search) {
+                    function ($q) use ($request) {
 
                         $q->where(
-                            'first_name',
-                            'like',
-                            "%{$search}%"
-                        )->orWhere(
-                            'last_name',
-                            'like',
-                            "%{$search}%"
-                        )->orWhere(
-                            'student_number',
-                            'like',
-                            "%{$search}%"
+                            'year_level',
+                            $request->payment_year
+                        );
+
+                    }
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Section
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('payment_section')) {
+
+                $query->whereHas(
+                    'user.memberProfile',
+                    function ($q) use ($request) {
+
+                        $q->where(
+                            'section',
+                            $request->payment_section
                         );
 
                     }
@@ -77,11 +134,25 @@ class FeeReportController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            if ($request->filled('type')) {
+            if ($request->filled('payment_type')) {
 
                 $query->where(
                     'fee_type',
-                    $request->type
+                    $request->payment_type
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Payment Method
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('payment_method')) {
+
+                $query->where(
+                    'payment_method',
+                    $request->payment_method
                 );
             }
 
@@ -91,23 +162,115 @@ class FeeReportController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            if ($request->filled('status')) {
+            if ($request->filled('payment_status')) {
 
                 $query->where(
                     'payment_status',
-                    $request->status
+                    $request->payment_status
                 );
             }
 
             /*
             |--------------------------------------------------------------------------
-            | Keep Same Default Ordering As Table
+            | Filter Minimum Amount
             |--------------------------------------------------------------------------
             */
 
-            $payments = $query
-                ->latest()
-                ->get();
+            if ($request->filled('payment_amount_min')) {
+
+                $query->where(
+                    'amount',
+                    '>=',
+                    $request->payment_amount_min
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Maximum Amount
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('payment_amount_max')) {
+
+                $query->where(
+                    'amount',
+                    '<=',
+                    $request->payment_amount_max
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Submitted Date From
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('payment_date_from')) {
+
+                $query->whereDate(
+                    'created_at',
+                    '>=',
+                    $request->payment_date_from
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Filter Submitted Date To
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('payment_date_to')) {
+
+                $query->whereDate(
+                    'created_at',
+                    '<=',
+                    $request->payment_date_to
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Sorting
+            |--------------------------------------------------------------------------
+            */
+
+            switch ($request->payment_sort) {
+
+                case 'oldest':
+
+                    $query->oldest();
+
+                    break;
+
+                case 'amount_desc':
+
+                    $query->orderByDesc('amount');
+
+                    break;
+
+                case 'amount_asc':
+
+                    $query->orderBy('amount');
+
+                    break;
+
+                case 'latest':
+                default:
+
+                    $query->latest();
+
+                    break;
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Get Payments
+            |--------------------------------------------------------------------------
+            */
+
+            $payments = $query->get();
 
             /*
             |--------------------------------------------------------------------------
@@ -117,9 +280,13 @@ class FeeReportController extends Controller
 
             $filters = [
 
-                'search' => $request->search ?: 'All',
+                'search' => $request->payment_search ?: 'All',
 
-                'type' => match ($request->type) {
+                'year' => $request->payment_year ?: 'All',
+
+                'section' => $request->payment_section ?: 'All',
+
+                'type' => match ($request->payment_type) {
 
                     'membership' => 'Membership Fee',
 
@@ -131,7 +298,19 @@ class FeeReportController extends Controller
 
                 },
 
-                'status' => match ($request->status) {
+                'method' => match (
+                    strtolower($request->payment_method ?? '')
+                ) {
+
+                    'online' => 'Online',
+
+                    'cash' => 'Cash',
+
+                    default => 'All',
+
+                },
+
+                'status' => match ($request->payment_status) {
 
                     'pending' => 'Pending',
 
@@ -140,6 +319,34 @@ class FeeReportController extends Controller
                     'rejected' => 'Rejected',
 
                     default => 'All',
+
+                },
+
+                'amount_min' => $request->payment_amount_min ?: 'All',
+
+                'amount_max' => $request->payment_amount_max ?: 'All',
+
+                'date_from' => $request->payment_date_from
+                    ? Carbon::parse(
+                        $request->payment_date_from
+                    )->format('F d, Y')
+                    : 'All',
+
+                'date_to' => $request->payment_date_to
+                    ? Carbon::parse(
+                        $request->payment_date_to
+                    )->format('F d, Y')
+                    : 'All',
+
+                'sort' => match ($request->payment_sort) {
+
+                    'oldest' => 'Oldest',
+
+                    'amount_desc' => 'Amount High-Low',
+
+                    'amount_asc' => 'Amount Low-High',
+
+                    default => 'Newest',
 
                 },
 

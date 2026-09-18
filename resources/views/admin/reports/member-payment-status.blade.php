@@ -263,6 +263,41 @@
                 </td>
 
 
+                <!-- PAYMENT METHOD -->
+
+                <td style="width: 20%;">
+
+                    <span class="filter-label">
+                        Payment Method
+                    </span>
+
+                    <span class="filter-value">
+
+                        @php
+
+                            $reportMethod = strtolower(request('payment_method', ''));
+
+                            $reportMethodLabel = match ($reportMethod) {
+                                'online' => 'Online',
+                                'cash' => 'Cash',
+                                default => 'All Methods',
+                            };
+
+                        @endphp
+
+                        {{ $reportMethodLabel }}
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+
+            <!-- ROW 2 -->
+
+            <tr>
+
                 <!-- STATUS -->
 
                 <td style="width: 20%;">
@@ -294,12 +329,6 @@
 
                 </td>
 
-            </tr>
-
-
-            <!-- ROW 2 -->
-
-            <tr>
 
                 <!-- MIN AMOUNT -->
 
@@ -384,6 +413,12 @@
 
                 </td>
 
+            </tr>
+
+
+            <!-- ROW 3 -->
+
+            <tr>
 
                 <!-- SORT -->
 
@@ -416,6 +451,14 @@
 
                 </td>
 
+                <td></td>
+
+                <td></td>
+
+                <td></td>
+
+                <td></td>
+
             </tr>
 
         </table>
@@ -437,31 +480,35 @@
                     #
                 </th>
 
-                <th style="width: 25%;">
+                <th style="width: 23%;">
                     Member
                 </th>
 
-                <th style="width: 12%;">
+                <th style="width: 10%;">
                     Year
                 </th>
 
-                <th style="width: 9%;">
+                <th style="width: 8%;">
                     Section
                 </th>
 
-                <th style="width: 16%;">
+                <th style="width: 15%;">
                     Fee Type
                 </th>
 
-                <th style="width: 13%;">
+                <th style="width: 12%;">
+                    Payment Method
+                </th>
+
+                <th style="width: 11%;">
                     Amount
                 </th>
 
-                <th style="width: 15%;">
+                <th style="width: 10%;">
                     Date Submitted
                 </th>
 
-                <th style="width: 10%;">
+                <th style="width: 8%;">
                     Status
                 </th>
 
@@ -473,6 +520,7 @@
         <tbody>
 
             @forelse($payments as $payment)
+
                 @php
 
                     $profile = $payment->user?->memberProfile;
@@ -481,9 +529,20 @@
 
                     $feeTypeLabel = match ($payment->fee_type) {
                         'membership' => 'Membership Fee',
+
                         'event' => 'Event Fee',
+
                         'merchandise' => 'Merchandise Fee',
+
                         default => ucwords(str_replace('_', ' ', $payment->fee_type)),
+                    };
+
+                    $paymentMethodLabel = match (strtolower($payment->payment_method ?? '')) {
+                        'online' => 'Online',
+
+                        'cash' => 'Cash',
+
+                        default => $payment->payment_method ? ucfirst($payment->payment_method) : 'N/A',
                     };
                 @endphp
 
@@ -543,6 +602,15 @@
                     </td>
 
 
+                    <!-- PAYMENT METHOD -->
+
+                    <td class="text-center">
+
+                        {{ $paymentMethodLabel }}
+
+                    </td>
+
+
                     <!-- AMOUNT -->
 
                     <td class="text-center">
@@ -587,7 +655,7 @@
 
                 <tr>
 
-                    <td colspan="8" class="text-center">
+                    <td colspan="9" class="text-center">
 
                         No payment records found.
 
@@ -610,6 +678,7 @@
         <p>
 
             Total Records:
+
             <strong>
                 {{ $payments->count() }}
             </strong>
@@ -619,6 +688,7 @@
         <p>
 
             Total Amount:
+
             <strong>
                 ₱{{ number_format($payments->sum('amount'), 2) }}
             </strong>

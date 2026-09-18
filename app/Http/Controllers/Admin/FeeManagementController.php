@@ -83,30 +83,38 @@ class FeeManagementController extends Controller
 
             $search = $request->payment_search;
 
-            $query->whereHas(
-                'user.memberProfile',
-                function ($q) use ($search) {
+            $query->where(function ($q) use ($search) {
 
-                    $q->where(function ($q) use ($search) {
+                $q->where(
+                    'payment_title',
+                    'like',
+                    "%{$search}%"
+                )
+                    ->orWhereHas(
+                        'user.memberProfile',
+                        function ($q) use ($search) {
 
-                        $q->where(
-                            'first_name',
-                            'like',
-                            "%{$search}%"
-                        )
-                            ->orWhere(
-                                'last_name',
-                                'like',
-                                "%{$search}%"
-                            )
-                            ->orWhere(
-                                'student_number',
-                                'like',
-                                "%{$search}%"
-                            );
-                    });
-                }
-            );
+                            $q->where(function ($q) use ($search) {
+
+                                $q->where(
+                                    'first_name',
+                                    'like',
+                                    "%{$search}%"
+                                )
+                                    ->orWhere(
+                                        'last_name',
+                                        'like',
+                                        "%{$search}%"
+                                    )
+                                    ->orWhere(
+                                        'student_number',
+                                        'like',
+                                        "%{$search}%"
+                                    );
+                            });
+                        }
+                    );
+            });
         }
 
         /*
@@ -160,6 +168,20 @@ class FeeManagementController extends Controller
             $query->where(
                 'fee_type',
                 $request->payment_type
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Method
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('payment_method')) {
+
+            $query->where(
+                'payment_method',
+                $request->payment_method
             );
         }
 
@@ -313,14 +335,14 @@ class FeeManagementController extends Controller
             ->pluck('payment_status');
 
         /*
-|--------------------------------------------------------------------------
-| Fee Records
-|--------------------------------------------------------------------------
-|
-| Regular fees are stored in the fees table.
-| Paid event fees are stored directly in events.event_fee.
-|
-*/
+        |--------------------------------------------------------------------------
+        | Fee Records
+        |--------------------------------------------------------------------------
+        |
+        | Regular fees are stored in the fees table.
+        | Paid event fees are stored directly in events.event_fee.
+        |
+        */
 
         $fees = collect();
 
@@ -1199,30 +1221,38 @@ class FeeManagementController extends Controller
 
             $search = $request->payment_search;
 
-            $query->whereHas(
-                'user.memberProfile',
-                function ($q) use ($search) {
+            $query->where(function ($q) use ($search) {
 
-                    $q->where(function ($q) use ($search) {
+                $q->where(
+                    'payment_title',
+                    'like',
+                    "%{$search}%"
+                )
+                    ->orWhereHas(
+                        'user.memberProfile',
+                        function ($q) use ($search) {
 
-                        $q->where(
-                            'first_name',
-                            'like',
-                            "%{$search}%"
-                        )
-                            ->orWhere(
-                                'last_name',
-                                'like',
-                                "%{$search}%"
-                            )
-                            ->orWhere(
-                                'student_number',
-                                'like',
-                                "%{$search}%"
-                            );
-                    });
-                }
-            );
+                            $q->where(function ($q) use ($search) {
+
+                                $q->where(
+                                    'first_name',
+                                    'like',
+                                    "%{$search}%"
+                                )
+                                    ->orWhere(
+                                        'last_name',
+                                        'like',
+                                        "%{$search}%"
+                                    )
+                                    ->orWhere(
+                                        'student_number',
+                                        'like',
+                                        "%{$search}%"
+                                    );
+                            });
+                        }
+                    );
+            });
         }
 
         /*
@@ -1276,6 +1306,20 @@ class FeeManagementController extends Controller
             $query->where(
                 'fee_type',
                 $request->payment_type
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Method
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('payment_method')) {
+
+            $query->where(
+                'payment_method',
+                $request->payment_method
             );
         }
 
@@ -1392,8 +1436,7 @@ class FeeManagementController extends Controller
                 break;
         }
 
-        $payments = $query
-            ->get();
+        $payments = $query->get();
 
         /*
         |--------------------------------------------------------------------------
@@ -1436,6 +1479,8 @@ class FeeManagementController extends Controller
                 'Section',
 
                 'Fee Type',
+
+                'Payment Method',
 
                 'Amount',
 
@@ -1486,6 +1531,11 @@ class FeeManagementController extends Controller
                             ' ',
                             $payment->fee_type
                         )
+                    ),
+
+                    ucfirst(
+                        $payment->payment_method
+                        ?? 'N/A'
                     ),
 
                     $payment->amount,

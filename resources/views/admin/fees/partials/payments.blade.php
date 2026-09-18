@@ -22,6 +22,7 @@
         request()->filled('payment_year') ||
         request()->filled('payment_section') ||
         request()->filled('payment_type') ||
+        request()->filled('payment_method') ||
         request()->filled('payment_amount_min') ||
         request()->filled('payment_amount_max') ||
         request()->filled('payment_status') ||
@@ -31,6 +32,7 @@
     $paymentYear = request('payment_year', '');
     $paymentSection = request('payment_section', '');
     $paymentType = request('payment_type', '');
+    $paymentMethod = request('payment_method', '');
     $paymentStatus = request('payment_status', '');
     $paymentSort = request('payment_sort', 'latest');
     $paymentAmountMin = request('payment_amount_min', '');
@@ -133,7 +135,7 @@
                         class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 object-contain">
 
                     <input type="text" name="payment_search" value="{{ $paymentSearch }}"
-                        placeholder="Search member..."
+                        placeholder="Search member or fee title..."
                         class="h-10 w-64 border border-gray-300 rounded-lg pl-11 pr-4 text-sm focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
 
                 </div>
@@ -187,7 +189,7 @@
                 </select>
 
 
-                <!-- TYPE -->
+                <!-- FEE TYPE -->
 
                 <select name="payment_type" id="paymentTypeFilter"
                     class="h-10 w-40 border border-gray-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
@@ -212,6 +214,26 @@
 
                         </option>
                     @endforeach
+
+                </select>
+
+
+                <!-- PAYMENT METHOD -->
+
+                <select name="payment_method" id="paymentMethodFilter"
+                    class="h-10 w-40 border border-gray-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                    <option value="">
+                        All Payment Methods
+                    </option>
+
+                    <option value="online" {{ $paymentMethod === 'online' ? 'selected' : '' }}>
+                        Online
+                    </option>
+
+                    <option value="cash" {{ $paymentMethod === 'cash' ? 'selected' : '' }}>
+                        Cash
+                    </option>
 
                 </select>
 
@@ -262,7 +284,8 @@
                     </span>
 
                     <input type="number" name="payment_amount_min" id="paymentAmountMin"
-                        value="{{ $paymentAmountMin }}" min="0" step="0.01" placeholder="Min Amount"
+                        value="{{ $paymentAmountMin }}" min="0" max="99999.99" step="0.01"
+                        placeholder="Min Amount"
                         class="h-10 w-36 border border-gray-300 rounded-lg pl-7 pr-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
 
                 </div>
@@ -277,7 +300,8 @@
                     </span>
 
                     <input type="number" name="payment_amount_max" id="paymentAmountMax"
-                        value="{{ $paymentAmountMax }}" min="0" step="0.01" placeholder="Max Amount"
+                        value="{{ $paymentAmountMax }}" min="0" max="99999.99" step="0.01"
+                        placeholder="Max Amount"
                         class="h-10 w-36 border border-gray-300 rounded-lg pl-7 pr-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
 
                 </div>
@@ -292,7 +316,7 @@
                     </span>
 
                     <input type="date" name="payment_date_from" id="paymentDateFrom" value="{{ $paymentDateFrom }}"
-                        title="Submitted Date From"
+                        max="2100-12-31" title="Submitted Date From"
                         class="h-10 w-40 border border-gray-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
 
                 </div>
@@ -307,7 +331,7 @@
                     </span>
 
                     <input type="date" name="payment_date_to" id="paymentDateTo" value="{{ $paymentDateTo }}"
-                        title="Submitted Date To"
+                        max="2100-12-31" title="Submitted Date To"
                         class="h-10 w-40 border border-gray-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
 
                 </div>
@@ -632,17 +656,17 @@
 
         <script>
             /*
-                        |--------------------------------------------------------------------------
-                        | Payment Filter State
-                        |--------------------------------------------------------------------------
-                        |
-                        | The URL represents the LAST APPLIED filter state.
-                        |
-                        | If the user changes controls without pressing Apply Filters,
-                        | the URL does not change. Therefore Generate Report continues
-                        | using the last applied filters.
-                        |
-                        */
+                |--------------------------------------------------------------------------
+                | Payment Filter State
+                |--------------------------------------------------------------------------
+                |
+                | The URL represents the LAST APPLIED filter state.
+                |
+                | If the user changes controls without pressing Apply Filters,
+                | the URL does not change. Therefore Generate Report continues
+                | using the last applied filters.
+                |
+                */
 
             const paymentFilterForm =
                 document.getElementById('paymentFilterForm');
@@ -747,6 +771,7 @@
 
                     }
 
+
                     /*
                     |--------------------------------------------------------------------------
                     | Otherwise Apply The Current Filter Values
@@ -814,6 +839,8 @@
                     'payment_section',
 
                     'payment_type',
+
+                    'payment_method',
 
                     'payment_amount_min',
 

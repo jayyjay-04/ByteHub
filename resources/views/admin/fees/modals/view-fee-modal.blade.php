@@ -249,7 +249,8 @@
         |--------------------------------------------------------------------------
         */
 
-        document.getElementById('view_title').textContent = title;
+        document.getElementById('view_title').textContent =
+            title;
 
         document.getElementById('view_description').textContent =
             description;
@@ -280,9 +281,11 @@
         |--------------------------------------------------------------------------
         | COR
         |--------------------------------------------------------------------------
-        | Show COR ONLY when:
-        | 1. The payment is a Membership Fee
-        | 2. A COR URL exists
+        | COR is ONLY applicable to Membership Fees.
+        |
+        | Membership Fee + COR URL = Show
+        | Merchandise Fee = Hide
+        | Event Fee = Hide
         |--------------------------------------------------------------------------
         */
 
@@ -293,11 +296,12 @@
             document.getElementById('view_cor');
 
 
-        if (
+        const isMembershipFee =
             feeType &&
-            feeType.toLowerCase().includes('membership') &&
-            corUrl
-        ) {
+            feeType.toLowerCase().includes('membership');
+
+
+        if (isMembershipFee && corUrl) {
 
             corLink.href = corUrl;
 
