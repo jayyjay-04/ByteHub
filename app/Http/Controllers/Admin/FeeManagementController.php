@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\PaymentApprovedMail;
 use App\Mail\PaymentRejectedMail;
+use App\Models\Event;
 use App\Models\Expense;
 use App\Models\Fee;
 use App\Models\MemberProfile;
@@ -312,43 +313,214 @@ class FeeManagementController extends Controller
             ->pluck('payment_status');
 
         /*
+|--------------------------------------------------------------------------
+| Fee Records
+|--------------------------------------------------------------------------
+|
+| Regular fees are stored in the fees table.
+| Paid event fees are stored directly in events.event_fee.
+|
+*/
+
+        $fees = collect();
+
+        /*
         |--------------------------------------------------------------------------
-        | Fee Records
+        | Regular Fee Records
+        |--------------------------------------------------------------------------
+        |
+        | Event fees are handled separately because they are not stored
+        | in the fees table.
+        |
+        */
+
+        if (
+            ! $request->filled('fee_type') ||
+            $request->fee_type !== 'event'
+        ) {
+
+            $feeQuery = Fee::with(
+                'creator.memberProfile'
+            );
+
+            if ($request->filled('fee_search')) {
+
+                $feeQuery->where(
+                    'title',
+                    'like',
+                    '%'.$request->fee_search.'%'
+                );
+            }
+
+            if ($request->filled('fee_type')) {
+
+                $feeQuery->where(
+                    'fee_type',
+                    $request->fee_type
+                );
+            }
+
+            if ($request->filled('fee_status')) {
+
+                $feeQuery->where(
+                    'status',
+                    $request->fee_status
+                );
+            }
+
+            $fees = $feeQuery
+                ->latest()
+                ->get();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Identify Regular Fee Records
+            |--------------------------------------------------------------------------
+            */
+
+            $fees->each(function ($fee) {
+
+                $fee->record_type = 'fee';
+
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Paid Event Fee Records
+        |--------------------------------------------------------------------------
+        |
+        | Only events with an actual fee greater than zero are included.
+        |
+        */
+
+        $events = collect();
+
+        if (
+            ! $request->filled('fee_type') ||
+            $request->fee_type === 'event'
+        ) {
+
+            $eventQuery = Event::with(
+                'creator.memberProfile'
+            )
+                ->whereNotNull('event_fee')
+                ->where('event_fee', '>', 0);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Event Fee Search
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('fee_search')) {
+
+                $eventQuery->where(
+                    'title',
+                    'like',
+                    '%'.$request->fee_search.'%'
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Event Fee Status
+            |--------------------------------------------------------------------------
+            */
+
+            if ($request->filled('fee_status')) {
+
+                $eventQuery->where(
+                    'registration_status',
+                    $request->fee_status
+                );
+            }
+
+            $events = $eventQuery
+                ->latest()
+                ->get()
+                ->map(function ($event) {
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Identify This As An Event Fee
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $event->record_type = 'event';
+
+                    $event->fee_type = 'event';
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Use Event Fee As Fee Amount
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $event->amount = $event->event_fee;
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Event Payment Deadline
+                    |--------------------------------------------------------------------------
+                    |
+                    | Paid pre-registration events have a registration fee
+                    | deadline. If none exists, use the event date.
+                    |
+                    */
+
+                    $event->due_date = $event->registration_fee_deadline
+                        ? Carbon::parse(
+                            $event->registration_fee_deadline
+                        )
+                        : Carbon::parse(
+                            $event->event_date
+                        );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Convert Event Registration Status
+                    |--------------------------------------------------------------------------
+                    |
+                    | Fee Management uses open/closed.
+                    |
+                    */
+
+                    $event->status =
+                        $event->registration_status === 'open'
+                        ? 'open'
+                        : 'closed';
+
+                    return $event;
+
+                });
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Combine Fee Records And Event Fee Records
         |--------------------------------------------------------------------------
         */
 
-        $feeQuery = Fee::with(
-            'creator.memberProfile'
-        );
+        $fees = $fees
+            ->merge($events)
+            ->sortByDesc(function ($fee) {
 
-        if ($request->filled('fee_search')) {
+                return $fee->created_at;
 
-            $feeQuery->where(
-                'title',
-                'like',
-                '%'.$request->fee_search.'%'
-            );
-        }
+            })
+            ->values();
 
-        if ($request->filled('fee_type')) {
-
-            $feeQuery->where(
-                'fee_type',
-                $request->fee_type
-            );
-        }
-
-        if ($request->filled('fee_status')) {
-
-            $feeQuery->where(
-                'status',
-                $request->fee_status
-            );
-        }
-
-        $fees = $feeQuery
-            ->latest()
-            ->get();
+        /*
+        |--------------------------------------------------------------------------
+        | Archived Regular Fees
+        |--------------------------------------------------------------------------
+        |
+        | Event fees are not included here because Event Management owns
+        | event archiving.
+        |
+        */
 
         $archivedFees = Fee::onlyTrashed()
             ->with('creator.memberProfile')
