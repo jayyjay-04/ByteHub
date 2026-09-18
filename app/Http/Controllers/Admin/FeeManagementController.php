@@ -269,7 +269,19 @@ class FeeManagementController extends Controller
         |--------------------------------------------------------------------------
         | Payment Sorting
         |--------------------------------------------------------------------------
+        |
+        | Pending payments always appear first.
+        | The selected sort is applied within the pending
+        | and non-pending groups.
+        |
         */
+
+        $query->orderByRaw(
+            "CASE
+                WHEN payment_status = 'pending' THEN 0
+                ELSE 1
+            END"
+        );
 
         switch ($request->payment_sort) {
 
@@ -939,7 +951,7 @@ class FeeManagementController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Delete Payment
+    | Archive Payment
     |--------------------------------------------------------------------------
     */
 
@@ -952,7 +964,7 @@ class FeeManagementController extends Controller
 
             return back()->with(
                 'error',
-                'Approved payments cannot be deleted.'
+                'Approved payments cannot be archived.'
             );
         }
 
@@ -962,8 +974,80 @@ class FeeManagementController extends Controller
             ->route('admin.fees.index')
             ->with(
                 'success',
-                'Payment record deleted successfully.'
+                'Payment record archived successfully.'
             );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Archived Payments
+    |--------------------------------------------------------------------------
+    */
+
+    public function archived()
+    {
+        $this->authorizeFinancialView();
+
+        $payments = MembershipPayment::onlyTrashed()
+            ->with([
+                'user.memberProfile',
+                'approver.memberProfile',
+                'fee',
+                'event',
+            ])
+            ->latest('deleted_at')
+            ->get();
+
+        return view(
+            'admin.fees.archived-payments',
+            compact('payments')
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Restore Archived Payment
+    |--------------------------------------------------------------------------
+    */
+
+    public function restorePayment($id)
+    {
+        $this->authorizeFinancialManagement();
+
+        $payment = MembershipPayment::withTrashed()
+            ->findOrFail($id);
+
+        $payment->restore();
+
+        return back()->with(
+            'success',
+            'Payment record restored successfully.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Permanently Delete Archived Payment
+    |--------------------------------------------------------------------------
+    */
+
+    public function forceDeletePayment($id)
+    {
+        $user = auth()->user();
+
+        if ($user->role !== 'admin') {
+            abort(403);
+        }
+
+        $payment = MembershipPayment::withTrashed()
+            ->findOrFail($id);
+
+        $payment->forceDelete();
+
+        return back()->with(
+            'success',
+            'Payment record permanently deleted.'
+        );
     }
 
     /*
@@ -1401,7 +1485,19 @@ class FeeManagementController extends Controller
         |--------------------------------------------------------------------------
         | Sorting
         |--------------------------------------------------------------------------
+        |
+        | Pending payments always appear first in exported records too.
+        | The selected sort is applied within the pending and
+        | non-pending groups.
+        |
         */
+
+        $query->orderByRaw(
+            "CASE
+                WHEN payment_status = 'pending' THEN 0
+                ELSE 1
+            END"
+        );
 
         switch ($request->payment_sort) {
 
@@ -1502,11 +1598,20 @@ class FeeManagementController extends Controller
                 $approver =
                     $payment->approver?->memberProfile;
 
+                /*
+                |--------------------------------------------------------------------------
+                | Member Name
+                |--------------------------------------------------------------------------
+                |
+                | Display as Last Name, First Name.
+                |
+                */
+
                 $memberName =
                     trim(
-                        ($profile?->first_name ?? '').
-                        ' '.
-                        ($profile?->last_name ?? '')
+                        ($profile?->last_name ?? '').
+                        ', '.
+                        ($profile?->first_name ?? '')
                     );
 
                 fputcsv($file, [
@@ -1553,7 +1658,7 @@ class FeeManagementController extends Controller
                     $approver
                         ? trim(
                             ($approver->first_name ?? '').
-                            ' '.
+                            ', '.
                             ($approver->last_name ?? '')
                         )
                         : 'N/A',

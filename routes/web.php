@@ -437,13 +437,30 @@ Route::middleware([
 
             /*
             |--------------------------------------------------------------------------
-            | IMPORTANT:
-            | Static route must come before /fees/{payment}.
+            | Archived Regular Fees
             |--------------------------------------------------------------------------
             */
 
             Route::get('/fees/archived', [FeeController::class, 'archived'])
                 ->name('fees.archived');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Archived Payment Records
+            |--------------------------------------------------------------------------
+            |
+            | Static route must come before /fees/{payment}.
+            |
+            */
+
+            Route::get('/fees/payments/archived', [FeeManagementController::class, 'archived'])
+                ->name('fees.payments.archived');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Payment Record Details
+            |--------------------------------------------------------------------------
+            */
 
             Route::get('/fees/{payment}', [FeeManagementController::class, 'show'])
                 ->name('fees.show');
@@ -504,8 +521,32 @@ Route::middleware([
             Route::post('/fees/{payment}/reject', [FeeManagementController::class, 'reject'])
                 ->name('fees.reject');
 
+            /*
+            |--------------------------------------------------------------------------
+            | Archive Payment
+            |--------------------------------------------------------------------------
+            */
+
             Route::delete('/fees/{payment}', [FeeManagementController::class, 'destroy'])
                 ->name('fees.destroy');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Restore Archived Payment
+            |--------------------------------------------------------------------------
+            */
+
+            Route::patch('/fees/payments/{id}/restore', [FeeManagementController::class, 'restorePayment'])
+                ->name('fees.payments.restore');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Permanently Delete Archived Payment
+            |--------------------------------------------------------------------------
+            */
+
+            Route::delete('/fees/payments/{id}/force-delete', [FeeManagementController::class, 'forceDeletePayment'])
+                ->name('fees.payments.forceDelete');
         });
 
         /*
@@ -619,13 +660,13 @@ Route::middleware([
         });
 
         /*
-|--------------------------------------------------------------------------
-| Event Archive Viewing
-|--------------------------------------------------------------------------
-|
-| Admin, President and VP Internal.
-|
-*/
+        |--------------------------------------------------------------------------
+        | Event Archive Viewing
+        |--------------------------------------------------------------------------
+        |
+        | Admin, President and VP Internal.
+        |
+        */
 
         Route::middleware(
             'officer.position:president,vice_president_internal'
@@ -636,13 +677,13 @@ Route::middleware([
         });
 
         /*
-|--------------------------------------------------------------------------
-| Event Archive / Restore / Permanent Deletion
-|--------------------------------------------------------------------------
-|
-| Admin, President and VP Internal.
-|
-*/
+        |--------------------------------------------------------------------------
+        | Event Archive / Restore / Permanent Deletion
+        |--------------------------------------------------------------------------
+        |
+        | Admin, President and VP Internal.
+        |
+        */
 
         Route::middleware(
             'officer.position:president,vice_president_internal'

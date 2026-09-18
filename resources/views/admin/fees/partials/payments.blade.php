@@ -361,6 +361,11 @@
                 </select>
 
 
+                <!-- SPACER -->
+
+                <div class="ml-auto"></div>
+
+
                 <!-- APPLY / CLEAR -->
 
                 <button type="submit" id="paymentFilterButton"
@@ -374,9 +379,19 @@
                 <!-- GENERATE REPORT -->
 
                 <button type="button" id="generatePaymentReportButton" onclick="generatePaymentReport()"
-                    class="ml-auto h-10 rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
+                    class="h-10 rounded-lg bg-green-600 px-5 text-sm text-white transition hover:bg-green-700">
 
                     Generate Report
+
+                </button>
+
+
+                <!-- ARCHIVED PAYMENTS -->
+
+                <button type="button" onclick="openArchivedPaymentsModal()"
+                    class="h-10 px-4 bg-gray-100 text-gray-700 rounded-lg text-sm flex items-center justify-center hover:bg-gray-200">
+
+                    Archived Payments
 
                 </button>
 
@@ -442,11 +457,8 @@
                                 <td class="px-4 py-3">
 
                                     <div class="font-medium text-[11px]">
-
+                                        {{ $payment->user?->memberProfile?->last_name ?? '' }},
                                         {{ $payment->user?->memberProfile?->first_name ?? '' }}
-
-                                        {{ $payment->user?->memberProfile?->last_name ?? '' }}
-
                                     </div>
 
                                     <div class="text-[10px] text-gray-500">
@@ -565,21 +577,20 @@
                                         <button type="button" title="View Details" aria-label="View Details"
                                             onclick='openPaymentModal(
                                                 @json($payment->id),
-                                                @json(
-                                                    ($payment->user?->memberProfile?->first_name ?? 'Unknown') .
-                                                        ' ' .
-                                                        ($payment->user?->memberProfile?->last_name ?? '')),
-                                                @json($payment->fee_type),
-                                                @json($payment->payment_title),
-                                                @json($payment->amount),
-                                                @json($payment->payment_method),
-                                                @json($payment->reference_number),
-                                                @json($payment->created_at ? $payment->created_at->format('M d, Y h:i A') : ''),
-                                                @json($payment->approved_at ? $payment->approved_at->format('M d, Y h:i A') : ''),
-                                                @json($payment->approver?->username ?? ''),
-                                                @json($proofUrl),
-                                                @json($corUrl)
-                                            )'
+                                                    @json(
+                                                        ($payment->user?->memberProfile?->last_name ?? 'Unknown') .
+                                                            ', ' .
+                                                            ($payment->user?->memberProfile?->first_name ?? '')),
+                                                    @json($payment->fee_type),
+                                                    @json($payment->payment_title),
+                                                    @json($payment->amount),
+                                                    @json($payment->payment_method),
+                                                    @json($payment->reference_number),
+                                                    @json($payment->created_at ? $payment->created_at->format('M d, Y h:i A') : ''),
+                                                    @json($payment->approved_at ? $payment->approved_at->format('M d, Y h:i A') : ''),
+                                                    @json($payment->approver?->username ?? ''),
+                                                    @json($proofUrl),
+                                                    @json($corUrl))'
                                             class="h-8 px-3 border border-[#133A50] rounded-lg text-[11px] hover:bg-gray-50 transition">
 
                                             View
@@ -587,35 +598,35 @@
                                         </button>
 
 
-                                        <!-- DELETE RECORD -->
+                                        <!-- ARCHIVE RECORD -->
 
                                         @if ($payment->payment_status !== 'approved')
                                             <form action="{{ route('admin.fees.destroy', $payment) }}" method="POST"
-                                                onsubmit="return confirm('Delete this payment record?')">
+                                                onsubmit="return confirm('Archive this payment record?')">
 
                                                 @csrf
 
                                                 @method('DELETE')
 
-                                                <button type="submit" title="Delete Record"
-                                                    aria-label="Delete Record"
+                                                <button type="submit" title="Archive Payment"
+                                                    aria-label="Archive Payment"
                                                     class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 transition">
 
                                                     <img src="{{ asset('Images/member-mngt-imgs/Archive.png') }}"
-                                                        alt="Delete Record" class="w-5 h-5 object-contain">
+                                                        alt="Archive Payment" class="w-5 h-5 object-contain">
 
                                                 </button>
 
                                             </form>
                                         @else
-                                            <!-- DELETE DISABLED FOR APPROVED PAYMENTS -->
+                                            <!-- ARCHIVE DISABLED FOR APPROVED PAYMENTS -->
 
-                                            <button type="button" title="Delete Record" aria-label="Delete Record"
-                                                disabled
+                                            <button type="button" title="Archive Payment"
+                                                aria-label="Archive Payment" disabled
                                                 class="w-8 h-8 flex items-center justify-center rounded-lg cursor-not-allowed">
 
                                                 <img src="{{ asset('Images/member-mngt-imgs/Archive.png') }}"
-                                                    alt="Delete Record" class="w-5 h-5 object-contain opacity-40">
+                                                    alt="Archive Payment" class="w-5 h-5 object-contain opacity-40">
 
                                             </button>
                                         @endif
@@ -649,6 +660,7 @@
 
         </div>
 
+        @include('admin.fees.modals.archived-payments-modal')
 
         <!-- ===================================================== -->
         <!-- JAVASCRIPT -->
@@ -656,17 +668,128 @@
 
         <script>
             /*
-                |--------------------------------------------------------------------------
-                | Payment Filter State
-                |--------------------------------------------------------------------------
-                |
-                | The URL represents the LAST APPLIED filter state.
-                |
-                | If the user changes controls without pressing Apply Filters,
-                | the URL does not change. Therefore Generate Report continues
-                | using the last applied filters.
-                |
-                */
+                                                                                                        |--------------------------------------------------------------------------
+                                                                                                        | Archived Payments Modal
+                                                                                                        |--------------------------------------------------------------------------
+                                                                                                        */
+
+            function openArchivedPaymentsModal() {
+
+                const modal =
+                    document.getElementById('archivedPaymentsModal');
+
+                const content =
+                    document.getElementById('archivedPaymentsContent');
+
+
+                if (!modal || !content) {
+                    return;
+                }
+
+
+                modal.classList.remove('hidden');
+
+
+                content.innerHTML = `
+        <div class="text-center text-gray-500 py-10">
+            Loading...
+        </div>
+    `;
+
+
+                fetch("{{ route('admin.fees.payments.archived') }}")
+
+                    .then(response => {
+
+                        if (!response.ok) {
+                            throw new Error(
+                                'Failed to load archived payments.'
+                            );
+                        }
+
+                        return response.text();
+
+                    })
+
+                    .then(html => {
+
+                        content.innerHTML = html;
+
+                    })
+
+                    .catch(error => {
+
+                        console.error(error);
+
+                        content.innerHTML = `
+                <div class="text-center text-red-500 py-10">
+                    Failed to load archived payments.
+                </div>
+            `;
+
+                    });
+
+            }
+
+
+            function closeArchivedPaymentsModal() {
+
+                const modal =
+                    document.getElementById('archivedPaymentsModal');
+
+
+                if (!modal) {
+                    return;
+                }
+
+
+                modal.classList.add('hidden');
+
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Close Archived Payments Modal When Clicking Outside
+            |--------------------------------------------------------------------------
+            */
+
+            document.addEventListener(
+                'click',
+                function(event) {
+
+                    const modal =
+                        document.getElementById('archivedPaymentsModal');
+
+
+                    if (!modal) {
+                        return;
+                    }
+
+
+                    if (
+                        event.target === modal
+                    ) {
+
+                        closeArchivedPaymentsModal();
+
+                    }
+
+                }
+            );
+
+            /*
+                                        |--------------------------------------------------------------------------
+                                        | Payment Filter State
+                                        |--------------------------------------------------------------------------
+                                        |
+                                        | The URL represents the LAST APPLIED filter state.
+                                        |
+                                        | If the user changes controls without pressing Apply Filters,
+                                        | the URL does not change. Therefore Generate Report continues
+                                        | using the last applied filters.
+                                        |
+                                        */
 
             const paymentFilterForm =
                 document.getElementById('paymentFilterForm');
