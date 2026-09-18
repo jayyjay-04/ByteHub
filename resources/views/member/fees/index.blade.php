@@ -38,7 +38,7 @@
 
                     </h1>
 
-                    <p class="mt-1 text-[10px] leading-4 text-white/80 sm:mt-2 sm:text-sm sm:leading-normal">
+                    <p class="mt-1 text-xs leading-4 text-white/80 sm:mt-2 sm:text-sm sm:leading-normal">
 
                         Manage your fee payments and track transaction status.
 
@@ -59,7 +59,7 @@
                                 class="h-[60px] w-[60px] object-contain sm:h-20 sm:w-20 lg:h-24 lg:w-24">
                         @else
                             <div
-                                class="flex h-[60px] w-[60px] items-center justify-center text-[9px] text-gray-400 sm:h-20 sm:w-20 lg:h-24 lg:w-24">
+                                class="flex h-[60px] w-[60px] items-center justify-center text-[10px] text-gray-400 sm:h-20 sm:w-20 lg:h-24 lg:w-24">
 
                                 No QR
 
@@ -67,7 +67,7 @@
                         @endif
 
                         <p
-                            class="mt-1 w-full text-center text-[7px] leading-tight text-gray-700 sm:mt-1.5 sm:text-[9px] lg:text-[10px]">
+                            class="mt-1 w-full text-center text-[10px] leading-tight text-gray-700 sm:mt-1.5 sm:text-[9px] lg:text-[10px]">
 
                             View Payment QR
 
@@ -124,18 +124,18 @@
 
             <div class="mb-3 flex items-center justify-between gap-2 sm:mb-4">
 
-                <h2 class="text-base font-bold text-gray-900 sm:text-xl">
+                <h2 class="text-lg font-bold text-gray-900 sm:text-xl">
 
-                    Due Payments
+                    Fee Payments
 
                 </h2>
 
                 <a href="{{ route('member.fees.due') }}"
-                    class="inline-flex shrink-0 items-center gap-1 text-[8px] font-semibold text-[#2563eb] transition hover:underline sm:gap-2 sm:text-sm">
+                    class="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-[#2563eb] transition hover:underline sm:gap-2 sm:text-sm">
 
                     <span class="sm:inline">
 
-                        View All Due Payments
+                        View All Fee Payments
 
                     </span>
 

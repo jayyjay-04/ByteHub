@@ -23,7 +23,11 @@ class ExpenseController extends Controller
             'title' => 'required|string|max:255',
             'category' => 'required|string',
             'amount' => 'required|numeric|min:0',
-            'expense_date' => 'required|date',
+            'expense_date' => [
+                'required',
+                'date',
+                'before_or_equal:today',
+            ],
             'description' => 'nullable|string',
             'attachment' => [
                 'nullable',
@@ -82,9 +86,12 @@ class ExpenseController extends Controller
             'title' => 'required|string|max:255',
             'category' => 'required|string',
             'amount' => 'required|numeric|min:0',
-            'expense_date' => 'required|date',
+            'expense_date' => [
+                'required',
+                'date',
+                'before_or_equal:today',
+            ],
             'description' => 'nullable|string',
-            'status' => 'required|in:pending,approved,rejected',
             'attachment' => [
                 'nullable',
                 'image',
@@ -120,7 +127,10 @@ class ExpenseController extends Controller
             'amount' => $request->amount,
             'expense_date' => $request->expense_date,
             'description' => $request->description,
-            'status' => $request->status,
+
+            // Any edited expense must return to pending.
+            'status' => 'pending',
+
             'attachment' => $attachment,
         ]);
 
@@ -130,7 +140,7 @@ class ExpenseController extends Controller
             ])
             ->with(
                 'success',
-                'Expense updated successfully.'
+                'Expense updated successfully and returned to pending status.'
             );
     }
 
@@ -218,8 +228,11 @@ class ExpenseController extends Controller
     | Authorization: Expense Management
     |--------------------------------------------------------------------------
     |
-    | Only Admin and Treasurer can create, modify, approve,
+    | Only Admin and Treasurer can create, modify,
     | reject, or delete expense records.
+    |
+    | Expense approval is restricted to Admin through
+    | the route middleware.
     |
     */
 

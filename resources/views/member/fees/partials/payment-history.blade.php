@@ -285,9 +285,7 @@
     </div>
 
 
-    <!-- ====================================================== -->
     <!-- MOBILE PAYMENT HISTORY -->
-    <!-- ====================================================== -->
 
     <div class="md:hidden">
 
@@ -321,28 +319,29 @@
 
                 <div
                     class="flex items-center
-                           min-h-[64px]
-                           rounded-lg
-                           border-l-4
-                           {{ $style['border'] }}
-                           bg-white
-                           px-2.5
-                           py-2
-                           shadow-md">
+                       min-h-[70px]
+                       rounded-lg
+                       border-l-4
+                       {{ $style['border'] }}
+                       bg-white
+                       px-2.5
+                       py-2.5
+                       shadow-md">
+
 
                     <!-- ICON -->
 
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center">
 
                         @if ($payment->fee_type === 'membership')
                             <img src="{{ asset('Images/Member-Side/Fees/membership_ic.png') }}" alt="Membership"
-                                class="h-7 w-7 object-contain">
+                                class="h-8 w-8 object-contain">
                         @elseif ($payment->fee_type === 'event')
                             <img src="{{ asset('Images/Member-Side/Fees/events_ic.png') }}" alt="Event"
-                                class="h-7 w-7 object-contain">
+                                class="h-8 w-8 object-contain">
                         @else
                             <img src="{{ asset('Images/Member-Side/Fees/merch_ic.png') }}" alt="Merchandise"
-                                class="h-7 w-7 object-contain">
+                                class="h-8 w-8 object-contain">
                         @endif
 
                     </div>
@@ -352,13 +351,13 @@
 
                     <div class="ml-2 min-w-0 flex-1">
 
-                        <p class="truncate text-[9px] font-semibold leading-tight text-gray-900">
+                        <p class="truncate text-[11px] font-semibold leading-tight text-gray-900">
 
                             {{ $payment->payment_title }}
 
                         </p>
 
-                        <p class="truncate text-[7px] leading-tight text-gray-500">
+                        <p class="truncate text-[9px] leading-tight text-gray-500">
 
                             {{ Str::limit($payment->fee?->description ?? '', 30) }}
 
@@ -369,15 +368,15 @@
 
                     <!-- DATE -->
 
-                    <div class="w-[78px] shrink-0 border-l border-gray-200 pl-2">
+                    <div class="w-[82px] shrink-0 border-l border-gray-200 pl-2">
 
-                        <p class="text-[7px] leading-tight text-gray-600">
+                        <p class="text-[9px] leading-tight text-gray-600">
 
                             {{ $payment->created_at->format('F d, Y') }}
 
                         </p>
 
-                        <p class="mt-0.5 text-[6px] text-gray-400">
+                        <p class="mt-0.5 text-[8px] text-gray-400">
 
                             {{ $payment->created_at->format('h:i A') }}
 
@@ -388,9 +387,9 @@
 
                     <!-- AMOUNT + STATUS -->
 
-                    <div class="w-[55px] shrink-0 text-right">
+                    <div class="w-[65px] shrink-0 text-right">
 
-                        <p class="text-[8px] font-bold text-gray-900">
+                        <p class="text-[10px] font-bold text-gray-900">
 
                             ₱{{ number_format($payment->amount, 2) }}
 
@@ -399,21 +398,21 @@
 
                         @if ($payment->payment_status === 'approved')
                             <span
-                                class="mt-0.5 inline-block rounded-full bg-green-100 px-1.5 py-0.5 text-[5px] font-semibold text-green-700">
+                                class="mt-0.5 inline-block rounded-full bg-green-100 px-1.5 py-0.5 text-[7px] font-semibold text-green-700">
 
                                 Validated
 
                             </span>
                         @elseif ($payment->payment_status === 'pending')
                             <span
-                                class="mt-0.5 inline-block rounded-full bg-yellow-100 px-1.5 py-0.5 text-[5px] font-semibold text-yellow-700">
+                                class="mt-0.5 inline-block rounded-full bg-yellow-100 px-1.5 py-0.5 text-[7px] font-semibold text-yellow-700">
 
                                 Pending
 
                             </span>
                         @else
                             <span
-                                class="mt-0.5 inline-block rounded-full bg-red-100 px-1.5 py-0.5 text-[5px] font-semibold text-red-700">
+                                class="mt-0.5 inline-block rounded-full bg-red-100 px-1.5 py-0.5 text-[7px] font-semibold text-red-700">
 
                                 Rejected
 
@@ -428,7 +427,7 @@
                     @if ($payment->proof_of_payment)
                         <button type="button"
                             onclick="openReceiptModal('{{ Storage::disk(config('filesystems.default'))->url($payment->proof_of_payment) }}')"
-                            class="ml-1 shrink-0 whitespace-nowrap rounded-md px-1.5 py-1 text-[6px] font-semibold text-[#123f5e] hover:bg-gray-100">
+                            class="ml-1 shrink-0 whitespace-nowrap rounded-md px-1.5 py-1 text-[8px] font-semibold text-[#123f5e] hover:bg-gray-100">
 
                             View Receipt
 
@@ -439,17 +438,18 @@
 
                 </div>
 
+
             @empty
 
                 <div class="rounded-xl bg-white py-10 text-center shadow-sm">
 
-                    <h3 class="text-sm font-semibold text-gray-700">
+                    <h3 class="text-base font-semibold text-gray-700">
 
                         No Payment History
 
                     </h3>
 
-                    <p class="mt-1 px-5 text-[9px] text-gray-500">
+                    <p class="mt-1 px-5 text-[11px] text-gray-500">
 
                         Your completed and submitted payments will appear here.
 

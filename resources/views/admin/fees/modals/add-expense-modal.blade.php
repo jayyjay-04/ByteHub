@@ -109,7 +109,9 @@
 
                             </label>
 
-                            <input type="date" name="expense_date" required
+                            <!-- EXPENSE DATE -->
+
+                            <input type="date" name="expense_date" required max="{{ now()->format('Y-m-d') }}"
                                 class="w-full border rounded px-3 py-1 text-[12px]">
 
                         </div>

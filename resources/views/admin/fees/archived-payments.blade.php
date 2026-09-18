@@ -1,4 +1,3 @@
-```blade
 <div class="overflow-x-auto">
 
     <table class="w-full text-sm border border-gray-200">
@@ -38,7 +37,6 @@
         <tbody>
 
             @forelse($payments as $payment)
-
                 @php
 
                     $profile = $payment->user?->memberProfile;
@@ -190,4 +188,3 @@
         </table>
 
     </div>
-    ```

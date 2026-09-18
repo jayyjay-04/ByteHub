@@ -80,7 +80,7 @@
                 <div class="min-w-0">
 
                     <h3
-                        class="font-semibold text-[15px] text-gray-900
+                        class="font-semibold text-[16px] sm:text-[15px] text-gray-900
                                line-clamp-2 break-words leading-tight">
 
                         {{ $fee->title }}
@@ -89,7 +89,7 @@
 
 
                     <p
-                        class="mt-0.5 text-[9px] text-gray-500
+                        class="mt-0.5 text-[11px] sm:text-[9px] text-gray-500
                                line-clamp-2 h-6 leading-tight">
 
                         {{ Str::limit($fee->description, 45) }}
@@ -105,12 +105,12 @@
 
             <span
                 class="shrink-0 whitespace-nowrap
-           px-1.5 py-0.5
-           rounded-full
-           text-[10px]
-           leading-none
-           font-medium
-           {{ $statusClass }}">
+                       px-1.5 py-0.5
+                       rounded-full
+                       text-[11px] sm:text-[10px]
+                       leading-none
+                       font-medium
+                       {{ $statusClass }}">
 
                 {{ $status }}
 
@@ -123,14 +123,14 @@
 
         <div class="mt-3 h-[54px]">
 
-            <p class="text-[23px] font-bold leading-none">
+            <p class="text-[25px] sm:text-[23px] font-bold leading-none">
 
                 ₱ {{ number_format($fee->amount, 2) }}
 
             </p>
 
 
-            <div class="flex items-center gap-1.5 mt-1.5 text-[9px] text-gray-500">
+            <div class="flex items-center gap-1.5 mt-1.5 text-[11px] sm:text-[9px] text-gray-500">
 
                 <img src="{{ asset('Images/Member-Side/Fees/due_Date.png') }}" alt="Due Date"
                     class="w-3 h-3 object-contain">
@@ -164,7 +164,7 @@
                     class="w-full rounded-md
                            bg-[#123f5e]
                            py-2
-                           text-[10px]
+                           text-[12px] sm:text-[10px]
                            font-semibold
                            text-white
                            hover:bg-[#0f3650]
@@ -180,7 +180,7 @@
                         class="w-full rounded-md
                                bg-yellow-100
                                py-2
-                               text-[10px]
+                               text-[12px] sm:text-[10px]
                                font-semibold
                                text-yellow-700
                                cursor-not-allowed">
@@ -199,10 +199,10 @@
 
                         <button type="button" onclick='openReceiptModal(@json($receiptUrl))'
                             class="mt-1.5
-               text-[9px]
-               font-medium
-               text-[#123f5e]
-               hover:underline">
+                                   text-[11px] sm:text-[9px]
+                                   font-medium
+                                   text-[#123f5e]
+                                   hover:underline">
 
                             View Submission
 
@@ -215,7 +215,7 @@
                     class="w-full rounded-md
                            bg-gray-200
                            py-2
-                           text-[10px]
+                           text-[12px] sm:text-[10px]
                            font-semibold
                            text-gray-700">
 
@@ -236,7 +236,7 @@
                     class="w-full rounded-md
                            bg-[#123f5e]
                            py-2
-                           text-[10px]
+                           text-[12px] sm:text-[10px]
                            font-semibold
                            text-white
                            hover:bg-[#0f3650]
@@ -264,13 +264,13 @@
                py-10
                text-center">
 
-        <h3 class="text-base font-semibold text-gray-700">
+        <h3 class="text-lg sm:text-base font-semibold text-gray-700">
 
             No Due Payments
 
         </h3>
 
-        <p class="mt-2 text-xs text-gray-500">
+        <p class="mt-2 text-sm sm:text-xs text-gray-500">
 
             There are currently no active fees.
 

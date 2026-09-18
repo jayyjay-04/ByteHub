@@ -581,13 +581,24 @@ Route::middleware([
             Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])
                 ->name('expenses.destroy');
 
-            Route::post('/expenses/{expense}/approve', [ExpenseController::class, 'approve'])
-                ->name('expenses.approve');
-
             Route::post('/expenses/{expense}/reject', [ExpenseController::class, 'reject'])
                 ->name('expenses.reject');
         });
 
+        /*
+        |--------------------------------------------------------------------------
+        | Expense Approval
+        |--------------------------------------------------------------------------
+        |
+        | Admin only.
+        |
+        */
+
+        Route::middleware('role:admin')->group(function () {
+
+            Route::post('/expenses/{expense}/approve', [ExpenseController::class, 'approve'])
+                ->name('expenses.approve');
+        });
         /*
         |--------------------------------------------------------------------------
         | Payment QR Management

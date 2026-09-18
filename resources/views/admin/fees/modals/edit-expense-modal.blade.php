@@ -91,7 +91,7 @@
                         Financial Details
                     </h3>
 
-                    <div class="grid grid-cols-3 gap-3">
+                    <div class="grid grid-cols-2 gap-3">
 
                         <div>
 
@@ -115,30 +115,6 @@
 
                         </div>
 
-                        <div>
-
-                            <label for="editExpenseStatus" class="text-[11px] text-gray-600">
-                                Status <span class="text-red-500">*</span>
-                            </label>
-
-                            <select id="editExpenseStatus" name="status" required
-                                class="w-full border rounded px-3 py-1 text-[12px]">
-
-                                <option value="approved">
-                                    Approved
-                                </option>
-
-                                <option value="pending">
-                                    Pending
-                                </option>
-
-                                <option value="rejected">
-                                    Rejected
-                                </option>
-
-                            </select>
-
-                        </div>
 
                     </div>
 
@@ -213,8 +189,7 @@
             <!-- FOOTER -->
             <div class="px-4 py-3 border-t flex justify-end gap-2">
 
-                <button type="button" onclick="closeExpenseEditModal()"
-                    class="px-4 py-1.5 border rounded text-[11px]">
+                <button type="button" onclick="closeExpenseEditModal()" class="px-4 py-1.5 border rounded text-[11px]">
                     Cancel
                 </button>
 
@@ -244,7 +219,6 @@
         category,
         amount,
         expenseDate,
-        status,
         description,
         attachment
     ) {
@@ -260,9 +234,6 @@
 
         document.getElementById('editExpenseDate').value =
             expenseDate;
-
-        document.getElementById('editExpenseStatus').value =
-            status;
 
         document.getElementById('editExpenseDescription').value =
             description ?? '';
