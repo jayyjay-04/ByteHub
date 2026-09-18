@@ -14,7 +14,7 @@
 
                 <p class="text-sm text-gray-500 mt-1">
 
-                    Update the selected fee.
+                    Update the editable details of the selected fee.
 
                 </p>
 
@@ -28,12 +28,17 @@
 
         </div>
 
+
         <form id="editFeeForm" method="POST">
 
             @csrf
+
             @method('PUT')
 
+
             <div class="p-6 space-y-5">
+
+                <!-- FEE TITLE -->
 
                 <div>
 
@@ -43,10 +48,13 @@
 
                     </label>
 
-                    <input id="edit_title" type="text" name="title" required
-                        class="w-full h-11 border rounded-lg px-4">
+                    <input id="edit_title" type="text" name="title" required readonly
+                        class="w-full h-11 border rounded-lg px-4 bg-gray-100 text-gray-500 cursor-not-allowed">
 
                 </div>
+
+
+                <!-- DESCRIPTION -->
 
                 <div>
 
@@ -61,7 +69,10 @@
 
                 </div>
 
+
                 <div class="grid grid-cols-2 gap-4">
+
+                    <!-- FEE TYPE -->
 
                     <div>
 
@@ -71,7 +82,8 @@
 
                         </label>
 
-                        <select id="edit_fee_type" name="fee_type" class="w-full h-11 border rounded-lg px-3">
+                        <select id="edit_fee_type" name="fee_type" disabled
+                            class="w-full h-11 border rounded-lg px-3 bg-gray-100 text-gray-500 cursor-not-allowed">
 
                             <option value="membership">
 
@@ -87,7 +99,15 @@
 
                         </select>
 
+                        <!-- Disabled fields are not submitted,
+                             so keep the original value in a hidden field. -->
+
+                        <input id="edit_fee_type_hidden" type="hidden" name="fee_type">
+
                     </div>
+
+
+                    <!-- AMOUNT -->
 
                     <div>
 
@@ -97,10 +117,14 @@
 
                         </label>
 
-                        <input id="edit_amount" type="number" step="0.01" name="amount" required
-                            class="w-full h-11 border rounded-lg px-4">
+                        <input id="edit_amount" type="number" name="amount" min="0" max="99999.99"
+                            step="0.01" inputmode="decimal" required readonly
+                            class="w-full h-11 border rounded-lg px-4 bg-gray-100 text-gray-500 cursor-not-allowed">
 
                     </div>
+
+
+                    <!-- DUE DATE -->
 
                     <div>
 
@@ -110,10 +134,13 @@
 
                         </label>
 
-                        <input id="edit_due_date" type="date" name="due_date" required
-                            class="w-full h-11 border rounded-lg px-4">
+                        <input id="edit_due_date" type="date" name="due_date" min="1900-01-01" max="2100-12-31"
+                            required class="w-full h-11 border rounded-lg px-4">
 
                     </div>
+
+
+                    <!-- STATUS -->
 
                     <div>
 
@@ -144,6 +171,7 @@
                 </div>
 
             </div>
+
 
             <div class="border-t px-6 py-4 flex justify-end gap-3">
 
@@ -179,29 +207,71 @@
         status
     ) {
 
-        document.getElementById('editFeeForm').action =
+        const form = document.getElementById('editFeeForm');
+
+        form.action =
             "{{ url('/admin/fees/record') }}/" + id;
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Locked Fields
+        |--------------------------------------------------------------------------
+        */
+
         document.getElementById('edit_title').value = title;
-        document.getElementById('edit_description').value = description;
+
         document.getElementById('edit_fee_type').value = feeType;
+
+        document.getElementById('edit_fee_type_hidden').value = feeType;
+
         document.getElementById('edit_amount').value = amount;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Editable Fields
+        |--------------------------------------------------------------------------
+        */
+
+        document.getElementById('edit_description').value = description;
+
         document.getElementById('edit_due_date').value = dueDate;
+
         document.getElementById('edit_status').value = status;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Open Modal
+        |--------------------------------------------------------------------------
+        */
 
         const modal = document.getElementById('editFeeModal');
 
         modal.classList.remove('hidden');
+
         modal.classList.add('flex');
+
     }
+
 
     function closeEditFeeModal() {
 
         const modal = document.getElementById('editFeeModal');
 
         modal.classList.remove('flex');
+
         modal.classList.add('hidden');
+
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Close By Clicking Outside
+    |--------------------------------------------------------------------------
+    */
 
     document.addEventListener('click', function(e) {
 
@@ -214,6 +284,13 @@
         }
 
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Close With Escape
+    |--------------------------------------------------------------------------
+    */
 
     document.addEventListener('keydown', function(e) {
 

@@ -22,13 +22,14 @@
 
             </div>
 
-            <button onclick="closeCreateFeeModal()" class="text-gray-500 hover:text-red-500 text-xl">
+            <button type="button" onclick="closeCreateFeeModal()" class="text-gray-500 hover:text-red-500 text-xl">
 
                 &times;
 
             </button>
 
         </div>
+
 
         <!-- Form -->
 
@@ -53,6 +54,7 @@
 
                 </div>
 
+
                 <!-- Description -->
 
                 <div>
@@ -67,6 +69,7 @@
                         placeholder="Enter fee description..."></textarea>
 
                 </div>
+
 
                 <div class="grid grid-cols-2 gap-4">
 
@@ -99,6 +102,7 @@
 
                     </div>
 
+
                     <!-- Amount -->
 
                     <div>
@@ -109,33 +113,29 @@
 
                         </label>
 
-                        <input type="number" id="amount" step="0.01" min="0" name="amount" required
-                            class="w-full h-11 border rounded-lg px-4 text-sm" placeholder="50.00">
+                        <input type="number" id="amount" step="0.01" min="0" max="99999.99" name="amount"
+                            required class="w-full h-11 border rounded-lg px-4 text-sm" placeholder="50.00">
 
                     </div>
 
-                    <!-- Membership Duration -->
 
-                    <div id="durationContainer" class="hidden">
+                    <!-- DURATION -->
+
+                    <div id="durationContainer">
 
                         <label class="block text-sm font-medium mb-2">
 
-                            Membership Duration
+                            Duration
 
                         </label>
 
-                        <select id="durationMonths" name="duration_months"
-                            class="w-full h-11 border rounded-lg px-3 text-sm">
+                        <input type="text" value="5 Months (1 Semester)" readonly
+                            class="w-full h-11 border rounded-lg px-4 bg-gray-100 text-gray-500 cursor-not-allowed">
 
-                            <option value="5">
-
-                                1 Semester (5 Months)
-
-                            </option>
-
-                        </select>
+                        <input type="hidden" id="durationMonths" name="duration_months" value="5">
 
                     </div>
+
 
                     <!-- Due Date -->
 
@@ -147,10 +147,11 @@
 
                         </label>
 
-                        <input type="date" name="due_date" required
+                        <input type="date" name="due_date" max="2100-12-31" required
                             class="w-full h-11 border rounded-lg px-4 text-sm">
 
                     </div>
+
 
                     <!-- Status -->
 
@@ -184,6 +185,7 @@
 
             </div>
 
+
             <!-- Footer -->
 
             <div class="border-t px-5 py-3 flex justify-end gap-3">
@@ -208,6 +210,7 @@
 
 </div>
 
+
 <script>
     function openCreateFeeModal() {
 
@@ -219,6 +222,7 @@
 
     }
 
+
     function closeCreateFeeModal() {
 
         const modal = document.getElementById('createFeeModal');
@@ -229,9 +233,59 @@
 
     }
 
+
+    const feeType = document.getElementById('feeType');
+
+    const durationContainer =
+        document.getElementById('durationContainer');
+
+    const durationMonths =
+        document.getElementById('durationMonths');
+
+    const amountInput =
+        document.getElementById('amount');
+
+
+    function toggleMembershipDuration() {
+
+        if (feeType.value === 'membership') {
+
+            // Show Duration for Membership Fee
+            durationContainer.classList.remove('hidden');
+
+            durationMonths.value = '5';
+
+            // Membership Fee is fixed at ₱50
+            amountInput.value = '50';
+
+        } else {
+
+            // Hide Duration for Merchandise Fee
+            durationContainer.classList.add('hidden');
+
+            durationMonths.value = '';
+
+            amountInput.value = '';
+
+        }
+
+    }
+
+
+    feeType.addEventListener(
+        'change',
+        toggleMembershipDuration
+    );
+
+
+    // Set initial state
+    toggleMembershipDuration();
+
+
     window.addEventListener('click', function(e) {
 
-        const modal = document.getElementById('createFeeModal');
+        const modal =
+            document.getElementById('createFeeModal');
 
         if (e.target === modal) {
 
@@ -241,46 +295,6 @@
 
     });
 
-    const feeType = document.getElementById('feeType');
-
-    const durationContainer =
-        document.getElementById('durationContainer');
-
-    const durationSelect =
-        document.getElementById('durationMonths');
-
-    const amountInput =
-        document.getElementById('amount');
-
-    function toggleMembershipDuration() {
-
-        if (feeType.value === 'membership') {
-
-            durationContainer.classList.remove('hidden');
-
-            durationSelect.required = true;
-
-            durationSelect.value = '5';
-
-            amountInput.value = 50;
-
-        } else {
-
-            durationContainer.classList.add('hidden');
-
-            durationSelect.required = false;
-
-            durationSelect.value = '';
-
-            amountInput.value = '';
-
-        }
-
-    }
-
-    feeType.addEventListener('change', toggleMembershipDuration);
-
-    toggleMembershipDuration();
 
     document.addEventListener('keydown', function(e) {
 

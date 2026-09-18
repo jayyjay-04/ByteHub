@@ -143,6 +143,13 @@
 
             <div class="flex items-center gap-3 shrink-0">
 
+                <button type="button" onclick="openCreateFeeModal()"
+                    class="h-10 px-5 bg-[#123f5e] hover:bg-[#0e334d] text-white rounded-lg text-sm flex items-center justify-center">
+
+                    + Create Fee
+
+                </button>
+
                 <button type="button" onclick="openArchivedFeesModal()"
                     class="h-10 px-4 bg-gray-100 text-gray-700 rounded-lg text-sm flex items-center justify-center hover:bg-gray-200">
 
@@ -150,12 +157,7 @@
 
                 </button>
 
-                <button type="button" onclick="openCreateFeeModal()"
-                    class="h-10 px-5 bg-[#123f5e] hover:bg-[#0e334d] text-white rounded-lg text-sm flex items-center justify-center">
 
-                    + Create Fee
-
-                </button>
 
             </div>
 

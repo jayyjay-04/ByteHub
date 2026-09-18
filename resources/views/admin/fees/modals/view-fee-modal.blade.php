@@ -22,6 +22,7 @@
 
         </div>
 
+
         <!-- Content -->
 
         <div class="p-7">
@@ -40,7 +41,8 @@
 
                 </div>
 
-                <!-- Row -->
+
+                <!-- Fee Title -->
 
                 <div class="grid grid-cols-2 border-b">
 
@@ -56,7 +58,8 @@
 
                 </div>
 
-                <!-- Row -->
+
+                <!-- Description -->
 
                 <div class="grid grid-cols-2 border-b">
 
@@ -72,7 +75,8 @@
 
                 </div>
 
-                <!-- Row -->
+
+                <!-- Fee Type -->
 
                 <div class="grid grid-cols-2 border-b">
 
@@ -88,7 +92,8 @@
 
                 </div>
 
-                <!-- Row -->
+
+                <!-- Amount -->
 
                 <div class="grid grid-cols-2 border-b">
 
@@ -104,7 +109,8 @@
 
                 </div>
 
-                <!-- Row -->
+
+                <!-- Due Date -->
 
                 <div class="grid grid-cols-2 border-b">
 
@@ -120,7 +126,8 @@
 
                 </div>
 
-                <!-- Row -->
+
+                <!-- Status -->
 
                 <div class="grid grid-cols-2 border-b">
 
@@ -136,7 +143,8 @@
 
                 </div>
 
-                <!-- Row -->
+
+                <!-- Date Posted -->
 
                 <div class="grid grid-cols-2 border-b">
 
@@ -152,7 +160,30 @@
 
                 </div>
 
-                <!-- Row -->
+
+                <!-- COR -->
+
+                <div id="view_cor_row" class="hidden grid grid-cols-2 border-b">
+
+                    <div class="px-4 py-3 text-sm text-gray-500">
+
+                        Certificate of Registration (COR)
+
+                    </div>
+
+                    <div class="px-4 py-3 text-right">
+
+                        <a id="view_cor" href="#" target="_blank"
+                            class="text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+                            View COR
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Posted By -->
 
                 <div class="grid grid-cols-2">
 
@@ -180,6 +211,7 @@
 
         </div>
 
+
         <!-- Footer -->
 
         <div class="px-7 pb-6 flex justify-end">
@@ -196,6 +228,7 @@
 
 </div>
 
+
 <script>
     function openViewFeeModal(
         title,
@@ -206,7 +239,8 @@
         status,
         createdAt,
         createdBy,
-        creatorRole
+        creatorRole,
+        corUrl = null
     ) {
 
         document.getElementById('view_creator_role').textContent = creatorRole;
@@ -219,12 +253,49 @@
         document.getElementById('view_created_at').textContent = createdAt;
         document.getElementById('view_created_by').textContent = createdBy;
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | COR
+        |--------------------------------------------------------------------------
+        */
+
+        const corRow = document.getElementById('view_cor_row');
+        const corLink = document.getElementById('view_cor');
+
+        if (
+            feeType.toLowerCase().includes('membership') &&
+            corUrl
+        ) {
+
+            corLink.href = corUrl;
+
+            corRow.classList.remove('hidden');
+            corRow.classList.add('grid');
+
+        } else {
+
+            corLink.href = '#';
+
+            corRow.classList.remove('grid');
+            corRow.classList.add('hidden');
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Open Modal
+        |--------------------------------------------------------------------------
+        */
+
         const modal = document.getElementById('viewFeeModal');
 
         modal.classList.remove('hidden');
         modal.classList.add('flex');
 
     }
+
 
     function closeViewFeeModal() {
 
@@ -234,6 +305,7 @@
         modal.classList.add('hidden');
 
     }
+
 
     window.addEventListener('click', function(e) {
 
@@ -246,6 +318,7 @@
         }
 
     });
+
 
     document.addEventListener('keydown', function(e) {
 
