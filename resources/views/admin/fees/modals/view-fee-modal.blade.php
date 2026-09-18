@@ -243,34 +243,66 @@
         corUrl = null
     ) {
 
-        document.getElementById('view_creator_role').textContent = creatorRole;
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Information
+        |--------------------------------------------------------------------------
+        */
+
         document.getElementById('view_title').textContent = title;
-        document.getElementById('view_description').textContent = description;
-        document.getElementById('view_fee_type').textContent = feeType;
-        document.getElementById('view_amount').textContent = amount;
-        document.getElementById('view_due_date').textContent = dueDate;
-        document.getElementById('view_status').textContent = status;
-        document.getElementById('view_created_at').textContent = createdAt;
-        document.getElementById('view_created_by').textContent = createdBy;
+
+        document.getElementById('view_description').textContent =
+            description;
+
+        document.getElementById('view_fee_type').textContent =
+            feeType;
+
+        document.getElementById('view_amount').textContent =
+            amount;
+
+        document.getElementById('view_due_date').textContent =
+            dueDate;
+
+        document.getElementById('view_status').textContent =
+            status;
+
+        document.getElementById('view_created_at').textContent =
+            createdAt;
+
+        document.getElementById('view_created_by').textContent =
+            createdBy;
+
+        document.getElementById('view_creator_role').textContent =
+            creatorRole;
 
 
         /*
-|--------------------------------------------------------------------------
-| COR
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | COR
+        |--------------------------------------------------------------------------
+        | Show COR ONLY when:
+        | 1. The payment is a Membership Fee
+        | 2. A COR URL exists
+        |--------------------------------------------------------------------------
+        */
 
-        const corRow = document.getElementById('view_cor_row');
-        const corLink = document.getElementById('view_cor');
+        const corRow =
+            document.getElementById('view_cor_row');
+
+        const corLink =
+            document.getElementById('view_cor');
+
 
         if (
-            !feeType.toLowerCase().includes('membership') &&
+            feeType &&
+            feeType.toLowerCase().includes('membership') &&
             corUrl
         ) {
 
             corLink.href = corUrl;
 
             corRow.classList.remove('hidden');
+
             corRow.classList.add('grid');
 
         } else {
@@ -278,6 +310,7 @@
             corLink.href = '#';
 
             corRow.classList.remove('grid');
+
             corRow.classList.add('hidden');
 
         }
@@ -289,9 +322,11 @@
         |--------------------------------------------------------------------------
         */
 
-        const modal = document.getElementById('viewFeeModal');
+        const modal =
+            document.getElementById('viewFeeModal');
 
         modal.classList.remove('hidden');
+
         modal.classList.add('flex');
 
     }
@@ -299,17 +334,26 @@
 
     function closeViewFeeModal() {
 
-        const modal = document.getElementById('viewFeeModal');
+        const modal =
+            document.getElementById('viewFeeModal');
 
         modal.classList.remove('flex');
+
         modal.classList.add('hidden');
 
     }
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Close When Clicking Outside
+    |--------------------------------------------------------------------------
+    */
+
     window.addEventListener('click', function(e) {
 
-        const modal = document.getElementById('viewFeeModal');
+        const modal =
+            document.getElementById('viewFeeModal');
 
         if (e.target === modal) {
 
@@ -319,6 +363,12 @@
 
     });
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Close With Escape
+    |--------------------------------------------------------------------------
+    */
 
     document.addEventListener('keydown', function(e) {
 
