@@ -518,7 +518,8 @@
         reviewedOn,
         reviewedBy,
         image,
-        corImage
+        corImage,
+        paymentStatus
     ) {
 
         document.getElementById('modalName').textContent =
@@ -707,6 +708,34 @@
         modal.classList.add('flex');
 
         document.body.classList.add('overflow-hidden');
+
+        const rejectButton = document.querySelector(
+            '#rejectForm button[type="button"]'
+        );
+
+        if (rejectButton) {
+            if (paymentStatus === 'approved') {
+                rejectButton.disabled = true;
+                rejectButton.classList.add(
+                    'cursor-not-allowed',
+                    'opacity-40'
+                );
+                rejectButton.classList.remove(
+                    'hover:bg-[#793d39]'
+                );
+                rejectButton.title = 'Approved payments cannot be rejected.';
+            } else {
+                rejectButton.disabled = false;
+                rejectButton.classList.remove(
+                    'cursor-not-allowed',
+                    'opacity-40'
+                );
+                rejectButton.classList.add(
+                    'hover:bg-[#793d39]'
+                );
+                rejectButton.removeAttribute('title');
+            }
+        }
 
     }
 
