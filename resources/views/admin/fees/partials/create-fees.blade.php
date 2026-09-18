@@ -305,11 +305,21 @@
 
                                     <div class="flex items-center justify-center gap-4">
 
-                                        @if (($fee->record_type ?? 'fee') === 'event')
-                                            <!-- VIEW EVENT -->
+                                        @if (($fee->record_type ?? 'fee') === 'fee')
+                                            <!-- VIEW DETAILS -->
 
-                                            <a href="{{ route('admin.events.show', $fee->id) }}" title="View Event"
-                                                aria-label="View Event"
+                                            <button type="button" title="View Details" aria-label="View Details"
+                                                onclick="openViewFeeModal(
+                    @js($fee->title),
+                    @js($fee->description),
+                    @js(ucfirst($fee->fee_type)),
+                    '₱{{ number_format($fee->amount, 2) }}',
+                    '{{ $fee->due_date->format('F d, Y') }}',
+                    '{{ ucfirst($fee->status) }}',
+                    '{{ $fee->created_at->format('F d, Y') }}',
+                    @js(optional(optional($fee->creator)->memberProfile)->first_name ?? 'Unknown'),
+                    @js(ucfirst(optional($fee->creator)->role ?? 'Unknown'))
+                )"
                                                 class="w-8 h-8 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
 
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#123f5e]"
@@ -324,50 +334,21 @@
 
                                                 </svg>
 
-                                            </a>
-                                        @else
-                                            <!-- VIEW FEE -->
-
-                                            <button type="button" title="View Details" aria-label="View Details"
-                                                onclick="openViewFeeModal(
-                            @js($fee->title),
-                            @js($fee->description),
-                            @js(ucfirst($fee->fee_type)),
-                            '₱{{ number_format($fee->amount, 2) }}',
-                            '{{ $fee->due_date->format('F d, Y') }}',
-                            '{{ ucfirst($fee->status) }}',
-                            '{{ $fee->created_at->format('F d, Y') }}',
-                            @js(optional(optional($fee->creator)->memberProfile)->first_name ?? 'Unknown'),
-                            @js(ucfirst(optional($fee->creator)->role ?? 'Unknown'))
-                        )"
-                                                class="w-8 h-8 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
-
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#123f5e]"
-                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
-
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542-7z" />
-
-                                                </svg>
-
                                             </button>
+
 
                                             <!-- EDIT FEE -->
 
                                             <button type="button" title="Edit Fee" aria-label="Edit Fee"
                                                 onclick="openEditFeeModal(
-                            {{ $fee->id }},
-                            @js($fee->title),
-                            @js($fee->description),
-                            @js($fee->fee_type),
-                            {{ $fee->amount }},
-                            '{{ $fee->due_date->format('Y-m-d') }}',
-                            '{{ $fee->status }}'
-                        )"
+                    {{ $fee->id }},
+                    @js($fee->title),
+                    @js($fee->description),
+                    @js($fee->fee_type),
+                    {{ $fee->amount }},
+                    '{{ $fee->due_date->format('Y-m-d') }}',
+                    '{{ $fee->status }}'
+                )"
                                                 class="w-8 h-8 rounded-lg hover:bg-gray-100 transition flex items-center justify-center">
 
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600"
@@ -375,11 +356,12 @@
 
                                                     <path stroke-linecap="round" stroke-linejoin="round"
                                                         stroke-width="2"
-                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.586-9.414a2 2 0 112.828 2.828L12 14l-4 1 1-4 8.414-8.414z" />
+                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.586-9.414a2 2 0 112.828 2.828L12 14l-4 1 8.414-8.414z" />
 
                                                 </svg>
 
                                             </button>
+
 
                                             <!-- ARCHIVE FEE -->
 
