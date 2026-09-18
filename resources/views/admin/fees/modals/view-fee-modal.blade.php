@@ -255,16 +255,16 @@
 
 
         /*
-        |--------------------------------------------------------------------------
-        | COR
-        |--------------------------------------------------------------------------
-        */
+|--------------------------------------------------------------------------
+| COR
+|--------------------------------------------------------------------------
+*/
 
         const corRow = document.getElementById('view_cor_row');
         const corLink = document.getElementById('view_cor');
 
         if (
-            feeType.toLowerCase().includes('membership') &&
+            !feeType.toLowerCase().includes('membership') &&
             corUrl
         ) {
 
