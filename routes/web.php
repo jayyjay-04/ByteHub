@@ -580,9 +580,6 @@ Route::middleware([
 
             Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])
                 ->name('expenses.update');
-
-            Route::post('/expenses/{expense}/reject', [ExpenseController::class, 'reject'])
-                ->name('expenses.reject');
         });
 
         /*
@@ -598,6 +595,9 @@ Route::middleware([
 
             Route::post('/expenses/{expense}/approve', [ExpenseController::class, 'approve'])
                 ->name('expenses.approve');
+
+            Route::post('/expenses/{expense}/reject', [ExpenseController::class, 'reject'])
+                ->name('expenses.reject');
 
             Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])
                 ->name('expenses.destroy');
