@@ -66,6 +66,8 @@
                 <!-- ANNOUNCEMENT LIST -->
                 <div id="announcementList" class="h-[225px] overflow-y-auto">
 
+
+
                     @forelse(\App\Models\Announcement::query()
         ->orderByDesc('pinned')
         ->latest()
@@ -169,6 +171,18 @@
                             No announcements found.
                         </div>
                     @endforelse
+
+                </div>
+
+                <!-- VIEW ALL -->
+
+                <div class="border-t p-3 text-center">
+
+                    <a href="{{ route('announcements.index') }}" class="text-xs font-semibold text-[#123f5e]">
+
+                        View all announcements
+
+                    </a>
 
                 </div>
 
@@ -410,10 +424,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                                                                                                                                                                                                        |--------------------------------------------------------------------------
-                                                                                                                                                                                                        | Header Dropdown Helper
-                                                                                                                                                                                                        |--------------------------------------------------------------------------
-                                                                                                                                                                                                        */
+                                                                                                                                                                                                                    |--------------------------------------------------------------------------
+                                                                                                                                                                                                                    | Header Dropdown Helper
+                                                                                                                                                                                                                    |--------------------------------------------------------------------------
+                                                                                                                                                                                                                    */
 
         function closeAllHeaderDropdowns() {
 

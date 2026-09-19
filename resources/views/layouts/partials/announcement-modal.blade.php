@@ -97,3 +97,255 @@
     </div>
 
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const modal = document.getElementById('announcementModal');
+        const closeModal = document.getElementById('closeAnnouncementModal');
+
+        const modalImage = document.getElementById('announcementModalImage');
+        const placeholder = document.getElementById('announcementPlaceholder');
+
+        const modalTitle = document.getElementById('announcementModalTitle');
+        const modalPinned = document.getElementById('announcementPinned');
+        const modalCategory = document.getElementById('announcementCategory');
+        const modalAuthor = document.getElementById('announcementModalAuthor');
+        const modalDate = document.getElementById('announcementModalDate');
+        const modalViews = document.getElementById('announcementModalViews');
+        const modalBody = document.getElementById('announcementModalBody');
+
+        const attachmentContainer =
+            document.getElementById('attachmentContainer');
+
+        const announcementAttachment =
+            document.getElementById('announcementAttachment');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Open Announcement Modal
+        |--------------------------------------------------------------------------
+        */
+
+        document.querySelectorAll('.readAnnouncementBtn').forEach(function(button) {
+
+            button.addEventListener('click', function() {
+
+                const title = this.dataset.title || '';
+                const body = this.dataset.body || '';
+                const category = this.dataset.category || '';
+                const pinned = this.dataset.pinned === '1';
+                const author = this.dataset.author || 'Unknown';
+                const date = this.dataset.date || '';
+                const views = this.dataset.views || '0';
+                const image = this.dataset.image || '';
+                const attachment = this.dataset.attachment || '';
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Basic Information
+                |--------------------------------------------------------------------------
+                */
+
+                modalTitle.textContent = title;
+
+                modalBody.textContent = body;
+
+                modalAuthor.textContent = 'By ' + author;
+
+                modalDate.textContent = date;
+
+                modalViews.textContent = 'Views: ' + views;
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Pinned
+                |--------------------------------------------------------------------------
+                */
+
+                if (pinned) {
+
+                    modalPinned.classList.remove('hidden');
+
+                } else {
+
+                    modalPinned.classList.add('hidden');
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Category
+                |--------------------------------------------------------------------------
+                */
+
+                modalCategory.textContent =
+                    category.charAt(0).toUpperCase() + category.slice(1);
+
+                modalCategory.className =
+                    'rounded-full px-3 py-1 text-xs font-semibold';
+
+
+                if (category === 'important') {
+
+                    modalCategory.classList.add(
+                        'bg-red-100',
+                        'text-red-700'
+                    );
+
+                } else if (category === 'event') {
+
+                    modalCategory.classList.add(
+                        'bg-green-100',
+                        'text-green-700'
+                    );
+
+                } else if (category === 'meeting') {
+
+                    modalCategory.classList.add(
+                        'bg-blue-100',
+                        'text-blue-700'
+                    );
+
+                } else if (category === 'fees') {
+
+                    modalCategory.classList.add(
+                        'bg-yellow-100',
+                        'text-yellow-700'
+                    );
+
+                } else {
+
+                    modalCategory.classList.add(
+                        'bg-gray-100',
+                        'text-gray-700'
+                    );
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Cover Image
+                |--------------------------------------------------------------------------
+                */
+
+                if (image) {
+
+                    modalImage.src = image;
+
+                    modalImage.classList.remove('hidden');
+
+                    placeholder.classList.add('hidden');
+
+                } else {
+
+                    modalImage.src = '';
+
+                    modalImage.classList.add('hidden');
+
+                    placeholder.classList.remove('hidden');
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Attachment
+                |--------------------------------------------------------------------------
+                */
+
+                if (attachment) {
+
+                    announcementAttachment.href = attachment;
+
+                    attachmentContainer.classList.remove('hidden');
+
+                } else {
+
+                    announcementAttachment.removeAttribute('href');
+
+                    attachmentContainer.classList.add('hidden');
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Show Modal
+                |--------------------------------------------------------------------------
+                */
+
+                modal.classList.remove('hidden');
+
+                document.body.classList.add('overflow-hidden');
+
+            });
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Close Modal
+        |--------------------------------------------------------------------------
+        */
+
+        function closeAnnouncementModal() {
+
+            modal.classList.add('hidden');
+
+            document.body.classList.remove('overflow-hidden');
+
+        }
+
+
+        closeModal.addEventListener('click', function() {
+
+            closeAnnouncementModal();
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Close When Clicking Outside
+        |--------------------------------------------------------------------------
+        */
+
+        modal.addEventListener('click', function(event) {
+
+            if (event.target === modal) {
+
+                closeAnnouncementModal();
+
+            }
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Close With ESC
+        |--------------------------------------------------------------------------
+        */
+
+        document.addEventListener('keydown', function(event) {
+
+            if (
+                event.key === 'Escape' &&
+                !modal.classList.contains('hidden')
+            ) {
+
+                closeAnnouncementModal();
+
+            }
+
+        });
+
+    });
+</script>

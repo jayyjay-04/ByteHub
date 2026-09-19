@@ -15,6 +15,57 @@ class AnnouncementController extends Controller
     |--------------------------------------------------------------------------
     */
 
+    /*
+|--------------------------------------------------------------------------
+| Announcements Page
+|--------------------------------------------------------------------------
+*/
+
+    public function index(Request $request)
+    {
+        $query = Announcement::query()
+            ->with([
+                'creator.memberProfile',
+                'creator.adminProfile',
+            ])
+            ->orderByDesc('pinned')
+            ->latest();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Category Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $request->filled('category')
+            && in_array(
+                $request->category,
+                [
+                    'important',
+                    'event',
+                    'meeting',
+                    'fees',
+                ],
+                true
+            )
+        ) {
+            $query->where(
+                'category',
+                $request->category
+            );
+        }
+
+        $announcements = $query
+            ->paginate(10)
+            ->withQueryString();
+
+        return view(
+            'announcements.index',
+            compact('announcements')
+        );
+    }
+
     public function dropdown()
     {
         $announcements = Announcement::query()

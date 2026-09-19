@@ -131,13 +131,16 @@ Route::middleware([
         ->name('notifications.readAll');
 
     /*
-    |--------------------------------------------------------------------------
-    | Announcements
-    |--------------------------------------------------------------------------
-    |
-    | All authenticated users can view announcements.
-    |
-    */
+|--------------------------------------------------------------------------
+| Announcements
+|--------------------------------------------------------------------------
+|
+| All authenticated users can view announcements.
+|
+*/
+
+    Route::get('/announcements', [AnnouncementController::class, 'index'])
+        ->name('announcements.index');
 
     Route::get('/announcements/dropdown', [AnnouncementController::class, 'dropdown'])
         ->name('announcements.dropdown');
