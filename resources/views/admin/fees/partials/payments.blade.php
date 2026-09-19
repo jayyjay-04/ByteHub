@@ -423,6 +423,10 @@
                             </th>
 
                             <th class="px-4 py-3 text-left font-medium">
+                                Fee Title
+                            </th>
+
+                            <th class="px-4 py-3 text-left font-medium">
                                 Fee Type
                             </th>
 
@@ -435,11 +439,11 @@
                             </th>
 
                             <th class="px-4 py-3 text-left font-medium">
-                                Status
+                                Payment Method
                             </th>
 
-                            <th class="px-4 py-3 text-center font-medium">
-                                Actions
+                            <th class="px-4 py-3 text-left font-medium">
+                                Status
                             </th>
 
                         </tr>
@@ -465,6 +469,16 @@
 
                                         {{ $payment->user?->memberProfile?->student_number ?? 'N/A' }}
 
+                                    </div>
+
+                                </td>
+
+                                <!-- FEE TITLE -->
+
+                                <td class="px-4 py-3">
+
+                                    <div class="font-medium text-[11px]">
+                                        {{ $payment->payment_title ?? 'N/A' }}
                                     </div>
 
                                 </td>
@@ -508,6 +522,14 @@
                                 <td class="px-4 py-3">
 
                                     {{ $payment->created_at->format('F d, Y') }}
+
+                                </td>
+
+                                <!-- PAYMENT METHOD -->
+
+                                <td class="px-4 py-3">
+
+                                    {{ $payment->payment_method ? ucfirst($payment->payment_method) : 'N/A' }}
 
                                 </td>
 
@@ -641,7 +663,7 @@
 
                                 <tr>
 
-                                    <td colspan="6" class="py-10 text-center text-gray-500">
+                                    <td colspan="8" class="py-10 text-center text-gray-500">
 
                                         No payment records found.
 
@@ -668,10 +690,10 @@
 
         <script>
             /*
-                                                                                                                |--------------------------------------------------------------------------
-                                                                                                                | Archived Payments Modal
-                                                                                                                |--------------------------------------------------------------------------
-                                                                                                                */
+                                                                                                                                                |--------------------------------------------------------------------------
+                                                                                                                                                | Archived Payments Modal
+                                                                                                                                                |--------------------------------------------------------------------------
+                                                                                                                                                */
 
             function openArchivedPaymentsModal() {
 

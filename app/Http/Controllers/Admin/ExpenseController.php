@@ -191,7 +191,6 @@ class ExpenseController extends Controller
                 'Expense rejected successfully.'
             );
     }
-
     /*
     |--------------------------------------------------------------------------
     | Delete Expense
@@ -200,7 +199,42 @@ class ExpenseController extends Controller
 
     public function destroy(Expense $expense)
     {
-        $this->authorizeExpenseManagement();
+        /*
+        |--------------------------------------------------------------------------
+        | Admin Only
+        |--------------------------------------------------------------------------
+        |
+        | The route already restricts this action to Admin.
+        | Keep the controller authorization as an additional safeguard.
+        |
+        */
+
+        if (auth()->user()->role !== 'admin') {
+            abort(403);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Approved Expenses Cannot Be Deleted
+        |--------------------------------------------------------------------------
+        */
+
+        if ($expense->status === 'approved') {
+            return redirect()
+                ->route('admin.fees.index', [
+                    'tab' => 'expenses',
+                ])
+                ->with(
+                    'error',
+                    'Approved expenses cannot be deleted.'
+                );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Delete Attachment
+        |--------------------------------------------------------------------------
+        */
 
         if ($expense->attachment) {
 
@@ -210,6 +244,12 @@ class ExpenseController extends Controller
                 $expense->attachment
             );
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Delete Expense
+        |--------------------------------------------------------------------------
+        */
 
         $expense->delete();
 
