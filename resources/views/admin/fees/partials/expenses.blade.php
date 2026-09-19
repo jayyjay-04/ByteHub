@@ -377,13 +377,15 @@
 
                                         <!-- 3 DOTS / MORE -->
 
-                                        <button type="button" onclick="toggleExpenseMenu('{{ $expense->id }}')"
-                                            title="More" aria-label="More"
-                                            class="h-8 w-8 flex items-center justify-center rounded-lg text-lg hover:bg-gray-100 transition">
+                                        @if ($expense->status !== 'approved')
+                                            <button type="button" onclick="toggleExpenseMenu('{{ $expense->id }}')"
+                                                title="More" aria-label="More"
+                                                class="h-8 w-8 flex items-center justify-center rounded-lg text-lg hover:bg-gray-100 transition">
 
-                                            ⋮
+                                                ⋮
 
-                                        </button>
+                                            </button>
+                                        @endif
 
 
                                         <!-- DROPDOWN -->
