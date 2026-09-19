@@ -19,9 +19,7 @@
         @php
             $sidebarUser = auth()->user();
 
-            $sidebarProfile = in_array($sidebarUser->role, ['admin', 'officer'])
-                ? $sidebarUser->adminProfile
-                : $sidebarUser->memberProfile;
+            $sidebarProfile = $sidebarUser->role === 'admin' ? $sidebarUser->adminProfile : $sidebarUser->memberProfile;
 
             $sidebarFirstName = $sidebarProfile?->first_name;
             $sidebarLastName = $sidebarProfile?->last_name;
