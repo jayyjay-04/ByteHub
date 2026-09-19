@@ -13,6 +13,7 @@
            transition-transform duration-300">
 
     <!-- PROFILE -->
+
     <div class="sidebar-content p-5">
 
         @php
@@ -21,15 +22,18 @@
             $sidebarProfile = in_array($sidebarUser->role, ['admin', 'officer'])
                 ? $sidebarUser->adminProfile
                 : $sidebarUser->memberProfile;
+
+            $sidebarFirstName = $sidebarProfile?->first_name;
+            $sidebarLastName = $sidebarProfile?->last_name;
         @endphp
 
         <div>
 
             <h3 class="font-semibold text-gray-800 leading-tight">
 
-                {{ $sidebarProfile?->first_name ?? '' }}
+                {{ $sidebarFirstName ?? $sidebarUser->username }}
 
-                {{ $sidebarProfile?->last_name ?? '' }}
+                {{ $sidebarLastName ?? '' }}
 
             </h3>
 
@@ -47,18 +51,27 @@
 
                 @if (in_array($sidebarUser->role, ['admin', 'officer']))
                     <p>
+
                         Email:
+
                         {{ $sidebarUser->email }}
+
                     </p>
                 @else
                     <p>
+
                         Student Number:
+
                         {{ $sidebarProfile?->student_number ?? 'N/A' }}
+
                     </p>
 
                     <p>
+
                         Membership ID:
+
                         {{ $sidebarProfile?->membership_id ?? 'Not Assigned Yet' }}
+
                     </p>
                 @endif
 
@@ -142,23 +155,28 @@
                 <b>Management</b>
             </p>
 
-            <!-- MEMBERS -->
-            <a href="{{ route('admin.members.index') }}"
-                class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+
+            @if (auth()->user()->role === 'admin' ||
+                    (auth()->user()->role === 'officer' &&
+                        in_array(auth()->user()->officer_position, ['president', 'vice_president_internal', 'secretary'], true)))
+                <!-- MEMBERS -->
+                <a href="{{ route('admin.members.index') }}"
+                    class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
     {{ request()->routeIs('admin.members.*')
         ? 'bg-[#123f5e] text-white shadow-sm'
         : 'text-[#5f7489] hover:bg-gray-100' }}">
 
-                <img src="{{ request()->routeIs('admin.members.*')
-                    ? asset('Images/sidebar-imgs/members_mngt_selected.png')
-                    : asset('Images/sidebar-imgs/members_mngt_unselected.png') }}"
-                    alt="Members" class="h-4 w-4 shrink-0 object-contain">
+                    <img src="{{ request()->routeIs('admin.members.*')
+                        ? asset('Images/sidebar-imgs/members_mngt_selected.png')
+                        : asset('Images/sidebar-imgs/members_mngt_unselected.png') }}"
+                        alt="Members" class="h-4 w-4 shrink-0 object-contain">
 
-                <span>
-                    Members
-                </span>
+                    <span>
+                        Members
+                    </span>
 
-            </a>
+                </a>
+            @endif
 
 
             <!-- EVENTS MANAGEMENT -->
