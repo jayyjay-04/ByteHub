@@ -47,7 +47,7 @@
 
             <div class="mt-4 space-y-1 text-xs text-gray-500">
 
-                @if (in_array($sidebarUser->role, ['admin', 'officer']))
+                @if (in_array($sidebarUser->role, ['admin']))
                     <p>
 
                         Email:
