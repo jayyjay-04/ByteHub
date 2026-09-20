@@ -24,11 +24,6 @@
 
         </div>
 
-
-        <!-- TABS -->
-
-        @include('admin.forums.partials.moderation-tabs')
-
         @php
             $filtersApplied =
                 ($filters['report_status'] ?? 'all') !== 'all' ||
@@ -39,361 +34,259 @@
                 !empty($filters['date_to']);
         @endphp
 
+        <!-- MODERATION FILTERS -->
 
-        @if ($tab === 'suspended')
+        <div class="flex-shrink-0 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 
-            <!-- SUSPENDED USERS -->
+            <form method="GET" action="{{ route('admin.forums.moderation') }}" class="space-y-4">
 
-            <div class="flex-shrink-0 space-y-4">
+                <!-- Keep the current tab -->
 
-                @forelse ($suspendedUsers as $user)
-                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <input type="hidden" name="tab" value="{{ $tab }}">
 
-                        <div class="flex items-center justify-between gap-6">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
 
-                            <!-- USER INFORMATION -->
+                    <!-- REPORT STATUS -->
 
-                            <div class="flex items-center gap-4">
+                    <div>
 
-                                <!-- AVATAR -->
+                        <label for="report_status" class="mb-1.5 block text-sm font-medium text-gray-700">
 
-                                <div
-                                    class="flex h-12 w-12 items-center justify-center rounded-full bg-gray-200 text-lg font-bold text-gray-700">
+                            Report Status
 
-                                    {{ strtoupper(substr($user->username ?? 'U', 0, 1)) }}
+                        </label>
 
-                                </div>
+                        <select id="report_status" name="report_status"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
 
+                            <option value="all" {{ ($filters['report_status'] ?? 'all') === 'all' ? 'selected' : '' }}>
+                                All
+                            </option>
 
-                                <!-- DETAILS -->
+                            <option value="pending" {{ ($filters['report_status'] ?? '') === 'pending' ? 'selected' : '' }}>
+                                Pending
+                            </option>
 
-                                <div>
+                            <option value="resolved"
+                                {{ ($filters['report_status'] ?? '') === 'resolved' ? 'selected' : '' }}>
+                                Resolved
+                            </option>
 
-                                    <h2 class="text-base font-bold text-gray-900">
+                            <option value="dismissed"
+                                {{ ($filters['report_status'] ?? '') === 'dismissed' ? 'selected' : '' }}>
+                                Dismissed
+                            </option>
 
-                                        {{ $user->username }}
-
-                                    </h2>
-
-                                    <p class="text-sm text-gray-500">
-
-                                        {{ $user->email }}
-
-                                    </p>
-
-                                    <p class="mt-1 text-xs text-gray-400">
-
-                                        Suspended
-                                        {{ $user->updated_at?->format('F d, Y h:i A') }}
-
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- STATUS + ACTION -->
-
-                            <div class="flex items-center gap-4">
-
-                                <span class="rounded-full bg-gray-200 px-3 py-1 text-xs font-semibold text-gray-700">
-
-                                    Suspended
-
-                                </span>
-
-
-                                <form method="POST" action="{{ route('admin.forums.moderation.unsuspend', $user->id) }}">
-
-                                    @csrf
-
-                                    <button type="submit"
-                                        class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
-
-                                        Unsuspend User
-
-                                    </button>
-
-                                </form>
-
-                            </div>
-
-                        </div>
+                        </select>
 
                     </div>
 
-                @empty
 
-                    <div class="rounded-xl border border-dashed border-gray-300 bg-white py-12 text-center text-gray-500">
+                    <!-- REPORT REASON -->
 
-                        No suspended users found.
+                    <div>
+
+                        <label for="reason" class="mb-1.5 block text-sm font-medium text-gray-700">
+
+                            Report Reason
+
+                        </label>
+
+                        <select id="reason" name="reason"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                            <option value="all" {{ ($filters['reason'] ?? 'all') === 'all' ? 'selected' : '' }}>
+                                All
+                            </option>
+
+                            <option value="spam" {{ ($filters['reason'] ?? '') === 'spam' ? 'selected' : '' }}>
+                                Spam
+                            </option>
+
+                            <option value="inappropriate"
+                                {{ ($filters['reason'] ?? '') === 'inappropriate' ? 'selected' : '' }}>
+                                Inappropriate
+                            </option>
+
+                            <option value="harassment" {{ ($filters['reason'] ?? '') === 'harassment' ? 'selected' : '' }}>
+                                Harassment
+                            </option>
+
+                            <option value="hate_speech"
+                                {{ ($filters['reason'] ?? '') === 'hate_speech' ? 'selected' : '' }}>
+                                Hate Speech
+                            </option>
+
+                            <option value="false_information"
+                                {{ ($filters['reason'] ?? '') === 'false_information' ? 'selected' : '' }}>
+                                False Information
+                            </option>
+
+                            <option value="other" {{ ($filters['reason'] ?? '') === 'other' ? 'selected' : '' }}>
+                                Other
+                            </option>
+
+                        </select>
 
                     </div>
-                @endforelse
 
-            </div>
-        @else
-            <!-- MODERATION FILTERS -->
 
-            <div class="flex-shrink-0 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                    <!-- ACTION TAKEN -->
 
-                <form method="GET" action="{{ route('admin.forums.moderation') }}" class="space-y-4">
+                    <div>
 
-                    <!-- Keep the current tab -->
+                        <label for="action_taken" class="mb-1.5 block text-sm font-medium text-gray-700">
 
-                    <input type="hidden" name="tab" value="{{ $tab }}">
+                            Action Taken
 
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+                        </label>
 
-                        <!-- REPORT STATUS -->
+                        <select id="action_taken" name="action_taken"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                            <option value="all" {{ ($filters['action_taken'] ?? 'all') === 'all' ? 'selected' : '' }}>
+                                All
+                            </option>
+
+                            <option value="no_action"
+                                {{ ($filters['action_taken'] ?? '') === 'no_action' ? 'selected' : '' }}>
+                                No Action
+                            </option>
+
+                            <option value="post_hidden"
+                                {{ ($filters['action_taken'] ?? '') === 'post_hidden' ? 'selected' : '' }}>
+                                Post Hidden
+                            </option>
+
+                            <option value="post_deleted"
+                                {{ ($filters['action_taken'] ?? '') === 'post_deleted' ? 'selected' : '' }}>
+                                Post Deleted
+                            </option>
+
+                            <option value="user_suspended"
+                                {{ ($filters['action_taken'] ?? '') === 'user_suspended' ? 'selected' : '' }}>
+                                User Suspended
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- USER STATUS -->
+
+                    <div>
+
+                        <label for="user_status" class="mb-1.5 block text-sm font-medium text-gray-700">
+
+                            User Status
+
+                        </label>
+
+                        <select id="user_status" name="user_status"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
+
+                            <option value="all" {{ ($filters['user_status'] ?? 'all') === 'all' ? 'selected' : '' }}>
+                                All
+                            </option>
+
+                            <option value="active" {{ ($filters['user_status'] ?? '') === 'active' ? 'selected' : '' }}>
+                                Active
+                            </option>
+
+                            <option value="suspended"
+                                {{ ($filters['user_status'] ?? '') === 'suspended' ? 'selected' : '' }}>
+                                Suspended
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DATE RANGE -->
+
+                    <div class="grid grid-cols-2 gap-2">
 
                         <div>
 
-                            <label for="report_status" class="mb-1.5 block text-sm font-medium text-gray-700">
+                            <label for="date_from" class="mb-1.5 block text-sm font-medium text-gray-700">
 
-                                Report Status
+                                From
 
                             </label>
 
-                            <select id="report_status" name="report_status"
+                            <input type="date" id="date_from" name="date_from" value="{{ $filters['date_from'] ?? '' }}"
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
-
-                                <option value="all"
-                                    {{ ($filters['report_status'] ?? 'all') === 'all' ? 'selected' : '' }}>
-                                    All
-                                </option>
-
-                                <option value="pending"
-                                    {{ ($filters['report_status'] ?? '') === 'pending' ? 'selected' : '' }}>
-                                    Pending
-                                </option>
-
-                                <option value="resolved"
-                                    {{ ($filters['report_status'] ?? '') === 'resolved' ? 'selected' : '' }}>
-                                    Resolved
-                                </option>
-
-                                <option value="dismissed"
-                                    {{ ($filters['report_status'] ?? '') === 'dismissed' ? 'selected' : '' }}>
-                                    Dismissed
-                                </option>
-
-                            </select>
 
                         </div>
 
-
-                        <!-- REPORT REASON -->
 
                         <div>
 
-                            <label for="reason" class="mb-1.5 block text-sm font-medium text-gray-700">
+                            <label for="date_to" class="mb-1.5 block text-sm font-medium text-gray-700">
 
-                                Report Reason
-
-                            </label>
-
-                            <select id="reason" name="reason"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
-
-                                <option value="all" {{ ($filters['reason'] ?? 'all') === 'all' ? 'selected' : '' }}>
-                                    All
-                                </option>
-
-                                <option value="spam" {{ ($filters['reason'] ?? '') === 'spam' ? 'selected' : '' }}>
-                                    Spam
-                                </option>
-
-                                <option value="inappropriate"
-                                    {{ ($filters['reason'] ?? '') === 'inappropriate' ? 'selected' : '' }}>
-                                    Inappropriate
-                                </option>
-
-                                <option value="harassment"
-                                    {{ ($filters['reason'] ?? '') === 'harassment' ? 'selected' : '' }}>
-                                    Harassment
-                                </option>
-
-                                <option value="hate_speech"
-                                    {{ ($filters['reason'] ?? '') === 'hate_speech' ? 'selected' : '' }}>
-                                    Hate Speech
-                                </option>
-
-                                <option value="false_information"
-                                    {{ ($filters['reason'] ?? '') === 'false_information' ? 'selected' : '' }}>
-                                    False Information
-                                </option>
-
-                                <option value="other" {{ ($filters['reason'] ?? '') === 'other' ? 'selected' : '' }}>
-                                    Other
-                                </option>
-
-                            </select>
-
-                        </div>
-
-
-                        <!-- ACTION TAKEN -->
-
-                        <div>
-
-                            <label for="action_taken" class="mb-1.5 block text-sm font-medium text-gray-700">
-
-                                Action Taken
+                                To
 
                             </label>
 
-                            <select id="action_taken" name="action_taken"
+                            <input type="date" id="date_to" name="date_to" value="{{ $filters['date_to'] ?? '' }}"
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
-
-                                <option value="all"
-                                    {{ ($filters['action_taken'] ?? 'all') === 'all' ? 'selected' : '' }}>
-                                    All
-                                </option>
-
-                                <option value="no_action"
-                                    {{ ($filters['action_taken'] ?? '') === 'no_action' ? 'selected' : '' }}>
-                                    No Action
-                                </option>
-
-                                <option value="post_hidden"
-                                    {{ ($filters['action_taken'] ?? '') === 'post_hidden' ? 'selected' : '' }}>
-                                    Post Hidden
-                                </option>
-
-                                <option value="post_deleted"
-                                    {{ ($filters['action_taken'] ?? '') === 'post_deleted' ? 'selected' : '' }}>
-                                    Post Deleted
-                                </option>
-
-                                <option value="user_suspended"
-                                    {{ ($filters['action_taken'] ?? '') === 'user_suspended' ? 'selected' : '' }}>
-                                    User Suspended
-                                </option>
-
-                            </select>
-
-                        </div>
-
-
-                        <!-- USER STATUS -->
-
-                        <div>
-
-                            <label for="user_status" class="mb-1.5 block text-sm font-medium text-gray-700">
-
-                                User Status
-
-                            </label>
-
-                            <select id="user_status" name="user_status"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
-
-                                <option value="all"
-                                    {{ ($filters['user_status'] ?? 'all') === 'all' ? 'selected' : '' }}>
-                                    All
-                                </option>
-
-                                <option value="active"
-                                    {{ ($filters['user_status'] ?? '') === 'active' ? 'selected' : '' }}>
-                                    Active
-                                </option>
-
-                                <option value="suspended"
-                                    {{ ($filters['user_status'] ?? '') === 'suspended' ? 'selected' : '' }}>
-                                    Suspended
-                                </option>
-
-                            </select>
-
-                        </div>
-
-
-                        <!-- DATE RANGE -->
-
-                        <div class="grid grid-cols-2 gap-2">
-
-                            <div>
-
-                                <label for="date_from" class="mb-1.5 block text-sm font-medium text-gray-700">
-
-                                    From
-
-                                </label>
-
-                                <input type="date" id="date_from" name="date_from"
-                                    value="{{ $filters['date_from'] ?? '' }}"
-                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
-
-                            </div>
-
-
-                            <div>
-
-                                <label for="date_to" class="mb-1.5 block text-sm font-medium text-gray-700">
-
-                                    To
-
-                                </label>
-
-                                <input type="date" id="date_to" name="date_to" value="{{ $filters['date_to'] ?? '' }}"
-                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]">
-
-                            </div>
 
                         </div>
 
                     </div>
 
-                    <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
+                </div>
 
-                        <!-- GENERATE PDF REPORT -->
+                <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
 
-                        <button type="submit" formaction="{{ route('admin.forums.moderation.reports.generate') }}"
-                            formmethod="GET" formtarget="_blank"
-                            class="rounded-lg border border-green-600 bg-white px-5 py-2.5 text-sm font-medium text-green-700 hover:bg-green-50">
+                    <!-- GENERATE PDF REPORT -->
 
-                            Generate Report
+                    <button type="submit" formaction="{{ route('admin.forums.moderation.reports.generate') }}"
+                        formmethod="GET" formtarget="_blank"
+                        class="rounded-lg border border-green-600 bg-white px-5 py-2.5 text-sm font-medium text-green-700 hover:bg-green-50">
 
-                        </button>
+                        Generate Report
 
-
-                        <!-- APPLY / CLEAR FILTERS -->
-
-                        <button type="submit" id="forumFilterButton"
-                            class="rounded-lg bg-[#123f5e] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0f344d]">
-
-                            {{ $filtersApplied ? 'Clear Filters' : 'Apply Filters' }}
-
-                        </button>
-
-                    </div>
-
-                </form>
-
-            </div>
+                    </button>
 
 
-            <!-- REPORT LIST -->
+                    <!-- APPLY / CLEAR FILTERS -->
 
-            <div class="flex-shrink-0 space-y-4">
+                    <button type="submit" id="forumFilterButton"
+                        class="rounded-lg bg-[#123f5e] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0f344d]">
 
-                @forelse ($reports as $report)
-                    @include('admin.forums.partials.report-card', [
-                        'report' => $report,
-                    ])
+                        {{ $filtersApplied ? 'Clear Filters' : 'Apply Filters' }}
 
-                @empty
+                    </button>
 
-                    <div class="rounded-xl border border-dashed border-gray-300 bg-white py-12 text-center text-gray-500">
+                </div>
 
-                        No reports found matching the selected filters.
+            </form>
 
-                    </div>
-                @endforelse
+        </div>
 
-            </div>
+
+        <!-- REPORT LIST -->
+
+        <div class="flex-shrink-0 space-y-4">
+
+            @forelse ($reports as $report)
+                @include('admin.forums.partials.report-card', [
+                    'report' => $report,
+                ])
+
+            @empty
+
+                <div class="rounded-xl border border-dashed border-gray-300 bg-white py-12 text-center text-gray-500">
+
+                    No reports found matching the selected filters.
+
+                </div>
+            @endforelse
+
+        </div>
 
         @endif
 
