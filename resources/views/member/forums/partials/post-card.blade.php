@@ -161,9 +161,13 @@
 
                         <span
                             class="shrink-0 rounded-full px-2 py-1 text-[9px] font-medium sm:text-[10px]
-                            {{ $roleClasses[strtolower($post->user->role)] ?? 'bg-gray-100 text-gray-700' }}">
+    {{ $roleClasses[strtolower($post->user->role)] ?? 'bg-gray-100 text-gray-700' }}">
 
                             {{ $role }}
+
+                            @if (strtolower($post->user->role) === 'officer' && $officerPosition)
+                                • {{ ucwords(str_replace('_', ' ', $officerPosition)) }}
+                            @endif
 
                         </span>
 
