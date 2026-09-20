@@ -105,13 +105,15 @@
                                 </button>
                             @endif
 
-                            <button type="button"
-                                onclick="openDeletePostModal('{{ route('forums.destroy', $post) }}')"
-                                class="w-full px-4 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50">
+                            @if (auth()->user()->role === 'admin')
+                                <button type="button"
+                                    onclick="openDeletePostModal('{{ route('forums.destroy', $post) }}')"
+                                    class="w-full px-4 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50">
 
-                                Delete
+                                    Delete
 
-                            </button>
+                                </button>
+                            @endif
 
                         </div>
 

@@ -84,39 +84,41 @@
 
                     </div>
 
-                    <div>
+                    @if (auth()->user()->role === 'admin' ||
+                            (auth()->user()->role === 'officer' &&
+                                in_array(auth()->user()->officer_position, ['president', 'vice_president_internal', 'pro'])))
+                        <div>
 
-                        <label class="mb-2 block text-sm font-medium text-gray-700">
+                            <label class="mb-2 block text-sm font-medium text-gray-700">
 
-                            Post Type
+                                Post Type
 
-                        </label>
+                            </label>
 
-                        <input type="hidden" id="postType" name="post_type" value="text">
+                            <input type="hidden" id="postType" name="post_type" value="text">
 
-                        <div class="flex rounded-lg bg-gray-100 p-1">
+                            <div class="flex rounded-lg bg-gray-100 p-1">
 
-                            <button type="button" id="textTab"
-                                class="min-w-24 rounded-md px-4 py-2 text-sm font-medium forum-tab-active">
+                                <button type="button" id="textTab"
+                                    class="min-w-24 rounded-md px-4 py-2 text-sm font-medium forum-tab-active">
 
-                                Text
+                                    Text
 
-                            </button>
+                                </button>
 
-                            @if (auth()->user()->role === 'admin' ||
-                                    (auth()->user()->role === 'officer' &&
-                                        in_array(auth()->user()->officer_position, ['president', 'vice_president_internal', 'pro'])))
                                 <button type="button" id="pollTab"
                                     class="min-w-24 rounded-md px-4 py-2 text-sm font-medium forum-tab-inactive">
 
                                     Poll
 
                                 </button>
-                            @endif
+
+                            </div>
 
                         </div>
-
-                    </div>
+                    @else
+                        <input type="hidden" id="postType" name="post_type" value="text">
+                    @endif
 
                 </div>
 
