@@ -208,26 +208,6 @@
 
             </a>
 
-
-            <!-- MEETINGS -->
-            <a href="{{ route('admin.meetings.index') }}"
-                class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
-            {{ request()->routeIs('admin.meetings.*')
-                ? 'bg-[#123f5e] text-white shadow-sm'
-                : 'text-[#5f7489] hover:bg-gray-100' }}">
-
-                <img src="{{ request()->routeIs('admin.meetings.*')
-                    ? asset('Images/sidebar-imgs/meetings_mngt_selected.png')
-                    : asset('Images/sidebar-imgs/meetings_mngt_unselected.png') }}"
-                    alt="Meetings" class="h-4 w-4 shrink-0 object-contain">
-
-                <span>
-                    Meetings
-                </span>
-
-            </a>
-
-
             <!-- MODERATION -->
             <a href="{{ route('admin.forums.moderation') }}"
                 class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
@@ -242,6 +222,24 @@
 
                 <span>
                     Moderation
+                </span>
+
+            </a>
+
+            <!-- MEETINGS -->
+            <a href="{{ route('admin.meetings.index') }}"
+                class="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition
+            {{ request()->routeIs('admin.meetings.*')
+                ? 'bg-[#123f5e] text-white shadow-sm'
+                : 'text-[#5f7489] hover:bg-gray-100' }}">
+
+                <img src="{{ request()->routeIs('admin.meetings.*')
+                    ? asset('Images/sidebar-imgs/meetings_mngt_selected.png')
+                    : asset('Images/sidebar-imgs/meetings_mngt_unselected.png') }}"
+                    alt="Meetings" class="h-4 w-4 shrink-0 object-contain">
+
+                <span>
+                    Meetings & Announcement
                 </span>
 
             </a>

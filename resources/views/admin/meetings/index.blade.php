@@ -342,13 +342,30 @@
                                 <form action="{{ route('announcements.toggle-pin', $announcement) }}" method="POST">
 
                                     @csrf
-
                                     @method('PATCH')
 
                                     <button type="submit"
                                         class="rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-600 transition hover:bg-gray-50">
 
                                         {{ $announcement->pinned ? 'Unpin' : 'Pin' }}
+
+                                    </button>
+
+                                </form>
+
+
+                                <!-- DELETE -->
+
+                                <form action="{{ route('announcements.destroy', $announcement) }}" method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete this announcement?');">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                        class="rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600 transition hover:bg-red-50">
+
+                                        Delete
 
                                     </button>
 

@@ -358,6 +358,23 @@ class AnnouncementController extends Controller
         );
     }
 
+    public function destroy(Announcement $announcement)
+    {
+        $this->authorizeAnnouncementManagement();
+
+        if ($announcement->cover_photo) {
+            Storage::disk('public-bucket')->delete($announcement->cover_photo);
+        }
+
+        if ($announcement->attachment) {
+            Storage::disk('public-bucket')->delete($announcement->attachment);
+        }
+
+        $announcement->delete();
+
+        return back()->with('success', 'Announcement deleted successfully.');
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Authorization: Announcement Management

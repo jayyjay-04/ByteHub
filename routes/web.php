@@ -173,6 +173,9 @@ Route::middleware([
 
     Route::patch('/announcements/{announcement}/toggle-pin', [AnnouncementController::class, 'togglePin'])
         ->name('announcements.toggle-pin');
+
+    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])
+        ->name('announcements.destroy');
 });
 
 /*
