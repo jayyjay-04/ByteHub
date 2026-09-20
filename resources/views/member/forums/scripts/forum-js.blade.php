@@ -615,3 +615,197 @@
         color: #6b7280;
     }
 </style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Infinite Forum Feed
+        |--------------------------------------------------------------------------
+        */
+
+        const forumFeed = document.getElementById('forumFeed');
+
+        const loadMoreContainer =
+            document.getElementById('forumLoadMore');
+
+        if (!forumFeed || !loadMoreContainer) {
+            return;
+        }
+
+        const spinner =
+            document.getElementById('forumLoadingSpinner');
+
+        let nextPage = 2;
+
+        let loading = false;
+
+        let hasMorePages = true;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Load Next Page
+        |--------------------------------------------------------------------------
+        */
+
+        async function loadMorePosts() {
+
+            if (loading || !hasMorePages) {
+                return;
+            }
+
+            loading = true;
+
+            if (spinner) {
+                spinner.classList.remove('hidden');
+                spinner.classList.add('flex');
+            }
+
+
+            try {
+
+                const currentUrl =
+                    new URL(window.location.href);
+
+                currentUrl.searchParams.set(
+                    'page',
+                    nextPage
+                );
+
+
+                const response =
+                    await fetch(currentUrl.toString(), {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html'
+                        }
+                    });
+
+
+                if (!response.ok) {
+                    throw new Error(
+                        'Failed to load more forum posts.'
+                    );
+                }
+
+
+                const html =
+                    await response.text();
+
+
+                const parser =
+                    new DOMParser();
+
+                const documentFragment =
+                    parser.parseFromString(
+                        html,
+                        'text/html'
+                    );
+
+
+                const newPosts =
+                    documentFragment.querySelectorAll(
+                        '#forumFeed > *'
+                    );
+
+
+                if (newPosts.length === 0) {
+
+                    hasMorePages = false;
+
+                    loadMoreContainer.remove();
+
+                    return;
+
+                }
+
+
+                newPosts.forEach(post => {
+
+                    forumFeed.appendChild(post);
+
+                });
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Determine Whether More Pages Exist
+                |--------------------------------------------------------------------------
+                */
+
+                const nextLoadMore =
+                    documentFragment.querySelector(
+                        '#forumLoadMore'
+                    );
+
+
+                if (!nextLoadMore) {
+
+                    hasMorePages = false;
+
+                    loadMoreContainer.remove();
+
+                } else {
+
+                    nextPage++;
+
+                }
+
+
+            } catch (error) {
+
+                console.error(
+                    'Forum infinite scroll error:',
+                    error
+                );
+
+            } finally {
+
+                loading = false;
+
+                if (spinner) {
+
+                    spinner.classList.add('hidden');
+                    spinner.classList.remove('flex');
+
+                }
+
+            }
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Detect Bottom of Feed
+        |--------------------------------------------------------------------------
+        */
+
+        const forumScrollContainer =
+            document.getElementById('forumScrollContainer');
+
+
+        const observer =
+            new IntersectionObserver(
+                entries => {
+
+                    if (entries[0].isIntersecting) {
+
+                        loadMorePosts();
+
+                    }
+
+                }, {
+                    root: forumScrollContainer,
+                    rootMargin: '500px',
+                    threshold: 0
+                }
+            );
+
+
+        observer.observe(loadMoreContainer);
+
+    });
+</script>
