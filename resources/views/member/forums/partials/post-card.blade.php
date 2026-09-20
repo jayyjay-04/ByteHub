@@ -12,7 +12,7 @@
 
     $role = ucfirst($post->user->role);
 
-    $officerPosition = $post->user->position ?? null;
+    $officerPosition = $post->user->officer_position ?? null;
 
     $category = $post->category->name ?? '';
 
