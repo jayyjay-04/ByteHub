@@ -34,6 +34,8 @@ class ForumPost extends Model
 
         'edited_at',
 
+        'last_activity_at',
+
     ];
 
     /*

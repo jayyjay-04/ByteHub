@@ -93,13 +93,9 @@ class ForumController extends Controller
         */
 
         $posts = $query
-
-            ->orderByDesc('is_pinned')
-
-            ->latest()
-
+            ->orderByDesc('last_activity_at')
+            ->orderByDesc('created_at')
             ->paginate(10)
-
             ->withQueryString();
 
         /*
@@ -248,6 +244,8 @@ class ForumController extends Controller
                 'image_path' => $imagePath,
 
                 'moderation_status' => 'visible',
+
+                'last_activity_at' => now(),
 
             ]);
 
@@ -422,6 +420,7 @@ class ForumController extends Controller
             'image_path' => $forumPost->image_path,
             'is_edited' => true,
             'edited_at' => now(),
+            'last_activity_at' => now(),
         ]);
 
         return redirect()

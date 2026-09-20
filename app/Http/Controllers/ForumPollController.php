@@ -71,6 +71,10 @@ class ForumPollController extends Controller
 
         }
 
+        $forumPost->update([
+            'last_activity_at' => now(),
+        ]);
+
         return back()->with(
             'success',
             'Poll created successfully.'
@@ -140,6 +144,10 @@ class ForumPollController extends Controller
 
                     'user_id' => Auth::id(),
 
+                ]);
+
+                $forumPost->update([
+                    'last_activity_at' => now(),
                 ]);
 
             });

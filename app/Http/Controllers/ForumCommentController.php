@@ -48,6 +48,10 @@ class ForumCommentController extends Controller
             'moderation_status' => 'visible',
         ]);
 
+        $forumPost->update([
+            'last_activity_at' => now(),
+        ]);
+
         /*
         |--------------------------------------------------------------------------
         | Notify Post Owner
@@ -118,6 +122,10 @@ class ForumCommentController extends Controller
             'moderation_status' => 'visible',
         ]);
 
+        $forumComment->post->update([
+            'last_activity_at' => now(),
+        ]);
+
         /*
         |--------------------------------------------------------------------------
         | Notify Comment Owner
@@ -173,6 +181,10 @@ class ForumCommentController extends Controller
             'content' => $validated['content'],
             'is_edited' => true,
             'edited_at' => now(),
+        ]);
+
+        $forumComment->post->update([
+            'last_activity_at' => now(),
         ]);
 
         return back()->with(
