@@ -12,6 +12,8 @@
 
     $role = ucfirst($post->user->role);
 
+    $officerPosition = $post->user->position ?? null;
+
     $category = $post->category->name ?? '';
 
     $isOwner = auth()->id() === $post->user_id;
