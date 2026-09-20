@@ -222,85 +222,69 @@
 
     <!-- FOOTER -->
 
-    <div class="border-t border-gray-100 px-4 py-3 sm:px-6 sm:py-4">
+    <a href="{{ route('forums.show', $post) }}"
+        class="block border-t border-gray-100 px-4 py-3 transition hover:bg-gray-50 sm:px-6 sm:py-4"
+        title="View comments">
 
-        <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-gray-500 transition hover:text-[#123f5e]">
 
-            <!-- COMMENTS -->
+            <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
+                alt="Comments">
 
-            <a href="{{ route('forums.show', $post) }}" title="Comments"
-                class="flex min-w-0 items-center gap-2 text-gray-500 transition hover:text-[#123f5e]">
+            <span class="text-xs font-medium sm:text-sm">
 
-                <img src="{{ asset('Images/Member-Side/Forums/comments.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
-                    alt="Comments">
+                {{ $post->comments_count }}
 
-                <span class="text-xs font-medium sm:text-sm">
-
-                    {{ $post->comments_count }}
-
-                </span>
-
-            </a>
-
-
-            <!-- EXPAND -->
-
-            <a href="{{ route('forums.show', $post) }}" title="View Full Size"
-                class="shrink-0 text-gray-500 transition hover:text-[#123f5e]">
-
-                <img src="{{ asset('Images/Member-Side/Forums/expand_ic.png') }}" class="h-4 w-4 sm:h-5 sm:w-5"
-                    alt="View Full Size">
-
-            </a>
-
-            <div id="deletePostModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-4">
-
-                <div class="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
-
-                    <h2 class="text-base font-bold text-gray-900">
-
-                        Delete Post
-
-                    </h2>
-
-
-                    <p class="mt-2 text-sm text-gray-500">
-
-                        Are you sure you want to delete this post? This action can be restored by an administrator
-                        through the moderation system.
-
-                    </p>
-
-
-                    <form id="deletePostForm" method="POST" class="mt-5 flex justify-end gap-2">
-
-                        @csrf
-
-                        @method('DELETE')
-
-
-                        <button type="button" onclick="closeDeletePostModal()"
-                            class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50">
-
-                            Cancel
-
-                        </button>
-
-
-                        <button type="submit"
-                            class="rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-red-700">
-
-                            Delete
-
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </div>
+            </span>
 
         </div>
+
+    </a>
+
+</div>
+
+<div id="deletePostModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-4">
+
+    <div class="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+
+        <h2 class="text-base font-bold text-gray-900">
+
+            Delete Post
+
+        </h2>
+
+
+        <p class="mt-2 text-sm text-gray-500">
+
+            Are you sure you want to delete this post? This action can be restored by an administrator
+            through the moderation system.
+
+        </p>
+
+
+        <form id="deletePostForm" method="POST" class="mt-5 flex justify-end gap-2">
+
+            @csrf
+
+            @method('DELETE')
+
+
+            <button type="button" onclick="closeDeletePostModal()"
+                class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50">
+
+                Cancel
+
+            </button>
+
+
+            <button type="submit"
+                class="rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-red-700">
+
+                Delete
+
+            </button>
+
+        </form>
 
     </div>
 
