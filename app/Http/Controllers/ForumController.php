@@ -435,31 +435,18 @@ class ForumController extends Controller
     }
 
     /*
-    |--------------------------------------------------------------------------
-    | Delete Post
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| Delete Post
+|--------------------------------------------------------------------------
+*/
 
     public function destroy(ForumPost $forumPost)
     {
         $user = Auth::user();
 
-        $canModerate =
-            $user->role === 'admin'
-            || (
-                $user->role === 'officer'
-                && in_array(
-                    $user->officer_position,
-                    [
-                        'president',
-                        'vice_president_internal',
-                    ],
-                    true
-                )
-            );
-
         abort_if(
-            Auth::id() !== $forumPost->user_id && ! $canModerate,
+            Auth::id() !== $forumPost->user_id
+            && $user->role !== 'admin',
             403
         );
 

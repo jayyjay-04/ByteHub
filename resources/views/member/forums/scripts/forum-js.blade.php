@@ -204,7 +204,6 @@
         | Poll
         |--------------------------------------------------------------------------
         */
-
         function switchToText() {
 
             postType.value = "text";
@@ -213,11 +212,12 @@
 
             pollContainer.classList.add("hidden");
 
-            textTab.classList.add("forum-tab-active");
-            textTab.classList.remove("forum-tab-inactive");
+            if (textTab) {
 
-            document.getElementById("pollQuestion").disabled = true;
-            hiddenInput.disabled = false;
+                textTab.classList.add("forum-tab-active");
+                textTab.classList.remove("forum-tab-inactive");
+
+            }
 
             if (pollTab) {
 
@@ -226,9 +226,23 @@
 
             }
 
+            const pollQuestion = document.getElementById("pollQuestion");
+
+            if (pollQuestion) {
+
+                pollQuestion.disabled = true;
+
+            }
+
+            hiddenInput.disabled = false;
+
         }
 
         function switchToPoll() {
+
+            if (!pollTab) {
+                return;
+            }
 
             postType.value = "poll";
 
@@ -239,10 +253,21 @@
             pollTab.classList.add("forum-tab-active");
             pollTab.classList.remove("forum-tab-inactive");
 
-            textTab.classList.remove("forum-tab-active");
-            textTab.classList.add("forum-tab-inactive");
+            if (textTab) {
 
-            document.getElementById("pollQuestion").disabled = false;
+                textTab.classList.remove("forum-tab-active");
+                textTab.classList.add("forum-tab-inactive");
+
+            }
+
+            const pollQuestion = document.getElementById("pollQuestion");
+
+            if (pollQuestion) {
+
+                pollQuestion.disabled = false;
+
+            }
+
             hiddenInput.disabled = true;
 
         }

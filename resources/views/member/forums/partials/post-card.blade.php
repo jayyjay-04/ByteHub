@@ -27,8 +27,10 @@
 
     $categoryClasses = [
         'Academic' => 'bg-blue-100 text-blue-700',
+        'Organization' => 'bg-purple-100 text-purple-700',
         'Technology' => 'bg-green-100 text-green-700',
-        'Organization Matter' => 'bg-purple-100 text-purple-700',
+        'Programming' => 'bg-orange-100 text-orange-700',
+        'Others' => 'bg-gray-100 text-gray-700',
     ];
 
 @endphp
@@ -105,7 +107,7 @@
                                 </button>
                             @endif
 
-                            @if (auth()->user()->role === 'admin')
+                            @if ($isOwner || auth()->user()->role === 'admin')
                                 <button type="button"
                                     onclick="openDeletePostModal('{{ route('forums.destroy', $post) }}')"
                                     class="w-full px-4 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-50">
