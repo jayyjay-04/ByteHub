@@ -108,7 +108,7 @@
         <div class="mt-4 w-full min-w-0 sm:mt-6">
 
             <img src="{{ Storage::disk('public-bucket')->url($forumPost->image_path) }}" alt="Forum Image"
-                class="block h-auto max-h-[600px] w-full max-w-full object-cover">
+                class="block h-auto w-full max-w-full object-contain">
 
         </div>
     @endif
