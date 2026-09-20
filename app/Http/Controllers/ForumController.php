@@ -184,7 +184,6 @@ class ForumController extends Controller
         if ($validated['post_type'] === 'poll') {
 
             $user = Auth::user();
-
             $canCreatePoll =
                 $user->role === 'admin'
                 || (
@@ -194,6 +193,7 @@ class ForumController extends Controller
                         [
                             'president',
                             'vice_president_internal',
+                            'pro',
                         ],
                         true
                     )

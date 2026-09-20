@@ -103,7 +103,9 @@
 
                             </button>
 
-                            @if (in_array(auth()->user()->role, ['admin', 'officer']))
+                            @if (auth()->user()->role === 'admin' ||
+                                    (auth()->user()->role === 'officer' &&
+                                        in_array(auth()->user()->officer_position, ['president', 'vice_president_internal', 'pro'])))
                                 <button type="button" id="pollTab"
                                     class="min-w-24 rounded-md px-4 py-2 text-sm font-medium forum-tab-inactive">
 
