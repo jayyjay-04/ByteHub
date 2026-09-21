@@ -1,4 +1,4 @@
-<div class="overflow-x-auto">
+<div class="overflow-x-auto max-h-[60vh] overflow-y-auto">
 
     <table class="w-full text-sm border border-gray-200">
 
