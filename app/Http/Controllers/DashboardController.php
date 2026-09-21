@@ -62,7 +62,7 @@ class DashboardController extends Controller
                 ->route('admin.members.index'),
 
             'member' => redirect()
-                ->route('member.events.index'),
+                ->route('forums.index'),
 
             default => abort(403),
         };
