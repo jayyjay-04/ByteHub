@@ -1,20 +1,22 @@
-<div id="announcementModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6">
+<div id="announcementModal" class="hidden fixed inset-0 z-50 bg-black/60 p-4 sm:p-6 items-center justify-center">
 
-    <div class="relative bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+    <div class="relative flex flex-col bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-xl">
 
         <!-- Close -->
 
-        <button id="closeAnnouncementModal" class="absolute top-5 right-6 text-3xl text-red-500 z-10">
+        <button id="closeAnnouncementModal" type="button"
+            class="absolute top-5 right-6 text-3xl text-red-500 z-20 hover:text-red-700">
 
             ×
 
         </button>
 
+
         <!-- Cover -->
 
-        <img id="announcementModalImage" class="w-full h-72 object-cover hidden">
+        <img id="announcementModalImage" class="w-full h-72 object-cover hidden shrink-0" alt="Announcement cover photo">
 
-        <div id="announcementPlaceholder" class="w-full h-72 bg-[#597892] flex items-center justify-center">
+        <div id="announcementPlaceholder" class="w-full h-72 bg-[#597892] flex items-center justify-center shrink-0">
 
             <svg xmlns="http://www.w3.org/2000/svg" class="w-24 h-24 text-white" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
@@ -25,17 +27,19 @@
 
         </div>
 
+
         <!-- Body -->
 
-        <div class="p-8 overflow-y-auto max-h-[55vh]">
+        <div class="p-8 overflow-y-auto">
 
             <div class="flex justify-between items-start">
 
-                <div>
+                <div class="min-w-0">
 
-                    <h1 id="announcementModalTitle" class="text-4xl font-bold text-gray-900">
+                    <h1 id="announcementModalTitle" class="text-4xl font-bold text-gray-900 break-words">
 
                     </h1>
+
 
                     <div class="mt-3 flex items-center gap-3 flex-wrap">
 
@@ -46,20 +50,19 @@
 
                         </span>
 
+
                         <span id="announcementCategory"
                             class="rounded-full px-3 py-1 text-xs font-semibold bg-gray-100 text-gray-700">
 
                         </span>
 
+
                         <span id="announcementModalAuthor" class="text-sm text-gray-500">
 
                         </span>
 
+
                         <span id="announcementModalDate" class="text-sm text-gray-500">
-
-                        </span>
-
-                        <span id="announcementModalViews" class="text-sm text-gray-500">
 
                         </span>
 
@@ -69,13 +72,19 @@
 
             </div>
 
+
+            <!-- Announcement Body -->
+
             <div id="announcementModalBody" class="mt-8 whitespace-pre-line leading-8 text-gray-700">
 
             </div>
 
+
+            <!-- Attachment -->
+
             <div id="attachmentContainer" class="hidden mt-10">
 
-                <a id="announcementAttachment" target="_blank"
+                <a id="announcementAttachment" target="_blank" rel="noopener noreferrer"
                     class="inline-flex items-center gap-3 rounded-xl border border-gray-300 px-5 py-3 hover:bg-gray-50">
 
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#123f5e]" fill="none"
@@ -98,6 +107,7 @@
 
 </div>
 
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
@@ -112,7 +122,6 @@
         const modalCategory = document.getElementById('announcementCategory');
         const modalAuthor = document.getElementById('announcementModalAuthor');
         const modalDate = document.getElementById('announcementModalDate');
-        const modalViews = document.getElementById('announcementModalViews');
         const modalBody = document.getElementById('announcementModalBody');
 
         const attachmentContainer =
@@ -138,7 +147,6 @@
                 const pinned = this.dataset.pinned === '1';
                 const author = this.dataset.author || 'Unknown';
                 const date = this.dataset.date || '';
-                const views = this.dataset.views || '0';
                 const image = this.dataset.image || '';
                 const attachment = this.dataset.attachment || '';
 
@@ -156,8 +164,6 @@
                 modalAuthor.textContent = 'By ' + author;
 
                 modalDate.textContent = date;
-
-                modalViews.textContent = 'Views: ' + views;
 
 
                 /*
@@ -282,6 +288,8 @@
 
                 modal.classList.remove('hidden');
 
+                modal.classList.add('flex');
+
                 document.body.classList.add('overflow-hidden');
 
             });
@@ -298,6 +306,8 @@
         function closeAnnouncementModal() {
 
             modal.classList.add('hidden');
+
+            modal.classList.remove('flex');
 
             document.body.classList.remove('overflow-hidden');
 

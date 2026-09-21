@@ -205,7 +205,7 @@
                                 data-body="{{ $announcement->body }}" data-category="{{ $announcement->category }}"
                                 data-pinned="{{ $announcement->pinned ? '1' : '0' }}" data-author="{{ $author }}"
                                 data-date="{{ $announcement->created_at->format('F d, Y') }}"
-                                data-views="{{ $announcement->views }}" data-image="{{ $announcementImageUrl }}"
+                                data-image="{{ $announcementImageUrl }}"
                                 data-attachment="{{ $announcementAttachmentUrl }}">
 
                                 Read More
