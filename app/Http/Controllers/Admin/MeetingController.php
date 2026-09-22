@@ -17,7 +17,7 @@ class MeetingController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorizeMeetingManagement();
+        $this->authorizeMeetingViewing();
 
         /*
         |--------------------------------------------------------------------------
@@ -268,6 +268,57 @@ class MeetingController extends Controller
                 'success',
                 'Meeting deleted successfully.'
             );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization: Meeting Viewing
+    |--------------------------------------------------------------------------
+    |
+    | Admin, President, Secretary and PRO.
+    |
+    */
+
+    private function authorizeMeetingViewing(): void
+    {
+        $user = auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin
+        |--------------------------------------------------------------------------
+        */
+
+        if ($user->role === 'admin') {
+
+            return;
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | President / Secretary / PRO
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $user->role === 'officer' &&
+            in_array(
+                $user->officer_position,
+                [
+                    'president',
+                    'secretary',
+                    'pro',
+                ],
+                true
+            )
+        ) {
+
+            return;
+
+        }
+
+        abort(403);
     }
 
     /*
