@@ -8,14 +8,6 @@
 
     <x-alert-error />
 
-    @php
-        $canManageMeetings =
-            auth()->user()->role === 'admin' || in_array(auth()->user()->officer_position, ['president', 'secretary']);
-
-        $canViewMeetings =
-            auth()->user()->role === 'admin' || in_array(auth()->user()->officer_position, ['president', 'secretary']);
-    @endphp
-
     <div class="h-[calc(100vh-120px)] flex flex-col gap-5 overflow-y-auto overflow-x-hidden pr-2">
 
         <!-- HEADER -->
@@ -45,25 +37,17 @@
 
         <div class="flex justify-center">
 
-            <div class="flex w-[420px] rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
+            <div class="flex w-[420px] rounded-xl bg-white p-1 shadow-sm border border-gray-200">
 
-                <!-- MEETINGS TAB -->
-
-                <button type="button" id="meetingsTabButton"
-                    onclick="{{ $canViewMeetings ? "switchManagementTab('meetings')" : 'showNoAccessMessage()' }}"
-                    class="flex-1 rounded-lg px-5 py-2.5 text-sm font-semibold transition
-                    {{ $canViewMeetings ? 'bg-[#123f5e] text-white' : 'text-gray-500 hover:text-[#123f5e]' }}">
+                <button type="button" id="meetingsTabButton" onclick="switchManagementTab('meetings')"
+                    class="flex-1 rounded-lg bg-[#123f5e] px-5 py-2.5 text-sm font-semibold text-white transition">
 
                     Meetings
 
                 </button>
 
-
-                <!-- ANNOUNCEMENTS TAB -->
-
                 <button type="button" id="announcementsTabButton" onclick="switchManagementTab('announcements')"
-                    class="flex-1 rounded-lg px-5 py-2.5 text-sm font-semibold transition
-                    {{ !$canViewMeetings ? 'bg-[#123f5e] text-white' : 'text-gray-500 hover:text-[#123f5e]' }}">
+                    class="flex-1 rounded-lg px-5 py-2.5 text-sm font-semibold text-gray-500 transition hover:text-[#123f5e]">
 
                     Announcements
 
@@ -78,7 +62,7 @@
         <!-- MEETINGS TAB -->
         <!-- ================================================================ -->
 
-        <div id="meetingsManagementTab" class="{{ $canViewMeetings ? 'space-y-5' : 'hidden space-y-5' }}">
+        <div id="meetingsManagementTab" class="space-y-5">
 
             <!-- HEADER -->
 
@@ -100,14 +84,12 @@
 
                 </div>
 
-                @if ($canManageMeetings)
-                    <button type="button" onclick="openCreateMeetingModal()"
-                        class="rounded-xl bg-[#123f5e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0f3650]">
+                <button type="button" onclick="openCreateMeetingModal()"
+                    class="rounded-xl bg-[#123f5e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0f3650]">
 
-                        + Create Meeting Link
+                    + Create Meeting Link
 
-                    </button>
-                @endif
+                </button>
 
             </div>
 
@@ -186,9 +168,7 @@
             <div class="space-y-4">
 
                 @forelse($meetings as $meeting)
-                    @include('admin.meetings.partials.meeting-card', [
-                        'canManageMeetings' => $canManageMeetings,
-                    ])
+                    @include('admin.meetings.partials.meeting-card')
 
                 @empty
 
@@ -198,7 +178,7 @@
                             viewBox="0 0 24 24" stroke="currentColor">
 
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2v12a2 2 0 002 2z" />
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
 
                         </svg>
 
@@ -226,7 +206,7 @@
         <!-- ANNOUNCEMENTS TAB -->
         <!-- ================================================================ -->
 
-        <div id="announcementsManagementTab" class="{{ !$canViewMeetings ? 'space-y-5' : 'hidden space-y-5' }}">
+        <div id="announcementsManagementTab" class="hidden space-y-5">
 
             <!-- HEADER -->
 
@@ -425,11 +405,9 @@
 
     <!-- MEETING MODALS -->
 
-    @if ($canManageMeetings)
-        @include('admin.meetings.partials.create-modal')
+    @include('admin.meetings.partials.create-modal')
 
-        @include('admin.meetings.partials.edit-modal')
-    @endif
+    @include('admin.meetings.partials.edit-modal')
 
 
     <!-- ANNOUNCEMENT MODALS -->
@@ -442,16 +420,5 @@
     <!-- SCRIPTS -->
 
     @include('admin.meetings.partials.scripts')
-
-
-    <!-- PRO MEETING ACCESS RESTRICTION -->
-
-    @if (!$canViewMeetings)
-        <script>
-            function showNoAccessMessage() {
-                alert('You do not have access to this feature.');
-            }
-        </script>
-    @endif
 
 @endsection
