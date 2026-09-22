@@ -84,20 +84,12 @@
 
                 </div>
 
-                @php
-                    $canManageMeetings =
-                        auth()->user()->role === 'admin' ||
-                        in_array(auth()->user()->officer_position, ['president', 'secretary']);
-                @endphp
+                <button type="button" onclick="openCreateMeetingModal()"
+                    class="rounded-xl bg-[#123f5e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0f3650]">
 
-                @if ($canManageMeetings)
-                    <button type="button" onclick="openCreateMeetingModal()"
-                        class="rounded-xl bg-[#123f5e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0f3650]">
+                    + Create Meeting Link
 
-                        + Create Meeting Link
-
-                    </button>
-                @endif
+                </button>
 
             </div>
 
