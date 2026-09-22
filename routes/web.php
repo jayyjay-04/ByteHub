@@ -742,12 +742,35 @@ Route::middleware([
         |
         */
 
+        /*
+|--------------------------------------------------------------------------
+| Meeting Viewing
+|--------------------------------------------------------------------------
+|
+| Admin, President, Secretary and PRO.
+|
+*/
+
         Route::middleware(
-            'officer.position:president,secretary'
+            'officer.position:president,secretary,pro'
         )->group(function () {
 
             Route::get('/meetings', [MeetingController::class, 'index'])
                 ->name('meetings.index');
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Meeting Management
+        |--------------------------------------------------------------------------
+        |
+        | Admin, President and Secretary.
+        |
+        */
+
+        Route::middleware(
+            'officer.position:president,secretary'
+        )->group(function () {
 
             Route::post('/meetings', [MeetingController::class, 'store'])
                 ->name('meetings.store');
