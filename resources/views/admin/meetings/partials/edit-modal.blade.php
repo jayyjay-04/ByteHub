@@ -122,49 +122,6 @@
 
                 </div>
 
-                <!-- Post For -->
-
-                <div>
-
-                    <label class="block text-xs font-semibold text-gray-700">
-
-                        Post For
-
-                        <span class="text-red-500">*</span>
-
-                    </label>
-
-                    <p class="mb-1.5 text-[11px] text-gray-500">
-
-                        Choose who this meeting is for.
-
-                    </p>
-
-                    <select id="editPostFor" name="post_for" required
-                        class="w-full rounded-lg border border-gray-400 px-3 py-2 text-sm text-gray-700 focus:border-[#123f5e] focus:outline-none focus:ring-2 focus:ring-[#123f5e]/20">
-
-                        <option value="officer">
-
-                            Officer
-
-                        </option>
-
-                        <option value="member">
-
-                            Member
-
-                        </option>
-
-                        <option value="all">
-
-                            All Members
-
-                        </option>
-
-                    </select>
-
-                </div>
-
                 <!-- Date and Time -->
 
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
