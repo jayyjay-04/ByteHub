@@ -141,6 +141,10 @@
                                 <input type="text" name="username" value="{{ $user->username }}" required
                                     class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#123f5e]">
 
+                                @error('username')
+                                    <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+
                             </div>
 
                             <!-- MOBILE NUMBER -->

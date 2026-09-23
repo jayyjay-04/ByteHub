@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
@@ -60,16 +61,24 @@ class ProfileController extends Controller
 
     public function updatePersonal(Request $request)
     {
+        $user = auth()->user();
+
         $request->validate([
             'full_name' => 'required|string|max:255',
-            'username' => 'required|string|min:4|max:30',
+            'username' => [
+                'required',
+                'string',
+                'min:4',
+                'max:30',
+                Rule::unique('users', 'username')->ignore($user->id),
+            ],
             'mobile_number' => 'required|regex:/^09\d{9}$/',
             'address' => 'required|string|max:255',
             'date_of_birth' => 'required|date',
             'gender' => 'required|in:Male,Female',
+        ], [
+            'username.unique' => 'Username already exists.',
         ]);
-
-        $user = auth()->user();
 
         $profile = $user->memberProfile;
 
