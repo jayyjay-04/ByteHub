@@ -1,213 +1,215 @@
-@php
-    use Illuminate\Support\Facades\Storage;
-@endphp
+    @php
+        use Illuminate\Support\Facades\Storage;
+    @endphp
 
-<div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-2 sm:p-3">
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-2 sm:p-3">
 
-    <div class="w-full max-w-3xl overflow-hidden rounded-xl bg-white shadow-2xl">
+        <div class="w-full max-w-3xl overflow-hidden rounded-xl bg-white shadow-2xl">
 
-        <!-- HEADER -->
+            <!-- HEADER -->
 
-        <div class="px-4 pt-3 sm:px-5 sm:pt-4">
+            <div class="px-4 pt-3 sm:px-5 sm:pt-4">
 
-            <div class="flex items-start justify-between">
+                <div class="flex items-start justify-between">
 
-                <div>
+                    <div>
 
-                    <h2 class="text-lg font-bold text-gray-800">
+                        <h2 class="text-lg font-bold text-gray-800">
 
-                        Members Fee Details
+                            Members Fee Details
 
-                    </h2>
+                        </h2>
 
-                    <p class="mt-0.5 text-xs text-gray-500">
+                        <p class="mt-0.5 text-xs text-gray-500">
 
-                        View member fee details and proof of payment.
+                            View member fee details and proof of payment.
 
-                    </p>
-
-                </div>
-
-                <button type="button" onclick="closePaymentModal()"
-                    class="text-2xl leading-none text-gray-400 transition hover:text-red-500">
-
-                    ×
-
-                </button>
-
-            </div>
-
-            <div class="mt-2 border-b border-gray-400"></div>
-
-        </div>
-
-
-        <!-- BODY -->
-
-        <div class="px-4 py-3 sm:px-5 sm:py-3">
-
-            <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
-
-
-                <!-- LEFT PAYMENT INFORMATION -->
-
-                <div class="overflow-hidden rounded-lg border border-gray-800">
-
-                    <!-- PANEL HEADER -->
-
-                    <div class="bg-[#58728a] px-3 py-2">
-
-                        <h3 class="text-sm font-bold text-white">
-
-                            Payment Information
-
-                        </h3>
+                        </p>
 
                     </div>
 
+                    <button type="button" onclick="closePaymentModal()"
+                        class="text-2xl leading-none text-gray-400 transition hover:text-red-500">
 
-                    <!-- DETAILS -->
+                        ×
 
-                    <div class="divide-y divide-gray-400">
+                    </button>
 
+                </div>
 
-                        <div class="grid grid-cols-[42%_58%] px-3 py-1">
+                <div class="mt-2 border-b border-gray-400"></div>
 
-                            <span class="text-xs text-gray-500">
-
-                                Member
-
-                            </span>
-
-                            <span id="modalName" class="text-xs font-bold text-gray-800">
-
-                            </span>
-
-                        </div>
+            </div>
 
 
-                        <div class="grid grid-cols-[42%_58%] px-3 py-1">
+            <!-- BODY -->
 
-                            <span class="text-xs text-gray-500">
+            <div class="px-4 py-3 sm:px-5 sm:py-3">
 
-                                Payment Type
-
-                            </span>
-
-                            <span id="modalFeeType" class="text-xs font-bold text-gray-800">
-
-                            </span>
-
-                        </div>
+                <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
 
 
-                        <div class="grid grid-cols-[42%_58%] px-3 py-1">
+                    <!-- LEFT PAYMENT INFORMATION -->
 
-                            <span class="text-xs text-gray-500">
+                    <div class="overflow-hidden rounded-lg border border-gray-800">
 
-                                Payment Title
+                        <!-- PANEL HEADER -->
 
-                            </span>
+                        <div class="bg-[#58728a] px-3 py-2">
 
-                            <span id="modalPaymentTitle" class="text-xs font-bold text-gray-800">
+                            <h3 class="text-sm font-bold text-white">
 
-                            </span>
+                                Payment Information
+
+                            </h3>
 
                         </div>
 
 
-                        <div class="grid grid-cols-[42%_58%] px-3 py-1">
+                        <!-- DETAILS -->
 
-                            <span class="text-xs text-gray-500">
-
-                                Amount Paid
-
-                            </span>
-
-                            <span id="modalAmount" class="text-xs font-bold text-gray-800">
-
-                            </span>
-
-                        </div>
+                        <div class="divide-y divide-gray-400">
 
 
-                        <div class="grid grid-cols-[42%_58%] px-3 py-1">
+                            <div class="grid grid-cols-[42%_58%] px-3 py-1">
 
-                            <span class="text-xs text-gray-500">
+                                <span class="text-xs text-gray-500">
 
-                                Payment Method
-
-                            </span>
-
-                            <span id="modalMethod" class="text-xs font-bold text-gray-800">
-
-                            </span>
-
-                        </div>
-
-
-                        <div class="grid grid-cols-[42%_58%] px-3 py-1">
-
-                            <span class="text-xs text-gray-500">
-
-                                Reference Number
-
-                            </span>
-
-                            <span id="modalReference" class="text-xs font-bold text-gray-800">
-
-                            </span>
-
-                        </div>
-
-
-                        <div class="grid grid-cols-[42%_58%] px-3 py-1">
-
-                            <span class="text-xs text-gray-500">
-
-                                Submitted On
-
-                            </span>
-
-                            <span id="modalDate" class="text-xs font-bold text-gray-800">
-
-                            </span>
-
-                        </div>
-
-
-                        <div class="grid grid-cols-[42%_58%] px-3 py-1">
-
-                            <span class="text-xs text-gray-500">
-
-                                Reviewed On
-
-                            </span>
-
-                            <span id="modalReviewedOn" class="text-xs font-bold text-gray-800">
-
-                            </span>
-
-                        </div>
-
-
-                        <div class="grid grid-cols-[42%_58%] px-3 py-1">
-
-                            <span class="text-xs text-gray-500">
-
-                                Reviewed By
-
-                            </span>
-
-                            <div>
-
-                                <span id="modalReviewedBy" class="block text-xs font-bold text-gray-800">
+                                    Member
 
                                 </span>
 
-                                <span id="modalReviewerRole" class="block text-[10px] text-gray-500">
+                                <span id="modalName" class="text-xs font-bold text-gray-800">
 
                                 </span>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-[42%_58%] px-3 py-1">
+
+                                <span class="text-xs text-gray-500">
+
+                                    Payment Type
+
+                                </span>
+
+                                <span id="modalFeeType" class="text-xs font-bold text-gray-800">
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-[42%_58%] px-3 py-1">
+
+                                <span class="text-xs text-gray-500">
+
+                                    Payment Title
+
+                                </span>
+
+                                <span id="modalPaymentTitle" class="text-xs font-bold text-gray-800">
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-[42%_58%] px-3 py-1">
+
+                                <span class="text-xs text-gray-500">
+
+                                    Amount Paid
+
+                                </span>
+
+                                <span id="modalAmount" class="text-xs font-bold text-gray-800">
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-[42%_58%] px-3 py-1">
+
+                                <span class="text-xs text-gray-500">
+
+                                    Payment Method
+
+                                </span>
+
+                                <span id="modalMethod" class="text-xs font-bold text-gray-800">
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-[42%_58%] px-3 py-1">
+
+                                <span class="text-xs text-gray-500">
+
+                                    Reference Number
+
+                                </span>
+
+                                <span id="modalReference" class="text-xs font-bold text-gray-800">
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-[42%_58%] px-3 py-1">
+
+                                <span class="text-xs text-gray-500">
+
+                                    Submitted On
+
+                                </span>
+
+                                <span id="modalDate" class="text-xs font-bold text-gray-800">
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-[42%_58%] px-3 py-1">
+
+                                <span class="text-xs text-gray-500">
+
+                                    Reviewed On
+
+                                </span>
+
+                                <span id="modalReviewedOn" class="text-xs font-bold text-gray-800">
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-[42%_58%] px-3 py-1">
+
+                                <span class="text-xs text-gray-500">
+
+                                    Reviewed By
+
+                                </span>
+
+                                <div>
+
+                                    <span id="modalReviewedBy" class="block text-xs font-bold text-gray-800">
+
+                                    </span>
+
+                                    <span id="modalReviewerRole" class="block text-[10px] text-gray-500">
+
+                                    </span>
+
+                                </div>
 
                             </div>
 
@@ -215,135 +217,136 @@
 
                     </div>
 
-                </div>
 
+                    <!-- RIGHT PROOF OF PAYMENT -->
 
-                <!-- RIGHT PROOF OF PAYMENT -->
+                    <div id="proofSection" class="overflow-hidden rounded-lg border border-gray-300">
 
-                <div id="proofSection" class="overflow-hidden rounded-lg border border-gray-300">
+                        <!-- PANEL HEADER -->
 
-                    <!-- PANEL HEADER -->
+                        <div class="bg-[#58728a] px-3 py-2">
 
-                    <div class="bg-[#58728a] px-3 py-2">
-
-                        <h3 class="text-sm font-bold text-white">
-
-                            Proof of Payment
-
-                        </h3>
-
-                    </div>
-
-
-                    <!-- IMAGE AREA -->
-
-                    <div class="flex flex-wrap min-h-[180px] items-center justify-center gap-3 bg-gray-50 p-3">
-
-                        <div class="flex flex-col items-center">
-
-                            <p class="mb-1 text-[10px] font-semibold text-gray-500">
+                            <h3 class="text-sm font-bold text-white">
 
                                 Proof of Payment
 
-                            </p>
+                            </h3>
 
-                            <div
-                                class="relative flex h-[150px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
-
-                                <img id="modalProof" src="" onclick="openImagePreview()"
-                                    class="hidden h-full w-full cursor-pointer object-contain transition hover:opacity-90">
+                        </div>
 
 
-                                <!-- NO IMAGE -->
+                        <!-- IMAGE AREA -->
 
-                                <div id="noProofMessage" class="text-center">
+                        <div class="flex flex-wrap min-h-[180px] items-center justify-center gap-3 bg-gray-50 p-3">
 
-                                    <p class="text-xs font-medium text-gray-500">
+                            <div class="flex flex-col items-center">
 
-                                        No proof of payment available
+                                <p class="mb-1 text-[10px] font-semibold text-gray-500">
 
-                                    </p>
+                                    Proof of Payment
 
-                                </div>
+                                </p>
+
+                                <div
+                                    class="relative flex h-[150px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
+
+                                    <img id="modalProof" src="" onclick="openImagePreview()"
+                                        class="hidden h-full w-full cursor-pointer object-contain transition hover:opacity-90">
 
 
-                                <!-- CLICK TO ENLARGE -->
+                                    <!-- NO IMAGE -->
 
-                                <div id="proofOverlay"
-                                    class="absolute inset-x-0 bottom-0 hidden bg-[#16384e] px-2 py-2 text-center">
+                                    <div id="noProofMessage" class="text-center">
 
-                                    <p class="text-[10px] font-medium text-white">
+                                        <p class="text-xs font-medium text-gray-500">
 
-                                        Click the image to enlarge
+                                            No proof of payment available
 
-                                    </p>
+                                        </p>
+
+                                    </div>
+
+
+                                    <!-- CLICK TO ENLARGE -->
+
+                                    <div id="proofOverlay"
+                                        class="absolute inset-x-0 bottom-0 hidden bg-[#16384e] px-2 py-2 text-center">
+
+                                        <p class="text-[10px] font-medium text-white">
+
+                                            Click the image to enlarge
+
+                                        </p>
+
+                                    </div>
 
                                 </div>
 
                             </div>
 
-                        </div>
 
+                            <div class="flex flex-col items-center">
 
-                        <div class="flex flex-col items-center">
+                                <p class="mb-1 text-[10px] font-semibold text-gray-500">
 
-                            <p class="mb-1 text-[10px] font-semibold text-gray-500">
+                                    Certificate of Registration (COR)
 
-                                Certificate of Registration (COR)
+                                </p>
 
-                            </p>
+                                <div
+                                    class="relative flex h-[150px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
 
-                            <div
-                                class="relative flex h-[150px] w-full max-w-[200px] items-center justify-center overflow-hidden rounded-lg border border-gray-300 bg-white shadow-md">
+                                    <div id="corImageContainer"
+                                        class="hidden h-full w-full items-center justify-center">
 
-                                <div id="corImageContainer" class="hidden h-full w-full items-center justify-center">
+                                        <img id="modalCorImage" src="" onclick="openImagePreview(this.src)"
+                                            class="h-full w-full cursor-pointer object-contain transition hover:opacity-90"
+                                            alt="Certificate of Registration">
 
-                                    <img id="modalCorImage" src="" onclick="openImagePreview(this.src)"
-                                        class="h-full w-full cursor-pointer object-contain transition hover:opacity-90"
-                                        alt="Certificate of Registration">
-
-                                </div>
-
-                                <a id="modalCorPdf" href="#" target="_blank" rel="noopener noreferrer"
-                                    class="hidden flex-col items-center justify-center gap-2 text-center">
-
-                                    <div class="text-4xl">
-                                        📄
                                     </div>
 
-                                    <span class="text-xs font-semibold text-[#16384e]">
-                                        View COR PDF
-                                    </span>
+                                    <a id="modalCorPdf" href="#" target="_blank" rel="noopener noreferrer"
+                                        class="hidden flex-col items-center justify-center gap-2 text-center">
 
-                                    <span class="text-[10px] text-gray-500">
-                                        Click to open the document
-                                    </span>
+                                        <div class="text-4xl">
+                                            📄
+                                        </div>
 
-                                </a>
+                                        <span class="text-xs font-semibold text-[#16384e]">
+                                            View COR PDF
+                                        </span>
 
-                                <!-- NO IMAGE -->
+                                        <span class="text-[10px] text-gray-500">
+                                            Click to open the document
+                                        </span>
 
-                                <div id="noCorMessage" class="text-center">
+                                    </a>
 
-                                    <p class="text-xs font-medium text-gray-500">
+                                    <!-- NO IMAGE -->
 
-                                        No COR available
+                                    <div id="noCorMessage" class="text-center">
 
-                                    </p>
+                                        <p class="text-xs font-medium text-gray-500">
 
-                                </div>
+                                            No COR available
+
+                                        </p>
+
+                                    </div>
 
 
-                                <!-- CLICK TO ENLARGE -->
+                                    <!-- CLICK TO ENLARGE -->
 
-                                <div id="corOverlay"
-                                    class="absolute inset-x-0 bottom-0 hidden bg-[#16384e] px-2 py-2 text-center">
+                                    <div id="corOverlay"
+                                        class="absolute inset-x-0 bottom-0 hidden bg-[#16384e] px-2 py-2 text-center">
 
-                                    <p class="text-[10px] font-medium text-white">
+                                        <p class="text-[10px] font-medium text-white">
 
-                                        Click the image to enlarge
+                                            Click the image to enlarge
 
-                                    </p>
+                                        </p>
+
+                                    </div>
 
                                 </div>
 
@@ -355,48 +358,47 @@
 
                 </div>
 
-            </div>
+
+                <!-- ACTIONS -->
+
+                <div class="mt-4 flex flex-wrap items-center gap-2">
 
 
-            <!-- ACTIONS -->
+                    <form id="approveForm" method="POST">
 
-            <div class="mt-4 flex flex-wrap items-center gap-2">
+                        @csrf
+
+                        <button id="approveButton" type="submit"
+                            class="min-w-20 rounded-md bg-[#356b59] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2b594a]">
+
+                            Approve
+
+                        </button>
+
+                    </form>
 
 
-                <form id="approveForm" method="POST">
+                    <form id="rejectForm" method="POST">
 
-                    @csrf
+                        @csrf
+                        <button id="rejectButton" type="button" onclick="openRejectReasonModal()"
+                            class="min-w-20 rounded-md bg-[#914944] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#793d39]">
 
-                    <button type="submit"
-                        class="min-w-20 rounded-md bg-[#356b59] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2b594a]">
+                            Reject
 
-                        Approve
+                        </button>
+
+                    </form>
+
+
+                    <button type="button" onclick="closePaymentModal()"
+                        class="ml-auto min-w-16 rounded-md border border-gray-500 bg-white px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100">
+
+                        Close
 
                     </button>
 
-                </form>
-
-
-                <form id="rejectForm" method="POST">
-
-                    @csrf
-
-                    <button type="button" onclick="openRejectReasonModal()"
-                        class="min-w-20 rounded-md bg-[#914944] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#793d39]">
-
-                        Reject
-
-                    </button>
-
-                </form>
-
-
-                <button type="button" onclick="closePaymentModal()"
-                    class="ml-auto min-w-16 rounded-md border border-gray-500 bg-white px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100">
-
-                    Close
-
-                </button>
+                </div>
 
             </div>
 
@@ -404,98 +406,98 @@
 
     </div>
 
-</div>
+    <!-- REJECTION REASON MODAL -->
 
-<!-- REJECTION REASON MODAL -->
+    <div id="rejectReasonModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-3">
 
-<div id="rejectReasonModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-3">
+        <div class="w-full max-w-md rounded-xl bg-white shadow-2xl">
 
-    <div class="w-full max-w-md rounded-xl bg-white shadow-2xl">
+            <!-- HEADER -->
 
-        <!-- HEADER -->
+            <div class="px-5 pt-4">
 
-        <div class="px-5 pt-4">
+                <div class="flex items-start justify-between">
 
-            <div class="flex items-start justify-between">
+                    <div>
 
-                <div>
+                        <h2 class="text-lg font-bold text-gray-800">
 
-                    <h2 class="text-lg font-bold text-gray-800">
+                            Reject Payment
 
-                        Reject Payment
+                        </h2>
 
-                    </h2>
+                        <p class="mt-0.5 text-xs text-gray-500">
 
-                    <p class="mt-0.5 text-xs text-gray-500">
+                            Please provide a reason for rejecting this payment.
 
-                        Please provide a reason for rejecting this payment.
+                        </p>
+
+                    </div>
+
+                    <button type="button" onclick="closeRejectReasonModal()"
+                        class="text-2xl leading-none text-gray-400 transition hover:text-red-500">
+
+                        ×
+
+                    </button>
+
+                </div>
+
+                <div class="mt-3 border-b border-gray-300"></div>
+
+            </div>
+
+
+            <!-- FORM -->
+
+            <div class="px-5 py-4">
+
+                <label for="rejectionReason" class="mb-1 block text-xs font-semibold text-gray-700">
+
+                    Rejection Reason
+
+                </label>
+
+                <textarea id="rejectionReason" rows="4" maxlength="1000"
+                    placeholder="Enter the reason for rejecting this payment..."
+                    class="w-full resize-none rounded-md border border-gray-300 px-3 py-2 text-xs text-gray-700 outline-none transition focus:border-[#123f5e] focus:ring-1 focus:ring-[#123f5e]"></textarea>
+
+                <div class="mt-1 flex justify-between">
+
+                    <p id="rejectionReasonError" class="hidden text-[11px] text-red-600">
+
+                        A rejection reason is required.
+
+                    </p>
+
+                    <p class="ml-auto text-[10px] text-gray-400">
+
+                        Maximum 1000 characters
 
                     </p>
 
                 </div>
 
-                <button type="button" onclick="closeRejectReasonModal()"
-                    class="text-2xl leading-none text-gray-400 transition hover:text-red-500">
 
-                    ×
+                <!-- ACTIONS -->
 
-                </button>
+                <div class="mt-4 flex justify-end gap-2">
 
-            </div>
+                    <button type="button" onclick="closeRejectReasonModal()"
+                        class="rounded-md border border-gray-400 bg-white px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100">
 
-            <div class="mt-3 border-b border-gray-300"></div>
+                        Cancel
 
-        </div>
+                    </button>
 
+                    <button type="button" onclick="submitRejection()"
+                        class="rounded-md bg-[#914944] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#793d39]">
 
-        <!-- FORM -->
+                        Confirm Rejection
 
-        <div class="px-5 py-4">
+                    </button>
 
-            <label for="rejectionReason" class="mb-1 block text-xs font-semibold text-gray-700">
-
-                Rejection Reason
-
-            </label>
-
-            <textarea id="rejectionReason" rows="4" maxlength="1000"
-                placeholder="Enter the reason for rejecting this payment..."
-                class="w-full resize-none rounded-md border border-gray-300 px-3 py-2 text-xs text-gray-700 outline-none transition focus:border-[#123f5e] focus:ring-1 focus:ring-[#123f5e]"></textarea>
-
-            <div class="mt-1 flex justify-between">
-
-                <p id="rejectionReasonError" class="hidden text-[11px] text-red-600">
-
-                    A rejection reason is required.
-
-                </p>
-
-                <p class="ml-auto text-[10px] text-gray-400">
-
-                    Maximum 1000 characters
-
-                </p>
-
-            </div>
-
-
-            <!-- ACTIONS -->
-
-            <div class="mt-4 flex justify-end gap-2">
-
-                <button type="button" onclick="closeRejectReasonModal()"
-                    class="rounded-md border border-gray-400 bg-white px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100">
-
-                    Cancel
-
-                </button>
-
-                <button type="button" onclick="submitRejection()"
-                    class="rounded-md bg-[#914944] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#793d39]">
-
-                    Confirm Rejection
-
-                </button>
+                </div>
 
             </div>
 
@@ -503,383 +505,811 @@
 
     </div>
 
-</div>
+    <script>
+        let approveSubmitting = false;
+        let rejectSubmitting = false;
 
-<script>
-    function openPaymentModal(
-        id,
-        name,
-        feeType,
-        paymentTitle,
-        amount,
-        paymentMethod,
-        referenceNumber,
-        dateSubmitted,
-        reviewedOn,
-        reviewedBy,
-        image,
-        corImage,
-        paymentStatus
-    ) {
-
-        document.getElementById('modalName').textContent =
-            name || '-';
-
-
-        document.getElementById('modalFeeType').textContent =
-            feeType || '-';
-
-
-        document.getElementById('modalPaymentTitle').textContent =
-            paymentTitle || '-';
-
-
-        document.getElementById('modalAmount').textContent =
-            '₱' + parseFloat(amount || 0).toFixed(2);
-
-
-        document.getElementById('modalMethod').textContent =
-            paymentMethod || '-';
-
-
-        document.getElementById('modalReference').textContent =
-            referenceNumber || '--';
-
-
-        document.getElementById('modalDate').textContent =
-            dateSubmitted || '-';
-
-
-        document.getElementById('modalReviewedOn').textContent =
-            reviewedOn || '--';
-
-
-        document.getElementById('modalReviewedBy').textContent =
-            reviewedBy || '--';
-
-
-        const proofImage =
-            document.getElementById('modalProof');
-
-
-        const noProofMessage =
-            document.getElementById('noProofMessage');
-
-
-        const proofOverlay =
-            document.getElementById('proofOverlay');
-
-
-        if (
-            paymentMethod === 'cash' ||
-            !image
+        function openPaymentModal(
+            id,
+            name,
+            feeType,
+            paymentTitle,
+            amount,
+            paymentMethod,
+            referenceNumber,
+            dateSubmitted,
+            reviewedOn,
+            reviewedBy,
+            image,
+            corImage,
+            paymentStatus
         ) {
 
-            proofImage.src = '';
+            /*
+            |--------------------------------------------------------------------------
+            | RESET SUBMISSION STATE
+            |--------------------------------------------------------------------------
+            */
 
-            proofImage.classList.add('hidden');
-
-            noProofMessage.classList.remove('hidden');
-
-            proofOverlay.classList.add('hidden');
-
-        } else {
-
-            proofImage.src =
-                image;
+            approveSubmitting = false;
+            rejectSubmitting = false;
 
 
-            proofImage.classList.remove('hidden');
+            /*
+            |--------------------------------------------------------------------------
+            | RESET APPROVE BUTTON
+            |--------------------------------------------------------------------------
+            */
 
-            noProofMessage.classList.add('hidden');
+            const approveButton =
+                document.getElementById('approveButton');
 
-            proofOverlay.classList.remove('hidden');
+            if (approveButton) {
 
+                approveButton.disabled = false;
 
-            proofImage.onerror =
-                function() {
+                approveButton.classList.remove(
+                    'cursor-not-allowed',
+                    'opacity-60'
+                );
 
-                    this.classList.add('hidden');
+                approveButton.classList.add(
+                    'hover:bg-[#2b594a]'
+                );
 
-                    noProofMessage.classList.remove('hidden');
-
-                    proofOverlay.classList.add('hidden');
-
-                };
-
-        }
-
-
-        const corImageEl =
-            document.getElementById('modalCorImage');
-
-        const corImageContainer =
-            document.getElementById('corImageContainer');
-
-        const corPdfEl =
-            document.getElementById('modalCorPdf');
-
-        const noCorMessage =
-            document.getElementById('noCorMessage');
-
-        const corOverlay =
-            document.getElementById('corOverlay');
+                approveButton.textContent =
+                    'Approve';
+            }
 
 
-        // Reset COR display
+            /*
+            |--------------------------------------------------------------------------
+            | RESET PAYMENT INFORMATION
+            |--------------------------------------------------------------------------
+            */
 
-        corImageEl.src = '';
+            document.getElementById('modalName').textContent =
+                name || '-';
 
-        corImageContainer.classList.add('hidden');
-        corImageContainer.classList.remove('flex');
+            document.getElementById('modalFeeType').textContent =
+                feeType || '-';
 
-        corPdfEl.href = '#';
-        corPdfEl.classList.add('hidden');
-        corPdfEl.classList.remove('flex');
+            document.getElementById('modalPaymentTitle').textContent =
+                paymentTitle || '-';
 
-        noCorMessage.classList.add('hidden');
-        corOverlay.classList.add('hidden');
+            document.getElementById('modalAmount').textContent =
+                '₱' + parseFloat(amount || 0).toFixed(2);
+
+            document.getElementById('modalMethod').textContent =
+                paymentMethod || '-';
+
+            document.getElementById('modalReference').textContent =
+                referenceNumber || '--';
+
+            document.getElementById('modalDate').textContent =
+                dateSubmitted || '-';
+
+            document.getElementById('modalReviewedOn').textContent =
+                reviewedOn || '--';
+
+            document.getElementById('modalReviewedBy').textContent =
+                reviewedBy || '--';
 
 
-        if (!corImage) {
+            /*
+            |--------------------------------------------------------------------------
+            | PROOF OF PAYMENT
+            |--------------------------------------------------------------------------
+            */
 
-            // No COR
+            const proofImage =
+                document.getElementById('modalProof');
 
-            noCorMessage.classList.remove('hidden');
+            const noProofMessage =
+                document.getElementById('noProofMessage');
 
-        } else {
-
-            const cleanCorUrl =
-                corImage.split('?')[0].toLowerCase();
-
-            const isPdf =
-                cleanCorUrl.endsWith('.pdf');
+            const proofOverlay =
+                document.getElementById('proofOverlay');
 
 
-            if (isPdf) {
+            if (
+                paymentMethod === 'cash' ||
+                !image
+            ) {
 
-                // PDF COR
+                proofImage.src = '';
 
-                corPdfEl.href = corImage;
+                proofImage.classList.add(
+                    'hidden'
+                );
 
-                corPdfEl.classList.remove('hidden');
-                corPdfEl.classList.add('flex');
+                noProofMessage.classList.remove(
+                    'hidden'
+                );
+
+                proofOverlay.classList.add(
+                    'hidden'
+                );
 
             } else {
 
-                // IMAGE COR
+                proofImage.src =
+                    image;
 
-                corImageEl.src = corImage;
+                proofImage.classList.remove(
+                    'hidden'
+                );
 
-                corImageContainer.classList.remove('hidden');
-                corImageContainer.classList.add('flex');
+                noProofMessage.classList.add(
+                    'hidden'
+                );
 
-                corOverlay.classList.remove('hidden');
+                proofOverlay.classList.remove(
+                    'hidden'
+                );
 
-                corImageEl.onerror = function() {
 
-                    corImageContainer.classList.add('hidden');
-                    corImageContainer.classList.remove('flex');
+                proofImage.onerror =
+                    function() {
 
-                    corOverlay.classList.add('hidden');
+                        this.classList.add(
+                            'hidden'
+                        );
 
-                    noCorMessage.classList.remove('hidden');
+                        noProofMessage.classList.remove(
+                            'hidden'
+                        );
 
-                };
+                        proofOverlay.classList.add(
+                            'hidden'
+                        );
 
+                    };
             }
-        }
 
 
-        document.getElementById('approveForm').action =
-            '/admin/fees/' + id + '/approve';
+            /*
+            |--------------------------------------------------------------------------
+            | COR
+            |--------------------------------------------------------------------------
+            */
+
+            const corImageEl =
+                document.getElementById('modalCorImage');
+
+            const corImageContainer =
+                document.getElementById('corImageContainer');
+
+            const corPdfEl =
+                document.getElementById('modalCorPdf');
+
+            const noCorMessage =
+                document.getElementById('noCorMessage');
+
+            const corOverlay =
+                document.getElementById('corOverlay');
 
 
-        document.getElementById('rejectForm').action =
-            '/admin/fees/' + id + '/reject';
+            /*
+            |--------------------------------------------------------------------------
+            | RESET COR DISPLAY
+            |--------------------------------------------------------------------------
+            */
+
+            corImageEl.src = '';
+
+            corImageContainer.classList.add(
+                'hidden'
+            );
+
+            corImageContainer.classList.remove(
+                'flex'
+            );
+
+            corPdfEl.href = '#';
+
+            corPdfEl.classList.add(
+                'hidden'
+            );
+
+            corPdfEl.classList.remove(
+                'flex'
+            );
+
+            noCorMessage.classList.add(
+                'hidden'
+            );
+
+            corOverlay.classList.add(
+                'hidden'
+            );
 
 
-        const modal =
-            document.getElementById('paymentModal');
+            /*
+            |--------------------------------------------------------------------------
+            | DISPLAY COR
+            |--------------------------------------------------------------------------
+            */
 
+            if (!corImage) {
 
-        modal.classList.remove('hidden');
-
-        modal.classList.add('flex');
-
-        document.body.classList.add('overflow-hidden');
-
-        const rejectButton = document.querySelector(
-            '#rejectForm button[type="button"]'
-        );
-
-        if (rejectButton) {
-            if (paymentStatus === 'approved') {
-                rejectButton.disabled = true;
-                rejectButton.classList.add(
-                    'cursor-not-allowed',
-                    'opacity-40'
+                noCorMessage.classList.remove(
+                    'hidden'
                 );
-                rejectButton.classList.remove(
-                    'hover:bg-[#793d39]'
-                );
-                rejectButton.title = 'Approved payments cannot be rejected.';
+
             } else {
-                rejectButton.disabled = false;
-                rejectButton.classList.remove(
-                    'cursor-not-allowed',
-                    'opacity-40'
-                );
-                rejectButton.classList.add(
-                    'hover:bg-[#793d39]'
-                );
-                rejectButton.removeAttribute('title');
+
+                const cleanCorUrl =
+                    corImage
+                    .split('?')[0]
+                    .toLowerCase();
+
+                const isPdf =
+                    cleanCorUrl.endsWith('.pdf');
+
+
+                if (isPdf) {
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | PDF COR
+                    |--------------------------------------------------------------------------
+                    */
+
+                    corPdfEl.href =
+                        corImage;
+
+                    corPdfEl.classList.remove(
+                        'hidden'
+                    );
+
+                    corPdfEl.classList.add(
+                        'flex'
+                    );
+
+                } else {
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | IMAGE COR
+                    |--------------------------------------------------------------------------
+                    */
+
+                    corImageEl.src =
+                        corImage;
+
+                    corImageContainer.classList.remove(
+                        'hidden'
+                    );
+
+                    corImageContainer.classList.add(
+                        'flex'
+                    );
+
+                    corOverlay.classList.remove(
+                        'hidden'
+                    );
+
+
+                    corImageEl.onerror =
+                        function() {
+
+                            corImageContainer.classList.add(
+                                'hidden'
+                            );
+
+                            corImageContainer.classList.remove(
+                                'flex'
+                            );
+
+                            corOverlay.classList.add(
+                                'hidden'
+                            );
+
+                            noCorMessage.classList.remove(
+                                'hidden'
+                            );
+
+                        };
+                }
             }
-        }
-
-    }
 
 
-    function closePaymentModal() {
+            /*
+            |--------------------------------------------------------------------------
+            | SET FORM ACTIONS
+            |--------------------------------------------------------------------------
+            */
 
-        const modal =
-            document.getElementById('paymentModal');
+            document.getElementById('approveForm').action =
+                '/admin/fees/' + id + '/approve';
 
-
-        modal.classList.remove('flex');
-
-        modal.classList.add('hidden');
-
-        document.body.classList.remove('overflow-hidden');
-
-    }
+            document.getElementById('rejectForm').action =
+                '/admin/fees/' + id + '/reject';
 
 
-    document.addEventListener('click', function(event) {
-
-        const modal =
-            document.getElementById('paymentModal');
-
-
-        if (event.target === modal) {
-
-            closePaymentModal();
-
-        }
-
-    });
-
-
-    document.addEventListener('keydown', function(event) {
-
-        if (event.key === 'Escape') {
+            /*
+            |--------------------------------------------------------------------------
+            | PAYMENT MODAL
+            |--------------------------------------------------------------------------
+            */
 
             const modal =
                 document.getElementById('paymentModal');
 
+            modal.classList.remove(
+                'hidden'
+            );
 
-            if (
-                modal &&
-                modal.classList.contains('flex')
-            ) {
+            modal.classList.add(
+                'flex'
+            );
 
-                closePaymentModal();
+            document.body.classList.add(
+                'overflow-hidden'
+            );
 
+
+            /*
+            |--------------------------------------------------------------------------
+            | REJECT BUTTON STATUS
+            |--------------------------------------------------------------------------
+            */
+
+            const rejectButton =
+                document.getElementById('rejectButton');
+
+            if (rejectButton) {
+
+                if (paymentStatus === 'approved') {
+
+                    rejectButton.disabled = true;
+
+                    rejectButton.classList.add(
+                        'cursor-not-allowed',
+                        'opacity-40'
+                    );
+
+                    rejectButton.classList.remove(
+                        'hover:bg-[#793d39]'
+                    );
+
+                    rejectButton.title =
+                        'Approved payments cannot be rejected.';
+
+                } else {
+
+                    rejectButton.disabled = false;
+
+                    rejectButton.classList.remove(
+                        'cursor-not-allowed',
+                        'opacity-40'
+                    );
+
+                    rejectButton.classList.add(
+                        'hover:bg-[#793d39]'
+                    );
+
+                    rejectButton.removeAttribute(
+                        'title'
+                    );
+                }
             }
-
         }
 
-    });
-
-    function openRejectReasonModal() {
-
-        const modal =
-            document.getElementById('rejectReasonModal');
-
-        const textarea =
-            document.getElementById('rejectionReason');
-
-        const error =
-            document.getElementById('rejectionReasonError');
-
-        textarea.value = '';
-
-        error.classList.add('hidden');
-
-        modal.classList.remove('hidden');
-
-        modal.classList.add('flex');
-
-        textarea.focus();
-    }
-
-
-    function closeRejectReasonModal() {
-
-        const modal =
-            document.getElementById('rejectReasonModal');
-
-        modal.classList.remove('flex');
-
-        modal.classList.add('hidden');
-
-    }
-
-
-    function submitRejection() {
-
-        const textarea =
-            document.getElementById('rejectionReason');
-
-        const error =
-            document.getElementById('rejectionReasonError');
-
-        const reason =
-            textarea.value.trim();
-
-        if (!reason) {
-
-            error.classList.remove('hidden');
-
-            textarea.focus();
-
-            return;
-
-        }
-
-        error.classList.add('hidden');
 
         /*
         |--------------------------------------------------------------------------
-        | Add Rejection Reason To Form
+        | APPROVE SUBMISSION PROTECTION
         |--------------------------------------------------------------------------
         */
 
-        const rejectForm =
-            document.getElementById('rejectForm');
+        document.getElementById('approveForm').addEventListener(
+            'submit',
+            function(event) {
 
-        let reasonInput =
-            document.getElementById('rejectionReasonInput');
+                /*
+                |--------------------------------------------------------------------------
+                | BLOCK SECOND SUBMISSION
+                |--------------------------------------------------------------------------
+                */
 
-        if (!reasonInput) {
+                if (approveSubmitting) {
 
-            reasonInput =
-                document.createElement('input');
+                    event.preventDefault();
 
-            reasonInput.type = 'hidden';
+                    return;
+                }
 
-            reasonInput.name = 'rejection_reason';
 
-            reasonInput.id = 'rejectionReasonInput';
+                /*
+                |--------------------------------------------------------------------------
+                | LOCK SUBMISSION
+                |--------------------------------------------------------------------------
+                */
 
-            rejectForm.appendChild(reasonInput);
+                approveSubmitting = true;
 
+
+                const approveButton =
+                    document.getElementById('approveButton');
+
+
+                if (approveButton) {
+
+                    approveButton.disabled = true;
+
+                    approveButton.classList.remove(
+                        'hover:bg-[#2b594a]'
+                    );
+
+                    approveButton.classList.add(
+                        'cursor-not-allowed',
+                        'opacity-60'
+                    );
+
+                    approveButton.textContent =
+                        'Approving...';
+                }
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CLOSE PAYMENT MODAL
+        |--------------------------------------------------------------------------
+        */
+
+        function closePaymentModal() {
+
+            const modal =
+                document.getElementById('paymentModal');
+
+            modal.classList.remove(
+                'flex'
+            );
+
+            modal.classList.add(
+                'hidden'
+            );
+
+            document.body.classList.remove(
+                'overflow-hidden'
+            );
         }
 
-        reasonInput.value = reason;
 
-        closeRejectReasonModal();
+        /*
+        |--------------------------------------------------------------------------
+        | CLOSE PAYMENT MODAL WHEN CLICKING OUTSIDE
+        |--------------------------------------------------------------------------
+        */
 
-        rejectForm.submit();
-    }
-</script>
+        document.addEventListener(
+            'click',
+            function(event) {
+
+                const modal =
+                    document.getElementById('paymentModal');
+
+                if (
+                    modal &&
+                    event.target === modal
+                ) {
+
+                    closePaymentModal();
+                }
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ESCAPE KEY
+        |--------------------------------------------------------------------------
+        */
+
+        document.addEventListener(
+            'keydown',
+            function(event) {
+
+                if (event.key === 'Escape') {
+
+                    const modal =
+                        document.getElementById('paymentModal');
+
+                    if (
+                        modal &&
+                        modal.classList.contains('flex')
+                    ) {
+
+                        closePaymentModal();
+                    }
+                }
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | OPEN REJECTION REASON MODAL
+        |--------------------------------------------------------------------------
+        */
+
+        function openRejectReasonModal() {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Do not open if rejection is already being submitted
+            |--------------------------------------------------------------------------
+            */
+
+            if (rejectSubmitting) {
+
+                return;
+            }
+
+
+            const modal =
+                document.getElementById('rejectReasonModal');
+
+            const textarea =
+                document.getElementById('rejectionReason');
+
+            const error =
+                document.getElementById('rejectionReasonError');
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | RESET REASON
+            |--------------------------------------------------------------------------
+            */
+
+            textarea.value = '';
+
+            error.classList.add(
+                'hidden'
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | RESET CONFIRM REJECTION BUTTON
+            |--------------------------------------------------------------------------
+            */
+
+            const confirmRejectButton =
+                document.querySelector(
+                    '#rejectReasonModal button[onclick="submitRejection()"]'
+                );
+
+            if (confirmRejectButton) {
+
+                confirmRejectButton.disabled = false;
+
+                confirmRejectButton.classList.remove(
+                    'cursor-not-allowed',
+                    'opacity-60'
+                );
+
+                confirmRejectButton.classList.add(
+                    'hover:bg-[#793d39]'
+                );
+
+                confirmRejectButton.textContent =
+                    'Confirm Rejection';
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | OPEN MODAL
+            |--------------------------------------------------------------------------
+            */
+
+            modal.classList.remove(
+                'hidden'
+            );
+
+            modal.classList.add(
+                'flex'
+            );
+
+            textarea.focus();
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CLOSE REJECTION REASON MODAL
+        |--------------------------------------------------------------------------
+        */
+
+        function closeRejectReasonModal() {
+
+            const modal =
+                document.getElementById('rejectReasonModal');
+
+            modal.classList.remove(
+                'flex'
+            );
+
+            modal.classList.add(
+                'hidden'
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SUBMIT REJECTION
+        |--------------------------------------------------------------------------
+        */
+
+        function submitRejection() {
+
+            /*
+            |--------------------------------------------------------------------------
+            | BLOCK SECOND SUBMISSION
+            |--------------------------------------------------------------------------
+            */
+
+            if (rejectSubmitting) {
+
+                return;
+            }
+
+
+            const textarea =
+                document.getElementById('rejectionReason');
+
+            const error =
+                document.getElementById('rejectionReasonError');
+
+            const reason =
+                textarea.value.trim();
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | VALIDATE REASON
+            |--------------------------------------------------------------------------
+            */
+
+            if (!reason) {
+
+                error.classList.remove(
+                    'hidden'
+                );
+
+                textarea.focus();
+
+                return;
+            }
+
+            error.classList.add(
+                'hidden'
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | LOCK REJECTION SUBMISSION
+            |--------------------------------------------------------------------------
+            */
+
+            rejectSubmitting = true;
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | MAIN REJECT BUTTON
+            |--------------------------------------------------------------------------
+            */
+
+            const rejectButton =
+                document.getElementById('rejectButton');
+
+            if (rejectButton) {
+
+                rejectButton.disabled = true;
+
+                rejectButton.classList.add(
+                    'cursor-not-allowed',
+                    'opacity-60'
+                );
+
+                rejectButton.classList.remove(
+                    'hover:bg-[#793d39]'
+                );
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | CONFIRM REJECTION BUTTON
+            |--------------------------------------------------------------------------
+            */
+
+            const confirmRejectButton =
+                document.querySelector(
+                    '#rejectReasonModal button[onclick="submitRejection()"]'
+                );
+
+            if (confirmRejectButton) {
+
+                confirmRejectButton.disabled = true;
+
+                confirmRejectButton.classList.add(
+                    'cursor-not-allowed',
+                    'opacity-60'
+                );
+
+                confirmRejectButton.classList.remove(
+                    'hover:bg-[#793d39]'
+                );
+
+                confirmRejectButton.textContent =
+                    'Rejecting...';
+            }
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | ADD REJECTION REASON TO FORM
+            |--------------------------------------------------------------------------
+            */
+
+            const rejectForm =
+                document.getElementById('rejectForm');
+
+            let reasonInput =
+                document.getElementById(
+                    'rejectionReasonInput'
+                );
+
+
+            if (!reasonInput) {
+
+                reasonInput =
+                    document.createElement('input');
+
+                reasonInput.type =
+                    'hidden';
+
+                reasonInput.name =
+                    'rejection_reason';
+
+                reasonInput.id =
+                    'rejectionReasonInput';
+
+                rejectForm.appendChild(
+                    reasonInput
+                );
+            }
+
+
+            reasonInput.value =
+                reason;
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | CLOSE REASON MODAL
+            |--------------------------------------------------------------------------
+            */
+
+            closeRejectReasonModal();
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | SUBMIT FORM
+            |--------------------------------------------------------------------------
+            */
+
+            rejectForm.submit();
+        }
+    </script>

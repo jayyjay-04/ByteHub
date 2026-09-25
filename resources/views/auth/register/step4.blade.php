@@ -45,8 +45,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('register.complete') }}" enctype="multipart/form-data">
-
+    <form id="registrationForm" method="POST" action="{{ route('register.complete') }}" enctype="multipart/form-data">
         @csrf
 
         <div class="flex flex-col lg:flex-row gap-8">
@@ -1002,6 +1001,11 @@
         const registerBtn =
             document.getElementById('registerBtn');
 
+        const registrationForm =
+            document.getElementById('registrationForm');
+
+        let registrationSubmitting = false;
+
         const checkboxIcon =
             document.getElementById('checkboxIcon');
 
@@ -1100,6 +1104,36 @@
             }
 
         }
+
+        registrationForm.addEventListener(
+            'submit',
+            function(event) {
+
+                if (registrationSubmitting) {
+
+                    event.preventDefault();
+
+                    return;
+
+                }
+
+                registrationSubmitting = true;
+
+                registerBtn.disabled = true;
+
+                registerBtn.classList.remove(
+                    'bg-[#163f5c]'
+                );
+
+                registerBtn.classList.add(
+                    'bg-gray-400',
+                    'cursor-not-allowed'
+                );
+
+                registerBtn.textContent = 'Registering...';
+
+            }
+        );
 
         paymentMethod.addEventListener(
             'change',
