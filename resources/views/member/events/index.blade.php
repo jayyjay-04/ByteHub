@@ -10,6 +10,10 @@
 
 @section('content')
 
+    <x-alert-error />
+
+    <x-alert-success />
+
     <div class="h-[calc(100vh-120px)] overflow-y-auto overflow-x-hidden pr-2 max-w-7xl mx-auto">
 
         <!-- BANNER -->
