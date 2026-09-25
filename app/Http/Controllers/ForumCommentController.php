@@ -78,10 +78,10 @@ class ForumCommentController extends Controller
     }
 
     /*
-    |--------------------------------------------------------------------------
-    | Reply
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| Reply
+|--------------------------------------------------------------------------
+*/
 
     public function reply(
         StoreCommentRequest $request,
@@ -94,9 +94,12 @@ class ForumCommentController extends Controller
             ]);
         }
 
+        $post = $forumComment->post;
+
         if (
-            $forumComment->post->is_locked ||
-            $forumComment->post->moderation_status !== 'visible' ||
+            ! $post ||
+            $post->is_locked ||
+            $post->moderation_status !== 'visible' ||
             $forumComment->moderation_status !== 'visible'
         ) {
             abort(403);
@@ -122,7 +125,7 @@ class ForumCommentController extends Controller
             'moderation_status' => 'visible',
         ]);
 
-        $forumComment->post->update([
+        $post->update([
             'last_activity_at' => now(),
         ]);
 
@@ -139,7 +142,7 @@ class ForumCommentController extends Controller
                 auth()->user()->memberProfile->fullName().
                 ' replied to your comment.',
                 'forum',
-                route('forums.show', $forumComment->post)
+                route('forums.show', $post)
             );
         }
 
