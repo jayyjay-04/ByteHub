@@ -199,6 +199,12 @@
                             </div>
 
 
+                            @php
+                                $meeting = $announcement->meeting_id
+                                    ? \App\Models\Meeting::find($announcement->meeting_id)
+                                    : null;
+                            @endphp
+
                             <button type="button"
                                 class="readAnnouncementBtn text-xs font-semibold text-[#123f5e] hover:underline"
                                 data-id="{{ $announcement->id }}" data-title="{{ $announcement->title }}"
@@ -206,7 +212,12 @@
                                 data-pinned="{{ $announcement->pinned ? '1' : '0' }}" data-author="{{ $author }}"
                                 data-date="{{ $announcement->created_at->format('F d, Y') }}"
                                 data-image="{{ $announcementImageUrl }}"
-                                data-attachment="{{ $announcementAttachmentUrl }}">
+                                data-attachment="{{ $announcementAttachmentUrl }}"
+                                data-meeting="{{ $meeting ? '1' : '0' }}"
+                                data-meeting-date="{{ $meeting?->meeting_date ? \Carbon\Carbon::parse($meeting->meeting_date)->format('F d, Y') : '' }}"
+                                data-start-time="{{ $meeting?->meeting_time ? \Carbon\Carbon::parse($meeting->meeting_time)->format('g:i A') : '' }}"
+                                data-end-time="{{ $meeting?->end_time ? \Carbon\Carbon::parse($meeting->end_time)->format('g:i A') : '' }}"
+                                data-meeting-link="{{ $meeting?->meeting_link ?? '' }}">
 
                                 Read More
 

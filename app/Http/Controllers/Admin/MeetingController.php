@@ -111,8 +111,6 @@ class MeetingController extends Controller
 
             'meeting_link' => 'required|url',
 
-            'post_for' => 'required|in:officer,member,all',
-
             'meeting_date' => 'required|date',
 
             'start_time' => 'required|date_format:H:i',
@@ -146,9 +144,7 @@ class MeetingController extends Controller
 
             'title' => $meeting->title,
 
-            'body' => $meeting->description
-                ."\n\nMeeting Link: "
-                .$meeting->meeting_link,
+            'body' => $meeting->description,
 
             'category' => 'meeting',
 
@@ -185,8 +181,6 @@ class MeetingController extends Controller
 
             'meeting_link' => 'required|url',
 
-            'post_for' => 'required|in:officer,member,all',
-
             'meeting_date' => 'required|date',
 
             'start_time' => 'required|date_format:H:i',
@@ -220,9 +214,7 @@ class MeetingController extends Controller
 
                 'title' => $meeting->title,
 
-                'body' => $meeting->description
-                    ."\n\nMeeting Link: "
-                    .$meeting->meeting_link,
+                'body' => $meeting->description,
 
                 'category' => 'meeting',
 

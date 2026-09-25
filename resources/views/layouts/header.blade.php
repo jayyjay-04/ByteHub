@@ -16,7 +16,6 @@
                 xmlns="http://www.w3.org/2000/svg">
 
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
-
                 </path>
 
             </svg>
@@ -63,17 +62,15 @@
 
                 </div>
 
+
                 <!-- ANNOUNCEMENT LIST -->
                 <div id="announcementList" class="h-[225px] overflow-y-auto">
 
-
-
                     @forelse(\App\Models\Announcement::query()
-        ->orderByDesc('pinned')
-        ->latest()
-        ->take(5)
-        ->get()
-    as $announcement)
+                        ->orderByDesc('pinned')
+                        ->latest()
+                        ->take(5)
+                        ->get() as $announcement)
                         <div class="border-b px-4 py-3 hover:bg-gray-50">
 
                             <div class="flex min-w-0 items-start justify-between gap-2">
@@ -89,6 +86,7 @@
                                         </span>
                                     @endif
 
+
                                     <h3 class="min-w-0 break-words font-semibold text-sm text-gray-900">
 
                                         {{ $announcement->title }}
@@ -96,6 +94,7 @@
                                     </h3>
 
                                 </div>
+
 
                                 @php
                                     $badge = match ($announcement->category) {
@@ -109,20 +108,29 @@
 
                                 <span
                                     class="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium {{ $badge }}">
+
                                     {{ ucfirst($announcement->category) }}
+
                                 </span>
 
                             </div>
 
+
                             <p class="mt-2 break-words text-xs leading-5 text-gray-500">
+
                                 {{ Str::limit(strip_tags($announcement->body), 80) }}
+
                             </p>
+
 
                             <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
 
                                 <span class="text-[11px] text-gray-400">
+
                                     {{ $announcement->created_at->diffForHumans() }}
+
                                 </span>
+
 
                                 @php
 
@@ -134,7 +142,18 @@
                                         ? Storage::disk('public-bucket')->url($announcement->attachment)
                                         : '';
 
+                                    /*
+                                    |--------------------------------------------------------------------------
+                                    | Meeting Details
+                                    |--------------------------------------------------------------------------
+                                    */
+
+                                    $meeting = $announcement->meeting_id
+                                        ? \App\Models\Meeting::find($announcement->meeting_id)
+                                        : null;
+
                                 @endphp
+
 
                                 <button type="button"
                                     class="readAnnouncementBtn text-xs font-medium text-[#123f5e] hover:underline"
@@ -155,7 +174,12 @@
                                         ) }}"
                                     data-date="{{ $announcement->created_at->format('F d, Y') }}"
                                     data-views="{{ $announcement->views }}" data-image="{{ $announcementImageUrl }}"
-                                    data-attachment="{{ $announcementAttachmentUrl }}">
+                                    data-attachment="{{ $announcementAttachmentUrl }}"
+                                    data-meeting="{{ $meeting ? '1' : '0' }}"
+                                    data-meeting-date="{{ $meeting?->meeting_date ? \Carbon\Carbon::parse($meeting->meeting_date)->format('F d, Y') : '' }}"
+                                    data-start-time="{{ $meeting?->meeting_time ? \Carbon\Carbon::parse($meeting->meeting_time)->format('g:i A') : '' }}"
+                                    data-end-time="{{ $meeting?->end_time ? \Carbon\Carbon::parse($meeting->end_time)->format('g:i A') : '' }}"
+                                    data-meeting-link="{{ $meeting?->meeting_link ?? '' }}">
 
                                     Read More
 
@@ -168,14 +192,16 @@
                     @empty
 
                         <div class="p-5 text-center text-sm text-gray-500">
+
                             No announcements found.
+
                         </div>
                     @endforelse
 
                 </div>
 
-                <!-- VIEW ALL -->
 
+                <!-- VIEW ALL -->
                 <div class="border-t p-3 text-center">
 
                     <a href="{{ route('announcements.index') }}" class="text-xs font-semibold text-[#123f5e]">
@@ -218,7 +244,9 @@
 
 
                 @php
+
                     $unreadCount = auth()->user()->notifications()->where('is_read', false)->count();
+
                 @endphp
 
 
@@ -340,11 +368,14 @@
                 class="flex h-9 w-9 items-center justify-center rounded-full bg-[#123f5e] text-sm font-semibold text-white">
 
                 @php
+
                     $headerUser = auth()->user();
 
                     $headerProfile =
                         $headerUser->role === 'admin' ? $headerUser->adminProfile : $headerUser->memberProfile;
+
                 @endphp
+
 
                 {{ strtoupper(substr($headerProfile?->first_name ?? ($headerUser->username ?? 'U'), 0, 1)) }}{{ strtoupper(substr($headerProfile?->last_name ?? '', 0, 1)) }}
 
@@ -374,13 +405,15 @@
 
 
                 <!-- ACCOUNT SETTINGS -->
-                <a href="{{ $headerUser->role === 'admin' ? route('admin.account-settings.index') : route('member.account-settings.index') }}"
+                <a href="{{ $headerUser->role === 'admin'
+                    ? route('admin.account-settings.index')
+                    : route('member.account-settings.index') }}"
                     class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
 
                     <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
 
                         <path
-                            d="M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 10c-2.5 0-4.71 1.28-6 3.22.03 1.99 4 3.08 6 3.08 1.99 0 5.97-1.09 6-3.08-1.29-1.94-3.5-3.22-6-3.22z" />
+                            d="M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 10c-2.5 0-4.71 1.28-6 3.22.03-1.99 4-3.08-6 3.08-1.99 0-5.97 1.09-6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
 
                     </svg>
 
@@ -400,7 +433,7 @@
                         <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
 
                             <path
-                                d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2-.9-2-2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+                                d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2-.9-2-2v14c0 1.1.9 2-2 2z" />
 
                         </svg>
 
@@ -424,10 +457,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                                                                                                                                                                                                                    |--------------------------------------------------------------------------
-                                                                                                                                                                                                                    | Header Dropdown Helper
-                                                                                                                                                                                                                    |--------------------------------------------------------------------------
-                                                                                                                                                                                                                    */
+                    |--------------------------------------------------------------------------
+                    | Header Dropdown Helper
+                    |--------------------------------------------------------------------------
+                    */
 
         function closeAllHeaderDropdowns() {
 
@@ -450,9 +483,11 @@
 
         function resetHeaderIcons() {
 
-            const announcementIcon = document.getElementById('announcementIcon');
+            const announcementIcon =
+                document.getElementById('announcementIcon');
 
-            const calendarIcon = document.getElementById('calendarIcon');
+            const calendarIcon =
+                document.getElementById('calendarIcon');
 
 
             if (announcementIcon) {
@@ -479,11 +514,13 @@
         |--------------------------------------------------------------------------
         */
 
-        document.getElementById('notificationDropdown')?.addEventListener('click', function(e) {
+        document.getElementById('notificationDropdown')
+            ?.addEventListener('click', function(e) {
 
-            e.stopPropagation();
+                e.stopPropagation();
 
-        });
+            });
+
 
         /*
         |--------------------------------------------------------------------------
@@ -587,6 +624,7 @@
 
         }
 
+
         /*
         |--------------------------------------------------------------------------
         | Reposition Notification Dropdown When Opened
@@ -635,7 +673,6 @@
 
 
     <!-- HEADER SCRIPTS -->
-    @include('layouts.partials.scripts.calendar')
     @include('layouts.partials.scripts.announcement')
     @include('layouts.partials.scripts.notification')
     @include('layouts.partials.scripts.profile')

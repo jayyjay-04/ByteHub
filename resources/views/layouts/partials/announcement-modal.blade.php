@@ -14,16 +14,21 @@
 
         <!-- Cover -->
 
-        <img id="announcementModalImage" class="w-full h-72 object-cover hidden shrink-0" alt="Announcement cover photo">
+        <div id="announcementCoverContainer" class="hidden">
 
-        <div id="announcementPlaceholder" class="w-full h-72 bg-[#597892] flex items-center justify-center shrink-0">
+            <img id="announcementModalImage" class="w-full h-72 object-cover" alt="Announcement cover photo">
 
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-24 h-24 text-white" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor">
+            <div id="announcementPlaceholder"
+                class="hidden w-full h-72 bg-[#597892] items-center justify-center shrink-0">
 
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14-4H5m14 8H5" />
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-24 h-24 text-white" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
 
-            </svg>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14-4H5m14 8H5" />
+
+                </svg>
+
+            </div>
 
         </div>
 
@@ -80,6 +85,112 @@
             </div>
 
 
+            <!-- Meeting Details -->
+
+            <div id="meetingDetailsContainer" class="hidden mt-8 rounded-2xl border border-blue-200 bg-blue-50 p-5">
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-700" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+
+                        </svg>
+
+                    </div>
+
+                    <div>
+
+                        <h3 class="font-semibold text-gray-900">
+                            Meeting Details
+                        </h3>
+
+                        <p class="text-xs text-gray-500">
+                            Date and time for this meeting
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                    <!-- Date -->
+
+                    <div class="rounded-xl bg-white border border-blue-100 p-4">
+
+                        <p class="text-xs font-medium text-gray-500">
+                            Date
+                        </p>
+
+                        <p id="meetingDate" class="mt-1 font-semibold text-gray-900">
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- Start Time -->
+
+                    <div class="rounded-xl bg-white border border-blue-100 p-4">
+
+                        <p class="text-xs font-medium text-gray-500">
+                            Start Time
+                        </p>
+
+                        <p id="meetingStartTime" class="mt-1 font-semibold text-gray-900">
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- End Time -->
+
+                    <div class="rounded-xl bg-white border border-blue-100 p-4">
+
+                        <p class="text-xs font-medium text-gray-500">
+                            End Time
+                        </p>
+
+                        <p id="meetingEndTime" class="mt-1 font-semibold text-gray-900">
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Meeting Link -->
+
+                <div class="mt-4">
+
+                    <a id="meetingLink" href="#" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 rounded-xl bg-[#123f5e] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0e324b] transition">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13.828 10.172a4 4 0 010 5.656l-1.172 1.172a4 4 0 01-5.656-5.656l1.172-1.172m3-3l1.172-1.172a4 4 0 015.656 5.656l-1.172 1.172M8.5 15.5l7-7" />
+
+                        </svg>
+
+                        Join Meeting
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
             <!-- Attachment -->
 
             <div id="attachmentContainer" class="hidden mt-10">
@@ -111,24 +222,59 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
-        const modal = document.getElementById('announcementModal');
-        const closeModal = document.getElementById('closeAnnouncementModal');
+        const modal =
+            document.getElementById('announcementModal');
 
-        const modalImage = document.getElementById('announcementModalImage');
-        const placeholder = document.getElementById('announcementPlaceholder');
+        const closeModal =
+            document.getElementById('closeAnnouncementModal');
 
-        const modalTitle = document.getElementById('announcementModalTitle');
-        const modalPinned = document.getElementById('announcementPinned');
-        const modalCategory = document.getElementById('announcementCategory');
-        const modalAuthor = document.getElementById('announcementModalAuthor');
-        const modalDate = document.getElementById('announcementModalDate');
-        const modalBody = document.getElementById('announcementModalBody');
+        const coverContainer =
+            document.getElementById('announcementCoverContainer');
+
+        const modalImage =
+            document.getElementById('announcementModalImage');
+
+        const placeholder =
+            document.getElementById('announcementPlaceholder');
+
+        const modalTitle =
+            document.getElementById('announcementModalTitle');
+
+        const modalPinned =
+            document.getElementById('announcementPinned');
+
+        const modalCategory =
+            document.getElementById('announcementCategory');
+
+        const modalAuthor =
+            document.getElementById('announcementModalAuthor');
+
+        const modalDate =
+            document.getElementById('announcementModalDate');
+
+        const modalBody =
+            document.getElementById('announcementModalBody');
 
         const attachmentContainer =
             document.getElementById('attachmentContainer');
 
         const announcementAttachment =
             document.getElementById('announcementAttachment');
+
+        const meetingDetailsContainer =
+            document.getElementById('meetingDetailsContainer');
+
+        const meetingDate =
+            document.getElementById('meetingDate');
+
+        const meetingStartTime =
+            document.getElementById('meetingStartTime');
+
+        const meetingEndTime =
+            document.getElementById('meetingEndTime');
+
+        const meetingLink =
+            document.getElementById('meetingLink');
 
 
         /*
@@ -137,164 +283,328 @@
         |--------------------------------------------------------------------------
         */
 
-        document.querySelectorAll('.readAnnouncementBtn').forEach(function(button) {
+        document
+            .querySelectorAll('.readAnnouncementBtn')
+            .forEach(function(button) {
 
-            button.addEventListener('click', function() {
+                button.addEventListener('click', function() {
 
-                const title = this.dataset.title || '';
-                const body = this.dataset.body || '';
-                const category = this.dataset.category || '';
-                const pinned = this.dataset.pinned === '1';
-                const author = this.dataset.author || 'Unknown';
-                const date = this.dataset.date || '';
-                const image = this.dataset.image || '';
-                const attachment = this.dataset.attachment || '';
+                    const title =
+                        this.dataset.title || '';
 
+                    const body =
+                        this.dataset.body || '';
 
-                /*
-                |--------------------------------------------------------------------------
-                | Basic Information
-                |--------------------------------------------------------------------------
-                */
+                    const category =
+                        this.dataset.category || '';
 
-                modalTitle.textContent = title;
+                    const pinned =
+                        this.dataset.pinned === '1';
 
-                modalBody.textContent = body;
+                    const author =
+                        this.dataset.author || 'Unknown';
 
-                modalAuthor.textContent = 'By ' + author;
+                    const date =
+                        this.dataset.date || '';
 
-                modalDate.textContent = date;
+                    const image =
+                        this.dataset.image || '';
 
-
-                /*
-                |--------------------------------------------------------------------------
-                | Pinned
-                |--------------------------------------------------------------------------
-                */
-
-                if (pinned) {
-
-                    modalPinned.classList.remove('hidden');
-
-                } else {
-
-                    modalPinned.classList.add('hidden');
-
-                }
+                    const attachment =
+                        this.dataset.attachment || '';
 
 
-                /*
-                |--------------------------------------------------------------------------
-                | Category
-                |--------------------------------------------------------------------------
-                */
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Meeting Information
+                    |--------------------------------------------------------------------------
+                    */
 
-                modalCategory.textContent =
-                    category.charAt(0).toUpperCase() + category.slice(1);
+                    const isMeeting =
+                        category === 'meeting';
 
-                modalCategory.className =
-                    'rounded-full px-3 py-1 text-xs font-semibold';
+                    const meetingDateValue =
+                        this.dataset.meetingDate || '';
+
+                    const startTime =
+                        this.dataset.startTime || '';
+
+                    const endTime =
+                        this.dataset.endTime || '';
+
+                    const meetingLinkValue =
+                        this.dataset.meetingLink || '';
 
 
-                if (category === 'important') {
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Basic Information
+                    |--------------------------------------------------------------------------
+                    */
 
-                    modalCategory.classList.add(
-                        'bg-red-100',
-                        'text-red-700'
+                    modalTitle.textContent =
+                        title;
+
+                    modalBody.textContent =
+                        body;
+
+                    modalAuthor.textContent =
+                        'By ' + author;
+
+                    modalDate.textContent =
+                        date;
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Pinned
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (pinned) {
+
+                        modalPinned.classList.remove(
+                            'hidden'
+                        );
+
+                    } else {
+
+                        modalPinned.classList.add(
+                            'hidden'
+                        );
+
+                    }
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Category
+                    |--------------------------------------------------------------------------
+                    */
+
+                    modalCategory.textContent =
+                        category.charAt(0).toUpperCase() +
+                        category.slice(1);
+
+                    modalCategory.className =
+                        'rounded-full px-3 py-1 text-xs font-semibold';
+
+
+                    if (category === 'important') {
+
+                        modalCategory.classList.add(
+                            'bg-red-100',
+                            'text-red-700'
+                        );
+
+                    } else if (category === 'event') {
+
+                        modalCategory.classList.add(
+                            'bg-green-100',
+                            'text-green-700'
+                        );
+
+                    } else if (category === 'meeting') {
+
+                        modalCategory.classList.add(
+                            'bg-blue-100',
+                            'text-blue-700'
+                        );
+
+                    } else if (category === 'fees') {
+
+                        modalCategory.classList.add(
+                            'bg-yellow-100',
+                            'text-yellow-700'
+                        );
+
+                    } else {
+
+                        modalCategory.classList.add(
+                            'bg-gray-100',
+                            'text-gray-700'
+                        );
+
+                    }
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Cover Image
+                    |--------------------------------------------------------------------------
+                    |
+                    | Meeting announcements have:
+                    |
+                    | - No cover photo
+                    | - No placeholder
+                    | - No empty cover space
+                    |
+                    */
+
+                    if (isMeeting) {
+
+                        coverContainer.classList.add(
+                            'hidden'
+                        );
+
+                        modalImage.src = '';
+
+                        modalImage.classList.add(
+                            'hidden'
+                        );
+
+                        placeholder.classList.add(
+                            'hidden'
+                        );
+
+                        placeholder.classList.remove(
+                            'flex'
+                        );
+
+                    } else {
+
+                        coverContainer.classList.remove(
+                            'hidden'
+                        );
+
+                        if (image) {
+
+                            modalImage.src =
+                                image;
+
+                            modalImage.classList.remove(
+                                'hidden'
+                            );
+
+                            placeholder.classList.add(
+                                'hidden'
+                            );
+
+                            placeholder.classList.remove(
+                                'flex'
+                            );
+
+                        } else {
+
+                            modalImage.src = '';
+
+                            modalImage.classList.add(
+                                'hidden'
+                            );
+
+                            placeholder.classList.remove(
+                                'hidden'
+                            );
+
+                            placeholder.classList.add(
+                                'flex'
+                            );
+
+                        }
+
+                    }
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Attachment
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (attachment) {
+
+                        announcementAttachment.href =
+                            attachment;
+
+                        attachmentContainer.classList.remove(
+                            'hidden'
+                        );
+
+                    } else {
+
+                        announcementAttachment
+                            .removeAttribute('href');
+
+                        attachmentContainer.classList.add(
+                            'hidden'
+                        );
+
+                    }
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Meeting Details
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (
+                        isMeeting &&
+                        meetingDateValue &&
+                        startTime &&
+                        endTime &&
+                        meetingLinkValue
+                    ) {
+
+                        meetingDate.textContent =
+                            meetingDateValue;
+
+                        meetingStartTime.textContent =
+                            startTime;
+
+                        meetingEndTime.textContent =
+                            endTime;
+
+                        meetingLink.href =
+                            meetingLinkValue;
+
+                        meetingDetailsContainer.classList.remove(
+                            'hidden'
+                        );
+
+                    } else {
+
+                        meetingDate.textContent =
+                            '';
+
+                        meetingStartTime.textContent =
+                            '';
+
+                        meetingEndTime.textContent =
+                            '';
+
+                        meetingLink.removeAttribute(
+                            'href'
+                        );
+
+                        meetingDetailsContainer.classList.add(
+                            'hidden'
+                        );
+
+                    }
+
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Show Modal
+                    |--------------------------------------------------------------------------
+                    */
+
+                    modal.classList.remove(
+                        'hidden'
                     );
 
-                } else if (category === 'event') {
-
-                    modalCategory.classList.add(
-                        'bg-green-100',
-                        'text-green-700'
+                    modal.classList.add(
+                        'flex'
                     );
 
-                } else if (category === 'meeting') {
-
-                    modalCategory.classList.add(
-                        'bg-blue-100',
-                        'text-blue-700'
+                    document.body.classList.add(
+                        'overflow-hidden'
                     );
 
-                } else if (category === 'fees') {
-
-                    modalCategory.classList.add(
-                        'bg-yellow-100',
-                        'text-yellow-700'
-                    );
-
-                } else {
-
-                    modalCategory.classList.add(
-                        'bg-gray-100',
-                        'text-gray-700'
-                    );
-
-                }
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | Cover Image
-                |--------------------------------------------------------------------------
-                */
-
-                if (image) {
-
-                    modalImage.src = image;
-
-                    modalImage.classList.remove('hidden');
-
-                    placeholder.classList.add('hidden');
-
-                } else {
-
-                    modalImage.src = '';
-
-                    modalImage.classList.add('hidden');
-
-                    placeholder.classList.remove('hidden');
-
-                }
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | Attachment
-                |--------------------------------------------------------------------------
-                */
-
-                if (attachment) {
-
-                    announcementAttachment.href = attachment;
-
-                    attachmentContainer.classList.remove('hidden');
-
-                } else {
-
-                    announcementAttachment.removeAttribute('href');
-
-                    attachmentContainer.classList.add('hidden');
-
-                }
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | Show Modal
-                |--------------------------------------------------------------------------
-                */
-
-                modal.classList.remove('hidden');
-
-                modal.classList.add('flex');
-
-                document.body.classList.add('overflow-hidden');
+                });
 
             });
-
-        });
 
 
         /*
@@ -305,20 +615,29 @@
 
         function closeAnnouncementModal() {
 
-            modal.classList.add('hidden');
+            modal.classList.add(
+                'hidden'
+            );
 
-            modal.classList.remove('flex');
+            modal.classList.remove(
+                'flex'
+            );
 
-            document.body.classList.remove('overflow-hidden');
+            document.body.classList.remove(
+                'overflow-hidden'
+            );
 
         }
 
 
-        closeModal.addEventListener('click', function() {
+        closeModal.addEventListener(
+            'click',
+            function() {
 
-            closeAnnouncementModal();
+                closeAnnouncementModal();
 
-        });
+            }
+        );
 
 
         /*
@@ -327,15 +646,18 @@
         |--------------------------------------------------------------------------
         */
 
-        modal.addEventListener('click', function(event) {
+        modal.addEventListener(
+            'click',
+            function(event) {
 
-            if (event.target === modal) {
+                if (event.target === modal) {
 
-                closeAnnouncementModal();
+                    closeAnnouncementModal();
+
+                }
 
             }
-
-        });
+        );
 
 
         /*
@@ -344,18 +666,21 @@
         |--------------------------------------------------------------------------
         */
 
-        document.addEventListener('keydown', function(event) {
+        document.addEventListener(
+            'keydown',
+            function(event) {
 
-            if (
-                event.key === 'Escape' &&
-                !modal.classList.contains('hidden')
-            ) {
+                if (
+                    event.key === 'Escape' &&
+                    !modal.classList.contains('hidden')
+                ) {
 
-                closeAnnouncementModal();
+                    closeAnnouncementModal();
+
+                }
 
             }
-
-        });
+        );
 
     });
 </script>
