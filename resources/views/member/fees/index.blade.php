@@ -11,6 +11,7 @@
     <x-alert-error />
 
     <x-alert-success />
+
     <div class="h-[calc(100vh-120px)] flex flex-col gap-4 overflow-y-auto overflow-x-hidden pr-1 sm:pr-2">
 
         <!-- BANNER -->
