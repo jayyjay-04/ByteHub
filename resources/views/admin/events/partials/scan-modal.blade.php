@@ -458,10 +458,25 @@
                 const data =
                     result.data;
 
-
                 const message =
                     data?.message ||
                     'Scan failed. Please try again.';
+
+                const statusElement =
+                    document.getElementById('scanStatus');
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | RESET STATUS COLORS
+                |--------------------------------------------------------------------------
+                */
+
+                statusElement.classList.remove(
+                    'text-gray-500',
+                    'text-green-600',
+                    'text-red-600'
+                );
 
 
                 /*
@@ -475,9 +490,32 @@
                     data.success === true
                 ) {
 
-                    document.getElementById('scanStatus')
-                        .innerText =
+                    statusElement.innerText =
                         message;
+
+                    statusElement.classList.add(
+                        'text-green-600'
+                    );
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | PAYMENT NOT APPROVED
+                |--------------------------------------------------------------------------
+                */
+                else if (
+                    message ===
+                    'Event payment has not been approved. Attendance cannot be recorded.'
+                ) {
+
+                    statusElement.innerText =
+                        'Student has not paid. Attendance cannot be recorded.';
+
+                    statusElement.classList.add(
+                        'text-red-600'
+                    );
 
                 }
 
@@ -492,9 +530,12 @@
                     message === 'QR already scanned.'
                 ) {
 
-                    document.getElementById('scanStatus')
-                        .innerText =
+                    statusElement.innerText =
                         'QR already scanned.';
+
+                    statusElement.classList.add(
+                        'text-red-600'
+                    );
 
                 }
 
@@ -508,9 +549,12 @@
                     message === 'Invalid QR.'
                 ) {
 
-                    document.getElementById('scanStatus')
-                        .innerText =
+                    statusElement.innerText =
                         'Invalid QR.';
+
+                    statusElement.classList.add(
+                        'text-red-600'
+                    );
 
                 }
 
@@ -522,16 +566,19 @@
                 */
                 else {
 
-                    document.getElementById('scanStatus')
-                        .innerText =
+                    statusElement.innerText =
                         message;
+
+                    statusElement.classList.add(
+                        'text-red-600'
+                    );
 
                 }
 
 
                 /*
                 |--------------------------------------------------------------------------
-                | Show Next Scan
+                | SHOW NEXT SCAN
                 |--------------------------------------------------------------------------
                 */
 
@@ -540,6 +587,8 @@
                     .remove('hidden');
 
             })
+
+
 
 
             /*
