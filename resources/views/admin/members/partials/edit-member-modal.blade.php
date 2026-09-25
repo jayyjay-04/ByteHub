@@ -189,7 +189,6 @@
     function openEditMemberModal(
         id,
         firstName,
-        middleName,
         lastName,
         studentNumber,
         mobileNumber,

@@ -256,20 +256,19 @@
                                     @if (!$restricted)
                                         <button type="button"
                                             onclick="openEditMemberModal(
-                        '{{ $member->id }}',
-                        '{{ $member->first_name }}',
-                        '{{ $member->middle_name }}',
-                        '{{ $member->last_name }}',
-                        '{{ $member->student_number }}',
-                        '{{ $member->mobile_number }}',
-                        '{{ $member->facebook_link }}',
-                        '{{ $member->course }}',
-                        '{{ $member->year_level }}',
-                        '{{ $member->section }}',
-                        '{{ $member->user->status }}',
-                        '{{ $member->user->role }}',
-                        '{{ $member->user->officer_position }}'
-                    )"
+    '{{ $member->id }}',
+    '{{ $member->first_name }}',
+    '{{ $member->last_name }}',
+    '{{ $member->student_number }}',
+    '{{ $member->mobile_number }}',
+    '{{ $member->facebook_link }}',
+    '{{ $member->course }}',
+    '{{ $member->year_level }}',
+    '{{ $member->section }}',
+    '{{ $member->user->status }}',
+    '{{ $member->user->role }}',
+    '{{ $member->user->officer_position }}'
+)"
                                             class="flex items-center justify-center transition hover:opacity-70"
                                             title="Manage Members" aria-label="Manage Members">
 
