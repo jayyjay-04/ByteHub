@@ -593,176 +593,282 @@ class RegistrationController extends Controller
                 ]);
 
         }
-
         /*
         |--------------------------------------------------------------------------
         | Create Registration Records
         |--------------------------------------------------------------------------
+        |
+        | Lock the final registration process so that two requests using
+        | the same registration session cannot create the same account
+        | simultaneously.
+        |
         */
 
-        $registration = DB::transaction(function () use (
-            $request,
-            $validated,
-            $personal,
-            $emergency,
-            $account
-        ) {
+        $lockName =
+            'bytehub_registration_'.
+            sha1(
+                strtolower(
+                    trim(
+                        $account['username']
+                    )
+                )
+            );
 
-            $fee = Fee::findOrFail($validated['fee_id']);
+        $lock = DB::selectOne(
+            'SELECT GET_LOCK(?, 10) AS acquired',
+            [$lockName]
+        );
 
-            /*
-            |--------------------------------------------------------------------------
-            | Upload Proof of Payment
-            |--------------------------------------------------------------------------
-            */
+        if (! $lock || ! $lock->acquired) {
 
-            $proofPath = null;
+            return back()
+                ->withErrors([
+                    'registration' => 'Your registration is already being processed. Please wait and try again.',
+                ])
+                ->withInput();
+        }
 
-            if ($request->hasFile('proof_of_payment')) {
+        try {
 
-                $proofPath = $request
-                    ->file('proof_of_payment')
-                    ->store(
-                        'payment_proofs',
-                        'public-bucket'
+            $registration = DB::transaction(function () use (
+                $request,
+                $validated,
+                $personal,
+                $emergency,
+                $account
+            ) {
+
+                /*
+                |--------------------------------------------------------------------------
+                | Recheck Student Number
+                |--------------------------------------------------------------------------
+                |
+                | This check is intentionally inside the locked transaction.
+                | The earlier check is not sufficient by itself because two
+                | requests can pass it at the same time.
+                |
+                */
+
+                if (
+                    MemberProfile::where(
+                        'student_number',
+                        $personal['student_number']
+                    )->exists()
+                ) {
+
+                    throw new \RuntimeException(
+                        'This student number is already registered.'
                     );
+                }
 
-            }
+                /*
+                |--------------------------------------------------------------------------
+                | Recheck Username
+                |--------------------------------------------------------------------------
+                */
 
-            /*
-            |--------------------------------------------------------------------------
-            | Upload COR Document
-            |--------------------------------------------------------------------------
-            */
+                if (
+                    User::where(
+                        'username',
+                        $account['username']
+                    )->exists()
+                ) {
 
-            $corPath = null;
-
-            if ($request->hasFile('cor_document')) {
-
-                $corPath = $request
-                    ->file('cor_document')
-                    ->store(
-                        'cor_documents',
-                        'public-bucket'
+                    throw new \RuntimeException(
+                        'This username is already registered.'
                     );
+                }
 
-            }
+                /*
+                |--------------------------------------------------------------------------
+                | Recheck Email
+                |--------------------------------------------------------------------------
+                */
 
-            /*
-            |--------------------------------------------------------------------------
-            | Create User
-            |--------------------------------------------------------------------------
-            */
+                if (
+                    User::where(
+                        'email',
+                        $account['email']
+                    )->exists()
+                ) {
 
-            $user = User::create([
+                    throw new \RuntimeException(
+                        'This email address is already registered.'
+                    );
+                }
 
-                'username' => $account['username'],
+                $fee = Fee::findOrFail(
+                    $validated['fee_id']
+                );
 
-                'email' => $account['email'],
+                /*
+                |--------------------------------------------------------------------------
+                | Upload Proof of Payment
+                |--------------------------------------------------------------------------
+                */
 
-                'password' => Hash::make(
-                    $account['password']
-                ),
+                $proofPath = null;
 
-                'role' => 'applicant',
+                if ($request->hasFile('proof_of_payment')) {
 
-                'status' => 'pending',
+                    $proofPath = $request
+                        ->file('proof_of_payment')
+                        ->store(
+                            'payment_proofs',
+                            'public-bucket'
+                        );
+                }
 
-            ]);
+                /*
+                |--------------------------------------------------------------------------
+                | Upload COR Document
+                |--------------------------------------------------------------------------
+                */
 
-            /*
-            |--------------------------------------------------------------------------
-            | Create Member Profile
-            |--------------------------------------------------------------------------
-            */
+                $corPath = null;
 
-            $memberProfile = MemberProfile::create([
+                if ($request->hasFile('cor_document')) {
 
-                'user_id' => $user->id,
+                    $corPath = $request
+                        ->file('cor_document')
+                        ->store(
+                            'cor_documents',
+                            'public-bucket'
+                        );
+                }
 
-                'student_number' => $personal['student_number'],
+                /*
+                |--------------------------------------------------------------------------
+                | Create User
+                |--------------------------------------------------------------------------
+                */
 
-                'first_name' => $personal['first_name'],
+                $user = User::create([
 
-                'middle_name' => $personal['middle_name'] ?? null,
+                    'username' => $account['username'],
 
-                'last_name' => $personal['last_name'],
+                    'email' => $account['email'],
 
-                'facebook_link' => $personal['facebook_link'],
+                    'password' => Hash::make(
+                        $account['password']
+                    ),
 
-                'mobile_number' => $personal['mobile_number'],
+                    'role' => 'applicant',
 
-                'course' => $personal['course'],
+                    'status' => 'pending',
 
-                'year_level' => $personal['year_level'],
+                ]);
 
-                'section' => $personal['section'],
+                /*
+                |--------------------------------------------------------------------------
+                | Create Member Profile
+                |--------------------------------------------------------------------------
+                */
 
-            ]);
+                $memberProfile = MemberProfile::create([
 
-            /*
-            |--------------------------------------------------------------------------
-            | Create Emergency Contact
-            |--------------------------------------------------------------------------
-            */
+                    'user_id' => $user->id,
 
-            EmergencyContact::create([
+                    'student_number' => $personal['student_number'],
 
-                'user_id' => $user->id,
+                    'first_name' => $personal['first_name'],
 
-                'guardian_name' => $emergency['guardian_name'],
+                    'middle_name' => $personal['middle_name'] ?? null,
 
-                'relationship' => $emergency['relationship'],
+                    'last_name' => $personal['last_name'],
 
-                'contact_number' => $emergency['contact_number'],
+                    'facebook_link' => $personal['facebook_link'],
 
-                'province' => $emergency['province'],
+                    'mobile_number' => $personal['mobile_number'],
 
-                'city' => $emergency['city'],
+                    'course' => $personal['course'],
 
-                'barangay' => $emergency['barangay'],
+                    'year_level' => $personal['year_level'],
 
-                'street_address' => $emergency['street_address'],
+                    'section' => $personal['section'],
 
-            ]);
+                ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | Create Membership Payment
-            |--------------------------------------------------------------------------
-            */
+                /*
+                |--------------------------------------------------------------------------
+                | Create Emergency Contact
+                |--------------------------------------------------------------------------
+                */
 
-            MembershipPayment::create([
+                EmergencyContact::create([
 
-                'user_id' => $user->id,
+                    'user_id' => $user->id,
 
-                'fee_id' => $fee->id,
+                    'guardian_name' => $emergency['guardian_name'],
 
-                'amount' => $fee->amount,
+                    'relationship' => $emergency['relationship'],
 
-                'fee_type' => $fee->fee_type,
+                    'contact_number' => $emergency['contact_number'],
 
-                'payment_title' => $fee->title,
+                    'province' => $emergency['province'],
 
-                'payment_method' => $validated['payment_method'],
+                    'city' => $emergency['city'],
 
-                'reference_number' => $validated['payment_method'] === 'online'
-                        ? $validated['reference_number']
-                        : null,
+                    'barangay' => $emergency['barangay'],
 
-                'proof_of_payment' => $proofPath,
+                    'street_address' => $emergency['street_address'],
 
-                'cor_document' => $corPath,
+                ]);
 
-                'payment_status' => 'pending',
+                /*
+                |--------------------------------------------------------------------------
+                | Create Membership Payment
+                |--------------------------------------------------------------------------
+                */
 
-            ]);
+                MembershipPayment::create([
 
-            return [
-                'user' => $user,
-                'memberProfile' => $memberProfile,
-            ];
-        });
+                    'user_id' => $user->id,
+
+                    'fee_id' => $fee->id,
+
+                    'amount' => $fee->amount,
+
+                    'fee_type' => $fee->fee_type,
+
+                    'payment_title' => $fee->title,
+
+                    'payment_method' => $validated['payment_method'],
+
+                    'reference_number' => $validated['payment_method'] === 'online'
+                            ? $validated['reference_number']
+                            : null,
+
+                    'proof_of_payment' => $proofPath,
+
+                    'cor_document' => $corPath,
+
+                    'payment_status' => 'pending',
+
+                ]);
+
+                return [
+                    'user' => $user,
+
+                    'memberProfile' => $memberProfile,
+                ];
+            });
+
+        } catch (\RuntimeException $e) {
+
+            return back()
+                ->withErrors([
+                    'registration' => $e->getMessage(),
+                ])
+                ->withInput();
+
+        } finally {
+
+            DB::selectOne(
+                'SELECT RELEASE_LOCK(?) AS released',
+                [$lockName]
+            );
+        }
 
         /*
         |--------------------------------------------------------------------------
