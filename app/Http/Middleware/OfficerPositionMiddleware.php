@@ -50,7 +50,10 @@ class OfficerPositionMiddleware
 
         if ($user->role !== 'officer') {
 
-            abort(403);
+            return redirect()->back()->with(
+                'error',
+                'You have no access to this feature.'
+            );
 
         }
 
@@ -66,7 +69,10 @@ class OfficerPositionMiddleware
             true
         )) {
 
-            abort(403);
+            return redirect()->back()->with(
+                'error',
+                'You have no access to this feature.'
+            );
 
         }
 
