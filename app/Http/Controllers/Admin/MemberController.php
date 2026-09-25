@@ -550,6 +550,56 @@ class MemberController extends Controller
         }
 
         /*
+|--------------------------------------------------------------------------
+| Prevent Duplicate Officer Positions
+|--------------------------------------------------------------------------
+|
+| Each officer position can only be assigned to one account.
+|
+*/
+
+        if (
+            $newRole === 'officer' &&
+            ! empty($newOfficerPosition)
+        ) {
+
+            $positionAlreadyTaken = User::where(
+                'officer_position',
+                $newOfficerPosition
+            )
+                ->where(
+                    'id',
+                    '!=',
+                    $member->user->id
+                )
+                ->exists();
+
+            if ($positionAlreadyTaken) {
+
+                $positionName = match ($newOfficerPosition) {
+
+                    'president' => 'President',
+
+                    'vice_president_internal' => 'Vice President Internal',
+
+                    'secretary' => 'Secretary',
+
+                    'treasurer' => 'Treasurer',
+
+                    'pro' => 'PRO',
+
+                    default => 'This officer position',
+
+                };
+
+                return back()->with(
+                    'error',
+                    "{$positionName} position is already occupied."
+                );
+            }
+        }
+
+        /*
         |--------------------------------------------------------------------------
         | Remove Officer Position From Non-Officers
         |--------------------------------------------------------------------------
