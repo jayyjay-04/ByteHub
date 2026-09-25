@@ -973,20 +973,14 @@ class EventController extends Controller
                 ->flip();
 
             $participants = $event->registrations
-
-                /*
-                |--------------------------------------------------------------------------
-                | Do Not Show Cancelled Registrations
-                |--------------------------------------------------------------------------
-                */
-
                 ->filter(function ($registration) {
 
-                    return $registration->status !==
-                        'cancelled';
+                    return
+                        $registration->status !== 'cancelled'
+                        && $registration->user !== null
+                        && $registration->user->memberProfile !== null;
 
                 })
-
                 ->map(function ($registration) use (
                     $event,
                     $attendanceMap,
@@ -1095,7 +1089,6 @@ class EventController extends Controller
                             ),
                     ];
                 })
-
                 ->values();
 
         } else {
