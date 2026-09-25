@@ -1685,10 +1685,10 @@ class FeeManagementController extends Controller
     }
 
     /*
-    |--------------------------------------------------------------------------
-    | Generate Membership Assets
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| Generate Membership Assets
+|--------------------------------------------------------------------------
+*/
 
     private function generateMembershipAssets(
         MembershipPayment $payment
@@ -1724,6 +1724,10 @@ class FeeManagementController extends Controller
         | is executed. This means only one request can generate a
         | membership ID at a time.
         |
+        | withTrashed() is required because membership_id is UNIQUE
+        | in the database. Soft-deleted profiles still occupy their
+        | membership IDs and therefore must be considered unavailable.
+        |
         */
 
         $latestMembershipId = null;
@@ -1735,7 +1739,7 @@ class FeeManagementController extends Controller
 
         } else {
 
-            $latestMembershipId = MemberProfile::query()
+            $latestMembershipId = MemberProfile::withTrashed()
                 ->whereNotNull('membership_id')
                 ->max('membership_id');
 
@@ -1747,10 +1751,14 @@ class FeeManagementController extends Controller
             |--------------------------------------------------------------------------
             | Final Availability Check
             |--------------------------------------------------------------------------
+            |
+            | Check active AND soft-deleted profiles because the database
+            | unique constraint applies to both.
+            |
             */
 
             while (
-                MemberProfile::query()
+                MemberProfile::withTrashed()
                     ->where(
                         'membership_id',
                         $membershipId
