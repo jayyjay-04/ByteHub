@@ -311,9 +311,9 @@ class MemberController extends Controller
         $this->authorizeArchivedMemberViewing();
 
         $members = MemberProfile::onlyTrashed()
-            ->with('user')
-            ->latest()
-            ->get();
+                  ->with('user')
+                  ->orderBy('deleted_at', 'desc')
+                  ->get();
 
         return view(
             'admin.members.partials.archived-members-table',
