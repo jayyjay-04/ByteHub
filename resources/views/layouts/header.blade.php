@@ -457,10 +457,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                    |--------------------------------------------------------------------------
-                    | Header Dropdown Helper
-                    |--------------------------------------------------------------------------
-                    */
+                        |--------------------------------------------------------------------------
+                        | Header Dropdown Helper
+                        |--------------------------------------------------------------------------
+                        */
 
         function closeAllHeaderDropdowns() {
 
@@ -674,6 +674,7 @@
 
     <!-- HEADER SCRIPTS -->
     @include('layouts.partials.scripts.announcement')
+    @include('layouts.partials.scripts.calendar')
     @include('layouts.partials.scripts.notification')
     @include('layouts.partials.scripts.profile')
 
