@@ -364,42 +364,40 @@
         <!-- PROFILE -->
         <div class="relative">
 
+            <!-- PROFILE BUTTON -->
             <button id="profileButton" type="button" aria-label="Profile menu" title="Profile"
                 class="flex h-9 w-9 items-center justify-center rounded-full bg-[#123f5e] text-sm font-semibold text-white">
-
                 @php
-
                     $headerUser = auth()->user();
 
                     $headerProfile =
                         $headerUser->role === 'admin' ? $headerUser->adminProfile : $headerUser->memberProfile;
-
                 @endphp
 
-
-                {{ strtoupper(substr($headerProfile?->first_name ?? ($headerUser->username ?? 'U'), 0, 1)) }}{{ strtoupper(substr($headerProfile?->last_name ?? '', 0, 1)) }}
-
+                {{ strtoupper(substr($headerProfile?->first_name ?? ($headerUser->username ?? 'U'), 0, 1)) }}
+                {{ strtoupper(substr($headerProfile?->last_name ?? '', 0, 1)) }}
             </button>
 
 
             <!-- PROFILE DROPDOWN -->
             <div id="profileMenu"
-                class="hidden absolute right-0 mt-3 w-[calc(100vw-1.5rem)] max-w-[240px] overflow-hidden rounded-xl border bg-white py-2 shadow-lg z-50 sm:w-60">
+                class="hidden absolute right-0 z-50 mt-3 w-[calc(100vw-1.5rem)] max-w-[240px] overflow-hidden rounded-xl border bg-white py-2 shadow-lg sm:w-60">
 
+                <!-- MY PROFILE -->
                 @if ($headerUser->role !== 'admin')
-                    <!-- MY PROFILE -->
                     <a href="{{ route('member.profile.index') }}"
-                        class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
+                        class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] transition hover:bg-gray-50">
 
-                        <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-
-                            <path
-                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
-
+                        <!-- PROFILE ICON -->
+                        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                         </svg>
 
-                        My Profile
-
+                        <span>
+                            My Profile
+                        </span>
                     </a>
                 @endif
 
@@ -408,43 +406,52 @@
                 <a href="{{ $headerUser->role === 'admin'
                     ? route('admin.account-settings.index')
                     : route('member.account-settings.index') }}"
-                    class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] hover:bg-gray-50">
+                    class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] transition hover:bg-gray-50">
 
-                    <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                    <!-- SETTINGS ICON -->
+                    <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.592c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a6.759 6.759 0 0 1 0 .255c-.008.378.137.75.43.992l1.003.827c.424.35.534.955.26 1.431l-1.296 2.247a1.125 1.125 0 0 1-1.37.49l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.542-.56.94-1.11.94h-2.592c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.063-.374-.313-.686-.645-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.075-.124l-1.217.456a1.125 1.125 0 0 1-1.37-.49l-1.296-2.247a1.125 1.125 0 0 1 .26-1.431l1.003-.827c.293-.242.438-.614.43-.992a6.759 6.759 0 0 1 0-.255c.008-.379-.137-.751-.43-.992l-1.003-.827a1.125 1.125 0 0 1-.26-1.431l1.296-2.247a1.125 1.125 0 0 1 1.37-.49l1.217.456c.355.133.75.072 1.076-.124.072-.044.146-.086.22-.128.331-.183.581-.495.644-.869l.213-1.281Z" />
 
-                        <path
-                            d="M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 10c-2.5 0-4.71 1.28-6 3.22.03-1.99 4-3.08-6 3.08-1.99 0-5.97 1.09-6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
-
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                     </svg>
 
-                    Account Settings
-
+                    <span>
+                        Account Settings
+                    </span>
                 </a>
+
+
+                <!-- DIVIDER -->
+                <div class="my-1 border-t border-gray-100"></div>
 
 
                 <!-- LOGOUT -->
                 <form method="POST" action="{{ route('logout') }}">
-
                     @csrf
 
                     <button type="submit"
-                        class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[#123f5e] hover:bg-gray-50">
+                        class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[#123f5e] transition hover:bg-gray-50">
 
-                        <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <!-- LOGOUT ICON -->
+                        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15.75 9V5.625A2.625 2.625 0 0 0 13.125 3h-6.75A2.625 2.625 0 0 0 3.75 5.625v12.75A2.625 2.625 0 0 0 6.375 21h6.75a2.625 2.625 0 0 0 2.625-2.625V15" />
 
-                            <path
-                                d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2-.9-2-2v14c0 1.1.9 2-2 2z" />
-
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9l3-3m0 0 3 3m-3-3v12" transform="rotate(90 15 12)" />
                         </svg>
 
-                        Logout
-
+                        <span>
+                            Logout
+                        </span>
                     </button>
-
                 </form>
 
             </div>
-
         </div>
 
     </div>
@@ -457,10 +464,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                        |--------------------------------------------------------------------------
-                        | Header Dropdown Helper
-                        |--------------------------------------------------------------------------
-                        */
+                            |--------------------------------------------------------------------------
+                            | Header Dropdown Helper
+                            |--------------------------------------------------------------------------
+                            */
 
         function closeAllHeaderDropdowns() {
 
