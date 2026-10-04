@@ -18,8 +18,10 @@ class StudentRecordController extends Controller
 
     public function index()
     {
-        $students = StudentRecord::orderBy('student_number')
-            ->paginate(25);
+        $students =
+            StudentRecord::orderBy(
+                'student_number'
+            )->paginate(25);
 
         return view(
             'admin.student-records.index',
@@ -31,10 +33,30 @@ class StudentRecordController extends Controller
     |--------------------------------------------------------------------------
     | Import CSV
     |--------------------------------------------------------------------------
+    |
+    | IMPORTANT:
+    |
+    | This importer DOES NOT delete the existing student list.
+    |
+    | Existing student number:
+    |     -> update record
+    |
+    | New student number:
+    |     -> create record
+    |
+    | Existing database records not included in the uploaded CSV:
+    |     -> remain untouched
+    |
     */
 
     public function import(Request $request)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Uploaded File
+        |--------------------------------------------------------------------------
+        */
+
         $request->validate([
             'csv_file' => [
                 'required',
@@ -46,22 +68,27 @@ class StudentRecordController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Open Uploaded CSV
+        | Open CSV
         |--------------------------------------------------------------------------
         */
 
-        $file = $request->file('csv_file');
+        $file =
+            $request->file(
+                'csv_file'
+            );
 
-        $handle = fopen(
-            $file->getRealPath(),
-            'r'
-        );
+        $handle =
+            fopen(
+                $file->getRealPath(),
+                'r'
+            );
 
         if (! $handle) {
 
-            return back()->withErrors([
-                'csv_file' => 'Unable to read the uploaded CSV file.',
-            ]);
+            return back()
+                ->withErrors([
+                    'csv_file' => 'Unable to read the uploaded CSV file.',
+                ]);
 
         }
 
@@ -71,60 +98,74 @@ class StudentRecordController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $rawHeaders = fgetcsv($handle);
+        $rawHeaders =
+            fgetcsv(
+                $handle
+            );
 
         if (! $rawHeaders) {
 
             fclose($handle);
 
-            return back()->withErrors([
-                'csv_file' => 'The CSV file is empty.',
-            ]);
+            return back()
+                ->withErrors([
+                    'csv_file' => 'The CSV file is empty.',
+                ]);
 
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Normalize Header Names
+        | Normalize Headers
         |--------------------------------------------------------------------------
         */
 
-        $headers = array_map(
-            function ($header) {
+        $headers =
+            array_map(
 
-                /*
-                 * Remove UTF-8 BOM.
-                 */
+                function ($header) {
 
-                $header = preg_replace(
-                    '/^\xEF\xBB\xBF/',
-                    '',
-                    $header
-                );
+                    /*
+                     * Remove UTF-8 BOM.
+                     */
 
-                /*
-                 * Lowercase and trim.
-                 */
+                    $header =
+                        preg_replace(
+                            '/^\xEF\xBB\xBF/',
+                            '',
+                            $header
+                        );
 
-                $header = strtolower(
-                    trim($header)
-                );
+                    /*
+                     * Convert header to lowercase.
+                     */
 
-                /*
-                 * Convert spaces and dashes to underscores.
-                 */
+                    $header =
+                        strtolower(
+                            trim($header)
+                        );
 
-                $header = str_replace(
-                    [' ', '-'],
-                    '_',
-                    $header
-                );
+                    /*
+                     * Convert spaces and hyphens
+                     * to underscores.
+                     */
 
-                return $header;
+                    $header =
+                        str_replace(
+                            [
+                                ' ',
+                                '-',
+                            ],
+                            '_',
+                            $header
+                        );
 
-            },
-            $rawHeaders
-        );
+                    return $header;
+
+                },
+
+                $rawHeaders
+            );
 
         /*
         |--------------------------------------------------------------------------
@@ -158,6 +199,12 @@ class StudentRecordController extends Controller
 
         ];
 
+        /*
+        |--------------------------------------------------------------------------
+        | Check Missing Headers
+        |--------------------------------------------------------------------------
+        */
+
         foreach (
             $requiredHeaders as $requiredHeader
         ) {
@@ -172,10 +219,11 @@ class StudentRecordController extends Controller
 
                 fclose($handle);
 
-                return back()->withErrors([
-                    'csv_file' => 'Missing required CSV column: '
-                        .$requiredHeader,
-                ]);
+                return back()
+                    ->withErrors([
+                        'csv_file' => 'Missing required CSV column: '
+                            .$requiredHeader,
+                    ]);
 
             }
 
@@ -183,13 +231,19 @@ class StudentRecordController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Read Student Rows
+        | Prepare Imported Students
         |--------------------------------------------------------------------------
         */
 
         $students = [];
 
         $lineNumber = 1;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Read CSV Rows
+        |--------------------------------------------------------------------------
+        */
 
         while (
             ($row = fgetcsv($handle)) !== false
@@ -225,7 +279,8 @@ class StudentRecordController extends Controller
             */
 
             if (
-                count($row) !== count($headers)
+                count($row) !==
+                count($headers)
             ) {
 
                 fclose($handle);
@@ -238,14 +293,15 @@ class StudentRecordController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Combine Header And Row
+            | Combine Header + Row
             |--------------------------------------------------------------------------
             */
 
-            $data = array_combine(
-                $headers,
-                $row
-            );
+            $data =
+                array_combine(
+                    $headers,
+                    $row
+                );
 
             if (! $data) {
 
@@ -259,98 +315,182 @@ class StudentRecordController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Clean Step 1 Values
+            | STEP 1 DATA
             |--------------------------------------------------------------------------
             */
+
+            /*
+             * Student Number
+             */
 
             $studentNumber =
                 preg_replace(
                     '/\D/',
                     '',
                     trim(
-                        $data['student_number'] ?? ''
+                        $data[
+                            'student_number'
+                        ] ?? ''
                     )
                 );
 
+            /*
+             * First Name
+             */
+
             $firstName =
                 trim(
-                    $data['first_name'] ?? ''
+                    $data[
+                        'first_name'
+                    ] ?? ''
                 );
+
+            /*
+             * Middle Name
+             */
 
             $middleName =
                 trim(
-                    $data['middle_name'] ?? ''
+                    $data[
+                        'middle_name'
+                    ] ?? ''
                 );
+
+            /*
+             * Last Name
+             */
 
             $lastName =
                 trim(
-                    $data['last_name'] ?? ''
+                    $data[
+                        'last_name'
+                    ] ?? ''
                 );
+
+            /*
+             * Student Mobile Number
+             */
 
             $mobileNumber =
                 preg_replace(
                     '/\D/',
                     '',
                     trim(
-                        $data['mobile_number'] ?? ''
+                        $data[
+                            'mobile_number'
+                        ] ?? ''
                     )
                 );
 
+            /*
+             * Year Level
+             */
+
             $yearLevel =
                 trim(
-                    $data['year_level'] ?? ''
+                    $data[
+                        'year_level'
+                    ] ?? ''
                 );
+
+            /*
+             * Section
+             */
 
             $section =
                 strtoupper(
                     trim(
-                        $data['section'] ?? ''
+                        $data[
+                            'section'
+                        ] ?? ''
                     )
                 );
 
             /*
             |--------------------------------------------------------------------------
-            | Clean Step 2 Values
+            | STEP 2 DATA
             |--------------------------------------------------------------------------
             */
 
+            /*
+             * Guardian Name
+             */
+
             $guardianName =
                 trim(
-                    $data['guardian_name'] ?? ''
+                    $data[
+                        'guardian_name'
+                    ] ?? ''
                 );
+
+            /*
+             * Relationship
+             */
 
             $relationship =
                 trim(
-                    $data['relationship'] ?? ''
+                    $data[
+                        'relationship'
+                    ] ?? ''
                 );
+
+            /*
+             * Guardian Contact Number
+             */
 
             $guardianContactNumber =
                 preg_replace(
                     '/\D/',
                     '',
                     trim(
-                        $data['guardian_contact_number'] ?? ''
+                        $data[
+                            'guardian_contact_number'
+                        ] ?? ''
                     )
                 );
 
+            /*
+             * Province
+             */
+
             $province =
                 trim(
-                    $data['province'] ?? ''
+                    $data[
+                        'province'
+                    ] ?? ''
                 );
+
+            /*
+             * City
+             */
 
             $city =
                 trim(
-                    $data['city'] ?? ''
+                    $data[
+                        'city'
+                    ] ?? ''
                 );
+
+            /*
+             * Barangay
+             */
 
             $barangay =
                 trim(
-                    $data['barangay'] ?? ''
+                    $data[
+                        'barangay'
+                    ] ?? ''
                 );
+
+            /*
+             * Street Address
+             */
 
             $streetAddress =
                 trim(
-                    $data['street_address'] ?? ''
+                    $data[
+                        'street_address'
+                    ] ?? ''
                 );
 
             /*
@@ -360,7 +500,9 @@ class StudentRecordController extends Controller
             */
 
             if (
-                strlen($studentNumber) !== 10
+                strlen(
+                    $studentNumber
+                ) !== 10
             ) {
 
                 fclose($handle);
@@ -394,9 +536,6 @@ class StudentRecordController extends Controller
             |--------------------------------------------------------------------------
             | Validate Student Mobile Number
             |--------------------------------------------------------------------------
-            |
-            | Student mobile number must contain 11 digits and start with 09.
-            |
             */
 
             if (
@@ -541,7 +680,7 @@ class StudentRecordController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Validate City / Municipality
+            | Validate City
             |--------------------------------------------------------------------------
             */
 
@@ -595,17 +734,18 @@ class StudentRecordController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Skip Duplicate Student Numbers Inside CSV
+            | Duplicate Student Number Inside Same CSV
             |--------------------------------------------------------------------------
             |
-            | If a student number appears more than once, ByteHub keeps the
-            | first occurrence and ignores later duplicate rows.
+            | Keep the first occurrence.
             |
             */
 
             if (
                 isset(
-                    $students[$studentNumber]
+                    $students[
+                        $studentNumber
+                    ]
                 )
             ) {
 
@@ -615,11 +755,13 @@ class StudentRecordController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Prepare Student Record
+            | Prepare Student Data
             |--------------------------------------------------------------------------
             */
 
-            $students[$studentNumber] = [
+            $students[
+                $studentNumber
+            ] = [
 
                 /*
                  * Step 1
@@ -659,14 +801,6 @@ class StudentRecordController extends Controller
 
                 'street_address' => $streetAddress,
 
-                /*
-                 * Timestamps
-                 */
-
-                'created_at' => now(),
-
-                'updated_at' => now(),
-
             ];
 
         }
@@ -689,58 +823,163 @@ class StudentRecordController extends Controller
             empty($students)
         ) {
 
-            return back()->withErrors([
-                'csv_file' => 'The CSV file does not contain any student records.',
-            ]);
+            return back()
+                ->withErrors([
+                    'csv_file' => 'The CSV file does not contain any student records.',
+                ]);
 
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Replace Existing Official Student List
+        | Import Counters
+        |--------------------------------------------------------------------------
+        */
+
+        $addedCount = 0;
+
+        $updatedCount = 0;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Add / Update Records
         |--------------------------------------------------------------------------
         |
-        | Everything is done inside a transaction.
+        | IMPORTANT:
         |
-        | The existing student list is only removed after the uploaded CSV
-        | has already passed validation.
+        | We DO NOT call:
+        |
+        | StudentRecord::query()->delete();
+        |
+        | Existing records remain.
         |
         */
 
         DB::transaction(
-            function () use ($students) {
+            function () use (
+                $students,
+                &$addedCount,
+                &$updatedCount
+            ) {
 
-                /*
-                 * Remove old official list.
-                 */
+                foreach (
+                    $students as $studentData
+                ) {
 
-                StudentRecord::query()
-                    ->delete();
+                    /*
+                     * Check whether this student
+                     * already exists.
+                     */
 
-                /*
-                 * Insert new official list.
-                 */
+                    $existingStudent =
+                        StudentRecord::where(
+                            'student_number',
+                            $studentData[
+                                'student_number'
+                            ]
+                        )->first();
 
-                StudentRecord::insert(
-                    array_values(
-                        $students
-                    )
-                );
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Existing Student
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if ($existingStudent) {
+
+                        /*
+                         * Update the existing record
+                         * with the latest CSV values.
+                         */
+
+                        $existingStudent->update([
+                            'first_name' => $studentData[
+                                    'first_name'
+                                ],
+
+                            'middle_name' => $studentData[
+                                    'middle_name'
+                                ],
+
+                            'last_name' => $studentData[
+                                    'last_name'
+                                ],
+
+                            'mobile_number' => $studentData[
+                                    'mobile_number'
+                                ],
+
+                            'year_level' => $studentData[
+                                    'year_level'
+                                ],
+
+                            'section' => $studentData[
+                                    'section'
+                                ],
+
+                            'guardian_name' => $studentData[
+                                    'guardian_name'
+                                ],
+
+                            'relationship' => $studentData[
+                                    'relationship'
+                                ],
+
+                            'guardian_contact_number' => $studentData[
+                                    'guardian_contact_number'
+                                ],
+
+                            'province' => $studentData[
+                                    'province'
+                                ],
+
+                            'city' => $studentData[
+                                    'city'
+                                ],
+
+                            'barangay' => $studentData[
+                                    'barangay'
+                                ],
+
+                            'street_address' => $studentData[
+                                    'street_address'
+                                ],
+                        ]);
+
+                        $updatedCount++;
+
+                        continue;
+
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | New Student
+                    |--------------------------------------------------------------------------
+                    */
+
+                    StudentRecord::create(
+                        $studentData
+                    );
+
+                    $addedCount++;
+
+                }
 
             }
         );
 
         /*
         |--------------------------------------------------------------------------
-        | Success
+        | Success Message
         |--------------------------------------------------------------------------
         */
 
-        return back()->with(
-            'success',
-            count($students)
-                .' student records imported successfully.'
-        );
+        return back()
+            ->with(
+                'success',
+                "{$addedCount} new student record(s) added and {$updatedCount} existing student record(s) updated successfully."
+            );
     }
 
     /*
@@ -754,14 +993,15 @@ class StudentRecordController extends Controller
     ) {
 
         $studentNumber =
-            $studentRecord->student_number;
+            $studentRecord
+                ->student_number;
 
         $studentRecord->delete();
 
-        return back()->with(
-            'success',
-            "Student {$studentNumber} was deleted successfully."
-        );
-
+        return back()
+            ->with(
+                'success',
+                "Student {$studentNumber} was deleted successfully."
+            );
     }
 }
