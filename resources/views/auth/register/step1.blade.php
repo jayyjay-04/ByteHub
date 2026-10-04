@@ -1,145 +1,223 @@
 @extends('layouts.registration')
 
+
 @section('progress')
+
     <x-progress-bar :step="1" />
+
 @endsection
+
 
 @section('content')
 
+
 @section('page-title', 'Register new account')
 
+
 @section('page-subtitle')
+
     Join ByteHub and start connecting, creating, and collaborating in one place.
+
 @endsection
 
-<h2 class="text-xl font-bold text-gray-800 mb-6">
+
+<h2 class="mb-6 text-xl font-bold text-gray-800">
     Personal Information
 </h2>
 
 
 <form method="POST" action="{{ url('/register/step-1') }}">
-    <div class="max-w-[750px] mx-auto">
 
-        @csrf
+    @csrf
 
+
+    <div class="mx-auto max-w-[750px]">
+
+
+        {{-- STUDENT NUMBER + FIRST NAME --}}
         <div class="grid grid-cols-2 gap-4">
 
+
+            {{-- STUDENT NUMBER --}}
             <div>
-                <label class="block text-xs mb-1">
-                    Student Number <span class="text-red-500">*</span>
+
+                <label for="student_number" class="mb-1 block text-xs">
+                    Student Number
+                    <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="student_number" maxlength="10" inputmode="numeric" pattern="[0-9]{10}"
+
+                <input type="text" id="student_number" name="student_number" maxlength="10" inputmode="numeric"
+                    pattern="[0-9]{10}"
                     value="{{ old('student_number', session('registration.personal.student_number')) }}"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" placeholder="eg., 2023400***"
-                    required>
+                    class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" placeholder="eg., 2023400***"
+                    autocomplete="off" required>
+
+
+                {{-- LOOKUP STATUS --}}
+                <p id="studentLookupStatus" class="mt-1 hidden text-xs"></p>
+
             </div>
 
+
+            {{-- FIRST NAME --}}
             <div>
-                <label class="block text-xs mb-1">
-                    First Name <span class="text-red-500">*</span>
+
+                <label for="first_name" class="mb-1 block text-xs">
+                    First Name
+                    <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="first_name" maxlength="50"
+
+                <input type="text" id="first_name" name="first_name" maxlength="50"
                     value="{{ old('first_name', session('registration.personal.first_name')) }}"
                     placeholder="Enter your first name"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
+                    class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" required>
+
             </div>
 
         </div>
 
-        <div class="grid grid-cols-2 gap-4 mt-4">
 
+        {{-- MIDDLE NAME + LAST NAME --}}
+        <div class="mt-4 grid grid-cols-2 gap-4">
+
+
+            {{-- MIDDLE NAME --}}
             <div>
-                <label class="block text-xs mb-1">
+
+                <label for="middle_name" class="mb-1 block text-xs">
                     Middle Name
                 </label>
 
-                <input type="text" name="middle_name" maxlength="50"
+
+                <input type="text" id="middle_name" name="middle_name" maxlength="50"
                     value="{{ old('middle_name', session('registration.personal.middle_name')) }}"
                     placeholder="Enter your middle name"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+                    class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+
             </div>
 
+
+            {{-- LAST NAME --}}
             <div>
-                <label class="block text-xs mb-1">
-                    Last Name <span class="text-red-500">*</span>
+
+                <label for="last_name" class="mb-1 block text-xs">
+                    Last Name
+                    <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="last_name" maxlength="50"
+
+                <input type="text" id="last_name" name="last_name" maxlength="50"
                     value="{{ old('last_name', session('registration.personal.last_name')) }}"
                     placeholder="Enter your last name"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
+                    class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" required>
+
             </div>
 
         </div>
 
-        <div class="grid grid-cols-2 gap-4 mt-4">
 
+        {{-- FACEBOOK + MOBILE --}}
+        <div class="mt-4 grid grid-cols-2 gap-4">
+
+
+            {{-- FACEBOOK LINK --}}
             <div>
-                <label class="block text-xs mb-1">
-                    Facebook Link <span class="text-red-500">*</span>
+
+                <label for="facebook_link" class="mb-1 block text-xs">
+                    Facebook Link
+                    <span class="text-gray-400">
+                        (Optional)
+                    </span>
                 </label>
 
-                <input type="url" name="facebook_link"
+
+                <input type="url" id="facebook_link" name="facebook_link"
                     value="{{ old('facebook_link', session('registration.personal.facebook_link')) }}"
                     placeholder="e.g., https://facebook.com/yourname"
                     pattern="https?://(www\.)?(facebook\.com|fb\.com)/.+"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
+                    class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+
             </div>
 
+
+            {{-- MOBILE NUMBER --}}
             <div>
-                <label class="block text-xs mb-1">
-                    Mobile Number <span class="text-red-500">*</span>
+
+                <label for="mobile_number" class="mb-1 block text-xs">
+                    Mobile Number
+                    <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="mobile_number" maxlength="15" inputmode="numeric"
+
+                <input type="text" id="mobile_number" name="mobile_number" maxlength="11" inputmode="numeric"
                     value="{{ old('mobile_number', session('registration.personal.mobile_number')) }}"
-                    placeholder="e.g., 09*********" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+                    placeholder="e.g., 09*********" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                     required>
+
             </div>
 
         </div>
 
-        <div class="grid grid-cols-3 gap-4 mt-4">
 
+        {{-- COURSE + YEAR + SECTION --}}
+        <div class="mt-4 grid grid-cols-3 gap-4">
+
+
+            {{-- COURSE --}}
             <div>
-                <label class="block text-xs mb-1">
-                    Course <span class="text-red-500">*</span>
+
+                <label class="mb-1 block text-xs">
+                    Course
+                    <span class="text-red-500">*</span>
                 </label>
+
 
                 <input type="text" value="BSIT" maxlength="100"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-gray-100" readonly>
+                    class="w-full rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm" readonly>
+
 
                 <input type="hidden" name="course" value="BSIT">
+
             </div>
 
+
+            {{-- YEAR LEVEL --}}
             <div>
-                <label class="block text-xs mb-1">
-                    Year Level <span class="text-red-500">*</span>
+
+                <label for="year_level" class="mb-1 block text-xs">
+                    Year Level
+                    <span class="text-red-500">*</span>
                 </label>
 
-                <select name="year_level" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
+
+                <select id="year_level" name="year_level"
+                    class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" required>
 
                     <option value="" disabled hidden
                         {{ old('year_level', session('registration.personal.year_level')) == '' ? 'selected' : '' }}>
                         Select your year level
                     </option>
 
+
                     <option value="1st Year"
                         {{ old('year_level', session('registration.personal.year_level')) == '1st Year' ? 'selected' : '' }}>
                         1st Year
                     </option>
+
 
                     <option value="2nd Year"
                         {{ old('year_level', session('registration.personal.year_level')) == '2nd Year' ? 'selected' : '' }}>
                         2nd Year
                     </option>
 
+
                     <option value="3rd Year"
                         {{ old('year_level', session('registration.personal.year_level')) == '3rd Year' ? 'selected' : '' }}>
                         3rd Year
                     </option>
+
 
                     <option value="4th Year"
                         {{ old('year_level', session('registration.personal.year_level')) == '4th Year' ? 'selected' : '' }}>
@@ -147,29 +225,40 @@
                     </option>
 
                 </select>
+
             </div>
 
+
+            {{-- SECTION --}}
             <div>
-                <label class="block text-xs mb-1">
-                    Section <span class="text-red-500">*</span>
+
+                <label for="section" class="mb-1 block text-xs">
+                    Section
+                    <span class="text-red-500">*</span>
                 </label>
 
-                <input type="text" name="section" maxlength="1"
+
+                <input type="text" id="section" name="section" maxlength="1"
                     value="{{ old('section', session('registration.personal.section')) }}" placeholder="e.g., A"
-                    pattern="[A-Za-z]" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" required>
+                    pattern="[A-Za-z]" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" required>
+
             </div>
 
         </div>
 
-        <div class="flex justify-center mt-8">
 
-            <button type="submit" class="bg-[#163f5c] text-white px-16 py-2 rounded-md text-sm">
+        {{-- NEXT --}}
+        <div class="mt-8 flex justify-center">
+
+            <button type="submit" class="rounded-md bg-[#163f5c] px-16 py-2 text-sm text-white">
                 Next
             </button>
 
         </div>
 
-        <div class="text-center mt-4">
+
+        {{-- SIGN IN --}}
+        <div class="mt-4 text-center">
 
             <span class="text-sm text-gray-600">
                 Already have an account?
@@ -182,153 +271,517 @@
         </div>
 
     </div>
+
 </form>
 
+
 <script>
-    /*
-    |--------------------------------------------------------------------------
-    | INPUT ELEMENTS
-    |--------------------------------------------------------------------------
-    */
+    document.addEventListener('DOMContentLoaded', function() {
 
-    const studentNumber =
-        document.querySelector('[name="student_number"]');
+        /*
+        |--------------------------------------------------------------------------
+        | ELEMENTS
+        |--------------------------------------------------------------------------
+        */
 
-    const mobileNumber =
-        document.querySelector('[name="mobile_number"]');
+        const studentNumber =
+            document.getElementById('student_number');
 
-    const section =
-        document.querySelector('[name="section"]');
+        const firstName =
+            document.getElementById('first_name');
 
-    const nameFields = [
-        document.querySelector('[name="first_name"]'),
-        document.querySelector('[name="middle_name"]'),
-        document.querySelector('[name="last_name"]')
-    ];
+        const middleName =
+            document.getElementById('middle_name');
 
+        const lastName =
+            document.getElementById('last_name');
 
-    /*
-    |--------------------------------------------------------------------------
-    | CAPITALIZE FIRST LETTER OF EVERY WORD
-    |--------------------------------------------------------------------------
-    */
+        const mobileNumber =
+            document.getElementById('mobile_number');
 
-    function capitalizeWords(value) {
+        const yearLevel =
+            document.getElementById('year_level');
 
-        return value.replace(
-            /\b[a-zA-Z]/g,
-            function(letter) {
-                return letter.toUpperCase();
-            }
-        );
+        const section =
+            document.getElementById('section');
 
-    }
+        const lookupStatus =
+            document.getElementById('studentLookupStatus');
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | STUDENT NUMBER
-    |--------------------------------------------------------------------------
-    */
-
-    studentNumber.addEventListener('input', function() {
-
-        this.value =
-            this.value.replace(/\D/g, '');
-
-        if (this.value.length > 10) {
-
-            this.value =
-                this.value.slice(0, 10);
-
-        }
-
-    });
+        const nameFields = [
+            firstName,
+            middleName,
+            lastName
+        ];
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | MOBILE NUMBER
-    |--------------------------------------------------------------------------
-    */
+        let lookupTimer = null;
 
-    mobileNumber.addEventListener('input', function() {
-
-        this.value =
-            this.value.replace(/\D/g, '');
-
-        if (this.value.length > 11) {
-
-            this.value =
-                this.value.slice(0, 11);
-
-        }
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | SECTION
-    |--------------------------------------------------------------------------
-    */
-
-    section.addEventListener('input', function() {
-
-        this.value =
-            this.value
-            .replace(/[^a-zA-Z]/g, '')
-            .toUpperCase()
-            .slice(0, 1);
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | NAME FIELDS
-    |--------------------------------------------------------------------------
-    */
-
-    nameFields.forEach(function(field) {
-
-        field.addEventListener('input', function() {
-
-            /*
-            |------------------------------------------------------------------
-            | Allow letters, spaces, periods, apostrophes and hyphens
-            |------------------------------------------------------------------
-            */
-
-            this.value =
-                this.value.replace(
-                    /[^a-zA-Z\s.'-]/g,
-                    ''
-                );
-
-
-            /*
-            |------------------------------------------------------------------
-            | Capitalize the first letter of every word
-            |------------------------------------------------------------------
-            */
-
-            this.value =
-                capitalizeWords(this.value);
-
-        });
+        let lookupController = null;
 
 
         /*
-        |----------------------------------------------------------------------
-        | Format existing values when the page loads
-        |----------------------------------------------------------------------
+        |--------------------------------------------------------------------------
+        | CAPITALIZE NAMES
+        |--------------------------------------------------------------------------
         */
 
-        field.value =
-            capitalizeWords(field.value);
+        function capitalizeWords(value) {
+
+            return value.replace(
+                /\b[a-zA-Z]/g,
+                function(letter) {
+
+                    return letter.toUpperCase();
+
+                }
+            );
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | STATUS MESSAGE
+        |--------------------------------------------------------------------------
+        */
+
+        function setLookupStatus(
+            message,
+            type
+        ) {
+
+            lookupStatus.textContent =
+                message;
+
+            lookupStatus.classList.remove(
+                'hidden',
+                'text-gray-500',
+                'text-green-600',
+                'text-red-600'
+            );
+
+
+            if (type === 'success') {
+
+                lookupStatus.classList.add(
+                    'text-green-600'
+                );
+
+            } else if (type === 'error') {
+
+                lookupStatus.classList.add(
+                    'text-red-600'
+                );
+
+            } else {
+
+                lookupStatus.classList.add(
+                    'text-gray-500'
+                );
+
+            }
+
+        }
+
+
+        function hideLookupStatus() {
+
+            lookupStatus.textContent = '';
+
+            lookupStatus.classList.add(
+                'hidden'
+            );
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | AUTOFILL
+        |--------------------------------------------------------------------------
+        |
+        | IMPORTANT:
+        |
+        | These fields stay editable.
+        |
+        | We only assign their .value.
+        | We do NOT use readonly or disabled.
+        |
+        */
+
+        function fillStudentFields(student) {
+
+            firstName.value =
+                capitalizeWords(
+                    student.first_name ?? ''
+                );
+
+
+            middleName.value =
+                capitalizeWords(
+                    student.middle_name ?? ''
+                );
+
+
+            lastName.value =
+                capitalizeWords(
+                    student.last_name ?? ''
+                );
+
+
+            yearLevel.value =
+                student.year_level ?? '';
+
+
+            section.value =
+                (
+                    student.section ?? ''
+                )
+                .toUpperCase();
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | LOOKUP STUDENT
+        |--------------------------------------------------------------------------
+        */
+
+        async function lookupStudent() {
+
+            const number =
+                studentNumber.value.trim();
+
+
+            if (number.length !== 10) {
+
+                hideLookupStatus();
+
+                return;
+
+            }
+
+
+            /*
+             * Cancel an older request if the
+             * student number was changed quickly.
+             */
+
+            if (lookupController) {
+
+                lookupController.abort();
+
+            }
+
+
+            lookupController =
+                new AbortController();
+
+
+            setLookupStatus(
+                'Checking student number...',
+                'loading'
+            );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "{{ route('register.student-lookup') }}", {
+                            method: 'POST',
+
+                            headers: {
+
+                                'Content-Type': 'application/json',
+
+                                'Accept': 'application/json',
+
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+
+                            },
+
+                            body: JSON.stringify({
+                                student_number: number
+                            }),
+
+                            signal: lookupController.signal
+                        }
+                    );
+
+
+                /*
+                 * Read the Laravel JSON response.
+                 */
+
+                const data =
+                    await response.json();
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | FOUND
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    response.ok &&
+                    data.found === true
+                ) {
+
+                    fillStudentFields(
+                        data.student
+                    );
+
+
+                    setLookupStatus(
+                        'Student found. Information was filled automatically. You can still edit it.',
+                        'success'
+                    );
+
+
+                    return;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | NOT FOUND
+                |--------------------------------------------------------------------------
+                */
+
+                setLookupStatus(
+                    data.message ??
+                    'Student number was not found.',
+                    'error'
+                );
+
+
+            } catch (error) {
+
+                /*
+                 * Ignore cancelled requests.
+                 */
+
+                if (
+                    error.name ===
+                    'AbortError'
+                ) {
+
+                    return;
+
+                }
+
+
+                console.error(
+                    'Student lookup error:',
+                    error
+                );
+
+
+                setLookupStatus(
+                    'Unable to check the student number.',
+                    'error'
+                );
+
+            }
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | STUDENT NUMBER
+        |--------------------------------------------------------------------------
+        */
+
+        studentNumber.addEventListener(
+            'input',
+            function() {
+
+                /*
+                 * Digits only.
+                 */
+
+                this.value =
+                    this.value.replace(
+                        /\D/g,
+                        ''
+                    );
+
+
+                /*
+                 * Maximum 10 digits.
+                 */
+
+                if (
+                    this.value.length > 10
+                ) {
+
+                    this.value =
+                        this.value.slice(
+                            0,
+                            10
+                        );
+
+                }
+
+
+                /*
+                 * Stop previous delayed lookup.
+                 */
+
+                clearTimeout(
+                    lookupTimer
+                );
+
+
+                /*
+                 * Hide message until exactly
+                 * 10 digits are entered.
+                 */
+
+                if (
+                    this.value.length !== 10
+                ) {
+
+                    hideLookupStatus();
+
+                    return;
+
+                }
+
+
+                /*
+                 * Lookup after a short delay.
+                 */
+
+                lookupTimer =
+                    setTimeout(
+                        function() {
+
+                            lookupStudent();
+
+                        },
+                        300
+                    );
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | MOBILE NUMBER
+        |--------------------------------------------------------------------------
+        */
+
+        mobileNumber.addEventListener(
+            'input',
+            function() {
+
+                this.value =
+                    this.value.replace(
+                        /\D/g,
+                        ''
+                    );
+
+
+                if (
+                    this.value.length > 11
+                ) {
+
+                    this.value =
+                        this.value.slice(
+                            0,
+                            11
+                        );
+
+                }
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SECTION
+        |--------------------------------------------------------------------------
+        */
+
+        section.addEventListener(
+            'input',
+            function() {
+
+                this.value =
+                    this.value
+                    .replace(
+                        /[^a-zA-Z]/g,
+                        ''
+                    )
+                    .toUpperCase()
+                    .slice(
+                        0,
+                        1
+                    );
+
+            }
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | NAME FIELDS
+        |--------------------------------------------------------------------------
+        */
+
+        nameFields.forEach(
+            function(field) {
+
+                field.addEventListener(
+                    'input',
+                    function() {
+
+                        /*
+                         * Allow letters, spaces,
+                         * periods, apostrophes,
+                         * and hyphens.
+                         */
+
+                        this.value =
+                            this.value.replace(
+                                /[^a-zA-Z\s.'-]/g,
+                                ''
+                            );
+
+
+                        this.value =
+                            capitalizeWords(
+                                this.value
+                            );
+
+                    }
+                );
+
+
+                /*
+                 * Format existing old/session value.
+                 */
+
+                field.value =
+                    capitalizeWords(
+                        field.value
+                    );
+
+            }
+        );
 
     });
 </script>
+
 
 @endsection
