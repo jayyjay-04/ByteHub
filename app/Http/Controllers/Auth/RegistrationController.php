@@ -22,10 +22,10 @@ use Illuminate\Support\Facades\Mail;
 class RegistrationController extends Controller
 {
     /*
-|--------------------------------------------------------------------------
-| Step 1 - Personal Information
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Step 1 - Personal Information
+    |--------------------------------------------------------------------------
+    */
 
     public function showStep1()
     {
@@ -37,10 +37,10 @@ class RegistrationController extends Controller
     | Lookup Student From Official BSIT List
     |--------------------------------------------------------------------------
     |
-    | Used by Step 1 registration autofill.
+    | Used by registration Step 1.
     |
-    | The data returned here only fills the registration form.
-    | The applicant can still edit the autofilled fields afterward.
+    | These values only autofill the fields.
+    | The applicant may still edit them afterward.
     |
     */
 
@@ -76,7 +76,7 @@ class RegistrationController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Find Student
+        | Find Student From Official CSV List
         |--------------------------------------------------------------------------
         */
 
@@ -96,7 +96,7 @@ class RegistrationController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Return Student Information
+        | Return Step 1 Student Information
         |--------------------------------------------------------------------------
         */
 
@@ -113,12 +113,16 @@ class RegistrationController extends Controller
 
                 'last_name' => $student->last_name,
 
+                /*
+                 * Student phone number from CSV.
+                 */
+                'mobile_number' => $student->mobile_number,
+
                 'year_level' => $student->year_level,
 
                 'section' => $student->section,
 
             ],
-
         ]);
     }
 
@@ -143,14 +147,12 @@ class RegistrationController extends Controller
                 'digits:10',
 
                 /*
-                 * Student must exist in the official
-                 * BSIT Student List uploaded by Admin.
+                 * Must exist in the official BSIT CSV list.
                  */
                 'exists:student_records,student_number',
 
                 /*
-                 * Student number cannot already
-                 * have a ByteHub account.
+                 * Cannot already have a ByteHub account.
                  */
                 'unique:member_profiles,student_number',
             ],
@@ -164,7 +166,7 @@ class RegistrationController extends Controller
             'first_name' => [
                 'required',
                 'max:255',
-                'regex:/^[A-Za-z\s\'-]+$/',
+                "regex:/^[A-Za-z\s'-]+$/",
             ],
 
             /*
@@ -176,7 +178,7 @@ class RegistrationController extends Controller
             'middle_name' => [
                 'nullable',
                 'max:255',
-                'regex:/^[A-Za-z\s\'-]+$/',
+                "regex:/^[A-Za-z\s'-]+$/",
             ],
 
             /*
@@ -188,20 +190,14 @@ class RegistrationController extends Controller
             'last_name' => [
                 'required',
                 'max:255',
-                'regex:/^[A-Za-z\s\'-]+$/',
+                "regex:/^[A-Za-z\s'-]+$/",
             ],
 
             /*
             |--------------------------------------------------------------------------
-            | Facebook Link
+            | Facebook Link - Optional
             |--------------------------------------------------------------------------
             */
-
-            /*
-|--------------------------------------------------------------------------
-| Facebook Link
-|--------------------------------------------------------------------------
-*/
 
             'facebook_link' => [
                 'nullable',
@@ -211,7 +207,7 @@ class RegistrationController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Mobile Number
+            | Student Mobile Number
             |--------------------------------------------------------------------------
             */
 
@@ -276,7 +272,9 @@ class RegistrationController extends Controller
         */
 
         $validated['section'] =
-            strtoupper($validated['section']);
+            strtoupper(
+                $validated['section']
+            );
 
         /*
         |--------------------------------------------------------------------------
@@ -294,7 +292,8 @@ class RegistrationController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return redirect()->route('register.step2');
+        return redirect()
+            ->route('register.step2');
     }
 
     /*
@@ -305,22 +304,92 @@ class RegistrationController extends Controller
 
     public function showStep2()
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Make Sure Step 1 Is Complete
+        |--------------------------------------------------------------------------
+        */
+
         if (! $this->hasPersonalStep()) {
-            return redirect()->route('register.step1');
+
+            return redirect()
+                ->route('register.step1');
+
         }
 
-        return view('auth.register.step2');
+        /*
+        |--------------------------------------------------------------------------
+        | Get Student Number Saved From Step 1
+        |--------------------------------------------------------------------------
+        */
+
+        $studentNumber =
+            session(
+                'registration.personal.student_number'
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Load Same Student From Official CSV Records
+        |--------------------------------------------------------------------------
+        |
+        | The Step 2 Blade uses this to autofill:
+        |
+        | - Guardian name
+        | - Relationship
+        | - Guardian contact number
+        | - Province
+        | - City / Municipality
+        | - Barangay
+        | - Street address
+        |
+        */
+
+        $studentRecord =
+            StudentRecord::where(
+                'student_number',
+                $studentNumber
+            )->first();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Show Step 2
+        |--------------------------------------------------------------------------
+        */
+
+        return view(
+            'auth.register.step2',
+            compact('studentRecord')
+        );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Store Step 2
+    |--------------------------------------------------------------------------
+    */
 
     public function storeStep2(Request $request)
     {
         $validated = $request->validate([
 
+            /*
+            |--------------------------------------------------------------------------
+            | Parent / Guardian Name
+            |--------------------------------------------------------------------------
+            */
+
             'guardian_name' => [
                 'required',
                 'max:255',
-                'regex:/^[A-Za-z\s\'-]+$/',
+                "regex:/^[A-Za-z\s'-]+$/",
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Relationship
+            |--------------------------------------------------------------------------
+            */
 
             'relationship' => [
                 'required',
@@ -328,25 +397,55 @@ class RegistrationController extends Controller
                 'regex:/^[A-Za-z\s]+$/',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Parent / Guardian Contact Number
+            |--------------------------------------------------------------------------
+            */
+
             'contact_number' => [
                 'required',
                 'regex:/^09\d{9}$/',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Province
+            |--------------------------------------------------------------------------
+            */
 
             'province' => [
                 'required',
                 'max:100',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | City / Municipality
+            |--------------------------------------------------------------------------
+            */
+
             'city' => [
                 'required',
                 'max:100',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Barangay
+            |--------------------------------------------------------------------------
+            */
+
             'barangay' => [
                 'required',
                 'max:100',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Street Address
+            |--------------------------------------------------------------------------
+            */
 
             'street_address' => [
                 'required',
@@ -355,11 +454,24 @@ class RegistrationController extends Controller
 
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Save Step 2 Session
+        |--------------------------------------------------------------------------
+        */
+
         session([
             'registration.emergency' => $validated,
         ]);
 
-        return redirect()->route('register.step3');
+        /*
+        |--------------------------------------------------------------------------
+        | Continue To Step 3
+        |--------------------------------------------------------------------------
+        */
+
+        return redirect()
+            ->route('register.step3');
     }
 
     /*
@@ -370,20 +482,56 @@ class RegistrationController extends Controller
 
     public function showStep3()
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Require Step 1
+        |--------------------------------------------------------------------------
+        */
+
         if (! $this->hasPersonalStep()) {
-            return redirect()->route('register.step1');
+
+            return redirect()
+                ->route('register.step1');
+
         }
 
-        if (! session()->has('registration.emergency')) {
-            return redirect()->route('register.step2');
+        /*
+        |--------------------------------------------------------------------------
+        | Require Step 2
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            ! session()->has(
+                'registration.emergency'
+            )
+        ) {
+
+            return redirect()
+                ->route('register.step2');
+
         }
 
-        return view('auth.register.step3');
+        return view(
+            'auth.register.step3'
+        );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Store Step 3
+    |--------------------------------------------------------------------------
+    */
 
     public function storeStep3(Request $request)
     {
         $validated = $request->validate([
+
+            /*
+            |--------------------------------------------------------------------------
+            | Username
+            |--------------------------------------------------------------------------
+            */
 
             'username' => [
                 'required',
@@ -393,6 +541,12 @@ class RegistrationController extends Controller
                 'unique:users,username',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Email
+            |--------------------------------------------------------------------------
+            */
+
             'email' => [
                 'required',
                 'email',
@@ -400,18 +554,42 @@ class RegistrationController extends Controller
                 'unique:users,email',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Password
+            |--------------------------------------------------------------------------
+            */
+
             'password' => [
                 'required',
                 'confirmed',
                 'min:8',
+
+                /*
+                 * At least:
+                 * 1 lowercase
+                 * 1 uppercase
+                 * 1 number
+                 * 1 special character
+                 */
                 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()_\-+=])[A-Za-z\d@$!%*?&^#()_\-+=]{8,}$/',
             ],
 
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Require Verified Email
+        |--------------------------------------------------------------------------
+        */
+
         if (
-            ! session('registration.email_verified') ||
-            session('registration.verified_email') !== $validated['email']
+            ! session(
+                'registration.email_verified'
+            ) ||
+            session(
+                'registration.verified_email'
+            ) !== $validated['email']
         ) {
 
             return back()
@@ -422,15 +600,32 @@ class RegistrationController extends Controller
 
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Save Step 3 Session
+        |--------------------------------------------------------------------------
+        */
+
         session([
             'registration.account' => [
+
                 'username' => $validated['username'],
+
                 'email' => $validated['email'],
+
                 'password' => $validated['password'],
+
             ],
         ]);
 
-        return redirect()->route('register.step4');
+        /*
+        |--------------------------------------------------------------------------
+        | Continue To Step 4
+        |--------------------------------------------------------------------------
+        */
+
+        return redirect()
+            ->route('register.step4');
     }
 
     /*
@@ -451,14 +646,21 @@ class RegistrationController extends Controller
 
         if (auth()->check()) {
 
-            $rejectedPayment = MembershipPayment::where(
-                'user_id',
-                auth()->id()
-            )
-                ->where('fee_type', 'membership')
-                ->where('payment_status', 'rejected')
-                ->latest()
-                ->first();
+            $rejectedPayment =
+                MembershipPayment::where(
+                    'user_id',
+                    auth()->id()
+                )
+                    ->where(
+                        'fee_type',
+                        'membership'
+                    )
+                    ->where(
+                        'payment_status',
+                        'rejected'
+                    )
+                    ->latest()
+                    ->first();
 
         }
 
@@ -470,21 +672,44 @@ class RegistrationController extends Controller
 
         if (! $rejectedPayment) {
 
+            /*
+             * Require Step 1.
+             */
+
             if (! $this->hasPersonalStep()) {
 
-                return redirect()->route('register.step1');
+                return redirect()
+                    ->route('register.step1');
 
             }
 
-            if (! session()->has('registration.emergency')) {
+            /*
+             * Require Step 2.
+             */
 
-                return redirect()->route('register.step2');
+            if (
+                ! session()->has(
+                    'registration.emergency'
+                )
+            ) {
+
+                return redirect()
+                    ->route('register.step2');
 
             }
 
-            if (! session()->has('registration.account')) {
+            /*
+             * Require Step 3.
+             */
 
-                return redirect()->route('register.step3');
+            if (
+                ! session()->has(
+                    'registration.account'
+                )
+            ) {
+
+                return redirect()
+                    ->route('register.step3');
 
             }
 
@@ -496,18 +721,22 @@ class RegistrationController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $paymentQr = PaymentQr::first();
+        $paymentQr =
+            PaymentQr::first();
 
-        $membershipFees = Fee::where(
-            'fee_type',
-            'membership'
-        )
-            ->where(
-                'status',
-                'open'
+        $membershipFees =
+            Fee::where(
+                'fee_type',
+                'membership'
             )
-            ->orderBy('amount')
-            ->get();
+                ->where(
+                    'status',
+                    'open'
+                )
+                ->orderBy(
+                    'amount'
+                )
+                ->get();
 
         return view(
             'auth.register.step4',
@@ -527,84 +756,114 @@ class RegistrationController extends Controller
 
     public function completeRegistration(Request $request)
     {
-
         /*
-|--------------------------------------------------------------------------
-| Rejected Applicant Resubmission
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | Rejected Applicant Resubmission
+        |--------------------------------------------------------------------------
+        */
 
         if (auth()->check()) {
 
-            $rejectedPayment = MembershipPayment::where(
-                'user_id',
-                auth()->id()
-            )
-                ->where('fee_type', 'membership')
-                ->where('payment_status', 'rejected')
-                ->latest()
-                ->first();
+            $rejectedPayment =
+                MembershipPayment::where(
+                    'user_id',
+                    auth()->id()
+                )
+                    ->where(
+                        'fee_type',
+                        'membership'
+                    )
+                    ->where(
+                        'payment_status',
+                        'rejected'
+                    )
+                    ->latest()
+                    ->first();
 
             if ($rejectedPayment) {
 
-                $validated = $request->validate([
+                /*
+                |--------------------------------------------------------------------------
+                | Validate Resubmission
+                |--------------------------------------------------------------------------
+                */
 
-                    'fee_id' => [
-                        'required',
-                        'exists:fees,id',
-                    ],
+                $validated =
+                    $request->validate([
 
-                    'payment_method' => [
-                        'required',
-                        'in:online,cash',
-                    ],
+                        'fee_id' => [
+                            'required',
+                            'exists:fees,id',
+                        ],
 
-                    'reference_number' => [
-                        'nullable',
-                        'string',
-                        'max:255',
-                        'required_if:payment_method,online',
-                        'unique:membership_payments,reference_number,'.$rejectedPayment->id,
-                    ],
+                        'payment_method' => [
+                            'required',
+                            'in:online,cash',
+                        ],
 
-                    'proof_of_payment' => [
-                        'required',
-                        'file',
-                        'mimes:jpg,jpeg,png,pdf',
-                        'max:5120',
-                    ],
+                        'reference_number' => [
+                            'nullable',
+                            'string',
+                            'max:255',
+                            'required_if:payment_method,online',
+                            'unique:membership_payments,reference_number,'
+                                .$rejectedPayment->id,
+                        ],
 
-                    'cor_document' => [
-                        'required',
-                        'file',
-                        'mimes:jpg,jpeg,png,pdf',
-                        'max:5120',
-                    ],
+                        'proof_of_payment' => [
+                            'required',
+                            'file',
+                            'mimes:jpg,jpeg,png,pdf',
+                            'max:5120',
+                        ],
 
-                    'agreement' => [
-                        'accepted',
-                    ],
+                        'cor_document' => [
+                            'required',
+                            'file',
+                            'mimes:jpg,jpeg,png,pdf',
+                            'max:5120',
+                        ],
 
-                ]);
+                        'agreement' => [
+                            'accepted',
+                        ],
 
-                $fee = Fee::findOrFail($validated['fee_id']);
+                    ]);
 
                 /*
                 |--------------------------------------------------------------------------
-                | Upload New Proof
+                | Get Selected Fee
+                |--------------------------------------------------------------------------
+                */
+
+                $fee =
+                    Fee::findOrFail(
+                        $validated['fee_id']
+                    );
+
+                /*
+                |--------------------------------------------------------------------------
+                | Upload New Proof Of Payment
                 |--------------------------------------------------------------------------
                 */
 
                 $proofPath = null;
 
-                if ($request->hasFile('proof_of_payment')) {
+                if (
+                    $request->hasFile(
+                        'proof_of_payment'
+                    )
+                ) {
 
-                    $proofPath = $request
-                        ->file('proof_of_payment')
-                        ->store(
-                            'payment_proofs',
-                            'public-bucket'
-                        );
+                    $proofPath =
+                        $request
+                            ->file(
+                                'proof_of_payment'
+                            )
+                            ->store(
+                                'payment_proofs',
+                                'public-bucket'
+                            );
 
                 }
 
@@ -616,14 +875,21 @@ class RegistrationController extends Controller
 
                 $corPath = null;
 
-                if ($request->hasFile('cor_document')) {
+                if (
+                    $request->hasFile(
+                        'cor_document'
+                    )
+                ) {
 
-                    $corPath = $request
-                        ->file('cor_document')
-                        ->store(
-                            'cor_documents',
-                            'public-bucket'
-                        );
+                    $corPath =
+                        $request
+                            ->file(
+                                'cor_document'
+                            )
+                            ->store(
+                                'cor_documents',
+                                'public-bucket'
+                            );
 
                 }
 
@@ -643,11 +909,17 @@ class RegistrationController extends Controller
 
                     'payment_title' => $fee->title,
 
-                    'payment_method' => $validated['payment_method'],
+                    'payment_method' => $validated[
+                            'payment_method'
+                        ],
 
-                    'reference_number' => $validated['payment_method'] === 'online'
-                        ? $validated['reference_number']
-                        : null,
+                    'reference_number' => $validated[
+                            'payment_method'
+                        ] === 'online'
+                            ? $validated[
+                                'reference_number'
+                            ]
+                            : null,
 
                     'proof_of_payment' => $proofPath,
 
@@ -693,12 +965,17 @@ class RegistrationController extends Controller
 
                         'Membership Payment Resubmitted',
 
-                        auth()->user()->memberProfile->fullName().
-                            ' resubmitted a membership payment for review.',
+                        auth()
+                            ->user()
+                            ->memberProfile
+                            ->fullName()
+                            .' resubmitted a membership payment for review.',
 
                         'membership',
 
-                        route('admin.members.index')
+                        route(
+                            'admin.members.index'
+                        )
 
                     );
 
@@ -724,51 +1001,86 @@ class RegistrationController extends Controller
                     );
             }
         }
-        $validated = $request->validate([
 
-            'fee_id' => [
-                'required',
-                'exists:fees,id',
-            ],
+        /*
+        |--------------------------------------------------------------------------
+        | Validate New Registration Payment
+        |--------------------------------------------------------------------------
+        */
 
-            'payment_method' => [
-                'required',
-                'in:online,cash',
-            ],
+        $validated =
+            $request->validate([
 
-            'reference_number' => [
-                'nullable',
-                'string',
-                'max:255',
-                'required_if:payment_method,online',
-                'unique:membership_payments,reference_number',
-            ],
+                'fee_id' => [
+                    'required',
+                    'exists:fees,id',
+                ],
 
-            'proof_of_payment' => [
-                'required',
-                'file',
-                'mimes:jpg,jpeg,png,pdf',
-                'max:5120',
-            ],
+                'payment_method' => [
+                    'required',
+                    'in:online,cash',
+                ],
 
-            'cor_document' => [
-                'required',
-                'file',
-                'mimes:jpg,jpeg,png,pdf',
-                'max:5120',
-            ],
+                'reference_number' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                    'required_if:payment_method,online',
+                    'unique:membership_payments,reference_number',
+                ],
 
-            'agreement' => [
-                'accepted',
-            ],
+                'proof_of_payment' => [
+                    'required',
+                    'file',
+                    'mimes:jpg,jpeg,png,pdf',
+                    'max:5120',
+                ],
 
-        ]);
+                'cor_document' => [
+                    'required',
+                    'file',
+                    'mimes:jpg,jpeg,png,pdf',
+                    'max:5120',
+                ],
 
-        $personal = session('registration.personal');
-        $emergency = session('registration.emergency');
-        $account = session('registration.account');
+                'agreement' => [
+                    'accepted',
+                ],
 
-        if (! $personal || ! $emergency || ! $account) {
+            ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Get Registration Session Data
+        |--------------------------------------------------------------------------
+        */
+
+        $personal =
+            session(
+                'registration.personal'
+            );
+
+        $emergency =
+            session(
+                'registration.emergency'
+            );
+
+        $account =
+            session(
+                'registration.account'
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Check Expired Registration Session
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            ! $personal ||
+            ! $emergency ||
+            ! $account
+        ) {
 
             return redirect()
                 ->route('register.step1')
@@ -778,12 +1090,52 @@ class RegistrationController extends Controller
 
         }
 
-        if (MemberProfile::where(
-            'student_number',
-            $personal['student_number']
-        )->exists()) {
+        /*
+        |--------------------------------------------------------------------------
+        | Recheck Official Student List
+        |--------------------------------------------------------------------------
+        |
+        | This prevents completion if the official student was removed after
+        | the applicant finished Step 1.
+        |
+        */
 
-            session()->forget('registration');
+        $officialStudentExists =
+            StudentRecord::where(
+                'student_number',
+                $personal['student_number']
+            )->exists();
+
+        if (! $officialStudentExists) {
+
+            session()->forget(
+                'registration'
+            );
+
+            return redirect()
+                ->route('register.step1')
+                ->withErrors([
+                    'student_number' => 'Your student number is no longer present in the official BSIT student list.',
+                ]);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Check Existing Student Number
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            MemberProfile::where(
+                'student_number',
+                $personal['student_number']
+            )->exists()
+        ) {
+
+            session()->forget(
+                'registration'
+            );
 
             return redirect()
                 ->route('register.step1')
@@ -792,15 +1144,11 @@ class RegistrationController extends Controller
                 ]);
 
         }
+
         /*
         |--------------------------------------------------------------------------
-        | Create Registration Records
+        | Create Registration Lock
         |--------------------------------------------------------------------------
-        |
-        | Lock the final registration process so that two requests using
-        | the same registration session cannot create the same account
-        | simultaneously.
-        |
         */
 
         $lockName =
@@ -813,245 +1161,368 @@ class RegistrationController extends Controller
                 )
             );
 
-        $lock = DB::selectOne(
-            'SELECT GET_LOCK(?, 10) AS acquired',
-            [$lockName]
-        );
+        $lock =
+            DB::selectOne(
+                'SELECT GET_LOCK(?, 10) AS acquired',
+                [
+                    $lockName,
+                ]
+            );
 
-        if (! $lock || ! $lock->acquired) {
+        if (
+            ! $lock ||
+            ! $lock->acquired
+        ) {
 
             return back()
                 ->withErrors([
                     'registration' => 'Your registration is already being processed. Please wait and try again.',
                 ])
                 ->withInput();
+
         }
 
         try {
 
-            $registration = DB::transaction(function () use (
-                $request,
-                $validated,
-                $personal,
-                $emergency,
-                $account
-            ) {
+            /*
+            |--------------------------------------------------------------------------
+            | Registration Transaction
+            |--------------------------------------------------------------------------
+            */
 
-                /*
-                |--------------------------------------------------------------------------
-                | Recheck Student Number
-                |--------------------------------------------------------------------------
-                |
-                | This check is intentionally inside the locked transaction.
-                | The earlier check is not sufficient by itself because two
-                | requests can pass it at the same time.
-                |
-                */
+            $registration =
+                DB::transaction(
+                    function () use (
+                        $request,
+                        $validated,
+                        $personal,
+                        $emergency,
+                        $account
+                    ) {
 
-                if (
-                    MemberProfile::where(
-                        'student_number',
-                        $personal['student_number']
-                    )->exists()
-                ) {
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Recheck Official Student
+                        |--------------------------------------------------------------------------
+                        */
 
-                    throw new \RuntimeException(
-                        'This student number is already registered.'
-                    );
-                }
+                        if (
+                            ! StudentRecord::where(
+                                'student_number',
+                                $personal[
+                                    'student_number'
+                                ]
+                            )->exists()
+                        ) {
 
-                /*
-                |--------------------------------------------------------------------------
-                | Recheck Username
-                |--------------------------------------------------------------------------
-                */
+                            throw new \RuntimeException(
+                                'Your student number is no longer present in the official BSIT student list.'
+                            );
 
-                if (
-                    User::where(
-                        'username',
-                        $account['username']
-                    )->exists()
-                ) {
+                        }
 
-                    throw new \RuntimeException(
-                        'This username is already registered.'
-                    );
-                }
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Recheck Student Number
+                        |--------------------------------------------------------------------------
+                        */
 
-                /*
-                |--------------------------------------------------------------------------
-                | Recheck Email
-                |--------------------------------------------------------------------------
-                */
+                        if (
+                            MemberProfile::where(
+                                'student_number',
+                                $personal[
+                                    'student_number'
+                                ]
+                            )->exists()
+                        ) {
 
-                if (
-                    User::where(
-                        'email',
-                        $account['email']
-                    )->exists()
-                ) {
+                            throw new \RuntimeException(
+                                'This student number is already registered.'
+                            );
 
-                    throw new \RuntimeException(
-                        'This email address is already registered.'
-                    );
-                }
+                        }
 
-                $fee = Fee::findOrFail(
-                    $validated['fee_id']
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Recheck Username
+                        |--------------------------------------------------------------------------
+                        */
+
+                        if (
+                            User::where(
+                                'username',
+                                $account[
+                                    'username'
+                                ]
+                            )->exists()
+                        ) {
+
+                            throw new \RuntimeException(
+                                'This username is already registered.'
+                            );
+
+                        }
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Recheck Email
+                        |--------------------------------------------------------------------------
+                        */
+
+                        if (
+                            User::where(
+                                'email',
+                                $account[
+                                    'email'
+                                ]
+                            )->exists()
+                        ) {
+
+                            throw new \RuntimeException(
+                                'This email address is already registered.'
+                            );
+
+                        }
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Get Selected Fee
+                        |--------------------------------------------------------------------------
+                        */
+
+                        $fee =
+                            Fee::findOrFail(
+                                $validated[
+                                    'fee_id'
+                                ]
+                            );
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Upload Proof Of Payment
+                        |--------------------------------------------------------------------------
+                        */
+
+                        $proofPath = null;
+
+                        if (
+                            $request->hasFile(
+                                'proof_of_payment'
+                            )
+                        ) {
+
+                            $proofPath =
+                                $request
+                                    ->file(
+                                        'proof_of_payment'
+                                    )
+                                    ->store(
+                                        'payment_proofs',
+                                        'public-bucket'
+                                    );
+
+                        }
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Upload COR Document
+                        |--------------------------------------------------------------------------
+                        */
+
+                        $corPath = null;
+
+                        if (
+                            $request->hasFile(
+                                'cor_document'
+                            )
+                        ) {
+
+                            $corPath =
+                                $request
+                                    ->file(
+                                        'cor_document'
+                                    )
+                                    ->store(
+                                        'cor_documents',
+                                        'public-bucket'
+                                    );
+
+                        }
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Create User
+                        |--------------------------------------------------------------------------
+                        */
+
+                        $user =
+                            User::create([
+
+                                'username' => $account[
+                                        'username'
+                                    ],
+
+                                'email' => $account[
+                                        'email'
+                                    ],
+
+                                'password' => Hash::make(
+                                    $account[
+                                        'password'
+                                    ]
+                                ),
+
+                                'role' => 'applicant',
+
+                                'status' => 'pending',
+
+                            ]);
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Create Member Profile
+                        |--------------------------------------------------------------------------
+                        */
+
+                        $memberProfile =
+                            MemberProfile::create([
+
+                                'user_id' => $user->id,
+
+                                'student_number' => $personal[
+                                        'student_number'
+                                    ],
+
+                                'first_name' => $personal[
+                                        'first_name'
+                                    ],
+
+                                'middle_name' => $personal[
+                                        'middle_name'
+                                    ] ?? null,
+
+                                'last_name' => $personal[
+                                        'last_name'
+                                    ],
+
+                                /*
+                                 * Facebook is optional.
+                                 */
+                                'facebook_link' => $personal[
+                                        'facebook_link'
+                                    ] ?? null,
+
+                                'mobile_number' => $personal[
+                                        'mobile_number'
+                                    ],
+
+                                'course' => $personal[
+                                        'course'
+                                    ],
+
+                                'year_level' => $personal[
+                                        'year_level'
+                                    ],
+
+                                'section' => $personal[
+                                        'section'
+                                    ],
+
+                            ]);
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Create Emergency Contact
+                        |--------------------------------------------------------------------------
+                        */
+
+                        EmergencyContact::create([
+
+                            'user_id' => $user->id,
+
+                            'guardian_name' => $emergency[
+                                    'guardian_name'
+                                ],
+
+                            'relationship' => $emergency[
+                                    'relationship'
+                                ],
+
+                            'contact_number' => $emergency[
+                                    'contact_number'
+                                ],
+
+                            'province' => $emergency[
+                                    'province'
+                                ],
+
+                            'city' => $emergency[
+                                    'city'
+                                ],
+
+                            'barangay' => $emergency[
+                                    'barangay'
+                                ],
+
+                            'street_address' => $emergency[
+                                    'street_address'
+                                ],
+
+                        ]);
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Create Membership Payment
+                        |--------------------------------------------------------------------------
+                        */
+
+                        MembershipPayment::create([
+
+                            'user_id' => $user->id,
+
+                            'fee_id' => $fee->id,
+
+                            'amount' => $fee->amount,
+
+                            'fee_type' => $fee->fee_type,
+
+                            'payment_title' => $fee->title,
+
+                            'payment_method' => $validated[
+                                    'payment_method'
+                                ],
+
+                            'reference_number' => $validated[
+                                    'payment_method'
+                                ] === 'online'
+                                    ? $validated[
+                                        'reference_number'
+                                    ]
+                                    : null,
+
+                            'proof_of_payment' => $proofPath,
+
+                            'cor_document' => $corPath,
+
+                            'payment_status' => 'pending',
+
+                        ]);
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Return Created Records
+                        |--------------------------------------------------------------------------
+                        */
+
+                        return [
+
+                            'user' => $user,
+
+                            'memberProfile' => $memberProfile,
+
+                        ];
+                    }
                 );
-
-                /*
-                |--------------------------------------------------------------------------
-                | Upload Proof of Payment
-                |--------------------------------------------------------------------------
-                */
-
-                $proofPath = null;
-
-                if ($request->hasFile('proof_of_payment')) {
-
-                    $proofPath = $request
-                        ->file('proof_of_payment')
-                        ->store(
-                            'payment_proofs',
-                            'public-bucket'
-                        );
-                }
-
-                /*
-                |--------------------------------------------------------------------------
-                | Upload COR Document
-                |--------------------------------------------------------------------------
-                */
-
-                $corPath = null;
-
-                if ($request->hasFile('cor_document')) {
-
-                    $corPath = $request
-                        ->file('cor_document')
-                        ->store(
-                            'cor_documents',
-                            'public-bucket'
-                        );
-                }
-
-                /*
-                |--------------------------------------------------------------------------
-                | Create User
-                |--------------------------------------------------------------------------
-                */
-
-                $user = User::create([
-
-                    'username' => $account['username'],
-
-                    'email' => $account['email'],
-
-                    'password' => Hash::make(
-                        $account['password']
-                    ),
-
-                    'role' => 'applicant',
-
-                    'status' => 'pending',
-
-                ]);
-
-                /*
-                |--------------------------------------------------------------------------
-                | Create Member Profile
-                |--------------------------------------------------------------------------
-                */
-
-                $memberProfile = MemberProfile::create([
-
-                    'user_id' => $user->id,
-
-                    'student_number' => $personal['student_number'],
-
-                    'first_name' => $personal['first_name'],
-
-                    'middle_name' => $personal['middle_name'] ?? null,
-
-                    'last_name' => $personal['last_name'],
-
-                    'facebook_link' => $personal['facebook_link'],
-
-                    'mobile_number' => $personal['mobile_number'],
-
-                    'course' => $personal['course'],
-
-                    'year_level' => $personal['year_level'],
-
-                    'section' => $personal['section'],
-
-                ]);
-
-                /*
-                |--------------------------------------------------------------------------
-                | Create Emergency Contact
-                |--------------------------------------------------------------------------
-                */
-
-                EmergencyContact::create([
-
-                    'user_id' => $user->id,
-
-                    'guardian_name' => $emergency['guardian_name'],
-
-                    'relationship' => $emergency['relationship'],
-
-                    'contact_number' => $emergency['contact_number'],
-
-                    'province' => $emergency['province'],
-
-                    'city' => $emergency['city'],
-
-                    'barangay' => $emergency['barangay'],
-
-                    'street_address' => $emergency['street_address'],
-
-                ]);
-
-                /*
-                |--------------------------------------------------------------------------
-                | Create Membership Payment
-                |--------------------------------------------------------------------------
-                */
-
-                MembershipPayment::create([
-
-                    'user_id' => $user->id,
-
-                    'fee_id' => $fee->id,
-
-                    'amount' => $fee->amount,
-
-                    'fee_type' => $fee->fee_type,
-
-                    'payment_title' => $fee->title,
-
-                    'payment_method' => $validated['payment_method'],
-
-                    'reference_number' => $validated['payment_method'] === 'online'
-                            ? $validated['reference_number']
-                            : null,
-
-                    'proof_of_payment' => $proofPath,
-
-                    'cor_document' => $corPath,
-
-                    'payment_status' => 'pending',
-
-                ]);
-
-                return [
-                    'user' => $user,
-
-                    'memberProfile' => $memberProfile,
-                ];
-            });
 
         } catch (\RuntimeException $e) {
 
@@ -1063,10 +1534,19 @@ class RegistrationController extends Controller
 
         } finally {
 
+            /*
+            |--------------------------------------------------------------------------
+            | Release Database Lock
+            |--------------------------------------------------------------------------
+            */
+
             DB::selectOne(
                 'SELECT RELEASE_LOCK(?) AS released',
-                [$lockName]
+                [
+                    $lockName,
+                ]
             );
+
         }
 
         /*
@@ -1074,8 +1554,9 @@ class RegistrationController extends Controller
         | Notify Administrators
         |--------------------------------------------------------------------------
         |
-        | Keep this OUTSIDE the database transaction.
-        | A notification failure should not make a valid registration fail.
+        | Keep this outside the transaction.
+        |
+        | Notification errors should not invalidate a successful registration.
         |
         */
 
@@ -1085,12 +1566,16 @@ class RegistrationController extends Controller
 
                 'New Membership Application',
 
-                $registration['memberProfile']->fullName().
-                    ' submitted a membership application.',
+                $registration[
+                    'memberProfile'
+                ]->fullName()
+                    .' submitted a membership application.',
 
                 'membership',
 
-                route('admin.members.index')
+                route(
+                    'admin.members.index'
+                )
 
             );
 
@@ -1106,7 +1591,9 @@ class RegistrationController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        session()->forget('registration');
+        session()->forget(
+            'registration'
+        );
 
         /*
         |--------------------------------------------------------------------------
@@ -1124,86 +1611,254 @@ class RegistrationController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Step Validation Helper
+    | Send OTP
     |--------------------------------------------------------------------------
     */
 
     public function sendOtp(Request $request)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Email
+        |--------------------------------------------------------------------------
+        */
+
         $request->validate([
             'email' => 'required|email',
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Reset Previous Verification Session
+        |--------------------------------------------------------------------------
+        */
+
         session()->forget([
+
             'registration.email_verified',
+
             'registration.verified_email',
+
         ]);
 
-        EmailOtp::where('email', $request->email)->delete();
+        /*
+        |--------------------------------------------------------------------------
+        | Remove Previous OTP
+        |--------------------------------------------------------------------------
+        */
 
-        $otp = random_int(100000, 999999);
+        EmailOtp::where(
+            'email',
+            $request->email
+        )->delete();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Generate OTP
+        |--------------------------------------------------------------------------
+        */
+
+        $otp =
+            random_int(
+                100000,
+                999999
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Store OTP
+        |--------------------------------------------------------------------------
+        */
 
         EmailOtp::create([
+
             'email' => $request->email,
+
             'otp' => $otp,
-            'expires_at' => Carbon::now()->addMinutes(5),
+
+            'expires_at' => Carbon::now()
+                ->addMinutes(5),
+
         ]);
 
-        Mail::to($request->email)
-            ->send(new OtpMail($otp));
+        /*
+        |--------------------------------------------------------------------------
+        | Send OTP Email
+        |--------------------------------------------------------------------------
+        */
+
+        Mail::to(
+            $request->email
+        )->send(
+            new OtpMail(
+                $otp
+            )
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Response
+        |--------------------------------------------------------------------------
+        */
 
         return response()->json([
+
             'success' => true,
+
             'message' => 'OTP sent successfully.',
+
         ]);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Verify OTP
+    |--------------------------------------------------------------------------
+    */
+
     public function verifyOtp(Request $request)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Request
+        |--------------------------------------------------------------------------
+        */
+
         $request->validate([
+
             'email' => 'required|email',
+
             'otp' => 'required|digits:6',
+
         ]);
 
-        $record = EmailOtp::where('email', $request->email)
-            ->latest()
-            ->first();
+        /*
+        |--------------------------------------------------------------------------
+        | Get Latest OTP
+        |--------------------------------------------------------------------------
+        */
+
+        $record =
+            EmailOtp::where(
+                'email',
+                $request->email
+            )
+                ->latest()
+                ->first();
+
+        /*
+        |--------------------------------------------------------------------------
+        | OTP Not Found
+        |--------------------------------------------------------------------------
+        */
 
         if (! $record) {
 
             return response()->json([
+
                 'success' => false,
+
                 'message' => 'No OTP found for this email.',
+
             ], 422);
 
         }
 
-        if ($record->otp !== $request->otp) {
+        /*
+        |--------------------------------------------------------------------------
+        | Check OTP Expiration
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $record->expires_at &&
+            Carbon::parse(
+                $record->expires_at
+            )->isPast()
+        ) {
 
             return response()->json([
+
                 'success' => false,
-                'message' => 'Incorrect OTP.',
+
+                'message' => 'This OTP has expired. Please request a new one.',
+
             ], 422);
 
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Incorrect OTP
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            (string) $record->otp !==
+            (string) $request->otp
+        ) {
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => 'Incorrect OTP.',
+
+            ], 422);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Mark OTP Verified
+        |--------------------------------------------------------------------------
+        */
+
         $record->update([
+
             'verified_at' => now(),
+
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Save Verification Session
+        |--------------------------------------------------------------------------
+        */
 
         session([
+
             'registration.email_verified' => true,
+
             'registration.verified_email' => $request->email,
+
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Success
+        |--------------------------------------------------------------------------
+        */
+
         return response()->json([
+
             'success' => true,
+
             'message' => 'Email verified.',
+
         ]);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Step Validation Helper
+    |--------------------------------------------------------------------------
+    */
+
     private function hasPersonalStep()
     {
-        return session()->has('registration.personal');
+        return session()->has(
+            'registration.personal'
+        );
     }
 }

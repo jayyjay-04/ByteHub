@@ -1,162 +1,236 @@
 @extends('layouts.registration')
 
+
 @section('progress')
+
     <x-progress-bar :step="2" />
+
 @endsection
+
 
 @section('content')
 
+
 @section('page-title', 'Register new account')
 
+
 @section('page-subtitle')
+
     Join ByteHub and start connecting, creating, and collaborating in one place.
+
 @endsection
 
-<h2 class="text-2xl font-bold text-gray-800 mb-12">
+
+<h2 class="mb-12 text-2xl font-bold text-gray-800">
+
     In Case of Emergency
+
 </h2>
 
+
 <form method="POST" action="{{ url('/register/step-2') }}">
+
     @csrf
 
-    <div class="max-w-[700px] mx-auto">
 
-        <!-- ROW 1 -->
+    <div class="mx-auto max-w-[700px]">
 
+
+        {{-- ROW 1 --}}
         <div class="grid grid-cols-2 gap-8">
 
+
+            {{-- PARENT / GUARDIAN NAME --}}
             <div>
 
-                <label class="block text-sm text-gray-700 mb-2">
-                    Parent/Guardian Name <span class="text-red-500">*</span>
+                <label for="guardian_name" class="mb-2 block text-sm text-gray-700">
+
+                    Parent/Guardian Name
+
+                    <span class="text-red-500">*</span>
+
                 </label>
 
-                <input type="text" name="guardian_name" maxlength="50"
-                    value="{{ old('guardian_name', session('registration.emergency.guardian_name')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" required>
+
+                <input type="text" id="guardian_name" name="guardian_name" maxlength="50"
+                    value="{{ old('guardian_name', session('registration.emergency.guardian_name', $studentRecord?->guardian_name)) }}"
+                    placeholder="Enter parent or guardian name"
+                    class="w-full rounded border border-gray-400 px-3 py-2 text-sm" required>
 
             </div>
 
+
+            {{-- RELATIONSHIP --}}
             <div>
 
-                <label class="block text-sm text-gray-700 mb-2">
-                    Relationship <span class="text-red-500">*</span>
+                <label for="relationship" class="mb-2 block text-sm text-gray-700">
+
+                    Relationship
+
+                    <span class="text-red-500">*</span>
+
                 </label>
 
-                <input type="text" name="relationship" maxlength="50"
-                    value="{{ old('relationship', session('registration.emergency.relationship')) }}"
-                    placeholder="e.g., Guardian" class="w-full border border-gray-400 rounded px-3 py-2 text-sm"
+
+                <input type="text" id="relationship" name="relationship" maxlength="50"
+                    value="{{ old('relationship', session('registration.emergency.relationship', $studentRecord?->relationship)) }}"
+                    placeholder="e.g., Mother, Father, Guardian"
+                    class="w-full rounded border border-gray-400 px-3 py-2 text-sm" required>
+
+            </div>
+
+        </div>
+
+
+        {{-- ROW 2 --}}
+        <div class="mt-8 grid grid-cols-2 gap-8">
+
+
+            {{-- GUARDIAN CONTACT NUMBER --}}
+            <div>
+
+                <label for="contact_number" class="mb-2 block text-sm text-gray-700">
+
+                    Parent/Guardian Contact Number
+
+                    <span class="text-red-500">*</span>
+
+                </label>
+
+
+                <input type="text" id="contact_number" name="contact_number" maxlength="11" minlength="11"
+                    inputmode="numeric" pattern="09[0-9]{9}"
+                    title="Enter a valid 11-digit Philippine mobile number starting with 09"
+                    value="{{ old(
+                        'contact_number',
+                        session('registration.emergency.contact_number', $studentRecord?->guardian_contact_number),
+                    ) }}"
+                    placeholder="e.g., 09123456789" class="w-full rounded border border-gray-400 px-3 py-2 text-sm"
+                    required>
+
+            </div>
+
+
+            {{-- PROVINCE --}}
+            <div>
+
+                <label for="province" class="mb-2 block text-sm text-gray-700">
+
+                    Province
+
+                    <span class="text-red-500">*</span>
+
+                </label>
+
+
+                <input type="text" id="province" name="province" maxlength="255"
+                    value="{{ old('province', session('registration.emergency.province', $studentRecord?->province)) }}"
+                    placeholder="e.g., Bulacan" class="w-full rounded border border-gray-400 px-3 py-2 text-sm"
                     required>
 
             </div>
 
         </div>
 
-        <!-- ROW 2 -->
 
-        <div class="grid grid-cols-2 gap-8 mt-8">
+        {{-- ROW 3 --}}
+        <div class="mt-8 grid grid-cols-2 gap-8">
 
+
+            {{-- CITY / MUNICIPALITY --}}
             <div>
 
-                <label class="block text-sm text-gray-700 mb-2">
-                    Parent/Guardian Contact Number <span class="text-red-500">*</span>
+                <label for="city" class="mb-2 block text-sm text-gray-700">
+
+                    City / Municipality
+
+                    <span class="text-red-500">*</span>
+
                 </label>
 
-                <input type="text" name="contact_number" maxlength="11" minlength="11" inputmode="numeric"
-                    pattern="09[0-9]{9}" title="Enter a valid 11-digit Philippine mobile number starting with 09"
-                    value="{{ old('contact_number', session('registration.emergency.contact_number')) }}"
-                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11);"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" required>
+
+                <input type="text" id="city" name="city" maxlength="255"
+                    value="{{ old('city', session('registration.emergency.city', $studentRecord?->city)) }}"
+                    placeholder="e.g., Meycauayan" class="w-full rounded border border-gray-400 px-3 py-2 text-sm"
+                    required>
 
             </div>
 
+
+            {{-- BARANGAY --}}
             <div>
 
-                <label class="block text-sm text-gray-700 mb-2">
-                    Province <span class="text-red-500">*</span>
+                <label for="barangay" class="mb-2 block text-sm text-gray-700">
+
+                    Barangay
+
+                    <span class="text-red-500">*</span>
+
                 </label>
 
-                <input type="text" name="province" maxlength="255"
-                    value="{{ old('province', session('registration.emergency.province')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Bulacan"
+
+                <input type="text" id="barangay" name="barangay" maxlength="255"
+                    value="{{ old('barangay', session('registration.emergency.barangay', $studentRecord?->barangay)) }}"
+                    placeholder="e.g., Calvario" class="w-full rounded border border-gray-400 px-3 py-2 text-sm"
                     required>
 
             </div>
 
         </div>
 
-        <!-- ROW 3 -->
 
-        <div class="grid grid-cols-2 gap-8 mt-8">
-
-            <div>
-
-                <label class="block text-sm text-gray-700 mb-2">
-                    City / Municipality <span class="text-red-500">*</span>
-                </label>
-
-                <input type="text" name="city" maxlength="255"
-                    value="{{ old('city', session('registration.emergency.city')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Bulakan"
-                    required>
-
-            </div>
-
-            <div>
-
-                <label class="block text-sm text-gray-700 mb-2">
-                    Barangay <span class="text-red-500">*</span>
-                </label>
-
-                <input type="text" name="barangay" maxlength="255"
-                    value="{{ old('barangay', session('registration.emergency.barangay')) }}"
-                    class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Matungao"
-                    required>
-
-            </div>
-
-        </div>
-
-        <!-- ROW 4 -->
-
+        {{-- ROW 4 --}}
         <div class="mt-8">
 
-            <label class="block text-sm text-gray-700 mb-2">
-                House No. / Street / Purok <span class="text-red-500">*</span>
+
+            {{-- STREET ADDRESS --}}
+            <label for="street_address" class="mb-2 block text-sm text-gray-700">
+
+                House No. / Street / Purok
+
+                <span class="text-red-500">*</span>
+
             </label>
 
-            <input type="text" name="street_address" maxlength="255"
-                value="{{ old('street_address', session('registration.emergency.street_address')) }}"
-                class="w-full border border-gray-400 rounded px-3 py-2 text-sm" placeholder="e.g., Triple junction"
+
+            <input type="text" id="street_address" name="street_address" maxlength="255"
+                value="{{ old('street_address', session('registration.emergency.street_address', $studentRecord?->street_address)) }}"
+                placeholder="e.g., 123 Mabini Street" class="w-full rounded border border-gray-400 px-3 py-2 text-sm"
                 required>
 
         </div>
 
-        <!-- BUTTONS -->
 
-        <div class="flex justify-center items-center gap-6 mt-16">
+        {{-- BUTTONS --}}
+        <div class="mt-16 flex items-center justify-center gap-6">
 
             <a href="{{ route('register.step1') }}"
-                class="border border-[#163f5c] text-[#163f5c] px-10 py-2 rounded-md font-medium">
+                class="rounded-md border border-[#163f5c] px-10 py-2 font-medium text-[#163f5c]">
                 Back
             </a>
 
-            <button type="submit" class="bg-[#163f5c] text-white px-16 py-2 rounded-md font-medium">
+
+            <button type="submit" class="rounded-md bg-[#163f5c] px-16 py-2 font-medium text-white">
                 Next
             </button>
 
         </div>
 
-        <!-- LOGIN -->
 
-        <div class="text-center mt-5">
+        {{-- LOGIN --}}
+        <div class="mt-5 text-center">
 
             <span class="text-sm text-gray-600">
+
                 Already have an account?
+
             </span>
 
-            <a href="{{ route('login') }}" class="font-semibold italic text-sm">
+
+            <a href="{{ route('login') }}" class="text-sm font-semibold italic">
+
                 Sign In
+
             </a>
 
         </div>
@@ -165,458 +239,321 @@
 
 </form>
 
-<script>
-    const guardianName = document.querySelector('[name="guardian_name"]');
-    const relationship = document.querySelector('[name="relationship"]');
-    const contactNumber = document.querySelector('[name="contact_number"]');
-
-    const province = document.querySelector('[name="province"]');
-    const city = document.querySelector('[name="city"]');
-    const barangay = document.querySelector('[name="barangay"]');
-    const streetAddress = document.querySelector('[name="street_address"]');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Capitalize First Letter Of Every Word
-    |--------------------------------------------------------------------------
-    */
-
-    function capitalizeWords(value) {
-
-        return value.replace(/\b[a-zA-Z]/g, function(letter) {
-            return letter.toUpperCase();
-        });
-
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Guardian Name
-    |--------------------------------------------------------------------------
-    */
-
-    guardianName.addEventListener('input', function() {
-
-        this.value = this.value
-            .replace(/[^a-zA-Z\s.'-]/g, '');
-
-        this.value = capitalizeWords(this.value);
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Relationship
-    |--------------------------------------------------------------------------
-    */
-
-    relationship.addEventListener('input', function() {
-
-        this.value = this.value
-            .replace(/[^a-zA-Z\s.'-]/g, '');
-
-        this.value = capitalizeWords(this.value);
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Contact Number
-    |--------------------------------------------------------------------------
-    */
-
-    contactNumber.addEventListener('input', function() {
-
-        this.value = this.value.replace(/\D/g, '');
-
-        if (this.value.length > 11) {
-
-            this.value = this.value.slice(0, 11);
-
-        }
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Province
-    |--------------------------------------------------------------------------
-    */
-
-    province.addEventListener('input', function() {
-
-        this.value = this.value
-            .replace(/[^a-zA-Z\s.'-]/g, '');
-
-        this.value = capitalizeWords(this.value);
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | City / Municipality
-    |--------------------------------------------------------------------------
-    */
-
-    city.addEventListener('input', function() {
-
-        this.value = this.value
-            .replace(/[^a-zA-Z\s.'-]/g, '');
-
-        this.value = capitalizeWords(this.value);
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Barangay
-    |--------------------------------------------------------------------------
-    */
-    /*
-    |--------------------------------------------------------------------------
-    | Barangay
-    |--------------------------------------------------------------------------
-    */
-
-    barangay.addEventListener('input', function() {
-
-        this.value = this.value
-            .replace(/[^a-zA-Z0-9\s.'-]/g, '');
-
-        this.value = capitalizeWords(this.value);
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | House No. / Street / Purok
-    |--------------------------------------------------------------------------
-    */
-
-    streetAddress.addEventListener('input', function() {
-
-        this.value = this.value
-            .replace(/[^a-zA-Z0-9\s.,'\/#-]/g, '');
-
-        this.value = capitalizeWords(this.value);
-
-    });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Capitalize Existing Values
-    |--------------------------------------------------------------------------
-    */
-
-    guardianName.value =
-        capitalizeWords(guardianName.value);
-
-    relationship.value =
-        capitalizeWords(relationship.value);
-
-    province.value =
-        capitalizeWords(province.value);
-
-    city.value =
-        capitalizeWords(city.value);
-
-    barangay.value =
-        capitalizeWords(barangay.value);
-
-    streetAddress.value =
-        capitalizeWords(streetAddress.value);
-</script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener(
+        'DOMContentLoaded',
+        function() {
 
-        const password =
-            document.getElementById('password');
+            /*
+            |--------------------------------------------------------------------------
+            | INPUT ELEMENTS
+            |--------------------------------------------------------------------------
+            */
 
-        const passwordConfirmation =
-            document.getElementById('password_confirmation');
-
-
-        const reqLength =
-            document.getElementById('reqLength');
-
-        const reqUppercase =
-            document.getElementById('reqUppercase');
-
-        const reqLowercase =
-            document.getElementById('reqLowercase');
-
-        const reqNumber =
-            document.getElementById('reqNumber');
-
-        const reqSpecial =
-            document.getElementById('reqSpecial');
-
-
-        const passwordMatch =
-            document.getElementById('passwordMatch');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | PASSWORD REQUIREMENTS
-        |--------------------------------------------------------------------------
-        */
-
-        function updateRequirement(element, valid) {
-
-            if (valid) {
-
-                element.classList.remove(
-                    'text-gray-500',
-                    'text-red-500'
+            const guardianName =
+                document.getElementById(
+                    'guardian_name'
                 );
 
-                element.classList.add(
-                    'text-green-600'
+            const relationship =
+                document.getElementById(
+                    'relationship'
                 );
 
-            } else {
-
-                element.classList.remove(
-                    'text-green-600'
+            const contactNumber =
+                document.getElementById(
+                    'contact_number'
                 );
 
-                element.classList.add(
-                    'text-gray-500'
+            const province =
+                document.getElementById(
+                    'province'
                 );
 
-            }
-
-        }
-
-
-        function checkPasswordRequirements() {
-
-            const value =
-                password.value;
-
-
-            updateRequirement(
-                reqLength,
-                value.length >= 8
-            );
-
-
-            updateRequirement(
-                reqUppercase,
-                /[A-Z]/.test(value)
-            );
-
-
-            updateRequirement(
-                reqLowercase,
-                /[a-z]/.test(value)
-            );
-
-
-            updateRequirement(
-                reqNumber,
-                /[0-9]/.test(value)
-            );
-
-
-            updateRequirement(
-                reqSpecial,
-                /[^A-Za-z0-9]/.test(value)
-            );
-
-        }
-
-
-        password.addEventListener(
-            'input',
-            function() {
-
-                checkPasswordRequirements();
-
-                checkPasswordMatch();
-
-            }
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | PASSWORD MATCH
-        |--------------------------------------------------------------------------
-        */
-
-        function checkPasswordMatch() {
-
-            const passwordValue =
-                password.value;
-
-            const confirmationValue =
-                passwordConfirmation.value;
-
-
-            if (!confirmationValue) {
-
-                passwordMatch.textContent = '';
-
-                passwordMatch.classList.remove(
-                    'text-green-600',
-                    'text-red-500'
+            const city =
+                document.getElementById(
+                    'city'
                 );
 
-                return;
-
-            }
-
-
-            if (
-                passwordValue === confirmationValue
-            ) {
-
-                passwordMatch.textContent =
-                    'Passwords match.';
-
-                passwordMatch.classList.remove(
-                    'text-red-500'
+            const barangay =
+                document.getElementById(
+                    'barangay'
                 );
 
-                passwordMatch.classList.add(
-                    'text-green-600'
+            const streetAddress =
+                document.getElementById(
+                    'street_address'
                 );
 
-            } else {
 
-                passwordMatch.textContent =
-                    'Passwords do not match.';
+            /*
+            |--------------------------------------------------------------------------
+            | CAPITALIZE FIRST LETTER OF EVERY WORD
+            |--------------------------------------------------------------------------
+            */
 
-                passwordMatch.classList.remove(
-                    'text-green-600'
-                );
+            function capitalizeWords(value) {
 
-                passwordMatch.classList.add(
-                    'text-red-500'
+                return value.replace(
+                    /\b[a-zA-Z]/g,
+                    function(letter) {
+
+                        return letter.toUpperCase();
+
+                    }
                 );
 
             }
 
-        }
+
+            /*
+            |--------------------------------------------------------------------------
+            | GUARDIAN NAME
+            |--------------------------------------------------------------------------
+            */
+
+            guardianName.addEventListener(
+                'input',
+                function() {
+
+                    this.value =
+                        this.value.replace(
+                            /[^a-zA-Z\s.'-]/g,
+                            ''
+                        );
 
 
-        passwordConfirmation.addEventListener(
-            'input',
-            checkPasswordMatch
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | SHOW / HIDE PASSWORD
-        |--------------------------------------------------------------------------
-        */
-
-        const togglePassword =
-            document.getElementById('togglePassword');
-
-        const passwordIcon =
-            document.getElementById('passwordIcon');
-
-
-        togglePassword.addEventListener(
-            'click',
-            function() {
-
-                if (
-                    password.type === 'password'
-                ) {
-
-                    password.type = 'text';
-
-                    passwordIcon.src =
-                        "{{ asset('Images/Auth/hide_password.png') }}";
-
-                    passwordIcon.alt =
-                        'Hide Password';
-
-                } else {
-
-                    password.type = 'password';
-
-                    passwordIcon.src =
-                        "{{ asset('Images/Auth/show_password.png') }}";
-
-                    passwordIcon.alt =
-                        'Show Password';
+                    this.value =
+                        capitalizeWords(
+                            this.value
+                        );
 
                 }
-
-            }
-        );
-
-
-        const toggleConfirmPassword =
-            document.getElementById(
-                'toggleConfirmPassword'
-            );
-
-        const confirmPasswordIcon =
-            document.getElementById(
-                'confirmPasswordIcon'
             );
 
 
-        toggleConfirmPassword.addEventListener(
-            'click',
-            function() {
+            /*
+            |--------------------------------------------------------------------------
+            | RELATIONSHIP
+            |--------------------------------------------------------------------------
+            */
 
-                if (
-                    passwordConfirmation.type === 'password'
-                ) {
+            relationship.addEventListener(
+                'input',
+                function() {
 
-                    passwordConfirmation.type =
-                        'text';
+                    this.value =
+                        this.value.replace(
+                            /[^a-zA-Z\s.'-]/g,
+                            ''
+                        );
 
-                    confirmPasswordIcon.src =
-                        "{{ asset('Images/Auth/hide_password.png') }}";
 
-                    confirmPasswordIcon.alt =
-                        'Hide Password';
-
-                } else {
-
-                    passwordConfirmation.type =
-                        'password';
-
-                    confirmPasswordIcon.src =
-                        "{{ asset('Images/Auth/show_password.png') }}";
-
-                    confirmPasswordIcon.alt =
-                        'Show Password';
+                    this.value =
+                        capitalizeWords(
+                            this.value
+                        );
 
                 }
-
-            }
-        );
+            );
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | INITIAL STATE
-        |--------------------------------------------------------------------------
-        */
+            /*
+            |--------------------------------------------------------------------------
+            | GUARDIAN CONTACT NUMBER
+            |--------------------------------------------------------------------------
+            */
 
-        checkPasswordRequirements();
+            contactNumber.addEventListener(
+                'input',
+                function() {
 
-    });
+                    /*
+                     * Numbers only.
+                     */
+
+                    this.value =
+                        this.value.replace(
+                            /\D/g,
+                            ''
+                        );
+
+
+                    /*
+                     * Maximum 11 digits.
+                     */
+
+                    if (
+                        this.value.length > 11
+                    ) {
+
+                        this.value =
+                            this.value.slice(
+                                0,
+                                11
+                            );
+
+                    }
+
+                }
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | PROVINCE
+            |--------------------------------------------------------------------------
+            */
+
+            province.addEventListener(
+                'input',
+                function() {
+
+                    this.value =
+                        this.value.replace(
+                            /[^a-zA-Z\s.'-]/g,
+                            ''
+                        );
+
+
+                    this.value =
+                        capitalizeWords(
+                            this.value
+                        );
+
+                }
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | CITY / MUNICIPALITY
+            |--------------------------------------------------------------------------
+            */
+
+            city.addEventListener(
+                'input',
+                function() {
+
+                    this.value =
+                        this.value.replace(
+                            /[^a-zA-Z\s.'-]/g,
+                            ''
+                        );
+
+
+                    this.value =
+                        capitalizeWords(
+                            this.value
+                        );
+
+                }
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | BARANGAY
+            |--------------------------------------------------------------------------
+            */
+
+            barangay.addEventListener(
+                'input',
+                function() {
+
+                    this.value =
+                        this.value.replace(
+                            /[^a-zA-Z0-9\s.'-]/g,
+                            ''
+                        );
+
+
+                    this.value =
+                        capitalizeWords(
+                            this.value
+                        );
+
+                }
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | HOUSE NO. / STREET / PUROK
+            |--------------------------------------------------------------------------
+            */
+
+            streetAddress.addEventListener(
+                'input',
+                function() {
+
+                    this.value =
+                        this.value.replace(
+                            /[^a-zA-Z0-9\s.,'\/#-]/g,
+                            ''
+                        );
+
+
+                    this.value =
+                        capitalizeWords(
+                            this.value
+                        );
+
+                }
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | FORMAT AUTOFILLED / EXISTING VALUES
+            |--------------------------------------------------------------------------
+            |
+            | The CSV values are only placed inside the inputs.
+            |
+            | None of these inputs are readonly or disabled, so the applicant
+            | can still edit every autofilled field.
+            |
+            */
+
+            guardianName.value =
+                capitalizeWords(
+                    guardianName.value
+                );
+
+
+            relationship.value =
+                capitalizeWords(
+                    relationship.value
+                );
+
+
+            province.value =
+                capitalizeWords(
+                    province.value
+                );
+
+
+            city.value =
+                capitalizeWords(
+                    city.value
+                );
+
+
+            barangay.value =
+                capitalizeWords(
+                    barangay.value
+                );
+
+
+            streetAddress.value =
+                capitalizeWords(
+                    streetAddress.value
+                );
+
+        }
+    );
 </script>
+
 
 @endsection

@@ -14,7 +14,16 @@ class StudentRecord extends Model
         'first_name',
         'middle_name',
         'last_name',
+        'mobile_number',
         'year_level',
         'section',
+
+        'guardian_name',
+        'relationship',
+        'guardian_contact_number',
+        'province',
+        'city',
+        'barangay',
+        'street_address',
     ];
 }
