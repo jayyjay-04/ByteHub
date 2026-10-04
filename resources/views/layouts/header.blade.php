@@ -403,6 +403,27 @@
 
 
                 <!-- ACCOUNT SETTINGS -->
+
+                {{-- ADMIN SETTINGS --}}
+                @if ($headerUser->role === 'admin')
+                    <a href="{{ route('admin.settings.index') }}"
+                        class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#123f5e] transition hover:bg-gray-50">
+
+                        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+
+                        </svg>
+
+                        <span>
+                            Admin Settings
+                        </span>
+
+                    </a>
+                @endif
+
                 <a href="{{ $headerUser->role === 'admin'
                     ? route('admin.account-settings.index')
                     : route('member.account-settings.index') }}"
@@ -464,10 +485,10 @@
     <!-- HEADER DROPDOWN HELPERS -->
     <script>
         /*
-                            |--------------------------------------------------------------------------
-                            | Header Dropdown Helper
-                            |--------------------------------------------------------------------------
-                            */
+                                |--------------------------------------------------------------------------
+                                | Header Dropdown Helper
+                                |--------------------------------------------------------------------------
+                                */
 
         function closeAllHeaderDropdowns() {
 

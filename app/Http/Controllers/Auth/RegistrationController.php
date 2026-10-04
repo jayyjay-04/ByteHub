@@ -10,6 +10,7 @@ use App\Models\Fee;
 use App\Models\MemberProfile;
 use App\Models\MembershipPayment;
 use App\Models\PaymentQr;
+use App\Models\StudentRecord;
 use App\Models\User;
 use App\Services\NotificationService;
 use Carbon\Carbon;
@@ -21,25 +22,144 @@ use Illuminate\Support\Facades\Mail;
 class RegistrationController extends Controller
 {
     /*
-    |--------------------------------------------------------------------------
-    | Step 1 - Personal Information
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| Step 1 - Personal Information
+|--------------------------------------------------------------------------
+*/
 
     public function showStep1()
     {
         return view('auth.register.step1');
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Lookup Student From Official BSIT List
+    |--------------------------------------------------------------------------
+    |
+    | Used by Step 1 registration autofill.
+    |
+    | The data returned here only fills the registration form.
+    | The applicant can still edit the autofilled fields afterward.
+    |
+    */
+
+    public function lookupStudent(Request $request)
+    {
+        $validated = $request->validate([
+            'student_number' => [
+                'required',
+                'digits:10',
+            ],
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Check Existing Member
+        |--------------------------------------------------------------------------
+        */
+
+        $alreadyRegistered = MemberProfile::where(
+            'student_number',
+            $validated['student_number']
+        )->exists();
+
+        if ($alreadyRegistered) {
+
+            return response()->json([
+                'found' => false,
+                'already_registered' => true,
+                'message' => 'This student number is already registered in ByteHub.',
+            ], 409);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Find Student
+        |--------------------------------------------------------------------------
+        */
+
+        $student = StudentRecord::where(
+            'student_number',
+            $validated['student_number']
+        )->first();
+
+        if (! $student) {
+
+            return response()->json([
+                'found' => false,
+                'message' => 'Student number was not found in the official BSIT student list.',
+            ], 404);
+
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Return Student Information
+        |--------------------------------------------------------------------------
+        */
+
+        return response()->json([
+            'found' => true,
+
+            'student' => [
+
+                'student_number' => $student->student_number,
+
+                'first_name' => $student->first_name,
+
+                'middle_name' => $student->middle_name,
+
+                'last_name' => $student->last_name,
+
+                'year_level' => $student->year_level,
+
+                'section' => $student->section,
+
+            ],
+
+        ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Store Step 1
+    |--------------------------------------------------------------------------
+    */
+
     public function storeStep1(Request $request)
     {
         $validated = $request->validate([
 
+            /*
+            |--------------------------------------------------------------------------
+            | Student Number
+            |--------------------------------------------------------------------------
+            */
+
             'student_number' => [
                 'required',
                 'digits:10',
+
+                /*
+                 * Student must exist in the official
+                 * BSIT Student List uploaded by Admin.
+                 */
+                'exists:student_records,student_number',
+
+                /*
+                 * Student number cannot already
+                 * have a ByteHub account.
+                 */
                 'unique:member_profiles,student_number',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | First Name
+            |--------------------------------------------------------------------------
+            */
 
             'first_name' => [
                 'required',
@@ -47,11 +167,23 @@ class RegistrationController extends Controller
                 'regex:/^[A-Za-z\s\'-]+$/',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Middle Name
+            |--------------------------------------------------------------------------
+            */
+
             'middle_name' => [
                 'nullable',
                 'max:255',
                 'regex:/^[A-Za-z\s\'-]+$/',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Last Name
+            |--------------------------------------------------------------------------
+            */
 
             'last_name' => [
                 'required',
@@ -59,26 +191,56 @@ class RegistrationController extends Controller
                 'regex:/^[A-Za-z\s\'-]+$/',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Facebook Link
+            |--------------------------------------------------------------------------
+            */
+
             'facebook_link' => [
                 'required',
                 'url',
                 'starts_with:https://',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Mobile Number
+            |--------------------------------------------------------------------------
+            */
+
             'mobile_number' => [
                 'required',
                 'regex:/^09\d{9}$/',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Course
+            |--------------------------------------------------------------------------
+            */
 
             'course' => [
                 'required',
                 'in:BSIT',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Year Level
+            |--------------------------------------------------------------------------
+            */
+
             'year_level' => [
                 'required',
                 'in:1st Year,2nd Year,3rd Year,4th Year',
             ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | Section
+            |--------------------------------------------------------------------------
+            */
 
             'section' => [
                 'required',
@@ -87,13 +249,44 @@ class RegistrationController extends Controller
                 'regex:/^[A-Za-z]$/',
             ],
 
+        ], [
+
+            /*
+            |--------------------------------------------------------------------------
+            | Custom Messages
+            |--------------------------------------------------------------------------
+            */
+
+            'student_number.exists' => 'Your student number was not found in the official BSIT student list.',
+
+            'student_number.unique' => 'This student number is already registered in ByteHub.',
+
         ]);
 
-        $validated['section'] = strtoupper($validated['section']);
+        /*
+        |--------------------------------------------------------------------------
+        | Normalize Section
+        |--------------------------------------------------------------------------
+        */
+
+        $validated['section'] =
+            strtoupper($validated['section']);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Save Step 1 Session
+        |--------------------------------------------------------------------------
+        */
 
         session([
             'registration.personal' => $validated,
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Continue To Step 2
+        |--------------------------------------------------------------------------
+        */
 
         return redirect()->route('register.step2');
     }

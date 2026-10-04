@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MeetingController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MemberReportController;
 use App\Http\Controllers\Admin\PaymentQrController;
+use App\Http\Controllers\Admin\StudentRecordController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -56,33 +57,72 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/register/step-1', [RegistrationController::class, 'showStep1'])
-    ->name('register.step1');
+Route::get(
+    '/register/step-1',
+    [RegistrationController::class, 'showStep1']
+)->name('register.step1');
 
-Route::post('/register/step-1', [RegistrationController::class, 'storeStep1']);
+/*
+|--------------------------------------------------------------------------
+| Official Student Lookup
+|--------------------------------------------------------------------------
+|
+| Used by registration Step 1 to find a student from the official
+| BSIT student list using their student number.
+|
+*/
 
-Route::get('/register/step-2', [RegistrationController::class, 'showStep2'])
-    ->name('register.step2');
+Route::post(
+    '/register/student-lookup',
+    [RegistrationController::class, 'lookupStudent']
+)
+    ->middleware('throttle:30,1')
+    ->name('register.student-lookup');
 
-Route::post('/register/step-2', [RegistrationController::class, 'storeStep2']);
+Route::post(
+    '/register/step-1',
+    [RegistrationController::class, 'storeStep1']
+);
 
-Route::get('/register/step-3', [RegistrationController::class, 'showStep3'])
-    ->name('register.step3');
+Route::get(
+    '/register/step-2',
+    [RegistrationController::class, 'showStep2']
+)->name('register.step2');
 
-Route::post('/register/step-3', [RegistrationController::class, 'storeStep3']);
+Route::post(
+    '/register/step-2',
+    [RegistrationController::class, 'storeStep2']
+);
 
-Route::get('/register/step-4', [RegistrationController::class, 'showStep4'])
-    ->name('register.step4');
+Route::get(
+    '/register/step-3',
+    [RegistrationController::class, 'showStep3']
+)->name('register.step3');
 
-Route::post('/register/complete', [RegistrationController::class, 'completeRegistration'])
-    ->name('register.complete');
+Route::post(
+    '/register/step-3',
+    [RegistrationController::class, 'storeStep3']
+);
 
-Route::post('/register/send-otp', [RegistrationController::class, 'sendOtp'])
-    ->name('register.send-otp');
+Route::get(
+    '/register/step-4',
+    [RegistrationController::class, 'showStep4']
+)->name('register.step4');
 
-Route::post('/register/verify-otp', [RegistrationController::class, 'verifyOtp'])
-    ->name('register.verify-otp');
+Route::post(
+    '/register/complete',
+    [RegistrationController::class, 'completeRegistration']
+)->name('register.complete');
 
+Route::post(
+    '/register/send-otp',
+    [RegistrationController::class, 'sendOtp']
+)->name('register.send-otp');
+
+Route::post(
+    '/register/verify-otp',
+    [RegistrationController::class, 'verifyOtp']
+)->name('register.verify-otp');
 /*
 |--------------------------------------------------------------------------
 | Shared Authenticated Routes
@@ -208,6 +248,10 @@ Route::middleware([
 
         Route::middleware('role:admin')->group(function () {
 
+            Route::get('/settings', function () {
+                return view('admin.settings.index');
+            })->name('settings.index');
+
             Route::get('/account-settings', [
                 App\Http\Controllers\Admin\ProfileController::class,
                 'accountSettings',
@@ -222,6 +266,52 @@ Route::middleware([
                 App\Http\Controllers\Admin\ProfileController::class,
                 'updatePassword',
             ])->name('account-settings.password');
+        });
+
+        /*
+|--------------------------------------------------------------------------
+| Official BSIT Student List
+|--------------------------------------------------------------------------
+|
+| Admin only.
+|
+*/
+
+        Route::middleware('role:admin')->group(function () {
+
+            /*
+            |--------------------------------------------------------------------------
+            | View Student Records
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get(
+                '/student-records',
+                [StudentRecordController::class, 'index']
+            )->name('student-records.index');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Import Student CSV
+            |--------------------------------------------------------------------------
+            */
+
+            Route::post(
+                '/student-records/import',
+                [StudentRecordController::class, 'import']
+            )->name('student-records.import');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Delete Student Record
+            |--------------------------------------------------------------------------
+            */
+
+            Route::delete(
+                '/student-records/{studentRecord}',
+                [StudentRecordController::class, 'destroy']
+            )->name('student-records.destroy');
+
         });
 
         /*
