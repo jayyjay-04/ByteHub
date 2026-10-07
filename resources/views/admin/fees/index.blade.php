@@ -1,316 +1,304 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
+
+@section('page-title', 'Fee Management')
 
 @section('content')
+
     <x-alert-error />
 
     <x-alert-success />
 
-    <div class="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="h-[calc(100vh-120px)] flex flex-col gap-4 overflow-y-auto overflow-x-hidden pr-2">
 
-        <div class="mx-auto max-w-6xl">
+        <!-- HEADER -->
 
-            {{-- PAGE HEADER --}}
-            <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex-shrink-0">
+
+            <h1 class="text-4xl font-bold text-gray-900">
+
+                Fee Management
+
+            </h1>
+
+            <p class="text-gray-500 mt-1">
+
+                Manage and monitor member fees, payments, and expenses.
+
+            </p>
+
+        </div>
+
+        <!-- STATISTICS -->
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 flex-shrink-0">
+
+            <!-- TOTAL COLLECTED -->
+
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center overflow-hidden">
+
+                    <img src="{{ asset('Images/fee-management/total-collected.png') }}" alt="Total Collected"
+                        class="w-5 h-5 object-contain">
+
+                </div>
 
                 <div>
 
-                    <h1 class="text-2xl font-bold text-gray-800">
-                        BSIT Student List
-                    </h1>
-
-                    <p class="mt-1 text-sm text-gray-500">
-                        Upload and manage the official BSIT student records used for registration verification.
+                    <p class="text-[11px] text-gray-500">
+                        Total Collected
                     </p>
 
-                </div>
-
-                <a href="{{ route('admin.settings.index') }}"
-                    class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
-                    Back to Admin Settings
-                </a>
-
-            </div>
-
-
-            {{-- CSV UPLOAD CARD --}}
-            <div class="mb-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-
-                <div class="mb-5">
-
-                    <h2 class="text-lg font-semibold text-gray-800">
-                        Upload Student CSV
+                    <h2 class="font-bold text-base">
+                        ₱{{ number_format($totalCollected, 2) }}
                     </h2>
 
-                    <p class="mt-1 text-sm leading-6 text-gray-500">
-                        Upload the official BSIT student list. Student numbers from this list will be used
-                        to verify students during registration.
+                    <p class="text-[10px] text-gray-400">
+                        This Year
                     </p>
 
                 </div>
 
+            </div>
 
-                <form action="{{ route('admin.student-records.import') }}" method="POST" enctype="multipart/form-data">
+            <!-- PENDING -->
 
-                    @csrf
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center overflow-hidden">
 
-                        {{-- FILE INPUT --}}
-                        <div>
+                    <img src="{{ asset('Images/fee-management/pending-payments.png') }}" alt="Pending Payments"
+                        class="w-5 h-5 object-contain">
 
-                            <label for="csv_file" class="mb-2 block text-sm font-medium text-gray-700">
-                                CSV File
-                                <span class="text-red-500">*</span>
-                            </label>
+                </div>
 
-                            <input id="csv_file" type="file" name="csv_file" accept=".csv,text/csv" required
-                                class="block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-700
-                                    file:mr-4 file:border-0 file:bg-[#163f5c] file:px-4 file:py-2.5
-                                    file:text-sm file:font-medium file:text-white
-                                    hover:file:bg-[#12344c]">
+                <div>
 
-                            <p class="mt-2 text-xs text-gray-500">
-                                Accepted file type: CSV only.
-                            </p>
+                    <p class="text-[11px] text-gray-500">
+                        Pending Payments
+                    </p>
 
-                        </div>
+                    <h2 class="font-bold text-base">
+                        {{ $pendingPayments }}
+                    </h2>
 
+                    <p class="text-[10px] text-gray-400">
+                        Needs Verification
+                    </p>
 
-                        {{-- REQUIRED FORMAT --}}
-                        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
-
-                            <p class="text-sm font-semibold text-gray-700">
-                                Required CSV columns
-                            </p>
-
-                            <p class="mt-2 break-all font-mono text-xs text-gray-600">
-                                student_number,first_name,middle_name,last_name,year_level,section
-                            </p>
-
-                            <p class="mt-3 text-xs leading-5 text-gray-500">
-                                The first row of your CSV must contain these column names.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="mt-6 flex justify-end">
-
-                        <button type="submit"
-                            class="inline-flex items-center justify-center rounded-lg bg-[#163f5c] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#12344c]">
-                            Upload CSV
-                        </button>
-
-                    </div>
-
-                </form>
+                </div>
 
             </div>
 
+            <!-- VERIFIED -->
 
-            {{-- STUDENT RECORDS TABLE --}}
-            <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                {{-- TABLE HEADER --}}
-                <div class="border-b border-gray-200 px-6 py-4">
+                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center overflow-hidden">
 
-                    <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-
-                        <div>
-
-                            <h2 class="text-lg font-semibold text-gray-800">
-                                Student Records
-                            </h2>
-
-                            <p class="mt-1 text-sm text-gray-500">
-                                Official student records currently stored in ByteHub.
-                            </p>
-
-                        </div>
-
-                        <div class="text-sm text-gray-500">
-
-                            Total:
-
-                            <span class="font-semibold text-gray-700">
-                                {{ $students->total() }}
-                            </span>
-
-                        </div>
-
-                    </div>
+                    <img src="{{ asset('Images/fee-management/verified-payments.png') }}" alt="Verified Payments"
+                        class="w-5 h-5 object-contain">
 
                 </div>
 
+                <div>
 
-                {{-- TABLE --}}
-                <div class="overflow-x-auto">
+                    <p class="text-[11px] text-gray-500">
+                        Verified Payments
+                    </p>
 
-                    <table class="min-w-full divide-y divide-gray-200">
+                    <h2 class="font-bold text-base">
+                        {{ $verifiedPayments }}
+                    </h2>
 
-                        <thead class="bg-gray-50">
-
-                            <tr>
-
-                                <th
-                                    class="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                    Student Number
-                                </th>
-
-                                <th
-                                    class="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                    Name
-                                </th>
-
-                                <th
-                                    class="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                    Year Level
-                                </th>
-
-                                <th
-                                    class="whitespace-nowrap px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                    Section
-                                </th>
-
-                                <th
-                                    class="whitespace-nowrap px-6 py-3 text-center text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                    Actions
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody class="divide-y divide-gray-200 bg-white">
-
-                            @forelse ($students as $student)
-                                <tr class="transition hover:bg-gray-50">
-
-                                    {{-- STUDENT NUMBER --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800">
-
-                                        {{ $student->student_number }}
-
-                                    </td>
-
-
-                                    {{-- STUDENT NAME --}}
-                                    <td class="px-6 py-4 text-sm text-gray-700">
-
-                                        {{ $student->first_name }}
-
-                                        @if ($student->middle_name)
-                                            {{ $student->middle_name }}
-                                        @endif
-
-                                        {{ $student->last_name }}
-
-                                    </td>
-
-
-                                    {{-- YEAR LEVEL --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600">
-
-                                        {{ $student->year_level }}
-
-                                    </td>
-
-
-                                    {{-- SECTION --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600">
-
-                                        {{ $student->section }}
-
-                                    </td>
-
-
-                                    {{-- ACTIONS --}}
-                                    <td class="whitespace-nowrap px-6 py-4 text-center">
-
-                                        <form action="{{ route('admin.student-records.destroy', $student->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Are you sure you want to delete this student record?');"
-                                            class="inline-block">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit"
-                                                class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 transition hover:border-red-300 hover:bg-red-100 hover:text-red-700">
-
-                                                {{-- DELETE ICON --}}
-                                                <svg class="h-4 w-4" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M6 7h12m-9 0V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-7 0 1 13h6l1-13M10 11v5m4-5v5" />
-
-                                                </svg>
-
-                                                Delete
-
-                                            </button>
-
-                                        </form>
-
-                                    </td>
-
-                                </tr>
-
-                            @empty
-
-                                <tr>
-
-                                    <td colspan="5" class="px-6 py-12 text-center">
-
-                                        <div class="mx-auto max-w-sm">
-
-                                            <svg class="mx-auto h-10 w-10 text-gray-300" fill="none"
-                                                stroke="currentColor" viewBox="0 0 24 24"
-                                                xmlns="http://www.w3.org/2000/svg">
-
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
-
-                                            </svg>
-
-                                            <p class="mt-3 text-sm font-medium text-gray-600">
-                                                No student records found.
-                                            </p>
-
-                                            <p class="mt-1 text-xs text-gray-400">
-                                                Upload a CSV file to add the official BSIT student list.
-                                            </p>
-
-                                        </div>
-
-                                    </td>
-
-                                </tr>
-                            @endforelse
-
-                        </tbody>
-
-                    </table>
+                    <p class="text-[10px] text-gray-400">
+                        This Year
+                    </p>
 
                 </div>
 
+            </div>
 
-                {{-- PAGINATION --}}
-                @if ($students->hasPages())
-                    <div class="border-t border-gray-200 px-6 py-4">
+            <!-- REJECTED -->
 
-                        {{ $students->links() }}
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
 
-                    </div>
-                @endif
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center overflow-hidden">
+
+                    <img src="{{ asset('Images/fee-management/rejected-payments.png') }}" alt="Rejected Payments"
+                        class="w-5 h-5 object-contain">
+
+                </div>
+
+                <div>
+
+                    <p class="text-[11px] text-gray-500">
+                        Rejected Payments
+                    </p>
+
+                    <h2 class="font-bold text-base">
+                        {{ $rejectedPayments }}
+                    </h2>
+
+                    <p class="text-[10px] text-gray-400">
+                        This Year
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- TOTAL EXPENSES -->
+
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center overflow-hidden">
+
+                    <img src="{{ asset('Images/fee-management/total-expences.png') }}" alt="Total Expenses"
+                        class="w-5 h-5 object-contain">
+
+                </div>
+
+                <div>
+
+                    <p class="text-[11px] text-gray-500">
+                        Total Expenses
+                    </p>
+
+                    <h2 class="font-bold text-base">
+                        ₱{{ number_format($totalExpenses, 2) }}
+                    </h2>
+
+                    <p class="text-[10px] text-gray-400">
+                        This Year
+                    </p>
+
+                </div>
 
             </div>
 
         </div>
 
+        @php
+
+            $tab = request('tab', 'fees');
+
+        @endphp
+
+        <div class="flex-shrink-0">
+
+            @if ($tab == 'fees')
+                @include('admin.fees.partials.create-fees')
+            @elseif($tab == 'payments')
+                @include('admin.fees.partials.payments')
+            @elseif($tab == 'expenses')
+                @include('admin.fees.partials.expenses')
+            @elseif($tab == 'qr')
+                @include('admin.fees.partials.change-payment-qr')
+            @endif
+
+        </div>
+
+        @include('admin.fees.modals.payment-details-modal')
+
+        @include('admin.fees.modals.create-fee-modal')
+
+        @include('admin.fees.modals.edit-fee-modal')
+
+        @include('admin.fees.modals.view-fee-modal')
+
+        @include('admin.fees.modals.edit-payment-modal')
+
+        @include('admin.fees.modals.image-preview-modal')
+
+        @include('admin.fees.modals.add-expense-modal')
+
+        @include('admin.fees.modals.edit-expense-modal')
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+
+                const successAlert = document.getElementById('successAlert');
+
+                if (successAlert) {
+
+                    setTimeout(() => {
+
+                        successAlert.style.transition = 'opacity .5s';
+
+                        successAlert.style.opacity = '0';
+
+                        setTimeout(() => {
+
+                            successAlert.remove();
+
+                        }, 500);
+
+                    }, 5000);
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Automatically Open Payment Modal
+                |--------------------------------------------------------------------------
+                */
+
+                @if (request('payment') && request('tab') === 'payments')
+
+                    @php
+                        $selectedPayment = $payments->firstWhere('id', request('payment'));
+
+                        $selectedProofUrl = null;
+
+                        if ($selectedPayment && $selectedPayment->proof_of_payment) {
+                            $selectedProofUrl = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'))->url($selectedPayment->proof_of_payment);
+                        }
+
+                        $selectedCorUrl = null;
+
+                        if ($selectedPayment && $selectedPayment->cor_document) {
+                            $selectedCorUrl = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'))->url($selectedPayment->cor_document);
+                        }
+                    @endphp
+
+                    @if ($selectedPayment)
+
+                        openPaymentModal(
+                            @json($selectedPayment->id),
+
+                            @json(
+                                ($selectedPayment->user?->memberProfile?->first_name ?? 'Unknown') .
+                                    ' ' .
+                                    ($selectedPayment->user?->memberProfile?->last_name ?? '')),
+
+                            @json($selectedPayment->fee_type),
+
+                            @json($selectedPayment->payment_title),
+
+                            @json($selectedPayment->amount),
+
+                            @json($selectedPayment->payment_method),
+
+                            @json($selectedPayment->reference_number),
+
+                            @json($selectedPayment->created_at ? $selectedPayment->created_at->format('M d, Y h:i A') : ''),
+
+                            @json($selectedPayment->approved_at ? $selectedPayment->approved_at->format('M d, Y h:i A') : ''),
+
+                            @json($selectedPayment->approver?->username ?? ''),
+
+                            @json($selectedProofUrl),
+
+                            @json($selectedCorUrl)
+                        );
+                    @endif
+                @endif
+
+            });
+        </script>
+
     </div>
+
 @endsection
