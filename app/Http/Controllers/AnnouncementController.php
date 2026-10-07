@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Services\AuditTrailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -11,15 +12,9 @@ class AnnouncementController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | Latest Announcements Dropdown
+    | Announcements Page
     |--------------------------------------------------------------------------
     */
-
-    /*
-|--------------------------------------------------------------------------
-| Announcements Page
-|--------------------------------------------------------------------------
-*/
 
     public function index(Request $request)
     {
@@ -66,6 +61,12 @@ class AnnouncementController extends Controller
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Latest Announcements Dropdown
+    |--------------------------------------------------------------------------
+    */
+
     public function dropdown()
     {
         $announcements = Announcement::query()
@@ -97,8 +98,9 @@ class AnnouncementController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function details(Announcement $announcement)
-    {
+    public function details(
+        Announcement $announcement
+    ) {
         $announcement->load(
             'creator.memberProfile'
         );
@@ -112,7 +114,9 @@ class AnnouncementController extends Controller
         |
         */
 
-        if (! $this->canManageAnnouncements()) {
+        if (
+            ! $this->canManageAnnouncements()
+        ) {
 
             $announcement->increment(
                 'views'
@@ -156,11 +160,8 @@ class AnnouncementController extends Controller
                             ->creator
                             ?->memberProfile
                     )->last_name,
-
                 ],
-
             ],
-
         ]);
     }
 
@@ -170,28 +171,31 @@ class AnnouncementController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function store(Request $request)
-    {
+    public function store(
+        Request $request
+    ) {
         $this->authorizeAnnouncementManagement();
 
-        $validated = $request->validate([
+        $validated =
+            $request->validate([
 
-            'title' => 'required|string|max:255',
+                'title' => 'required|string|max:255',
 
-            'body' => 'required|string',
+                'body' => 'required|string',
 
-            'category' => 'required|in:important,event,meeting,fees',
+                'category' => 'required|in:important,event,meeting,fees',
 
-            'cover_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+                'cover_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
 
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+                'attachment' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
 
-            'pinned' => 'nullable|boolean',
-
-        ]);
+                'pinned' => 'nullable|boolean',
+            ]);
 
         $validated['pinned'] =
-            $request->boolean('pinned');
+            $request->boolean(
+                'pinned'
+            );
 
         /*
         |--------------------------------------------------------------------------
@@ -199,11 +203,17 @@ class AnnouncementController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($request->hasFile('cover_photo')) {
+        if (
+            $request->hasFile(
+                'cover_photo'
+            )
+        ) {
 
             $validated['cover_photo'] =
                 $request
-                    ->file('cover_photo')
+                    ->file(
+                        'cover_photo'
+                    )
                     ->store(
                         'announcements/photos',
                         'public-bucket'
@@ -216,11 +226,17 @@ class AnnouncementController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($request->hasFile('attachment')) {
+        if (
+            $request->hasFile(
+                'attachment'
+            )
+        ) {
 
             $validated['attachment'] =
                 $request
-                    ->file('attachment')
+                    ->file(
+                        'attachment'
+                    )
                     ->store(
                         'announcements/files',
                         'public-bucket'
@@ -230,8 +246,26 @@ class AnnouncementController extends Controller
         $validated['created_by'] =
             Auth::id();
 
-        Announcement::create(
-            $validated
+        /*
+        |--------------------------------------------------------------------------
+        | Create Announcement
+        |--------------------------------------------------------------------------
+        */
+
+        $announcement =
+            Announcement::create(
+                $validated
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Published announcement: '.
+            $announcement->title
         );
 
         return back()->with(
@@ -252,24 +286,26 @@ class AnnouncementController extends Controller
     ) {
         $this->authorizeAnnouncementManagement();
 
-        $validated = $request->validate([
+        $validated =
+            $request->validate([
 
-            'title' => 'required|string|max:255',
+                'title' => 'required|string|max:255',
 
-            'body' => 'required|string',
+                'body' => 'required|string',
 
-            'category' => 'required|in:important,event,meeting,fees',
+                'category' => 'required|in:important,event,meeting,fees',
 
-            'cover_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+                'cover_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
 
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+                'attachment' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
 
-            'pinned' => 'nullable|boolean',
-
-        ]);
+                'pinned' => 'nullable|boolean',
+            ]);
 
         $validated['pinned'] =
-            $request->boolean('pinned');
+            $request->boolean(
+                'pinned'
+            );
 
         /*
         |--------------------------------------------------------------------------
@@ -277,20 +313,29 @@ class AnnouncementController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($request->hasFile('cover_photo')) {
+        if (
+            $request->hasFile(
+                'cover_photo'
+            )
+        ) {
 
-            if ($announcement->cover_photo) {
+            if (
+                $announcement->cover_photo
+            ) {
 
                 Storage::disk(
                     'public-bucket'
                 )->delete(
-                    $announcement->cover_photo
+                    $announcement
+                        ->cover_photo
                 );
             }
 
             $validated['cover_photo'] =
                 $request
-                    ->file('cover_photo')
+                    ->file(
+                        'cover_photo'
+                    )
                     ->store(
                         'announcements/photos',
                         'public-bucket'
@@ -303,28 +348,54 @@ class AnnouncementController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($request->hasFile('attachment')) {
+        if (
+            $request->hasFile(
+                'attachment'
+            )
+        ) {
 
-            if ($announcement->attachment) {
+            if (
+                $announcement->attachment
+            ) {
 
                 Storage::disk(
                     'public-bucket'
                 )->delete(
-                    $announcement->attachment
+                    $announcement
+                        ->attachment
                 );
             }
 
             $validated['attachment'] =
                 $request
-                    ->file('attachment')
+                    ->file(
+                        'attachment'
+                    )
                     ->store(
                         'announcements/files',
                         'public-bucket'
                     );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Update Announcement
+        |--------------------------------------------------------------------------
+        */
+
         $announcement->update(
             $validated
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Updated announcement: '.
+            $announcement->title
         );
 
         return back()->with(
@@ -344,11 +415,39 @@ class AnnouncementController extends Controller
     ) {
         $this->authorizeAnnouncementManagement();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Toggle Pin Status
+        |--------------------------------------------------------------------------
+        */
+
         $announcement->update([
 
             'pinned' => ! $announcement->pinned,
-
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $announcement->pinned
+        ) {
+
+            AuditTrailService::log(
+                'Pinned announcement: '.
+                $announcement->title
+            );
+
+        } else {
+
+            AuditTrailService::log(
+                'Unpinned announcement: '.
+                $announcement->title
+            );
+        }
 
         return back()->with(
             'success',
@@ -358,21 +457,85 @@ class AnnouncementController extends Controller
         );
     }
 
-    public function destroy(Announcement $announcement)
-    {
+    /*
+    |--------------------------------------------------------------------------
+    | Delete Announcement
+    |--------------------------------------------------------------------------
+    */
+
+    public function destroy(
+        Announcement $announcement
+    ) {
         $this->authorizeAnnouncementManagement();
 
-        if ($announcement->cover_photo) {
-            Storage::disk('public-bucket')->delete($announcement->cover_photo);
+        /*
+        |--------------------------------------------------------------------------
+        | Save Title Before Deletion
+        |--------------------------------------------------------------------------
+        */
+
+        $announcementTitle =
+            $announcement->title;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Delete Cover Photo
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $announcement->cover_photo
+        ) {
+
+            Storage::disk(
+                'public-bucket'
+            )->delete(
+                $announcement
+                    ->cover_photo
+            );
         }
 
-        if ($announcement->attachment) {
-            Storage::disk('public-bucket')->delete($announcement->attachment);
+        /*
+        |--------------------------------------------------------------------------
+        | Delete Attachment
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            $announcement->attachment
+        ) {
+
+            Storage::disk(
+                'public-bucket'
+            )->delete(
+                $announcement
+                    ->attachment
+            );
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Delete Announcement
+        |--------------------------------------------------------------------------
+        */
 
         $announcement->delete();
 
-        return back()->with('success', 'Announcement deleted successfully.');
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Deleted announcement: '.
+            $announcementTitle
+        );
+
+        return back()->with(
+            'success',
+            'Announcement deleted successfully.'
+        );
     }
 
     /*
@@ -403,7 +566,8 @@ class AnnouncementController extends Controller
 
     private function canManageAnnouncements(): bool
     {
-        $user = Auth::user();
+        $user =
+            Auth::user();
 
         if (! $user) {
 
@@ -416,7 +580,9 @@ class AnnouncementController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role === 'admin') {
+        if (
+            $user->role === 'admin'
+        ) {
 
             return true;
         }
@@ -427,8 +593,10 @@ class AnnouncementController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return $user->role === 'officer'
-            && in_array(
+        return
+            $user->role === 'officer'
+            &&
+            in_array(
                 $user->officer_position,
                 [
                     'president',

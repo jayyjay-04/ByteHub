@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Meeting;
+use App\Services\AuditTrailService;
 use Illuminate\Http\Request;
 
 class MeetingController extends Controller
@@ -28,14 +29,14 @@ class MeetingController extends Controller
         $meetings = Meeting::query()
 
             ->when(
-                $request->status && $request->status !== 'all',
+                $request->status &&
+                $request->status !== 'all',
                 function ($query) use ($request) {
 
                     $query->where(
                         'meeting_status',
                         $request->status
                     );
-
                 }
             )
 
@@ -48,7 +49,6 @@ class MeetingController extends Controller
                         'like',
                         '%'.$request->search.'%'
                     );
-
                 }
             )
 
@@ -59,7 +59,6 @@ class MeetingController extends Controller
         foreach ($meetings as $meeting) {
 
             $meeting->updateMeetingStatus();
-
         }
 
         /*
@@ -116,8 +115,13 @@ class MeetingController extends Controller
             'start_time' => 'required|date_format:H:i',
 
             'end_time' => 'required|date_format:H:i|after:start_time',
-
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prepare Meeting Time
+        |--------------------------------------------------------------------------
+        */
 
         $validated['meeting_time'] =
             $validated['start_time'];
@@ -126,17 +130,41 @@ class MeetingController extends Controller
             $validated['start_time']
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Creator
+        |--------------------------------------------------------------------------
+        */
+
         $validated['created_by'] =
             auth()->id();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Default Status
+        |--------------------------------------------------------------------------
+        */
+
         $validated['meeting_status'] =
             'upcoming';
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Meeting
+        |--------------------------------------------------------------------------
+        */
 
         $meeting = Meeting::create(
             $validated
         );
 
         $meeting->updateMeetingStatus();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Associated Announcement
+        |--------------------------------------------------------------------------
+        */
 
         Announcement::create([
 
@@ -149,11 +177,22 @@ class MeetingController extends Controller
             'category' => 'meeting',
 
             'created_by' => auth()->id(),
-
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Created meeting: '.$meeting->title
+        );
+
         return redirect()
-            ->route('admin.meetings.index')
+            ->route(
+                'admin.meetings.index'
+            )
             ->with(
                 'success',
                 'Meeting created successfully.'
@@ -170,7 +209,6 @@ class MeetingController extends Controller
         Request $request,
         Meeting $meeting
     ) {
-
         $this->authorizeMeetingManagement();
 
         $validated = $request->validate([
@@ -186,8 +224,13 @@ class MeetingController extends Controller
             'start_time' => 'required|date_format:H:i',
 
             'end_time' => 'required|date_format:H:i|after:start_time',
-
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prepare Meeting Time
+        |--------------------------------------------------------------------------
+        */
 
         $validated['meeting_time'] =
             $validated['start_time'];
@@ -195,6 +238,12 @@ class MeetingController extends Controller
         unset(
             $validated['start_time']
         );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Meeting
+        |--------------------------------------------------------------------------
+        */
 
         $meeting->update(
             $validated
@@ -217,13 +266,23 @@ class MeetingController extends Controller
                 'body' => $meeting->description,
 
                 'category' => 'meeting',
-
             ]);
-
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Updated meeting: '.$meeting->title
+        );
+
         return redirect()
-            ->route('admin.meetings.index')
+            ->route(
+                'admin.meetings.index'
+            )
             ->with(
                 'success',
                 'Meeting updated successfully.'
@@ -236,9 +295,19 @@ class MeetingController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function destroy(Meeting $meeting)
-    {
+    public function destroy(
+        Meeting $meeting
+    ) {
         $this->authorizeMeetingManagement();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Save Title Before Deletion
+        |--------------------------------------------------------------------------
+        */
+
+        $meetingTitle =
+            $meeting->title;
 
         /*
         |--------------------------------------------------------------------------
@@ -248,14 +317,33 @@ class MeetingController extends Controller
 
         if ($meeting->announcement) {
 
-            $meeting->announcement->delete();
-
+            $meeting
+                ->announcement
+                ->delete();
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Delete Meeting
+        |--------------------------------------------------------------------------
+        */
 
         $meeting->delete();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Deleted meeting: '.$meetingTitle
+        );
+
         return redirect()
-            ->route('admin.meetings.index')
+            ->route(
+                'admin.meetings.index'
+            )
             ->with(
                 'success',
                 'Meeting deleted successfully.'
@@ -273,7 +361,8 @@ class MeetingController extends Controller
 
     private function authorizeMeetingViewing(): void
     {
-        $user = auth()->user();
+        $user =
+            auth()->user();
 
         /*
         |--------------------------------------------------------------------------
@@ -281,10 +370,11 @@ class MeetingController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role === 'admin') {
+        if (
+            $user->role === 'admin'
+        ) {
 
             return;
-
         }
 
         /*
@@ -307,7 +397,6 @@ class MeetingController extends Controller
         ) {
 
             return;
-
         }
 
         abort(403);
@@ -324,7 +413,8 @@ class MeetingController extends Controller
 
     private function authorizeMeetingManagement(): void
     {
-        $user = auth()->user();
+        $user =
+            auth()->user();
 
         /*
         |--------------------------------------------------------------------------
@@ -332,10 +422,11 @@ class MeetingController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role === 'admin') {
+        if (
+            $user->role === 'admin'
+        ) {
 
             return;
-
         }
 
         /*
@@ -357,7 +448,6 @@ class MeetingController extends Controller
         ) {
 
             return;
-
         }
 
         abort(403);

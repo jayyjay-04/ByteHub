@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditTrailController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\ExpenseReportController;
@@ -276,6 +277,24 @@ Route::middleware([
 | Admin only.
 |
 */
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        |
+        | Admin only.
+        |
+        */
+
+        Route::middleware('role:admin')->group(function () {
+
+            Route::get(
+                '/audit-trail',
+                [AuditTrailController::class, 'index']
+            )->name('audit-trail.index');
+
+        });
 
         Route::middleware('role:admin')->group(function () {
 

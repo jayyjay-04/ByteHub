@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Fee;
+use App\Services\AuditTrailService;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
@@ -49,12 +50,27 @@ class FeeController extends Controller
         } else {
 
             $validated['duration_months'] = null;
-
         }
 
         $validated['created_by'] = auth()->id();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Create Fee
+        |--------------------------------------------------------------------------
+        */
+
         $fee = Fee::create($validated);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Created fee: '.$fee->title
+        );
 
         /*
         |--------------------------------------------------------------------------
@@ -79,7 +95,9 @@ class FeeController extends Controller
         return redirect()
             ->route(
                 'admin.fees.index',
-                ['tab' => 'fees']
+                [
+                    'tab' => 'fees',
+                ]
             )
             ->with(
                 'success',
@@ -91,6 +109,9 @@ class FeeController extends Controller
     |--------------------------------------------------------------------------
     | View Fee
     |--------------------------------------------------------------------------
+    |
+    | Viewing is not recorded in the Audit Trail.
+    |
     */
 
     public function show(Fee $fee)
@@ -142,15 +163,32 @@ class FeeController extends Controller
         } else {
 
             $validated['duration_months'] = null;
-
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Update Fee
+        |--------------------------------------------------------------------------
+        */
+
         $fee->update($validated);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Updated fee: '.$fee->title
+        );
 
         return redirect()
             ->route(
                 'admin.fees.index',
-                ['tab' => 'fees']
+                [
+                    'tab' => 'fees',
+                ]
             )
             ->with(
                 'success',
@@ -168,12 +206,38 @@ class FeeController extends Controller
     {
         $this->authorizeFeeManagement();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Save Fee Name Before Archive
+        |--------------------------------------------------------------------------
+        */
+
+        $feeTitle = $fee->title;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Archive Fee
+        |--------------------------------------------------------------------------
+        */
+
         $fee->delete();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Archived fee: '.$feeTitle
+        );
 
         return redirect()
             ->route(
                 'admin.fees.index',
-                ['tab' => 'fees']
+                [
+                    'tab' => 'fees',
+                ]
             )
             ->with(
                 'success',
@@ -185,6 +249,9 @@ class FeeController extends Controller
     |--------------------------------------------------------------------------
     | Archived Fees
     |--------------------------------------------------------------------------
+    |
+    | Viewing archived records is not recorded in the Audit Trail.
+    |
     */
 
     public function archived()
@@ -192,13 +259,19 @@ class FeeController extends Controller
         $this->authorizeFeeManagement();
 
         $fees = Fee::onlyTrashed()
-            ->with('creator.memberProfile')
-            ->latest('deleted_at')
+            ->with(
+                'creator.memberProfile'
+            )
+            ->latest(
+                'deleted_at'
+            )
             ->get();
 
         return view(
             'admin.fees.modals.archived-fees',
-            compact('fees')
+            compact(
+                'fees'
+            )
         );
     }
 
@@ -215,12 +288,30 @@ class FeeController extends Controller
         $fee = Fee::onlyTrashed()
             ->findOrFail($id);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Restore
+        |--------------------------------------------------------------------------
+        */
+
         $fee->restore();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Restored fee: '.$fee->title
+        );
 
         return redirect()
             ->route(
                 'admin.fees.index',
-                ['tab' => 'fees']
+                [
+                    'tab' => 'fees',
+                ]
             )
             ->with(
                 'success',
@@ -241,12 +332,38 @@ class FeeController extends Controller
         $fee = Fee::onlyTrashed()
             ->findOrFail($id);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Save Name Before Permanent Deletion
+        |--------------------------------------------------------------------------
+        */
+
+        $feeTitle = $fee->title;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Permanently Delete
+        |--------------------------------------------------------------------------
+        */
+
         $fee->forceDelete();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Permanently deleted fee: '.$feeTitle
+        );
 
         return redirect()
             ->route(
                 'admin.fees.index',
-                ['tab' => 'fees']
+                [
+                    'tab' => 'fees',
+                ]
             )
             ->with(
                 'success',
@@ -273,10 +390,11 @@ class FeeController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role === 'admin') {
+        if (
+            $user->role === 'admin'
+        ) {
 
             return;
-
         }
 
         /*
@@ -291,7 +409,6 @@ class FeeController extends Controller
         ) {
 
             return;
-
         }
 
         abort(403);
@@ -310,10 +427,11 @@ class FeeController extends Controller
     {
         $user = auth()->user();
 
-        if ($user->role === 'admin') {
+        if (
+            $user->role === 'admin'
+        ) {
 
             return;
-
         }
 
         abort(403);

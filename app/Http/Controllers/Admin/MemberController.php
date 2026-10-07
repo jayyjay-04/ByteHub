@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MemberProfile;
 use App\Models\User;
+use App\Services\AuditTrailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -35,18 +36,32 @@ class MemberController extends Controller
 
             $query->where(function ($q) use ($search) {
 
-                $q->where('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhere('student_number', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($user) use ($search) {
+                $q->where(
+                    'first_name',
+                    'like',
+                    "%{$search}%"
+                )
+                    ->orWhere(
+                        'last_name',
+                        'like',
+                        "%{$search}%"
+                    )
+                    ->orWhere(
+                        'student_number',
+                        'like',
+                        "%{$search}%"
+                    )
+                    ->orWhereHas(
+                        'user',
+                        function ($user) use ($search) {
 
-                        $user->where(
-                            'email',
-                            'like',
-                            "%{$search}%"
-                        );
-
-                    })
+                            $user->where(
+                                'email',
+                                'like',
+                                "%{$search}%"
+                            );
+                        }
+                    )
                     ->orWhereRaw(
                         "CONCAT(first_name, ' ', last_name) LIKE ?",
                         ["%{$search}%"]
@@ -55,7 +70,6 @@ class MemberController extends Controller
                         "CONCAT(last_name, ' ', first_name) LIKE ?",
                         ["%{$search}%"]
                     );
-
             });
         }
 
@@ -83,14 +97,16 @@ class MemberController extends Controller
 
         if ($request->filled('status')) {
 
-            $query->whereHas('user', function ($q) use ($request) {
+            $query->whereHas(
+                'user',
+                function ($q) use ($request) {
 
-                $q->where(
-                    'status',
-                    $request->status
-                );
-
-            });
+                    $q->where(
+                        'status',
+                        $request->status
+                    );
+                }
+            );
         }
 
         /*
@@ -101,52 +117,59 @@ class MemberController extends Controller
 
         if ($request->filled('role')) {
 
-            $query->whereHas('user', function ($q) use ($request) {
+            $query->whereHas(
+                'user',
+                function ($q) use ($request) {
 
-                $q->where(
-                    'role',
-                    $request->role
-                );
-
-            });
+                    $q->where(
+                        'role',
+                        $request->role
+                    );
+                }
+            );
         }
 
         /*
         |--------------------------------------------------------------------------
         | Sort
         |--------------------------------------------------------------------------
-        |
-        | Member hierarchy:
-        | 1. Admin
-        | 2. President
-        | 3. VP Internal
-        | 4. Secretary
-        | 5. Treasurer
-        | 6. PRO
-        | 7. Member
-        | 8. Applicant
-        |
-        | Within each role, members are sorted alphabetically.
-        |
         */
 
-        $sort = $request->input('sort', 'az');
+        $sort = $request->input(
+            'sort',
+            'az'
+        );
 
         $roleOrder = "
             CASE
                 WHEN users.role = 'admin' THEN 1
+
                 WHEN users.role = 'officer'
-                    AND users.officer_position = 'president' THEN 2
+                    AND users.officer_position = 'president'
+                    THEN 2
+
                 WHEN users.role = 'officer'
-                    AND users.officer_position = 'vice_president_internal' THEN 3
+                    AND users.officer_position = 'vice_president_internal'
+                    THEN 3
+
                 WHEN users.role = 'officer'
-                    AND users.officer_position = 'secretary' THEN 4
+                    AND users.officer_position = 'secretary'
+                    THEN 4
+
                 WHEN users.role = 'officer'
-                    AND users.officer_position = 'treasurer' THEN 5
+                    AND users.officer_position = 'treasurer'
+                    THEN 5
+
                 WHEN users.role = 'officer'
-                    AND users.officer_position = 'pro' THEN 6
-                WHEN users.role = 'member' THEN 7
-                WHEN users.role = 'applicant' THEN 8
+                    AND users.officer_position = 'pro'
+                    THEN 6
+
+                WHEN users.role = 'member'
+                    THEN 7
+
+                WHEN users.role = 'applicant'
+                    THEN 8
+
                 ELSE 9
             END
         ";
@@ -157,8 +180,12 @@ class MemberController extends Controller
             '=',
             'users.id'
         )
-            ->select('member_profiles.*')
-            ->orderByRaw($roleOrder);
+            ->select(
+                'member_profiles.*'
+            )
+            ->orderByRaw(
+                $roleOrder
+            );
 
         if ($sort === 'oldest') {
 
@@ -207,16 +234,15 @@ class MemberController extends Controller
         |--------------------------------------------------------------------------
         | Dynamic Section Filter Options
         |--------------------------------------------------------------------------
-        |
-        | Sections are based on existing member profiles.
-        | If a year level is selected, only sections belonging
-        | to that year level are displayed.
-        |
         */
 
         $sectionQuery = MemberProfile::query()
             ->whereNotNull('section')
-            ->where('section', '!=', '');
+            ->where(
+                'section',
+                '!=',
+                ''
+            );
 
         if ($request->filled('year_level')) {
 
@@ -238,22 +264,35 @@ class MemberController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $totalMembers = MemberProfile::count();
+        $totalMembers =
+            MemberProfile::count();
 
-        $activeMembers = MemberProfile::whereHas(
-            'user',
-            fn ($q) => $q->where('status', 'active')
-        )->count();
+        $activeMembers =
+            MemberProfile::whereHas(
+                'user',
+                fn ($q) => $q->where(
+                    'status',
+                    'active'
+                )
+            )->count();
 
-        $pendingMembers = MemberProfile::whereHas(
-            'user',
-            fn ($q) => $q->where('status', 'pending')
-        )->count();
+        $pendingMembers =
+            MemberProfile::whereHas(
+                'user',
+                fn ($q) => $q->where(
+                    'status',
+                    'pending'
+                )
+            )->count();
 
-        $adminMembers = MemberProfile::whereHas(
-            'user',
-            fn ($q) => $q->where('role', 'admin')
-        )->count();
+        $adminMembers =
+            MemberProfile::whereHas(
+                'user',
+                fn ($q) => $q->where(
+                    'role',
+                    'admin'
+                )
+            )->count();
 
         return view(
             'admin.members.index',
@@ -311,9 +350,12 @@ class MemberController extends Controller
         $this->authorizeArchivedMemberViewing();
 
         $members = MemberProfile::onlyTrashed()
-                  ->with('user')
-                  ->orderBy('deleted_at', 'desc')
-                  ->get();
+            ->with('user')
+            ->orderBy(
+                'deleted_at',
+                'desc'
+            )
+            ->get();
 
         return view(
             'admin.members.partials.archived-members-table',
@@ -336,13 +378,30 @@ class MemberController extends Controller
             ->with('user')
             ->findOrFail($id);
 
-        DB::transaction(function () use ($member) {
+        $memberName =
+            trim(
+                $member->first_name.' '.
+                $member->last_name
+            );
 
-            $member->restore();
+        DB::transaction(
+            function () use ($member) {
 
-            $member->user->restore();
+                $member->restore();
 
-        });
+                $member->user->restore();
+            }
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Restored member: '.$memberName
+        );
 
         return back()->with(
             'success',
@@ -367,19 +426,40 @@ class MemberController extends Controller
             ])
             ->findOrFail($id);
 
-        DB::transaction(function () use ($member) {
+        $memberName =
+            trim(
+                $member->first_name.' '.
+                $member->last_name
+            );
 
-            if ($member->emergencyContact) {
+        DB::transaction(
+            function () use ($member) {
 
-                $member->emergencyContact->forceDelete();
+                if ($member->emergencyContact) {
 
+                    $member
+                        ->emergencyContact
+                        ->forceDelete();
+                }
+
+                $member
+                    ->user
+                    ->forceDelete();
+
+                $member
+                    ->forceDelete();
             }
+        );
 
-            $member->user->forceDelete();
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
 
-            $member->forceDelete();
-
-        });
+        AuditTrailService::log(
+            'Permanently deleted member: '.$memberName
+        );
 
         return back()->with(
             'success',
@@ -393,8 +473,10 @@ class MemberController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function update(Request $request, $id)
-    {
+    public function update(
+        Request $request,
+        $id
+    ) {
         $request->validate([
 
             'status' => 'nullable|in:active,pending,suspended,inactive',
@@ -405,7 +487,6 @@ class MemberController extends Controller
                 'nullable',
                 'in:president,vice_president_internal,secretary,treasurer,pro',
             ],
-
         ]);
 
         $member = MemberProfile::with([
@@ -461,9 +542,11 @@ class MemberController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $newRole = $member->user->role;
+        $newRole =
+            $member->user->role;
 
-        $newStatus = $member->user->status;
+        $newStatus =
+            $member->user->status;
 
         $newOfficerPosition =
             $member->user->officer_position;
@@ -476,8 +559,8 @@ class MemberController extends Controller
 
         if ($request->filled('status')) {
 
-            $newStatus = $request->status;
-
+            $newStatus =
+                $request->status;
         }
 
         /*
@@ -491,8 +574,8 @@ class MemberController extends Controller
             $request->filled('role')
         ) {
 
-            $newRole = $request->role;
-
+            $newRole =
+                $request->role;
         }
 
         /*
@@ -509,16 +592,12 @@ class MemberController extends Controller
 
             $newOfficerPosition =
                 $request->officer_position;
-
         }
 
         /*
         |--------------------------------------------------------------------------
         | Officer Position Validation
         |--------------------------------------------------------------------------
-        |
-        | Officer positions can only belong to officer accounts.
-        |
         */
 
         if (
@@ -534,7 +613,7 @@ class MemberController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Officer Accounts Must Have A Position
+        | Officer Must Have Position
         |--------------------------------------------------------------------------
         */
 
@@ -550,47 +629,45 @@ class MemberController extends Controller
         }
 
         /*
-|--------------------------------------------------------------------------
-| Prevent Duplicate Officer Positions
-|--------------------------------------------------------------------------
-|
-| Each officer position can only be assigned to one account.
-|
-*/
+        |--------------------------------------------------------------------------
+        | Prevent Duplicate Officer Positions
+        |--------------------------------------------------------------------------
+        */
 
         if (
             $newRole === 'officer' &&
             ! empty($newOfficerPosition)
         ) {
 
-            $positionAlreadyTaken = User::where(
-                'officer_position',
-                $newOfficerPosition
-            )
-                ->where(
-                    'id',
-                    '!=',
-                    $member->user->id
+            $positionAlreadyTaken =
+                User::where(
+                    'officer_position',
+                    $newOfficerPosition
                 )
-                ->exists();
+                    ->where(
+                        'id',
+                        '!=',
+                        $member->user->id
+                    )
+                    ->exists();
 
             if ($positionAlreadyTaken) {
 
-                $positionName = match ($newOfficerPosition) {
+                $positionName =
+                    match ($newOfficerPosition) {
 
-                    'president' => 'President',
+                        'president' => 'President',
 
-                    'vice_president_internal' => 'Vice President Internal',
+                        'vice_president_internal' => 'Vice President Internal',
 
-                    'secretary' => 'Secretary',
+                        'secretary' => 'Secretary',
 
-                    'treasurer' => 'Treasurer',
+                        'treasurer' => 'Treasurer',
 
-                    'pro' => 'PRO',
+                        'pro' => 'PRO',
 
-                    default => 'This officer position',
-
-                };
+                        default => 'This officer position',
+                    };
 
                 return back()->with(
                     'error',
@@ -607,18 +684,14 @@ class MemberController extends Controller
 
         if ($newRole !== 'officer') {
 
-            $newOfficerPosition = null;
-
+            $newOfficerPosition =
+                null;
         }
 
         /*
         |--------------------------------------------------------------------------
         | Status Permission
         |--------------------------------------------------------------------------
-        |
-        | Only Admin, President, VP Internal, and Secretary
-        | can suspend members.
-        |
         */
 
         if (
@@ -671,7 +744,7 @@ class MemberController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Prevent Creating A Second Administrator
+        | Prevent Second Administrator
         |--------------------------------------------------------------------------
         */
 
@@ -680,7 +753,10 @@ class MemberController extends Controller
             $request->filled('role') &&
             $request->role === 'admin' &&
             $member->user->role !== 'admin' &&
-            User::where('role', 'admin')->exists()
+            User::where(
+                'role',
+                'admin'
+            )->exists()
         ) {
 
             return back()->with(
@@ -697,8 +773,8 @@ class MemberController extends Controller
 
         if ($newRole === 'applicant') {
 
-            $newStatus = 'pending';
-
+            $newStatus =
+                'pending';
         }
 
         if (
@@ -706,8 +782,8 @@ class MemberController extends Controller
             $newStatus === 'pending'
         ) {
 
-            $newStatus = 'active';
-
+            $newStatus =
+                'active';
         }
 
         /*
@@ -716,27 +792,43 @@ class MemberController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        DB::transaction(function () use (
-            $member,
-            $newRole,
-            $newStatus,
-            $newOfficerPosition
-        ) {
+        DB::transaction(
+            function () use (
+                $member,
+                $newRole,
+                $newStatus,
+                $newOfficerPosition
+            ) {
 
-            $member->user->update([
+                $member->user->update([
 
-                'role' => $newRole,
+                    'role' => $newRole,
 
-                'officer_position' => $newOfficerPosition,
+                    'officer_position' => $newOfficerPosition,
 
-                'status' => $newStatus,
+                    'status' => $newStatus,
+                ]);
+            }
+        );
 
-            ]);
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
 
-        });
+        AuditTrailService::log(
+            'Updated member: '.
+            trim(
+                $member->first_name.' '.
+                $member->last_name
+            )
+        );
 
         return redirect()
-            ->route('admin.members.index')
+            ->route(
+                'admin.members.index'
+            )
             ->with(
                 'success',
                 'Member updated successfully.'
@@ -753,10 +845,14 @@ class MemberController extends Controller
     {
         $this->authorizeArchiveManagement();
 
-        $member = MemberProfile::with('user')
-            ->findOrFail($id);
+        $member = MemberProfile::with(
+            'user'
+        )->findOrFail($id);
 
-        if ($member->user->id === auth()->id()) {
+        if (
+            $member->user->id ===
+            auth()->id()
+        ) {
 
             return back()->with(
                 'error',
@@ -764,7 +860,10 @@ class MemberController extends Controller
             );
         }
 
-        if ($member->user->role === 'admin') {
+        if (
+            $member->user->role ===
+            'admin'
+        ) {
 
             return back()->with(
                 'error',
@@ -772,16 +871,37 @@ class MemberController extends Controller
             );
         }
 
-        DB::transaction(function () use ($member) {
+        $memberName =
+            trim(
+                $member->first_name.' '.
+                $member->last_name
+            );
 
-            $member->delete();
+        DB::transaction(
+            function () use ($member) {
 
-            $member->user->delete();
+                $member->delete();
 
-        });
+                $member
+                    ->user
+                    ->delete();
+            }
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Archived member: '.$memberName
+        );
 
         return redirect()
-            ->route('admin.members.index')
+            ->route(
+                'admin.members.index'
+            )
             ->with(
                 'success',
                 'Member archived successfully.'
@@ -798,10 +918,14 @@ class MemberController extends Controller
     {
         $this->authorizeSuspendMembers();
 
-        $member = MemberProfile::with('user')
-            ->findOrFail($id);
+        $member = MemberProfile::with(
+            'user'
+        )->findOrFail($id);
 
-        if ($member->user->id === auth()->id()) {
+        if (
+            $member->user->id ===
+            auth()->id()
+        ) {
 
             return back()->with(
                 'error',
@@ -809,7 +933,10 @@ class MemberController extends Controller
             );
         }
 
-        if ($member->user->role === 'admin') {
+        if (
+            $member->user->role ===
+            'admin'
+        ) {
 
             return back()->with(
                 'error',
@@ -818,10 +945,22 @@ class MemberController extends Controller
         }
 
         $member->user->update([
-
             'status' => 'suspended',
-
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Suspended member: '.
+            trim(
+                $member->first_name.' '.
+                $member->last_name
+            )
+        );
 
         return back()->with(
             'success',
@@ -839,10 +978,14 @@ class MemberController extends Controller
     {
         $this->authorizeMemberManagement();
 
-        $member = MemberProfile::with('user')
-            ->findOrFail($id);
+        $member = MemberProfile::with(
+            'user'
+        )->findOrFail($id);
 
-        if ($member->user->id === auth()->id()) {
+        if (
+            $member->user->id ===
+            auth()->id()
+        ) {
 
             return back()->with(
                 'error',
@@ -851,10 +994,22 @@ class MemberController extends Controller
         }
 
         $member->user->update([
-
             'status' => 'active',
-
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Activated member: '.
+            trim(
+                $member->first_name.' '.
+                $member->last_name
+            )
+        );
 
         return back()->with(
             'success',
@@ -872,8 +1027,9 @@ class MemberController extends Controller
     {
         $this->authorizeMemberManagement();
 
-        $member = MemberProfile::with('user')
-            ->findOrFail($id);
+        $member = MemberProfile::with(
+            'user'
+        )->findOrFail($id);
 
         $member->user->update([
 
@@ -882,8 +1038,21 @@ class MemberController extends Controller
             'status' => 'active',
 
             'officer_position' => null,
-
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Approved applicant: '.
+            trim(
+                $member->first_name.' '.
+                $member->last_name
+            )
+        );
 
         return back()->with(
             'success',
@@ -902,9 +1071,7 @@ class MemberController extends Controller
         $user = auth()->user();
 
         if ($user->role === 'admin') {
-
             return;
-
         }
 
         if (
@@ -919,9 +1086,7 @@ class MemberController extends Controller
                 true
             )
         ) {
-
             return;
-
         }
 
         abort(403);
@@ -938,9 +1103,7 @@ class MemberController extends Controller
         $user = auth()->user();
 
         if ($user->role === 'admin') {
-
             return;
-
         }
 
         if (
@@ -955,9 +1118,7 @@ class MemberController extends Controller
                 true
             )
         ) {
-
             return;
-
         }
 
         abort(403);
@@ -974,7 +1135,6 @@ class MemberController extends Controller
         $user = auth()->user();
 
         if ($user->role === 'admin') {
-
             return;
         }
 
@@ -990,7 +1150,6 @@ class MemberController extends Controller
                 true
             )
         ) {
-
             return;
         }
 
@@ -1008,7 +1167,6 @@ class MemberController extends Controller
         $user = auth()->user();
 
         if ($user->role === 'admin') {
-
             return;
         }
 
@@ -1016,7 +1174,6 @@ class MemberController extends Controller
             $user->role === 'officer' &&
             $user->officer_position === 'president'
         ) {
-
             return;
         }
 
@@ -1034,7 +1191,6 @@ class MemberController extends Controller
         $user = auth()->user();
 
         if ($user->role === 'admin') {
-
             return;
         }
 
@@ -1042,7 +1198,6 @@ class MemberController extends Controller
             $user->role === 'officer' &&
             $user->officer_position === 'president'
         ) {
-
             return;
         }
 
@@ -1059,8 +1214,10 @@ class MemberController extends Controller
     {
         $user = auth()->user();
 
-        return $user->role === 'admin'
-            || (
+        return
+            $user->role === 'admin'
+            ||
+            (
                 $user->role === 'officer' &&
                 in_array(
                     $user->officer_position,

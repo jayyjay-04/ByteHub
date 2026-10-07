@@ -85,13 +85,14 @@
 
 
                 {{-- AUDIT TRAIL --}}
-                <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                <a href="{{ route('admin.audit-trail.index') }}"
+                    class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-[#163f5c] hover:shadow-md">
 
                     <div class="flex items-start gap-4">
 
                         {{-- ICON --}}
                         <div
-                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#e9f0f5] text-[#163f5c] transition">
 
                             <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                 xmlns="http://www.w3.org/2000/svg">
@@ -109,14 +110,18 @@
 
                             <div class="flex items-center justify-between gap-3">
 
-                                <h2 class="text-lg font-semibold text-gray-800">
+                                <h2 class="text-lg font-semibold text-gray-800 transition group-hover:text-[#163f5c]">
                                     Audit Trail
                                 </h2>
 
-                                <span
-                                    class="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
-                                    Coming Soon
-                                </span>
+                                <svg class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-1 group-hover:text-[#163f5c]"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                    xmlns="http://www.w3.org/2000/svg">
+
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5l7 7-7 7" />
+
+                                </svg>
 
                             </div>
 
@@ -128,7 +133,7 @@
                             <div class="mt-4">
 
                                 <span
-                                    class="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500">
+                                    class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-[#163f5c]">
                                     Activity Logs
                                 </span>
 
@@ -138,7 +143,7 @@
 
                     </div>
 
-                </div>
+                </a>
 
             </div>
 

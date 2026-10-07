@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
+use App\Services\AuditTrailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -37,6 +38,12 @@ class ExpenseController extends Controller
             ],
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Handle Attachment
+        |--------------------------------------------------------------------------
+        */
+
         $attachment = null;
 
         if ($request->hasFile('attachment')) {
@@ -49,7 +56,13 @@ class ExpenseController extends Controller
             );
         }
 
-        Expense::create([
+        /*
+        |--------------------------------------------------------------------------
+        | Create Expense
+        |--------------------------------------------------------------------------
+        */
+
+        $expense = Expense::create([
             'title' => $request->title,
             'category' => $request->category,
             'amount' => $request->amount,
@@ -60,10 +73,23 @@ class ExpenseController extends Controller
             'created_by' => auth()->id(),
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Created expense: '.$expense->title
+        );
+
         return redirect()
-            ->route('admin.fees.index', [
-                'tab' => 'expenses',
-            ])
+            ->route(
+                'admin.fees.index',
+                [
+                    'tab' => 'expenses',
+                ]
+            )
             ->with(
                 'success',
                 'Expense added successfully.'
@@ -100,7 +126,20 @@ class ExpenseController extends Controller
             ],
         ]);
 
-        $attachment = $expense->attachment;
+        /*
+        |--------------------------------------------------------------------------
+        | Existing Attachment
+        |--------------------------------------------------------------------------
+        */
+
+        $attachment =
+            $expense->attachment;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Replace Attachment If Uploaded
+        |--------------------------------------------------------------------------
+        */
 
         if ($request->hasFile('attachment')) {
 
@@ -121,6 +160,12 @@ class ExpenseController extends Controller
             );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Update Expense
+        |--------------------------------------------------------------------------
+        */
+
         $expense->update([
             'title' => $request->title,
             'category' => $request->category,
@@ -128,16 +173,34 @@ class ExpenseController extends Controller
             'expense_date' => $request->expense_date,
             'description' => $request->description,
 
-            // Any edited expense must return to pending.
+            /*
+            |--------------------------------------------------------------------------
+            | Edited Expenses Return To Pending
+            |--------------------------------------------------------------------------
+            */
+
             'status' => 'pending',
 
             'attachment' => $attachment,
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Updated expense: '.$expense->title
+        );
+
         return redirect()
-            ->route('admin.fees.index', [
-                'tab' => 'expenses',
-            ])
+            ->route(
+                'admin.fees.index',
+                [
+                    'tab' => 'expenses',
+                ]
+            )
             ->with(
                 'success',
                 'Expense updated successfully and returned to pending status.'
@@ -154,14 +217,33 @@ class ExpenseController extends Controller
     {
         $this->authorizeExpenseManagement();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Approve
+        |--------------------------------------------------------------------------
+        */
+
         $expense->update([
             'status' => 'approved',
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Approved expense: '.$expense->title
+        );
+
         return redirect()
-            ->route('admin.fees.index', [
-                'tab' => 'expenses',
-            ])
+            ->route(
+                'admin.fees.index',
+                [
+                    'tab' => 'expenses',
+                ]
+            )
             ->with(
                 'success',
                 'Expense approved successfully.'
@@ -178,19 +260,39 @@ class ExpenseController extends Controller
     {
         $this->authorizeExpenseManagement();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Reject
+        |--------------------------------------------------------------------------
+        */
+
         $expense->update([
             'status' => 'rejected',
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Rejected expense: '.$expense->title
+        );
+
         return redirect()
-            ->route('admin.fees.index', [
-                'tab' => 'expenses',
-            ])
+            ->route(
+                'admin.fees.index',
+                [
+                    'tab' => 'expenses',
+                ]
+            )
             ->with(
                 'success',
                 'Expense rejected successfully.'
             );
     }
+
     /*
     |--------------------------------------------------------------------------
     | Delete Expense
@@ -209,7 +311,10 @@ class ExpenseController extends Controller
         |
         */
 
-        if (auth()->user()->role !== 'admin') {
+        if (
+            auth()->user()->role !== 'admin'
+        ) {
+
             abort(403);
         }
 
@@ -219,16 +324,31 @@ class ExpenseController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($expense->status === 'approved') {
+        if (
+            $expense->status === 'approved'
+        ) {
+
             return redirect()
-                ->route('admin.fees.index', [
-                    'tab' => 'expenses',
-                ])
+                ->route(
+                    'admin.fees.index',
+                    [
+                        'tab' => 'expenses',
+                    ]
+                )
                 ->with(
                     'error',
                     'Approved expenses cannot be deleted.'
                 );
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Save Title Before Delete
+        |--------------------------------------------------------------------------
+        */
+
+        $expenseTitle =
+            $expense->title;
 
         /*
         |--------------------------------------------------------------------------
@@ -253,10 +373,23 @@ class ExpenseController extends Controller
 
         $expense->delete();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
+
+        AuditTrailService::log(
+            'Deleted expense: '.$expenseTitle
+        );
+
         return redirect()
-            ->route('admin.fees.index', [
-                'tab' => 'expenses',
-            ])
+            ->route(
+                'admin.fees.index',
+                [
+                    'tab' => 'expenses',
+                ]
+            )
             ->with(
                 'success',
                 'Expense deleted successfully.'
@@ -268,11 +401,10 @@ class ExpenseController extends Controller
     | Authorization: Expense Management
     |--------------------------------------------------------------------------
     |
-    | Only Admin and Treasurer can create, modify,
-    | reject, or delete expense records.
+    | Admin and Treasurer can create and update expenses.
     |
-    | Expense approval is restricted to Admin through
-    | the route middleware.
+    | Expense approval and deletion are further restricted
+    | by route middleware where applicable.
     |
     */
 
@@ -286,7 +418,9 @@ class ExpenseController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role === 'admin') {
+        if (
+            $user->role === 'admin'
+        ) {
 
             return;
         }
