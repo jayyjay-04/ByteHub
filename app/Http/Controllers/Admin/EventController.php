@@ -77,7 +77,7 @@ class EventController extends Controller
 
         $eventStats = Event::selectRaw("
 
-            COUNT(\*) as total_events,
+            COUNT(*) as total_events,
 
 
 
