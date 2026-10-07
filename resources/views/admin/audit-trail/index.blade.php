@@ -465,11 +465,11 @@
 
 
 
-                <div class="overflow-x-auto">
+                <div class="h-[420px] overflow-auto">
 
                     <table class="min-w-full divide-y divide-gray-200">
 
-                        <thead class="bg-gray-50">
+                        <thead class="sticky top-0 z-10 bg-gray-50">
 
                             <tr>
 
@@ -521,6 +521,7 @@
                                                 @else
                                                     {{ strtoupper(substr($log->actor, 0, 1)) }}
                                                 @endif
+
                                             </div>
 
 
