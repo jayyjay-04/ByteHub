@@ -518,12 +518,9 @@
 
                                                 @if ($log->actor === 'Admin')
                                                     A
-                                                @elseif (is_numeric($log->actor))
-                                                    S
                                                 @else
                                                     {{ strtoupper(substr($log->actor, 0, 1)) }}
                                                 @endif
-
                                             </div>
 
 

@@ -21,14 +21,14 @@ class AuditTrailService
         string $action,
         ?User $user = null
     ): void {
-
         /*
         |--------------------------------------------------------------------------
         | Current User
         |--------------------------------------------------------------------------
         */
 
-        $user = $user ?? auth()->user();
+        $user =
+            $user ?? auth()->user();
 
         /*
         |--------------------------------------------------------------------------
@@ -74,7 +74,6 @@ class AuditTrailService
             ),
 
             'action' => $action,
-
         ]);
     }
 
@@ -87,7 +86,6 @@ class AuditTrailService
     private static function getActorLabel(
         User $user
     ): string {
-
         /*
         |--------------------------------------------------------------------------
         | Admin
@@ -109,22 +107,38 @@ class AuditTrailService
         if (
             $user->role === 'officer'
         ) {
-
             $position =
-                $user->officer_position
-                ?? $user->position
-                ?? null;
+                $user->officer_position;
 
             if (
-                is_string($position) &&
-                trim($position) !== ''
+                ! is_string($position) ||
+                trim($position) === ''
             ) {
-                return Str::headline(
-                    $position
-                );
+                return 'Officer';
             }
 
-            return 'Officer';
+            /*
+            |--------------------------------------------------------------------------
+            | Special Officer Labels
+            |--------------------------------------------------------------------------
+            */
+
+            return match ($position) {
+
+                'president' => 'President',
+
+                'vice_president_internal' => 'Vice President Internal',
+
+                'secretary' => 'Secretary',
+
+                'treasurer' => 'Treasurer',
+
+                'pro' => 'PRO',
+
+                default => Str::headline(
+                    $position
+                ),
+            };
         }
 
         return 'User';

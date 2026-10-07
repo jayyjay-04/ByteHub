@@ -8,8 +8,9 @@ use Illuminate\Http\Request;
 
 class AuditTrailController extends Controller
 {
-    public function index(Request $request)
-    {
+    public function index(
+        Request $request
+    ) {
         /*
         |--------------------------------------------------------------------------
         | Filter Values
@@ -44,7 +45,8 @@ class AuditTrailController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $query = AuditLog::query();
+        $query =
+            AuditLog::query();
 
         /*
         |--------------------------------------------------------------------------
@@ -53,15 +55,15 @@ class AuditTrailController extends Controller
         |
         | Search by:
         |
-        | - Student number
-        | - Officer position
         | - Admin
+        | - Officer position
         | - Action
         |
         */
 
-        if ($search !== '') {
-
+        if (
+            $search !== ''
+        ) {
             $query->where(
                 function ($query) use ($search) {
 
@@ -76,10 +78,8 @@ class AuditTrailController extends Controller
                             'like',
                             '%'.$search.'%'
                         );
-
                 }
             );
-
         }
 
         /*
@@ -87,71 +87,56 @@ class AuditTrailController extends Controller
         | Filter By User Type
         |--------------------------------------------------------------------------
         |
-        | Admin
-        | Officer
-        | Member
+        | Audit Trail contains only:
+        |
+        | - Admin
+        | - Officer
         |
         */
 
         switch ($who) {
 
+            /*
+            |--------------------------------------------------------------------------
+            | Admin
+            |--------------------------------------------------------------------------
+            */
+
             case 'admin':
 
-                $query->whereHas(
-                    'user',
-                    function ($query) {
-
-                        $query->where(
-                            'role',
-                            'admin'
-                        );
-
-                    }
+                $query->where(
+                    'actor',
+                    'Admin'
                 );
 
                 break;
+
+                /*
+                |--------------------------------------------------------------------------
+                | Officer
+                |--------------------------------------------------------------------------
+                */
 
             case 'officer':
 
-                $query->whereHas(
-                    'user',
-                    function ($query) {
-
-                        $query->where(
-                            'role',
-                            'officer'
-                        );
-
-                    }
+                $query->where(
+                    'actor',
+                    '!=',
+                    'Admin'
                 );
 
                 break;
 
-            case 'member':
-
-                $query->whereHas(
-                    'user',
-                    function ($query) {
-
-                        $query->where(
-                            'role',
-                            'member'
-                        );
-
-                    }
-                );
-
-                break;
+                /*
+                |--------------------------------------------------------------------------
+                | All
+                |--------------------------------------------------------------------------
+                */
 
             case 'all':
             default:
 
-                /*
-                 * No user type filter.
-                 */
-
                 break;
-
         }
 
         /*
@@ -163,8 +148,10 @@ class AuditTrailController extends Controller
         switch ($period) {
 
             /*
-             * Last 24 hours.
-             */
+            |--------------------------------------------------------------------------
+            | Last 24 Hours
+            |--------------------------------------------------------------------------
+            */
 
             case 'day':
 
@@ -177,8 +164,10 @@ class AuditTrailController extends Controller
                 break;
 
                 /*
-                 * Last 7 days.
-                 */
+                |--------------------------------------------------------------------------
+                | Last 1 Week
+                |--------------------------------------------------------------------------
+                */
 
             case 'week':
 
@@ -191,8 +180,10 @@ class AuditTrailController extends Controller
                 break;
 
                 /*
-                 * Last 1 month.
-                 */
+                |--------------------------------------------------------------------------
+                | Last 1 Month
+                |--------------------------------------------------------------------------
+                */
 
             case 'month':
 
@@ -205,8 +196,10 @@ class AuditTrailController extends Controller
                 break;
 
                 /*
-                 * Last 1 year.
-                 */
+                |--------------------------------------------------------------------------
+                | Last 1 Year
+                |--------------------------------------------------------------------------
+                */
 
             case 'year':
 
@@ -219,14 +212,15 @@ class AuditTrailController extends Controller
                 break;
 
                 /*
-                 * All time.
-                 */
+                |--------------------------------------------------------------------------
+                | All Time
+                |--------------------------------------------------------------------------
+                */
 
             case 'all':
             default:
 
                 break;
-
         }
 
         /*
@@ -238,8 +232,10 @@ class AuditTrailController extends Controller
         switch ($sort) {
 
             /*
-             * Newest date/time first.
-             */
+            |--------------------------------------------------------------------------
+            | Latest Time
+            |--------------------------------------------------------------------------
+            */
 
             case 'newest':
 
@@ -251,8 +247,10 @@ class AuditTrailController extends Controller
                 break;
 
                 /*
-                 * Oldest date/time first.
-                 */
+                |--------------------------------------------------------------------------
+                | Earliest Time
+                |--------------------------------------------------------------------------
+                */
 
             case 'oldest':
 
@@ -264,8 +262,10 @@ class AuditTrailController extends Controller
                 break;
 
                 /*
-                 * User A-Z.
-                 */
+                |--------------------------------------------------------------------------
+                | User A-Z
+                |--------------------------------------------------------------------------
+                */
 
             case 'actor_asc':
 
@@ -282,8 +282,10 @@ class AuditTrailController extends Controller
                 break;
 
                 /*
-                 * User Z-A.
-                 */
+                |--------------------------------------------------------------------------
+                | User Z-A
+                |--------------------------------------------------------------------------
+                */
 
             case 'actor_desc':
 
@@ -300,8 +302,10 @@ class AuditTrailController extends Controller
                 break;
 
                 /*
-                 * Action A-Z.
-                 */
+                |--------------------------------------------------------------------------
+                | Action A-Z
+                |--------------------------------------------------------------------------
+                */
 
             case 'action_asc':
 
@@ -318,8 +322,10 @@ class AuditTrailController extends Controller
                 break;
 
                 /*
-                 * Action Z-A.
-                 */
+                |--------------------------------------------------------------------------
+                | Action Z-A
+                |--------------------------------------------------------------------------
+                */
 
             case 'action_desc':
 
@@ -335,6 +341,12 @@ class AuditTrailController extends Controller
 
                 break;
 
+                /*
+                |--------------------------------------------------------------------------
+                | Default
+                |--------------------------------------------------------------------------
+                */
+
             default:
 
                 $query->orderBy(
@@ -343,7 +355,6 @@ class AuditTrailController extends Controller
                 );
 
                 break;
-
         }
 
         /*
@@ -352,18 +363,19 @@ class AuditTrailController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $auditLogs = $query
-            ->paginate(20)
-            ->withQueryString();
+        $auditLogs =
+            $query
+                ->paginate(20)
+                ->withQueryString();
 
         /*
         |--------------------------------------------------------------------------
         | Summary Information
         |--------------------------------------------------------------------------
         |
-        | These are system-wide totals.
+        | System-wide totals.
         |
-        | They are intentionally not affected by the active filters.
+        | These are intentionally not affected by filters.
         |
         */
 
