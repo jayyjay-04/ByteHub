@@ -11,11 +11,12 @@ class ForumContentFilterService
      * Add or remove entries here as needed.
      */
     protected array $blockedWords = [
+
         /*
-    |--------------------------------------------------------------------------
-    | English Profanity
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | English Profanity
+        |--------------------------------------------------------------------------
+        */
 
         'fuck',
         'fucking',
@@ -78,10 +79,10 @@ class ForumContentFilterService
         'retarded',
 
         /*
-    |--------------------------------------------------------------------------
-    | Filipino / Tagalog Profanity
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Filipino / Tagalog Profanity
+        |--------------------------------------------------------------------------
+        */
 
         'gago',
         'gaga',
@@ -156,7 +157,6 @@ class ForumContentFilterService
         'putang ina',
         'putang ina mo',
         'putanginamo',
-        'putang ina mo',
         'putang ina nyo',
         'putangina nyo',
 
@@ -239,10 +239,10 @@ class ForumContentFilterService
         'anak ng tokwa',
 
         /*
-    |--------------------------------------------------------------------------
-    | Filipino Sexual / Vulgar Terms
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Filipino Sexual / Vulgar Terms
+        |--------------------------------------------------------------------------
+        */
 
         'kantot',
         'kantutan',
@@ -260,7 +260,6 @@ class ForumContentFilterService
         'iyutan',
         'iyutan mo',
         'iyut',
-        'iyutan',
 
         'hindot',
         'hindutan',
@@ -296,10 +295,10 @@ class ForumContentFilterService
         'taeng',
 
         /*
-    |--------------------------------------------------------------------------
-    | Filipino Insults / Offensive Expressions
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Filipino Insults / Offensive Expressions
+        |--------------------------------------------------------------------------
+        */
 
         'walang kwenta',
         'walang kuwenta',
@@ -336,10 +335,10 @@ class ForumContentFilterService
         'piste',
 
         /*
-    |--------------------------------------------------------------------------
-    | Cebuano / Visayan Profanity
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Cebuano / Visayan Profanity
+        |--------------------------------------------------------------------------
+        */
 
         'yawa',
         'yawaa',
@@ -384,10 +383,10 @@ class ForumContentFilterService
         'yudip*ta',
 
         /*
-    |--------------------------------------------------------------------------
-    | Common Online / Deliberately Altered Spellings
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Common Online / Deliberately Altered Spellings
+        |--------------------------------------------------------------------------
+        */
 
         'fck',
         'fcking',
@@ -434,10 +433,10 @@ class ForumContentFilterService
         'y4waa',
 
         /*
-    |--------------------------------------------------------------------------
-    | Common Spacing / Compound Variants
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Common Spacing / Compound Variants
+        |--------------------------------------------------------------------------
+        */
 
         'tang-ina',
         'tang-inamo',
@@ -465,42 +464,287 @@ class ForumContentFilterService
     ];
 
     /**
-     * Censor blocked words while preserving the original
-     * capitalization and approximately preserving the word length.
+     * Censor blocked words while preserving approximately
+     * the original visible character length.
      */
     public function censor(?string $content): ?string
     {
-        if ($content === null || $content === '') {
+        if ($content === null || trim($content) === '') {
             return $content;
         }
 
-        foreach ($this->blockedWords as $word) {
+        /*
+        |--------------------------------------------------------------------------
+        | Sort Longest Terms First
+        |--------------------------------------------------------------------------
+        |
+        | Longer phrases should be censored before shorter words.
+        |
+        | Example:
+        |
+        | "putang ina mo"
+        |
+        | should be processed before:
+        |
+        | "puta"
+        |
+        */
 
-            $pattern = '/(?<![\p{L}\p{N}_])'
-                .preg_quote($word, '/')
-                .'(?![\p{L}\p{N}_])/iu';
+        $blockedWords = $this->blockedWords;
 
-            $content = preg_replace_callback(
-                $pattern,
-                function (array $matches): string {
-                    return str_repeat('*', mb_strlen($matches[0]));
-                },
-                $content
-            );
+        usort(
+            $blockedWords,
+            fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a)
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Apply Censoring
+        |--------------------------------------------------------------------------
+        */
+
+        foreach ($blockedWords as $word) {
+
+            $word = trim($word);
+
+            if ($word === '') {
+                continue;
+            }
+
+            $pattern =
+                $this->buildFlexiblePattern(
+                    $word
+                );
+
+            $content =
+                preg_replace_callback(
+                    $pattern,
+                    function (array $matches): string {
+
+                        return str_repeat(
+                            '*',
+                            mb_strlen(
+                                $matches[0]
+                            )
+                        );
+                    },
+                    $content
+                );
         }
 
         return $content;
     }
 
     /**
+     * Build a flexible regular expression for one blocked word.
+     *
+     * This catches common attempts to bypass the filter.
+     *
+     * Examples:
+     *
+     * shit
+     * shitt
+     * shittt
+     * shiiit
+     * sh1t
+     * 5hit
+     * s.h.i.t
+     * s-h-i-t
+     * s_h_i_t
+     * s h i t
+     */
+    private function buildFlexiblePattern(
+        string $word
+    ): string {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Common Character Substitutions
+        |--------------------------------------------------------------------------
+        |
+        | Examples:
+        |
+        | a -> 4 / @
+        | i -> 1 / !
+        | o -> 0
+        | s -> 5 / $
+        | t -> 7 / +
+        |
+        */
+
+        $substitutions = [
+
+            'a' => '[a4@]',
+            'b' => '[b8]',
+            'e' => '[e3]',
+            'g' => '[g69]',
+            'i' => '[i1!|]',
+            'l' => '[l1|]',
+            'o' => '[o0]',
+            's' => '[s5$]',
+            't' => '[t7+]',
+            'u' => '[uµ]',
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | Break Word Into Characters
+        |--------------------------------------------------------------------------
+        */
+
+        $characters =
+            preg_split(
+                '//u',
+                mb_strtolower($word),
+                -1,
+                PREG_SPLIT_NO_EMPTY
+            );
+
+        $parts = [];
+
+        foreach ($characters as $character) {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Ignore Separators Inside The Blocked Word
+            |--------------------------------------------------------------------------
+            |
+            | This allows entries such as:
+            |
+            | putang ina
+            | tang-ina
+            | p*ta
+            |
+            | to use the same flexible separator logic.
+            |
+            */
+
+            if (
+                preg_match(
+                    '/[\s._\-*]/u',
+                    $character
+                )
+            ) {
+                continue;
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Character Matcher
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                isset(
+                    $substitutions[$character]
+                )
+            ) {
+
+                $characterPattern =
+                    $substitutions[$character];
+
+            } else {
+
+                $characterPattern =
+                    preg_quote(
+                        $character,
+                        '/'
+                    );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Allow Repeated Characters
+            |--------------------------------------------------------------------------
+            |
+            | Example:
+            |
+            | shit
+            | shitt
+            | shittt
+            | shiiit
+            |
+            */
+
+            $parts[] =
+                '(?:'
+                .$characterPattern
+                .')+';
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | No Usable Characters
+        |--------------------------------------------------------------------------
+        */
+
+        if (empty($parts)) {
+
+            return '/(?!)/u';
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Allowed Separators
+        |--------------------------------------------------------------------------
+        |
+        | Allows users to try:
+        |
+        | s.h.i.t
+        | s-h-i-t
+        | s_h_i_t
+        | s h i t
+        | s*h*i*t
+        |
+        | We intentionally do not use a very broad matcher such as \W*
+        | because forum content may contain HTML generated by Quill.
+        |
+        */
+
+        $separator =
+            '[\s._\-*]*';
+
+        $flexibleWord =
+            implode(
+                $separator,
+                $parts
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Word Boundaries
+        |--------------------------------------------------------------------------
+        |
+        | Prevent the filter from matching the blocked sequence when it appears
+        | as part of a normal larger word.
+        |
+        */
+
+        return
+            '/(?<![\p{L}\p{N}_])'
+            .$flexibleWord
+            .'(?![\p{L}\p{N}_])/iu';
+    }
+
+    /**
      * Censor multiple values at once.
      */
-    public function censorMany(array $values): array
-    {
-        foreach ($values as $key => $value) {
+    public function censorMany(
+        array $values
+    ): array {
 
-            if (is_string($value)) {
-                $values[$key] = $this->censor($value);
+        foreach (
+            $values as $key => $value
+        ) {
+
+            if (
+                is_string($value)
+            ) {
+
+                $values[$key] =
+                    $this->censor(
+                        $value
+                    );
             }
         }
 
