@@ -33,10 +33,10 @@ class ForumController extends Controller
             ->withCount('comments');
 
         /*
-        |--------------------------------------------------------------------------
-        | Search
-        |--------------------------------------------------------------------------
-        */
+|--------------------------------------------------------------------------
+| Search
+|--------------------------------------------------------------------------
+*/
 
         if ($request->filled('search')) {
 
@@ -44,31 +44,28 @@ class ForumController extends Controller
 
             $query->where(function ($q) use ($search) {
 
-                $q->where('title', 'like', "%{$search}%")
+                $q->where(
+                    'title',
+                    'like',
+                    "%{$search}%"
+                )
+                    ->orWhere(
+                        'body',
+                        'like',
+                        "%{$search}%"
+                    )
+                    ->orWhereHas(
+                        'category',
+                        function ($category) use ($search) {
 
-                    ->orWhere('body', 'like', "%{$search}%")
-
-                    ->orWhereHas('category', function ($category) use ($search) {
-
-                        $category->where(
-                            'name',
-                            'like',
-                            "%{$search}%"
-                        );
-
-                    })
-
-                    ->orWhereHas('user.memberProfile', function ($member) use ($search) {
-
-                        $member->whereRaw(
-                            "CONCAT(first_name,' ',last_name) LIKE ?",
-                            ["%{$search}%"]
-                        );
-
-                    });
-
+                            $category->where(
+                                'name',
+                                'like',
+                                "%{$search}%"
+                            );
+                        }
+                    );
             });
-
         }
 
         /*
