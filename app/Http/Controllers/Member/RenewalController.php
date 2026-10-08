@@ -57,11 +57,8 @@ class RenewalController extends Controller
         $fee = Fee::findOrFail($request->fee_id);
 
         $proofPath = $request->file('proof_of_payment')->store(
-
             'payment_proofs',
-
-            'public'
-
+            'public-bucket'
         );
 
         MembershipPayment::where('user_id', auth()->id())
