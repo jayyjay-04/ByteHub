@@ -1214,39 +1214,90 @@ class FeeManagementController extends Controller
 
                 if ($payment->fee_type === 'membership') {
 
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Active Academic Period
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $academicPeriod = AcademicPeriod::where(
+                        'is_active',
+                        true
+                    )->first();
+
+                    if (! $academicPeriod) {
+                        throw new \RuntimeException(
+                            'No active academic period has been configured.'
+                        );
+                    }
+
+                    if (! $academicPeriod->end_date) {
+                        throw new \RuntimeException(
+                            'The active academic period does not have an end date.'
+                        );
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Membership Validity
+                    |--------------------------------------------------------------------------
+                    |
+                    | Membership begins when the payment is approved and ends when the
+                    | current academic period ends.
+                    |
+                    */
+
                     $startDate = now();
 
-                    $endDate = now()
-
+                    $endDate = $academicPeriod
+                        ->end_date
                         ->copy()
+                        ->endOfDay();
 
-                        ->addMonths(
-
-                            $payment->fee->duration_months
-
+                    if ($endDate->isPast()) {
+                        throw new \RuntimeException(
+                            'The active academic period has already ended.'
                         );
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Save Membership Dates
+                    |--------------------------------------------------------------------------
+                    */
 
                     $payment->update([
-
                         'membership_started_at' => $startDate,
 
                         'membership_expires_at' => $endDate,
-
                     ]);
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Activate User
+                    |--------------------------------------------------------------------------
+                    */
 
                     $payment->user->update([
-
                         'role' => 'member',
-
                         'status' => 'active',
-
                     ]);
 
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Generate Membership Assets
+                    |--------------------------------------------------------------------------
+                    */
+
                     $this->generateMembershipAssets(
-
                         $payment
-
                     );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Refresh Models
+                    |--------------------------------------------------------------------------
+                    */
 
                     $payment->refresh();
 
@@ -1258,26 +1309,16 @@ class FeeManagementController extends Controller
                             ->refresh();
                     }
 
-                    MembershipHistoryService::record(
-                        $payment->user,
-                        $payment
-                    );
-
-                    $payment->refresh();
-
-                    $payment->user->refresh();
-
-                    if ($payment->user->memberProfile) {
-                        $payment->user
-                            ->memberProfile
-                            ->refresh();
-                    }
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Record Membership History
+                    |--------------------------------------------------------------------------
+                    */
 
                     MembershipHistoryService::record(
                         $payment->user,
                         $payment
                     );
-
                 }
 
                 NotificationService::notifyUser(
@@ -1700,35 +1741,38 @@ class FeeManagementController extends Controller
     */
 
     public function update(
-
         Request $request,
-
         MembershipPayment $payment
-
     ) {
-
         $this->authorizeFinancialManagement();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Rejected Payment From Being Approved
+        |--------------------------------------------------------------------------
+        |
+        | A rejected membership payment must be resubmitted by the applicant
+        | before it can be approved again.
+        |
+        */
+
         if (
-
             $payment->payment_status === 'rejected' &&
-
             $request->payment_status === 'approved'
-
         ) {
-
             return back()->with(
-
                 'error',
-
                 'Rejected payments cannot be approved. The applicant must resubmit the payment first.'
-
             );
-
         }
 
-        $request->validate([
+        /*
+        |--------------------------------------------------------------------------
+        | Validation
+        |--------------------------------------------------------------------------
+        */
 
+        $request->validate([
             'fee_type' => 'required|in:membership,event,merchandise,organization_dues,other',
 
             'amount' => 'required|numeric|min:0',
@@ -1738,292 +1782,411 @@ class FeeManagementController extends Controller
             'remarks' => 'nullable|string',
 
             'rejection_reason' => 'nullable|string|max:1000',
-
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Rejection Reason Required
+        |--------------------------------------------------------------------------
+        */
+
         if (
-
             $request->payment_status === 'rejected' &&
-
             ! $request->filled('rejection_reason')
-
         ) {
-
             return back()
-
                 ->withErrors([
-
                     'rejection_reason' => 'A rejection reason is required.',
-
                 ])
-
                 ->withInput();
-
         }
 
         /*
-
         |--------------------------------------------------------------------------
-
-        | Determine If Membership ID Generation Is Required
-
+        | Determine If Membership Generation Is Required
         |--------------------------------------------------------------------------
-
         */
 
         $requiresMembershipGeneration =
-
             $request->payment_status === 'approved' &&
-
             $request->fee_type === 'membership';
 
-        if (
-            $requiresMembershipGeneration &&
-            ! AcademicPeriod::where(
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Active Academic Period
+        |--------------------------------------------------------------------------
+        |
+        | Membership approval is not allowed unless there is an active academic
+        | period with a valid end date.
+        |
+        */
+
+        $academicPeriod = null;
+
+        if ($requiresMembershipGeneration) {
+
+            $academicPeriod = AcademicPeriod::where(
                 'is_active',
                 true
-            )->exists()
-        ) {
-            return back()->with(
-                'error',
-                'No active academic period is configured. Please set an active academic year and semester in Admin Settings before approving a membership.'
-            );
+            )->first();
+
+            if (! $academicPeriod) {
+                return back()->with(
+                    'error',
+                    'No active academic period is configured. Please set an active academic year and semester in Admin Settings before approving a membership.'
+                );
+            }
+
+            if (! $academicPeriod->end_date) {
+                return back()->with(
+                    'error',
+                    'The active academic period does not have an end date. Please configure its end date before approving a membership.'
+                );
+            }
+
+            if (
+                $academicPeriod
+                    ->end_date
+                    ->copy()
+                    ->endOfDay()
+                    ->isPast()
+            ) {
+                return back()->with(
+                    'error',
+                    'The active academic period has already ended. Please activate the correct academic period before approving a membership.'
+                );
+            }
         }
 
-        $lockName =
-
-            'bytehub_membership_id_generation';
-
         /*
-
         |--------------------------------------------------------------------------
-
-        | Lock Membership ID Generation
-
+        | Membership ID Generation Lock
         |--------------------------------------------------------------------------
-
         */
+
+        $lockName =
+            'bytehub_membership_id_generation';
 
         if ($requiresMembershipGeneration) {
 
             $lock = DB::selectOne(
-
                 'SELECT GET_LOCK(?, 10) AS acquired',
-
                 [$lockName]
-
             );
 
-            if (! $lock || ! $lock->acquired) {
-
+            if (
+                ! $lock ||
+                ! $lock->acquired
+            ) {
                 return back()->with(
-
                     'error',
-
                     'The membership ID generator is currently busy. Please try again.'
-
                 );
-
             }
-
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Payment
+        |--------------------------------------------------------------------------
+        */
 
         try {
 
-            $payment->update([
-
-                'fee_type' => $request->fee_type,
-
-                'amount' => $request->amount,
-
-                'payment_status' => $request->payment_status,
-
-                'remarks' => $request->remarks,
-
-                'rejection_reason' => $request->rejection_reason,
-
-            ]);
-
-            /*
-
-            |--------------------------------------------------------------------------
-
-            | Sync User Based On Payment Status
-
-            |--------------------------------------------------------------------------
-
-            */
-
-            if (
-
-                $request->payment_status === 'approved'
-
-            ) {
-
-                $payment->update([
-
-                    'approved_by' => auth()->id(),
-
-                    'approved_at' => now(),
-
-                ]);
-
-                if (
-
-                    $payment->fee_type === 'membership'
-
+            DB::transaction(
+                function () use (
+                    $request,
+                    $payment,
+                    $academicPeriod
                 ) {
 
-                    $startDate = now();
-
-                    $endDate = now()
-
-                        ->copy()
-
-                        ->addMonths(
-
-                            $payment->fee->duration_months
-
-                        );
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Update Basic Payment Information
+                    |--------------------------------------------------------------------------
+                    */
 
                     $payment->update([
+                        'fee_type' => $request->fee_type,
 
-                        'membership_started_at' => $startDate,
+                        'amount' => $request->amount,
 
-                        'membership_expires_at' => $endDate,
+                        'payment_status' => $request->payment_status,
 
+                        'remarks' => $request->remarks,
+
+                        'rejection_reason' => $request->rejection_reason,
                     ]);
 
-                    $payment->user->update([
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Approved Payment
+                    |--------------------------------------------------------------------------
+                    */
 
-                        'role' => 'member',
+                    if (
+                        $request->payment_status ===
+                        'approved'
+                    ) {
 
-                        'status' => 'active',
+                        $payment->update([
+                            'approved_by' => auth()->id(),
 
-                    ]);
+                            'approved_at' => now(),
 
-                    $this->generateMembershipAssets(
+                            'rejection_reason' => null,
+                        ]);
 
-                        $payment
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Approved Membership Payment
+                        |--------------------------------------------------------------------------
+                        */
 
-                    );
+                        if (
+                            $payment->fee_type ===
+                            'membership'
+                        ) {
 
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Membership Validity
+                            |--------------------------------------------------------------------------
+                            |
+                            | The old:
+                            |
+                            | approval date + 5 months
+                            |
+                            | rule is no longer used.
+                            |
+                            | Membership now begins upon approval and expires at
+                            | the end of the CURRENT ACTIVE ACADEMIC PERIOD.
+                            |
+                            */
+
+                            $startDate =
+                                now();
+
+                            $endDate =
+                                $academicPeriod
+                                    ->end_date
+                                    ->copy()
+                                    ->endOfDay();
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Save Membership Dates
+                            |--------------------------------------------------------------------------
+                            */
+
+                            $payment->update([
+                                'membership_started_at' => $startDate,
+
+                                'membership_expires_at' => $endDate,
+                            ]);
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Activate Account
+                            |--------------------------------------------------------------------------
+                            */
+
+                            $payment->user->update([
+                                'role' => 'member',
+
+                                'status' => 'active',
+                            ]);
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Generate Membership ID / QR
+                            |--------------------------------------------------------------------------
+                            */
+
+                            $this->generateMembershipAssets(
+                                $payment
+                            );
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Refresh Models
+                            |--------------------------------------------------------------------------
+                            */
+
+                            $payment->refresh();
+
+                            $payment->user->refresh();
+
+                            if (
+                                $payment
+                                    ->user
+                                    ->memberProfile
+                            ) {
+                                $payment
+                                    ->user
+                                    ->memberProfile
+                                    ->refresh();
+                            }
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Membership History
+                            |--------------------------------------------------------------------------
+                            |
+                            | Adds the member to the current Academic Year /
+                            | Semester archive.
+                            |
+                            */
+
+                            MembershipHistoryService::record(
+                                $payment->user,
+                                $payment
+                            );
+                        }
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Approval Notification
+                        |--------------------------------------------------------------------------
+                        */
+
+                        NotificationService::notifyUser(
+                            $payment->user_id,
+                            'Payment Approved',
+                            'Your '.
+                                ucfirst(
+                                    $payment->fee_type
+                                ).
+                                ' payment has been approved.',
+                            'payment',
+                            route(
+                                'member.fees.index'
+                            )
+                        );
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Rejected Payment
+                        |--------------------------------------------------------------------------
+                        */
+
+                    } elseif (
+                        $request->payment_status ===
+                        'rejected'
+                    ) {
+
+                        $payment->update([
+                            'approved_by' => null,
+
+                            'approved_at' => null,
+                        ]);
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Rejection Notification
+                        |--------------------------------------------------------------------------
+                        */
+
+                        NotificationService::notifyUser(
+                            $payment->user_id,
+                            'Payment Rejected',
+                            'Your '.
+                                ucfirst(
+                                    $payment->fee_type
+                                ).
+                                ' payment has been rejected. Reason: '.
+                                $request->rejection_reason,
+                            'payment',
+                            route(
+                                'member.fees.index'
+                            )
+                        );
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Membership Rejection
+                        |--------------------------------------------------------------------------
+                        */
+
+                        if (
+                            $payment->fee_type ===
+                            'membership'
+                        ) {
+                            $payment->user->update([
+                                'role' => 'applicant',
+
+                                'status' => 'pending',
+                            ]);
+                        }
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Pending Payment
+                        |--------------------------------------------------------------------------
+                        */
+
+                    } else {
+
+                        $payment->update([
+                            'approved_by' => null,
+
+                            'approved_at' => null,
+                        ]);
+                    }
                 }
-
-                NotificationService::notifyUser(
-
-                    $payment->user_id,
-
-                    'Payment Approved',
-
-                    'Your '.
-
-                    ucfirst($payment->fee_type).
-
-                    ' payment has been approved.',
-
-                    'payment',
-
-                    route('member.fees.index')
-
-                );
-
-            } elseif (
-
-                $request->payment_status === 'rejected'
-
-            ) {
-
-                $payment->update([
-
-                    'approved_by' => null,
-
-                    'approved_at' => null,
-
-                ]);
-
-                NotificationService::notifyUser(
-
-                    $payment->user_id,
-
-                    'Payment Rejected',
-
-                    'Your '.
-
-                    ucfirst($payment->fee_type).
-
-                    ' payment has been rejected. Reason: '.
-
-                    $request->rejection_reason,
-
-                    'payment',
-
-                    route('member.fees.index')
-
-                );
-
-                if (
-
-                    $payment->fee_type === 'membership'
-
-                ) {
-
-                    $payment->user->update([
-
-                        'role' => 'applicant',
-
-                        'status' => 'pending',
-
-                    ]);
-
-                }
-
-            }
+            );
 
         } finally {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Release Membership ID Lock
+            |--------------------------------------------------------------------------
+            */
 
             if ($requiresMembershipGeneration) {
 
                 DB::selectOne(
-
                     'SELECT RELEASE_LOCK(?) AS released',
-
                     [$lockName]
-
                 );
-
             }
-
         }
 
-        $auditAction = match ($request->payment_status) {
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
 
-            'approved' => 'Approved a payment',
+        $auditAction =
+            match ($request->payment_status) {
 
-            'rejected' => 'Rejected a payment',
+                'approved' => 'Approved a payment',
 
-            default => 'Updated a payment',
+                'rejected' => 'Rejected a payment',
 
-        };
+                default => 'Updated a payment',
+            };
 
         AuditTrailService::log(
-
             $auditAction
-
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Redirect
+        |--------------------------------------------------------------------------
+        */
+
         return redirect()
-
-            ->route('admin.fees.index')
-
+            ->route(
+                'admin.fees.index'
+            )
             ->with(
-
                 'success',
-
                 'Payment updated successfully.'
-
             );
-
     }
 
     /*
