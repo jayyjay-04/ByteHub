@@ -92,6 +92,21 @@ class Event extends Model
 
     /*
     |--------------------------------------------------------------------------
+    | Event Evaluations
+    |--------------------------------------------------------------------------
+    */
+
+    public function evaluations()
+    {
+        return $this->hasMany(
+
+            EventEvaluation::class
+
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Registered Participants Count
     |--------------------------------------------------------------------------
     */
@@ -272,16 +287,15 @@ class Event extends Model
         $registrationDeadlinePassed =
             $this->registration_deadline
             && $now->greaterThan(
-                Carbon::parse($this->registration_deadline)->endOfDay()
+                Carbon::parse(
+                    $this->registration_deadline
+                )->endOfDay()
             );
 
         /*
         |--------------------------------------------------------------------------
         | Registration Fee Deadline
         |--------------------------------------------------------------------------
-        |
-        | This only applies to paid pre-registration events.
-        |
         */
 
         $registrationFeeDeadlinePassed =
@@ -289,22 +303,21 @@ class Event extends Model
             && (float) $this->event_fee > 0
             && $this->registration_fee_deadline
             && $now->greaterThan(
-                Carbon::parse($this->registration_fee_deadline)->endOfDay()
+                Carbon::parse(
+                    $this->registration_fee_deadline
+                )->endOfDay()
             );
 
         /*
         |--------------------------------------------------------------------------
         | Maximum Participant Limit
         |--------------------------------------------------------------------------
-        |
-        | Maximum Participant is optional.
-        | Only enforce the limit when a value was actually provided.
-        |
         */
 
         $maximumParticipantsReached =
             $this->max_participants !== null
-            && $this->registeredCount() >= $this->max_participants;
+            && $this->registeredCount()
+                >= $this->max_participants;
 
         /*
         |--------------------------------------------------------------------------
@@ -318,7 +331,10 @@ class Event extends Model
             || $maximumParticipantsReached
         ) {
 
-            if ($this->registration_status !== 'closed') {
+            if (
+                $this->registration_status
+                !== 'closed'
+            ) {
 
                 $this->update([
                     'registration_status' => 'closed',

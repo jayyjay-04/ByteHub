@@ -22,6 +22,7 @@ class MemberEventController extends Controller
             $events->each(function ($event) {
 
                 $event->updateEventStatus();
+
                 $event->updateRegistrationStatus();
 
             });
@@ -34,7 +35,8 @@ class MemberEventController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $openEventId = $request->input('openEvent');
+        $openEventId =
+            $request->input('openEvent');
 
         /*
         |--------------------------------------------------------------------------
@@ -44,7 +46,43 @@ class MemberEventController extends Controller
 
         $query = Event::with([
 
+            /*
+            |--------------------------------------------------------------------------
+            | Current Member Registration
+            |--------------------------------------------------------------------------
+            */
+
             'registrations' => function ($q) {
+
+                $q->where(
+                    'user_id',
+                    auth()->id()
+                );
+
+            },
+
+            /*
+            |--------------------------------------------------------------------------
+            | Current Member Attendance
+            |--------------------------------------------------------------------------
+            */
+
+            'attendances' => function ($q) {
+
+                $q->where(
+                    'user_id',
+                    auth()->id()
+                );
+
+            },
+
+            /*
+            |--------------------------------------------------------------------------
+            | Current Member Evaluation
+            |--------------------------------------------------------------------------
+            */
+
+            'evaluations' => function ($q) {
 
                 $q->where(
                     'user_id',
@@ -85,11 +123,6 @@ class MemberEventController extends Controller
         |--------------------------------------------------------------------------
         | Calendar Event
         |--------------------------------------------------------------------------
-        |
-        | If an event was selected from the calendar, load that
-        | specific event regardless of whether it is upcoming,
-        | present, or finished.
-        |
         */
 
         if ($openEventId) {
@@ -105,10 +138,6 @@ class MemberEventController extends Controller
         |--------------------------------------------------------------------------
         | Normal Status Filter
         |--------------------------------------------------------------------------
-        |
-        | Only apply the normal status filter when the user
-        | is NOT opening an event from the calendar.
-        |
         */
 
         elseif ($request->filled('status')) {
@@ -167,18 +196,22 @@ class MemberEventController extends Controller
                     )->format('Y-m-d'),
 
                     'time' => $event->event_time
-                        ? Carbon::parse(
-                            $event->event_time
-                        )->format('g:i A')
-                        : null,
+                            ? Carbon::parse(
+                                $event->event_time
+                            )->format('g:i A')
+                            : null,
 
                     'venue' => $event->venue,
 
                     'poster' => $event->poster
-                        ? Storage::disk(
-                            config('filesystems.default')
-                        )->url($event->poster)
-                        : null,
+                            ? Storage::disk(
+                                config(
+                                    'filesystems.default'
+                                )
+                            )->url(
+                                $event->poster
+                            )
+                            : null,
 
                 ];
 

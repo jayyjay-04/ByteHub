@@ -19,6 +19,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EventEvaluationController;
 use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\ForumCommentController;
 use App\Http\Controllers\ForumController;
@@ -963,6 +964,36 @@ Route::middleware([
 
     Route::delete('/member/events/{event}/unregister', [EventRegistrationController::class, 'cancel'])
         ->name('member.events.unregister');
+
+    /*
+|--------------------------------------------------------------------------
+| Event Evaluation
+|--------------------------------------------------------------------------
+|
+| Members who were recorded as attendees may evaluate a finished event.
+| Evaluation submission immediately unlocks certificate eligibility.
+|
+*/
+
+    Route::get(
+        '/member/events/{event}/evaluation',
+        [
+            EventEvaluationController::class,
+            'create',
+        ]
+    )->name(
+        'member.events.evaluation'
+    );
+
+    Route::post(
+        '/member/events/{event}/evaluation',
+        [
+            EventEvaluationController::class,
+            'store',
+        ]
+    )->name(
+        'member.events.evaluation.store'
+    );
 
     /*
     |--------------------------------------------------------------------------

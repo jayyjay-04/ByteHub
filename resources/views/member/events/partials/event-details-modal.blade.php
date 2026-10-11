@@ -1,33 +1,32 @@
-<div id="eventDetailsModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+<div id="eventDetailsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
 
     <!-- MODAL -->
 
-    <div class="bg-white rounded-2xl shadow-xl w-[565px] lg:w-[622px] max-w-[calc(100vw-42px)]">
+    <div class="w-[565px] max-w-[calc(100vw-42px)] rounded-2xl bg-white shadow-xl lg:w-[622px]">
 
         <div class="relative p-5">
 
-            <!-- Close -->
+            <!-- CLOSE -->
 
             <button id="closeEventModal" type="button"
-                class="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-[25px] leading-none transition">
+                class="absolute right-4 top-3 text-[25px] leading-none text-gray-500 transition hover:text-red-500">
 
                 ×
 
             </button>
 
-
             <!-- TOP -->
 
-            <div class="flex flex-col sm:flex-row gap-[21px]">
+            <div class="flex flex-col gap-[21px] sm:flex-row">
 
-                <!-- Poster -->
+                <!-- POSTER -->
 
                 <div
-                    class="shrink-0 w-full h-[267px] sm:w-[267px] sm:h-[267px] rounded-lg shadow bg-gray-100 flex items-center justify-center overflow-hidden">
+                    class="flex h-[267px] w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 shadow sm:h-[267px] sm:w-[267px]">
 
-                    <img id="modalPoster" class="hidden w-full h-full object-cover">
+                    <img id="modalPoster" class="hidden h-full w-full object-cover">
 
-                    <span id="modalNoPoster" class="text-gray-400 text-[12px] font-medium">
+                    <span id="modalNoPoster" class="text-[12px] font-medium text-gray-400">
 
                         No Poster
 
@@ -35,15 +34,12 @@
 
                 </div>
 
-
                 <!-- DETAILS -->
 
-                <div class="flex-1 min-w-0">
+                <div class="min-w-0 flex-1">
 
-                    <h2 id="modalEventTitle" class="text-[16px] font-bold text-gray-900 leading-tight">
-
+                    <h2 id="modalEventTitle" class="text-[16px] font-bold leading-tight text-gray-900">
                     </h2>
-
 
                     <p class="mt-3 text-[9.5px] uppercase tracking-wide text-gray-400">
 
@@ -51,15 +47,12 @@
 
                     </p>
 
-
                     <div id="modalDescription" class="mt-1 text-[13.5px] leading-6 text-gray-700">
-
                     </div>
 
                 </div>
 
             </div>
-
 
             <!-- EVENT INFO -->
 
@@ -67,7 +60,7 @@
 
                 <div class="flex flex-wrap justify-center gap-x-[25px] gap-y-3">
 
-                    <!-- Date -->
+                    <!-- DATE -->
 
                     <div class="flex items-center gap-2">
 
@@ -75,13 +68,11 @@
                             class="h-[17px] w-[17px] object-contain">
 
                         <span id="modalDate" class="text-[12.5px] text-gray-700">
-
                         </span>
 
                     </div>
 
-
-                    <!-- Time -->
+                    <!-- TIME -->
 
                     <div class="flex items-center gap-2">
 
@@ -89,32 +80,30 @@
                             class="h-[17px] w-[17px] object-contain">
 
                         <span id="modalTime" class="text-[12.5px] text-gray-700">
-
                         </span>
 
                     </div>
 
+                    <!-- FEE -->
 
-                    <!-- Registration Fee -->
-
-                    <div id="modalFeeContainer" class="hidden flex items-center gap-2">
+                    <div id="modalFeeContainer" class="hidden items-center gap-2">
 
                         <span class="text-[12.5px] text-gray-400">
+
                             Fee
+
                         </span>
 
                         <span id="modalFee" class="text-[12.5px] text-gray-700">
-
                         </span>
 
                     </div>
 
                 </div>
 
+                <!-- VENUE -->
 
-                <!-- Venue -->
-
-                <div class="flex justify-center mt-3">
+                <div class="mt-3 flex justify-center">
 
                     <div class="flex items-center gap-2">
 
@@ -122,7 +111,6 @@
                             class="h-[17px] w-[17px] object-contain">
 
                         <span id="modalVenue" class="text-[12.5px] text-gray-700">
-
                         </span>
 
                     </div>
@@ -131,24 +119,108 @@
 
             </div>
 
-
-            <!-- REGISTER -->
+            <!-- REGISTRATION -->
 
             <div id="registerSection" class="mt-5 flex flex-col items-center">
 
                 <button id="preRegisterBtn" type="button"
-                    class="w-[200px] h-[38px] rounded-lg bg-[#123f5e] hover:bg-[#0f3650] text-[12.5px] text-white font-semibold shadow-md transition">
+                    class="h-[38px] w-[200px] rounded-lg bg-[#123f5e] text-[12.5px] font-semibold text-white shadow-md transition hover:bg-[#0f3650]">
 
                     PRE REGISTER NOW!
 
                 </button>
 
-
-                <p id="attendanceNote" class="mt-3 text-[9.5px] italic text-center text-gray-400 max-w-sm">
+                <p id="attendanceNote" class="mt-3 max-w-sm text-center text-[9.5px] italic text-gray-400">
 
                     Present your QR code upon arrival at the venue for attendance verification.
 
                 </p>
+
+            </div>
+
+            <!-- FINISHED EVENT SECTION -->
+
+            <div id="finishedEventSection" class="mt-5 hidden border-t border-gray-200 pt-4">
+
+                <!-- ATTENDANCE STATUS -->
+
+                <div class="flex items-center justify-center gap-2">
+
+                    <span class="text-[11px] text-gray-500">
+
+                        Attendance:
+
+                    </span>
+
+                    <span id="modalAttendanceStatus" class="text-[11px] font-semibold">
+                    </span>
+
+                </div>
+
+                <!-- NO ATTENDANCE -->
+
+                <div id="evaluationUnavailable" class="mt-4 hidden rounded-lg bg-gray-50 px-4 py-3 text-center">
+
+                    <p class="text-[11px] leading-5 text-gray-500">
+
+                        Evaluation and certificate are unavailable because
+                        no attendance record was found for this event.
+
+                    </p>
+
+                </div>
+
+                <!-- EVALUATION REQUIRED -->
+
+                <div id="evaluationAction" class="mt-4 hidden text-center">
+
+                    <p class="mb-3 text-[11px] leading-5 text-gray-500">
+
+                        Complete the event evaluation to unlock your
+                        certificate of participation.
+
+                    </p>
+
+                    <a id="evaluateEventBtn" href="#"
+                        class="inline-flex h-[38px] w-[200px] items-center justify-center rounded-lg bg-[#123f5e] text-[12px] font-semibold text-white shadow-md transition hover:bg-[#0f3650]">
+
+                        EVALUATE EVENT
+
+                    </a>
+
+                </div>
+
+                <!-- EVALUATION COMPLETED -->
+
+                <div id="evaluationCompleted" class="mt-4 hidden text-center">
+
+                    <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3">
+
+                        <p class="text-[11px] font-semibold text-green-700">
+
+                            Evaluation Submitted
+
+                        </p>
+
+                        <p class="mt-1 text-[10px] leading-5 text-green-600">
+
+                            You have completed the event evaluation.
+                            Your certificate is now eligible for generation.
+
+                        </p>
+
+                    </div>
+
+                    <!-- CERTIFICATE BUTTON ADDED NEXT PHASE -->
+
+                    <button id="certificateComingSoonBtn" type="button" disabled
+                        class="mt-3 inline-flex h-[38px] w-[200px] cursor-not-allowed items-center justify-center rounded-lg bg-gray-300 text-[12px] font-semibold text-gray-500">
+
+                        CERTIFICATE READY
+
+                    </button>
+
+                </div>
 
             </div>
 

@@ -16,6 +16,42 @@
         const registerButton =
             document.getElementById('preRegisterBtn');
 
+        /*
+|--------------------------------------------------------------------------
+| Event Evaluation Elements
+|--------------------------------------------------------------------------
+*/
+
+        const finishedEventSection =
+            document.getElementById(
+                'finishedEventSection'
+            );
+
+        const modalAttendanceStatus =
+            document.getElementById(
+                'modalAttendanceStatus'
+            );
+
+        const evaluationUnavailable =
+            document.getElementById(
+                'evaluationUnavailable'
+            );
+
+        const evaluationAction =
+            document.getElementById(
+                'evaluationAction'
+            );
+
+        const evaluationCompleted =
+            document.getElementById(
+                'evaluationCompleted'
+            );
+
+        const evaluateEventBtn =
+            document.getElementById(
+                'evaluateEventBtn'
+            );
+
 
         /*
         |--------------------------------------------------------------------------
@@ -212,6 +248,21 @@
 
                 const registered =
                     this.dataset.registered === "1";
+
+                /*
+|--------------------------------------------------------------------------
+| Attendance / Evaluation Data
+|--------------------------------------------------------------------------
+*/
+
+                const attended =
+                    this.dataset.attended === "1";
+
+                const evaluated =
+                    this.dataset.evaluated === "1";
+
+                const evaluationUrl =
+                    this.dataset.evaluationUrl || '';
 
 
                 /*
@@ -483,6 +534,128 @@
 
                 }
 
+                /*
+|--------------------------------------------------------------------------
+| Finished Event Evaluation Section
+|--------------------------------------------------------------------------
+*/
+
+                finishedEventSection?.classList.add(
+                    'hidden'
+                );
+
+                evaluationUnavailable?.classList.add(
+                    'hidden'
+                );
+
+                evaluationAction?.classList.add(
+                    'hidden'
+                );
+
+                evaluationCompleted?.classList.add(
+                    'hidden'
+                );
+
+                if (status === 'finished') {
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Hide Registration Section
+                    |--------------------------------------------------------------------------
+                    */
+
+                    registerSection?.classList.add(
+                        'hidden'
+                    );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Show Finished Event Section
+                    |--------------------------------------------------------------------------
+                    */
+
+                    finishedEventSection?.classList.remove(
+                        'hidden'
+                    );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Member Did Not Attend
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (!attended) {
+
+                        if (modalAttendanceStatus) {
+
+                            modalAttendanceStatus.textContent =
+                                'Absent';
+
+                            modalAttendanceStatus.className =
+                                'text-[11px] font-semibold text-red-600';
+
+                        }
+
+                        evaluationUnavailable?.classList.remove(
+                            'hidden'
+                        );
+
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Attended But Has Not Evaluated
+                    |--------------------------------------------------------------------------
+                    */
+                    else if (!evaluated) {
+
+                        if (modalAttendanceStatus) {
+
+                            modalAttendanceStatus.textContent =
+                                'Present';
+
+                            modalAttendanceStatus.className =
+                                'text-[11px] font-semibold text-green-600';
+
+                        }
+
+                        if (evaluateEventBtn) {
+
+                            evaluateEventBtn.href =
+                                evaluationUrl;
+
+                        }
+
+                        evaluationAction?.classList.remove(
+                            'hidden'
+                        );
+
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Attended And Evaluation Completed
+                    |--------------------------------------------------------------------------
+                    */
+                    else {
+
+                        if (modalAttendanceStatus) {
+
+                            modalAttendanceStatus.textContent =
+                                'Present';
+
+                            modalAttendanceStatus.className =
+                                'text-[11px] font-semibold text-green-600';
+
+                        }
+
+                        evaluationCompleted?.classList.remove(
+                            'hidden'
+                        );
+
+                    }
+
+                }
 
                 /*
                 |--------------------------------------------------------------------------

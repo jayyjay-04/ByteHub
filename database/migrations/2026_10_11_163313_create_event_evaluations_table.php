@@ -1,0 +1,54 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('event_evaluations', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('event_id')
+                ->constrained('events')
+                ->cascadeOnDelete();
+
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->cascadeOnDelete();
+
+            $table->unsignedTinyInteger('overall_rating');
+
+            $table->unsignedTinyInteger('relevance_rating');
+
+            $table->unsignedTinyInteger('organization_rating');
+
+            $table->unsignedTinyInteger('speaker_rating');
+
+            $table->text('comments')
+                ->nullable();
+
+            $table->timestamp('submitted_at');
+
+            $table->timestamps();
+
+            /*
+            |--------------------------------------------------------------------------
+            | One Evaluation Per Member Per Event
+            |--------------------------------------------------------------------------
+            */
+
+            $table->unique([
+                'event_id',
+                'user_id',
+            ]);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('event_evaluations');
+    }
+};
