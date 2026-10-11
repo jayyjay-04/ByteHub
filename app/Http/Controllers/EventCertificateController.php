@@ -162,9 +162,9 @@ class EventCertificateController extends Controller
         */
 
         $templatePath =
-            resource_path(
-                'certificates/event-participation-template.pdf'
-            );
+    app_path(
+        'certificates/templates/event-participation-template.pdf'
+    );
 
         abort_unless(
             file_exists($templatePath),
