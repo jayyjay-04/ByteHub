@@ -186,6 +186,41 @@
 
                                         </button>
 
+                                        <!-- VIEW EVALUATION RESULTS -->
+
+                                        @if ($event->event_status === 'finished')
+                                            <a href="{{ route('admin.events.evaluations', $event) }}"
+                                                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-purple-50"
+                                                title="View Evaluation Results" aria-label="View Evaluation Results">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-purple-600"
+                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M9 17v-6m4 6V7m4 10v-4M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" />
+
+                                                </svg>
+
+                                            </a>
+                                        @else
+                                            <button type="button" disabled
+                                                class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg bg-gray-50 opacity-50"
+                                                title="Evaluation results are available after the event has finished"
+                                                aria-label="Evaluation results unavailable">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400"
+                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M9 17v-6m4 6V7m4 10v-4M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" />
+
+                                                </svg>
+
+                                            </button>
+                                        @endif
+
 
                                         <!-- EDIT EVENT -->
 

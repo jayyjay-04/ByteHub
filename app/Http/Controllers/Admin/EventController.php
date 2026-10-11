@@ -1466,6 +1466,185 @@ class EventController extends Controller
 
     */
 
+    /*
+|--------------------------------------------------------------------------
+| Event Evaluation Results
+|--------------------------------------------------------------------------
+*/
+
+    public function evaluations(Event $event)
+    {
+        $this->authorizeEventManagement();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Finished Events Only
+        |--------------------------------------------------------------------------
+        */
+
+        $event->updateEventStatus();
+
+        $event->refresh();
+
+        if ($event->event_status !== 'finished') {
+
+            return redirect()
+                ->route('admin.events.index')
+                ->with(
+                    'error',
+                    'Evaluation results are only available for finished events.'
+                );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Evaluations
+        |--------------------------------------------------------------------------
+        */
+
+        $evaluations = $event->evaluations()
+            ->with([
+                'user.memberProfile',
+            ])
+            ->latest('submitted_at')
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Attendance Statistics
+        |--------------------------------------------------------------------------
+        */
+
+        $totalAttendees = $event->attendances()
+            ->distinct()
+            ->count('user_id');
+
+        $totalEvaluations =
+            $evaluations->count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Response Rate
+        |--------------------------------------------------------------------------
+        */
+
+        $responseRate =
+            $totalAttendees > 0
+                ? round(
+                    (
+                        $totalEvaluations
+                        / $totalAttendees
+                    ) * 100,
+                    1
+                )
+                : 0;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Average Ratings
+        |--------------------------------------------------------------------------
+        */
+
+        $averages = [
+
+            'overall' => $totalEvaluations > 0
+                    ? round(
+                        (float) $evaluations->avg(
+                            'overall_rating'
+                        ),
+                        2
+                    )
+                    : 0,
+
+            'relevance' => $totalEvaluations > 0
+                    ? round(
+                        (float) $evaluations->avg(
+                            'relevance_rating'
+                        ),
+                        2
+                    )
+                    : 0,
+
+            'organization' => $totalEvaluations > 0
+                    ? round(
+                        (float) $evaluations->avg(
+                            'organization_rating'
+                        ),
+                        2
+                    )
+                    : 0,
+
+            'speaker' => $totalEvaluations > 0
+                    ? round(
+                        (float) $evaluations->avg(
+                            'speaker_rating'
+                        ),
+                        2
+                    )
+                    : 0,
+
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | Rating Distribution
+        |--------------------------------------------------------------------------
+        */
+
+        $ratingDistribution = [];
+
+        foreach (
+            [
+                'overall_rating',
+                'relevance_rating',
+                'organization_rating',
+                'speaker_rating',
+            ] as $field
+        ) {
+
+            $ratingDistribution[$field] = [
+                5 => $evaluations
+                    ->where($field, 5)
+                    ->count(),
+
+                4 => $evaluations
+                    ->where($field, 4)
+                    ->count(),
+
+                3 => $evaluations
+                    ->where($field, 3)
+                    ->count(),
+
+                2 => $evaluations
+                    ->where($field, 2)
+                    ->count(),
+
+                1 => $evaluations
+                    ->where($field, 1)
+                    ->count(),
+            ];
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Return View
+        |--------------------------------------------------------------------------
+        */
+
+        return view(
+            'admin.events.evaluations',
+            compact(
+                'event',
+                'evaluations',
+                'totalAttendees',
+                'totalEvaluations',
+                'responseRate',
+                'averages',
+                'ratingDistribution'
+            )
+        );
+    }
+
     public function participantsData($id)
     {
 
