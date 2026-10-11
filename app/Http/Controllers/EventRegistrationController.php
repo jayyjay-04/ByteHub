@@ -16,9 +16,11 @@ class EventRegistrationController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function register(Request $request, $eventId)
-    {
-        $event = Event::findOrFail($eventId);
+    public function register(
+        Request $request,
+        $eventId
+    ) {
+        $user = auth()->user();
 
         /*
         |--------------------------------------------------------------------------
@@ -26,7 +28,8 @@ class EventRegistrationController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $memberProfile = auth()->user()->memberProfile;
+        $memberProfile =
+            $user->memberProfile;
 
         if (! $memberProfile) {
 
@@ -40,11 +43,6 @@ class EventRegistrationController extends Controller
         |--------------------------------------------------------------------------
         | Membership ID
         |--------------------------------------------------------------------------
-        |
-        | The membership ID is taken directly from the authenticated
-        | member's profile. It does not need to be submitted by the
-        | registration modal.
-        |
         */
 
         if (! $memberProfile->membership_id) {
@@ -57,7 +55,18 @@ class EventRegistrationController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Update Event Status
+        | Find Event
+        |--------------------------------------------------------------------------
+        */
+
+        $event =
+            Event::findOrFail(
+                $eventId
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Refresh Event Status
         |--------------------------------------------------------------------------
         */
 
@@ -65,9 +74,11 @@ class EventRegistrationController extends Controller
 
         $event->updateRegistrationStatus();
 
+        $event->refresh();
+
         /*
         |--------------------------------------------------------------------------
-        | Check Registration Requirement
+        | Registration Required
         |--------------------------------------------------------------------------
         */
 
@@ -81,13 +92,12 @@ class EventRegistrationController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Check Registration Deadline
+        | Registration Deadline
         |--------------------------------------------------------------------------
         */
 
         if (
-            $event->registration_deadline
-            &&
+            $event->registration_deadline &&
             now()->greaterThan(
                 Carbon::parse(
                     $event->registration_deadline
@@ -103,11 +113,14 @@ class EventRegistrationController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Check Registration Status
+        | Registration Status
         |--------------------------------------------------------------------------
         */
 
-        if ($event->registration_status === 'closed') {
+        if (
+            $event->registration_status ===
+            'closed'
+        ) {
 
             return back()->with(
                 'error',
@@ -117,11 +130,14 @@ class EventRegistrationController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Check Finished Event
+        | Finished Event
         |--------------------------------------------------------------------------
         */
 
-        if ($event->event_status === 'finished') {
+        if (
+            $event->event_status ===
+            'finished'
+        ) {
 
             return back()->with(
                 'error',
@@ -131,130 +147,300 @@ class EventRegistrationController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Prevent Duplicate Registration
+        | Safe Registration Transaction
+        |--------------------------------------------------------------------------
+        |
+        | The event row is locked while the registration is processed.
+        |
+        | This prevents two requests from registering the same user at
+        | exactly the same time and also helps prevent the participant
+        | limit from being exceeded by simultaneous registrations.
+        |
+        */
+
+        $result =
+            DB::transaction(
+                function () use (
+                    $event,
+                    $user
+                ) {
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Lock Event Row
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $lockedEvent =
+                        Event::whereKey(
+                            $event->id
+                        )
+                            ->lockForUpdate()
+                            ->firstOrFail();
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Refresh Event Status Inside Lock
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $lockedEvent
+                        ->updateEventStatus();
+
+                    $lockedEvent
+                        ->updateRegistrationStatus();
+
+                    $lockedEvent
+                        ->refresh();
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Recheck Event State
+                    |--------------------------------------------------------------------------
+                    |
+                    | These checks are repeated inside the transaction because
+                    | the event state could have changed after the first check.
+                    |
+                    */
+
+                    if (
+                        ! $lockedEvent
+                            ->registration_required
+                    ) {
+
+                        return 'not_required';
+                    }
+
+                    if (
+                        $lockedEvent
+                            ->registration_deadline &&
+                        now()->greaterThan(
+                            Carbon::parse(
+                                $lockedEvent
+                                    ->registration_deadline
+                            )->endOfDay()
+                        )
+                    ) {
+
+                        return 'deadline_passed';
+                    }
+
+                    if (
+                        $lockedEvent
+                            ->event_status ===
+                        'finished'
+                    ) {
+
+                        return 'finished';
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Existing Registration
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $existing =
+                        EventRegistration::where(
+                            'event_id',
+                            $lockedEvent->id
+                        )
+                            ->where(
+                                'user_id',
+                                $user->id
+                            )
+                            ->first();
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Already Registered
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (
+                        $existing &&
+                        $existing->status ===
+                        'registered'
+                    ) {
+
+                        return 'already_registered';
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Maximum Participants
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (
+                        $lockedEvent
+                            ->max_participants !== null
+                    ) {
+
+                        $registeredCount =
+                            EventRegistration::where(
+                                'event_id',
+                                $lockedEvent->id
+                            )
+                                ->where(
+                                    'status',
+                                    'registered'
+                                )
+                                ->count();
+
+                        if (
+                            $registeredCount >=
+                            $lockedEvent
+                                ->max_participants
+                        ) {
+
+                            $lockedEvent
+                                ->updateRegistrationStatus();
+
+                            return 'full';
+                        }
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Restore Cancelled Registration
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (
+                        $existing &&
+                        $existing->status ===
+                        'cancelled'
+                    ) {
+
+                        $existing->update([
+                            'status' => 'registered',
+                        ]);
+
+                        $lockedEvent
+                            ->updateRegistrationStatus();
+
+                        return 'registered';
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Create Registration
+                    |--------------------------------------------------------------------------
+                    |
+                    | firstOrCreate provides an additional layer of protection
+                    | against duplicate event_id + user_id records.
+                    |
+                    */
+
+                    $registration =
+                        EventRegistration::firstOrCreate(
+                            [
+                                'event_id' => $lockedEvent->id,
+
+                                'user_id' => $user->id,
+                            ],
+                            [
+                                'status' => 'registered',
+                            ]
+                        );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Existing Row Found By firstOrCreate
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (
+                        ! $registration
+                            ->wasRecentlyCreated
+                    ) {
+
+                        if (
+                            $registration->status ===
+                            'cancelled'
+                        ) {
+
+                            $registration->update([
+                                'status' => 'registered',
+                            ]);
+
+                        } else {
+
+                            return 'already_registered';
+                        }
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Update Event Registration Status
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $lockedEvent
+                        ->updateRegistrationStatus();
+
+                    return 'registered';
+                }
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Transaction Result
         |--------------------------------------------------------------------------
         */
 
-        $existing = EventRegistration::where(
-            'event_id',
-            $event->id
-        )
-            ->where(
-                'user_id',
-                auth()->id()
-            )
-            ->first();
+        switch ($result) {
 
-        if ($existing) {
-
-            if ($existing->status === 'registered') {
+            case 'already_registered':
 
                 return back()->with(
                     'error',
                     'You are already registered.'
                 );
-            }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Restore Cancelled Registration
-            |--------------------------------------------------------------------------
-            |
-            | Because event_id + user_id is unique in the database,
-            | a cancelled registration cannot create another row.
-            |
-            */
+            case 'full':
 
-            if ($existing->status === 'cancelled') {
+                return back()->with(
+                    'error',
+                    'Event is already full.'
+                );
 
-                $existing->update([
-                    'status' => 'registered',
-                ]);
+            case 'deadline_passed':
 
-                $event->updateRegistrationStatus();
+                return back()->with(
+                    'error',
+                    'Registration deadline has passed.'
+                );
+
+            case 'finished':
+
+                return back()->with(
+                    'error',
+                    'This event has already finished.'
+                );
+
+            case 'not_required':
+
+                return back()->with(
+                    'error',
+                    'This event does not require pre-registration.'
+                );
+
+            case 'registered':
 
                 return back()->with(
                     'success',
                     'Successfully registered.'
                 );
-            }
+
+            default:
+
+                return back()->with(
+                    'error',
+                    'Unable to process your registration.'
+                );
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Create Registration
-        |--------------------------------------------------------------------------
-        */
-
-        DB::transaction(function () use ($event) {
-
-            /*
-            |--------------------------------------------------------------------------
-            | Check Maximum Participants
-            |--------------------------------------------------------------------------
-            |
-            | Only enforce the participant limit when one was provided.
-            |
-            */
-
-            if ($event->max_participants !== null) {
-
-                $registeredCount =
-                    EventRegistration::where(
-                        'event_id',
-                        $event->id
-                    )
-                        ->where(
-                            'status',
-                            'registered'
-                        )
-                        ->count();
-
-                if (
-                    $registeredCount >=
-                    $event->max_participants
-                ) {
-
-                    abort(
-                        400,
-                        'Event is already full.'
-                    );
-                }
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Create Event Registration
-            |--------------------------------------------------------------------------
-            */
-
-            EventRegistration::create([
-
-                'event_id' => $event->id,
-
-                'user_id' => auth()->id(),
-
-                'status' => 'registered',
-
-            ]);
-
-            /*
-            |--------------------------------------------------------------------------
-            | Update Registration Status
-            |--------------------------------------------------------------------------
-            |
-            | This allows the event to automatically close if the
-            | maximum participant limit has now been reached.
-            |
-            */
-
-            $event->updateRegistrationStatus();
-        });
-
-        return back()->with(
-            'success',
-            'Successfully registered.'
-        );
     }
 
     /*
@@ -263,39 +449,137 @@ class EventRegistrationController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function cancel($eventId)
-    {
-        $registration = EventRegistration::where(
-            'event_id',
-            $eventId
-        )
-            ->where(
-                'user_id',
-                auth()->id()
-            )
-            ->firstOrFail();
-
-        $registration->update([
-            'status' => 'cancelled',
-        ]);
+    public function cancel(
+        $eventId
+    ) {
+        $user = auth()->user();
 
         /*
         |--------------------------------------------------------------------------
-        | Recheck Registration Status
+        | Safe Cancellation Transaction
         |--------------------------------------------------------------------------
-        |
-        | If a participant cancelled and a slot becomes available,
-        | the event status is checked again.
-        |
         */
 
-        $event = Event::findOrFail($eventId);
+        $result =
+            DB::transaction(
+                function () use (
+                    $eventId,
+                    $user
+                ) {
 
-        $event->updateRegistrationStatus();
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Lock Event
+                    |--------------------------------------------------------------------------
+                    */
 
-        return back()->with(
-            'success',
-            'Registration cancelled.'
-        );
+                    $event =
+                        Event::whereKey(
+                            $eventId
+                        )
+                            ->lockForUpdate()
+                            ->firstOrFail();
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Find Registration
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $registration =
+                        EventRegistration::where(
+                            'event_id',
+                            $event->id
+                        )
+                            ->where(
+                                'user_id',
+                                $user->id
+                            )
+                            ->first();
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | No Registration
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (! $registration) {
+
+                        return 'not_found';
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Already Cancelled
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (
+                        $registration->status ===
+                        'cancelled'
+                    ) {
+
+                        return 'already_cancelled';
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Cancel Registration
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $registration->update([
+                        'status' => 'cancelled',
+                    ]);
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Recheck Available Slots
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $event
+                        ->updateRegistrationStatus();
+
+                    return 'cancelled';
+                }
+            );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Cancellation Result
+        |--------------------------------------------------------------------------
+        */
+
+        switch ($result) {
+
+            case 'cancelled':
+
+                return back()->with(
+                    'success',
+                    'Registration cancelled.'
+                );
+
+            case 'already_cancelled':
+
+                return back()->with(
+                    'error',
+                    'Your registration is already cancelled.'
+                );
+
+            case 'not_found':
+
+                return back()->with(
+                    'error',
+                    'Registration not found.'
+                );
+
+            default:
+
+                return back()->with(
+                    'error',
+                    'Unable to cancel registration.'
+                );
+        }
     }
 }
