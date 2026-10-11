@@ -140,11 +140,11 @@
 
             <!-- FINISHED EVENT SECTION -->
 
-            <div id="finishedEventSection" class="mt-5 hidden border-t border-gray-200 pt-4">
+            <div id="finishedEventSection" class="mt-5 hidden w-full border-t border-gray-200 pt-4">
 
                 <!-- ATTENDANCE STATUS -->
 
-                <div class="flex items-center justify-center gap-2">
+                <div class="flex w-full items-center justify-center gap-2 text-center">
 
                     <span class="text-[11px] text-gray-500">
 
@@ -192,33 +192,35 @@
 
                 <!-- EVALUATION COMPLETED -->
 
-                <div id="evaluationCompleted" class="mt-4 hidden text-center">
+                <div id="evaluationCompleted" class="mt-4 hidden w-full">
 
-                    <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3">
+                    <div class="mx-auto flex w-full max-w-[420px] flex-col items-center">
 
-                        <p class="text-[11px] font-semibold text-green-700">
+                        <div class="w-full rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-center">
 
-                            Evaluation Submitted
+                            <p class="text-[11px] font-semibold text-green-700">
 
-                        </p>
+                                Evaluation Submitted
 
-                        <p class="mt-1 text-[10px] leading-5 text-green-600">
+                            </p>
 
-                            You have completed the event evaluation.
-                            Your certificate of participation is now available.
+                            <p class="mt-1 text-[10px] leading-5 text-green-600">
 
-                        </p>
+                                You have completed the event evaluation.
+                                Your certificate of participation is now available.
+
+                            </p>
+
+                        </div>
+
+                        <a id="downloadCertificateBtn" href="#"
+                            class="mt-3 inline-flex h-[38px] w-[220px] items-center justify-center rounded-lg bg-[#123f5e] text-[12px] font-semibold text-white shadow-md transition hover:bg-[#0f3650]">
+
+                            DOWNLOAD CERTIFICATE
+
+                        </a>
 
                     </div>
-
-                    <!-- CERTIFICATE BUTTON ADDED NEXT PHASE -->
-
-                    <a id="downloadCertificateBtn" href="#"
-                        class="mt-3 inline-flex h-[38px] w-[200px] items-center justify-center rounded-lg bg-[#123f5e] text-[12px] font-semibold text-white shadow-md transition hover:bg-[#0f3650]">
-
-                        DOWNLOAD CERTIFICATE
-
-                    </a>
 
                 </div>
 
