@@ -2,13 +2,16 @@
 
 use App\Http\Middleware\CheckAccountStatus;
 use App\Http\Middleware\OfficerPositionMiddleware;
+use App\Http\Middleware\PreventBackHistory;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-return Application::configure(basePath: dirname(__DIR__))
+return Application::configure(
+    basePath: dirname(__DIR__)
+)
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -16,15 +19,23 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withSchedule(function ($schedule) {
 
-        $schedule->command('memberships:expire')->daily();
+        $schedule
+            ->command('memberships:expire')
+            ->daily();
 
     })
     ->withMiddleware(function (Middleware $middleware) {
 
         $middleware->alias([
+
             'role' => RoleMiddleware::class,
+
             'officer.position' => OfficerPositionMiddleware::class,
+
             'account.status' => CheckAccountStatus::class,
+
+            'prevent.back.history' => PreventBackHistory::class,
+
         ]);
 
     })
@@ -51,7 +62,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
                 }
 
-                if ($request->headers->has('referer')) {
+                if (
+                    $request
+                        ->headers
+                        ->has('referer')
+                ) {
 
                     return redirect()
                         ->back()

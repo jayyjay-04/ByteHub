@@ -134,6 +134,7 @@ Route::post(
 Route::middleware([
     'auth',
     'account.status',
+    'prevent.back.history',
 ])->group(function () {
 
     /*
@@ -203,6 +204,7 @@ Route::middleware([
 Route::middleware([
     'auth',
     'account.status',
+    'prevent.back.history',
     'role:admin,officer',
     'officer.position:president,vice_president_internal,secretary,pro',
 ])->group(function () {
@@ -233,6 +235,7 @@ Route::middleware([
 Route::middleware([
     'auth',
     'account.status',
+    'prevent.back.history',
     'role:admin,officer',
 ])
     ->prefix('admin')
@@ -938,6 +941,7 @@ Route::middleware([
 Route::middleware([
     'auth',
     'account.status',
+    'prevent.back.history',
     'role:member,officer',
 ])->group(function () {
 
@@ -1026,6 +1030,7 @@ Route::middleware([
 Route::middleware([
     'auth',
     'account.status',
+    'prevent.back.history',
     'role:member,officer',
 ])
     ->prefix('forums')
