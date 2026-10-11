@@ -306,7 +306,7 @@ class MemberController extends Controller
 
             ->select(
 
-                'member_profiles.\*'
+                'member_profiles.*'
 
             )
 
