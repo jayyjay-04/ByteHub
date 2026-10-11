@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\PaymentApprovedMail;
 use App\Mail\PaymentRejectedMail;
+use App\Models\AcademicPeriod;
 use App\Models\Event;
 use App\Models\Expense;
 use App\Models\Fee;
@@ -12,6 +13,7 @@ use App\Models\MemberProfile;
 use App\Models\MembershipPayment;
 use App\Models\PaymentQr;
 use App\Services\AuditTrailService;
+use App\Services\MembershipHistoryService;
 use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -1129,6 +1131,19 @@ class FeeManagementController extends Controller
 
         $this->authorizeFinancialManagement();
 
+        if (
+            $payment->fee_type === 'membership' &&
+            ! AcademicPeriod::where(
+                'is_active',
+                true
+            )->exists()
+        ) {
+            return back()->with(
+                'error',
+                'No active academic period is configured. Please set an active academic year and semester in Admin Settings before approving a membership.'
+            );
+        }
+
         if ($payment->payment_status !== 'pending') {
 
             return back()->with(
@@ -1231,6 +1246,36 @@ class FeeManagementController extends Controller
 
                         $payment
 
+                    );
+
+                    $payment->refresh();
+
+                    $payment->user->refresh();
+
+                    if ($payment->user->memberProfile) {
+                        $payment->user
+                            ->memberProfile
+                            ->refresh();
+                    }
+
+                    MembershipHistoryService::record(
+                        $payment->user,
+                        $payment
+                    );
+
+                    $payment->refresh();
+
+                    $payment->user->refresh();
+
+                    if ($payment->user->memberProfile) {
+                        $payment->user
+                            ->memberProfile
+                            ->refresh();
+                    }
+
+                    MembershipHistoryService::record(
+                        $payment->user,
+                        $payment
                     );
 
                 }
@@ -1731,6 +1776,19 @@ class FeeManagementController extends Controller
             $request->payment_status === 'approved' &&
 
             $request->fee_type === 'membership';
+
+        if (
+            $requiresMembershipGeneration &&
+            ! AcademicPeriod::where(
+                'is_active',
+                true
+            )->exists()
+        ) {
+            return back()->with(
+                'error',
+                'No active academic period is configured. Please set an active academic year and semester in Admin Settings before approving a membership.'
+            );
+        }
 
         $lockName =
 

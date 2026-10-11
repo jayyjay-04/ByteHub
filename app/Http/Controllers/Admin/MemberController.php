@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicPeriod;
 use App\Models\MemberProfile;
+use App\Models\MembershipHistory;
 use App\Models\User;
 use App\Services\AuditTrailService;
 use Illuminate\Http\Request;
@@ -344,6 +346,337 @@ class MemberController extends Controller
     | Archived Members
     |--------------------------------------------------------------------------
     */
+
+    /*
+    |--------------------------------------------------------------------------
+    | Membership History Archive
+    |--------------------------------------------------------------------------
+    |
+    | Historical membership records grouped by academic year and semester.
+    | This is separate from soft-deleted member accounts.
+    |
+    */
+
+    public function membershipArchive(Request $request)
+    {
+        $this->authorizeArchivedMemberViewing();
+
+        $periods = AcademicPeriod::query()
+            ->orderByDesc('academic_year')
+            ->orderByRaw("
+            CASE
+                WHEN semester = '2nd Semester' THEN 1
+                WHEN semester = '1st Semester' THEN 2
+                WHEN semester = 'Summer' THEN 3
+                ELSE 4
+            END
+        ")
+            ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Selected Academic Period
+        |--------------------------------------------------------------------------
+        */
+
+        $selectedPeriod = null;
+
+        if ($request->filled('academic_period_id')) {
+            $selectedPeriod = AcademicPeriod::find(
+                $request->academic_period_id
+            );
+        }
+
+        if (! $selectedPeriod) {
+            $selectedPeriod = AcademicPeriod::where(
+                'is_active',
+                true
+            )->first();
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Archive Query
+        |--------------------------------------------------------------------------
+        */
+
+        $query = MembershipHistory::query()
+            ->with([
+                'academicPeriod',
+                'user',
+            ]);
+
+        if ($selectedPeriod) {
+            $query->where(
+                'academic_period_id',
+                $selectedPeriod->id
+            );
+        } else {
+            /*
+            |--------------------------------------------------------------------------
+            | No Period Configured Yet
+            |--------------------------------------------------------------------------
+            */
+
+            $query->whereRaw('1 = 0');
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Search
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('search')) {
+            $search = trim(
+                $request->search
+            );
+
+            $query->where(
+                function ($q) use ($search) {
+
+                    $q->where(
+                        'student_number',
+                        'like',
+                        "%{$search}%"
+                    )
+                        ->orWhere(
+                            'membership_id',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhere(
+                            'first_name',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhere(
+                            'middle_name',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhere(
+                            'last_name',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhereRaw(
+                            "CONCAT(first_name, ' ', last_name) LIKE ?",
+                            ["%{$search}%"]
+                        )
+                        ->orWhereRaw(
+                            "CONCAT(last_name, ' ', first_name) LIKE ?",
+                            ["%{$search}%"]
+                        );
+                }
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Year Level Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('year_level')) {
+            $query->where(
+                'year_level',
+                $request->year_level
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Section Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('section')) {
+            $query->where(
+                'section',
+                $request->section
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Role Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('role')) {
+            $query->where(
+                'role',
+                $request->role
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Status Filter
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('status')) {
+            $query->where(
+                'status',
+                $request->status
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Sort
+        |--------------------------------------------------------------------------
+        */
+
+        $sort = $request->input(
+            'sort',
+            'az'
+        );
+
+        if ($sort === 'za') {
+
+            $query
+                ->orderBy(
+                    'last_name',
+                    'desc'
+                )
+                ->orderBy(
+                    'first_name',
+                    'desc'
+                );
+
+        } elseif ($sort === 'newest') {
+
+            $query->orderBy(
+                'created_at',
+                'desc'
+            );
+
+        } elseif ($sort === 'oldest') {
+
+            $query->orderBy(
+                'created_at',
+                'asc'
+            );
+
+        } else {
+
+            $query
+                ->orderBy(
+                    'last_name',
+                    'asc'
+                )
+                ->orderBy(
+                    'first_name',
+                    'asc'
+                );
+        }
+
+        $members = $query
+            ->paginate(15)
+            ->withQueryString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Section Filter Options
+        |--------------------------------------------------------------------------
+        */
+
+        $sections = collect();
+
+        if ($selectedPeriod) {
+
+            $sectionQuery = MembershipHistory::where(
+                'academic_period_id',
+                $selectedPeriod->id
+            )
+                ->whereNotNull('section')
+                ->where(
+                    'section',
+                    '!=',
+                    ''
+                );
+
+            if ($request->filled('year_level')) {
+                $sectionQuery->where(
+                    'year_level',
+                    $request->year_level
+                );
+            }
+
+            $sections = $sectionQuery
+                ->select('section')
+                ->distinct()
+                ->orderBy('section')
+                ->pluck('section');
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Statistics
+        |--------------------------------------------------------------------------
+        */
+
+        $totalMembers = 0;
+        $activeMembers = 0;
+        $officers = 0;
+        $regularMembers = 0;
+
+        if ($selectedPeriod) {
+
+            $statsQuery = MembershipHistory::where(
+                'academic_period_id',
+                $selectedPeriod->id
+            );
+
+            $totalMembers = (
+                clone $statsQuery
+            )->count();
+
+            $activeMembers = (
+                clone $statsQuery
+            )
+                ->where(
+                    'status',
+                    'active'
+                )
+                ->count();
+
+            $officers = (
+                clone $statsQuery
+            )
+                ->where(
+                    'role',
+                    'officer'
+                )
+                ->count();
+
+            $regularMembers = (
+                clone $statsQuery
+            )
+                ->where(
+                    'role',
+                    'member'
+                )
+                ->count();
+        }
+
+        return view(
+            'admin.members.membership-archive',
+            compact(
+                'periods',
+                'selectedPeriod',
+                'members',
+                'sections',
+                'totalMembers',
+                'activeMembers',
+                'officers',
+                'regularMembers'
+            )
+        );
+    }
 
     public function archived()
     {

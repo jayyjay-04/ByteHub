@@ -15,15 +15,11 @@
         <div>
 
             <h1 class="text-4xl font-bold text-gray-900">
-
                 Members Management
-
             </h1>
 
             <p class="text-gray-500 mt-1">
-
                 View, search, and manage all users.
-
             </p>
 
         </div>
@@ -190,6 +186,7 @@
                             Apply Filters
                         </button>
 
+
                         <!-- CREATE REPORT -->
 
                         <a href="{{ route('admin.members.reports.generate', request()->except('page')) }}" target="_blank"
@@ -197,7 +194,16 @@
                             Create Report
                         </a>
 
-                        <!-- ARCHIVED -->
+
+                        <!-- MEMBERSHIP ARCHIVE -->
+
+                        <a href="{{ route('admin.members.membership-archive') }}"
+                            class="flex h-10 items-center whitespace-nowrap rounded-lg bg-[#123f5e] px-5 text-sm text-white transition hover:bg-[#0f3650]">
+                            Membership Archive
+                        </a>
+
+
+                        <!-- ARCHIVED ACCOUNTS -->
 
                         <button type="button" onclick="openArchivedModal()"
                             class="h-10 whitespace-nowrap rounded-lg bg-[#9EB4C5] px-5 text-sm text-white transition hover:bg-[#4D6E88]">
@@ -250,18 +256,22 @@
 
     <script>
         /*
-                                                    |--------------------------------------------------------------------------
-                                                    | Archived Members Modal
-                                                    |--------------------------------------------------------------------------
-                                                    */
+            |--------------------------------------------------------------------------
+            | Archived Members Modal
+            |--------------------------------------------------------------------------
+            */
 
         function openArchivedModal() {
 
             fetch("{{ route('admin.members.archived') }}")
+
                 .then(response => response.text())
+
                 .then(html => {
 
-                    document.getElementById('archivedMembersContent').innerHTML = html;
+                    document
+                        .getElementById('archivedMembersContent')
+                        .innerHTML = html;
 
                     document
                         .getElementById('archivedMembersModal')
@@ -357,21 +367,31 @@
         */
 
         const filterInputs =
-            memberFiltersForm.querySelectorAll('input, select');
+            memberFiltersForm.querySelectorAll(
+                'input, select'
+            );
 
         filterInputs.forEach(input => {
 
-            input.addEventListener('change', function() {
+            input.addEventListener(
+                'change',
+                function() {
 
-                filterButton.textContent = 'Apply Filters';
+                    filterButton.textContent =
+                        'Apply Filters';
 
-            });
+                }
+            );
 
-            input.addEventListener('input', function() {
+            input.addEventListener(
+                'input',
+                function() {
 
-                filterButton.textContent = 'Apply Filters';
+                    filterButton.textContent =
+                        'Apply Filters';
 
-            });
+                }
+            );
 
         });
 
@@ -386,13 +406,17 @@
         |
         */
 
-        yearLevelFilter.addEventListener('change', function() {
+        yearLevelFilter.addEventListener(
+            'change',
+            function() {
 
-            sectionFilter.value = '';
+                sectionFilter.value = '';
 
-            filterButton.textContent = 'Apply Filters';
+                filterButton.textContent =
+                    'Apply Filters';
 
-        });
+            }
+        );
 
 
         /*
@@ -401,33 +425,39 @@
         |--------------------------------------------------------------------------
         */
 
-        filterButton.addEventListener('click', function() {
+        filterButton.addEventListener(
+            'click',
+            function() {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Clear Filters
-            |--------------------------------------------------------------------------
-            */
+                /*
+                |--------------------------------------------------------------------------
+                | Clear Filters
+                |--------------------------------------------------------------------------
+                */
 
-            if (this.textContent.trim() === 'Clear Filters') {
+                if (
+                    this.textContent.trim() ===
+                    'Clear Filters'
+                ) {
 
-                window.location.href =
-                    "{{ route('admin.members.index') }}?sort=az";
+                    window.location.href =
+                        "{{ route('admin.members.index') }}?sort=az";
 
-                return;
+                    return;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Apply Filters
+                |--------------------------------------------------------------------------
+                */
+
+                memberFiltersForm.submit();
 
             }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Apply Filters
-            |--------------------------------------------------------------------------
-            */
-
-            memberFiltersForm.submit();
-
-        });
+        );
     </script>
 
 @endsection

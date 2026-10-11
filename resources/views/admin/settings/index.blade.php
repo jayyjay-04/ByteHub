@@ -145,6 +145,70 @@
 
                 </a>
 
+                {{-- ACADEMIC PERIOD --}}
+                <a href="{{ route('admin.academic-periods.index') }}"
+                    class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-[#163f5c] hover:shadow-md">
+
+                    <div class="flex items-start gap-4">
+
+                        {{-- ICON --}}
+                        <div
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#e9f0f5] text-[#163f5c]">
+
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6.75 3v2.25M17.25 3v2.25M3.75 9.75h16.5M5.25 5.25h13.5A1.5 1.5 0 0 1 20.25 6.75v12A1.5 1.5 0 0 1 18.75 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5v-12a1.5 1.5 0 0 1 1.5-1.5Z" />
+
+                            </svg>
+
+                        </div>
+
+                        {{-- CONTENT --}}
+                        <div class="min-w-0 flex-1">
+
+                            <div class="flex items-center justify-between gap-3">
+
+                                <h2 class="text-lg font-semibold text-gray-800 transition group-hover:text-[#163f5c]">
+
+                                    Academic Period
+
+                                </h2>
+
+                                <svg class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-1 group-hover:text-[#163f5c]"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                    xmlns="http://www.w3.org/2000/svg">
+
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5l7 7-7 7" />
+
+                                </svg>
+
+                            </div>
+
+                            <p class="mt-2 text-sm leading-6 text-gray-500">
+                                Manage academic years and semesters used for
+                                membership history and archived member records.
+                            </p>
+
+                            <div class="mt-4">
+
+                                <span
+                                    class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-[#163f5c]">
+
+                                    Academic Year & Semester
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </a>
+
             </div>
 
         </div>

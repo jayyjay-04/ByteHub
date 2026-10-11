@@ -59,6 +59,13 @@ class User extends Authenticatable
         return $this->hasMany(MembershipPayment::class);
     }
 
+    public function membershipHistories()
+    {
+        return $this->hasMany(
+            MembershipHistory::class
+        );
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Event Relationships

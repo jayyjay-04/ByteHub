@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AcademicPeriodController;
 use App\Http\Controllers\Admin\AuditTrailController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\ExpenseController;
@@ -267,6 +268,37 @@ Route::middleware([
                 App\Http\Controllers\Admin\ProfileController::class,
                 'updatePassword',
             ])->name('account-settings.password');
+
+            /*
+|--------------------------------------------------------------------------
+| Academic Period Management
+|--------------------------------------------------------------------------
+*/
+
+            Route::get(
+                '/academic-periods',
+                [AcademicPeriodController::class, 'index']
+            )->name('academic-periods.index');
+
+            Route::post(
+                '/academic-periods',
+                [AcademicPeriodController::class, 'store']
+            )->name('academic-periods.store');
+
+            Route::put(
+                '/academic-periods/{academicPeriod}',
+                [AcademicPeriodController::class, 'update']
+            )->name('academic-periods.update');
+
+            Route::patch(
+                '/academic-periods/{academicPeriod}/activate',
+                [AcademicPeriodController::class, 'activate']
+            )->name('academic-periods.activate');
+
+            Route::delete(
+                '/academic-periods/{academicPeriod}',
+                [AcademicPeriodController::class, 'destroy']
+            )->name('academic-periods.destroy');
         });
 
         /*
@@ -429,6 +461,11 @@ Route::middleware([
         Route::middleware(
             'officer.position:president,vice_president_internal,secretary'
         )->group(function () {
+
+            Route::get(
+                '/members/membership-archive',
+                [MemberController::class, 'membershipArchive']
+            )->name('members.membership-archive');
 
             Route::get('/members/archived', [MemberController::class, 'archived'])
                 ->name('members.archived');
