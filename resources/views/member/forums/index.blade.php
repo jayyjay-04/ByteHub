@@ -12,10 +12,13 @@
         $canManageUsefulLinks = auth()->check() && in_array(auth()->user()->role, ['admin', 'officer'], true);
     @endphp
 
+
     <div id="forumScrollContainer"
         class="mx-auto h-[calc(100vh-120px)] w-full max-w-6xl overflow-y-auto overflow-x-hidden px-1 py-2 sm:px-2">
 
+        <!-- ============================================================= -->
         <!-- SEARCH BAR + CREATE POST -->
+        <!-- ============================================================= -->
 
         <div class="mb-4 flex w-full min-w-0 items-stretch gap-2 sm:mb-5 sm:gap-3">
 
@@ -39,11 +42,12 @@
                     </div>
 
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Find a topic"
-                        class="h-full min-w-0 flex-1 border-0 bg-transparent px-1 text-xs focus:outline-none focus:ring-0 placeholder:text-gray-400 sm:text-sm">
+                        class="h-full min-w-0 flex-1 border-0 bg-transparent px-1 text-xs placeholder:text-gray-400 focus:outline-none focus:ring-0 sm:text-sm">
 
                 </div>
 
             </form>
+
 
             <!-- CREATE POST -->
 
@@ -57,25 +61,35 @@
 
                 </svg>
 
-                <span class="whitespace-nowrap">
+                <span class="hidden whitespace-nowrap xs:inline sm:inline">
                     Create a post
+                </span>
+
+                <span class="whitespace-nowrap xs:hidden sm:hidden">
+                    Post
                 </span>
 
             </button>
 
         </div>
 
+
         <!-- ============================================================= -->
         <!-- USEFUL LINKS -->
         <!-- ============================================================= -->
 
-        <div class="mb-5 overflow-hidden rounded-xl border border-[#cfd9e5] bg-white shadow-md">
+        <div class="mb-5 w-full overflow-hidden rounded-xl border border-[#cfd9e5] bg-white shadow-md">
 
             <!-- HEADER -->
 
-            <div class="flex items-center justify-between gap-3 border-b border-gray-200 bg-[#f7fafc] px-4 py-3 sm:px-5">
+            <div
+                class="flex flex-col gap-3 border-b border-gray-200 bg-[#f7fafc] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
 
-                <div class="flex min-w-0 items-center gap-3">
+                <!-- HEADER LEFT -->
+
+                <div class="flex min-w-0 items-start gap-2.5 sm:gap-3">
+
+                    <!-- ICON -->
 
                     <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#e8f0f6] text-[#123f5e]">
 
@@ -89,16 +103,20 @@
 
                     </div>
 
-                    <div class="min-w-0">
+                    <!-- HEADER TEXT -->
 
-                        <div class="flex items-center gap-2">
+                    <div class="min-w-0 flex-1">
+
+                        <div class="flex flex-wrap items-center gap-2">
 
                             <h2 class="text-sm font-bold text-gray-800 sm:text-base">
+
                                 Useful Links
+
                             </h2>
 
                             <span
-                                class="rounded-full bg-[#123f5e] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
+                                class="rounded-full bg-[#123f5e] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white sm:text-[9px]">
 
                                 Pinned
 
@@ -106,17 +124,23 @@
 
                         </div>
 
-                        <p class="mt-0.5 text-[10px] text-gray-500 sm:text-xs">
-                            Helpful websites, downloads, documentation, and resources.
+                        <p class="mt-1 max-w-full text-[10px] leading-4 text-gray-500 sm:text-xs">
+
+                            Helpful websites, downloads, documentation,
+                            and resources.
+
                         </p>
 
                     </div>
 
                 </div>
 
+
+                <!-- ADD LINK -->
+
                 @if ($canManageUsefulLinks)
                     <button type="button" onclick="openAddUsefulLinkModal()"
-                        class="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#123f5e] px-3 py-2 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:text-xs">
+                        class="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#123f5e] px-3 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:w-auto sm:text-xs">
 
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -132,6 +156,7 @@
 
             </div>
 
+
             <!-- LINKS -->
 
             @if ($usefulLinks->isNotEmpty())
@@ -140,11 +165,15 @@
 
                     @foreach ($usefulLinks as $usefulLink)
                         <div
-                            class="flex flex-col gap-3 px-4 py-3 transition hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                            class="flex w-full min-w-0 flex-col gap-3 px-3 py-4 transition hover:bg-gray-50 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+
+                            <!-- LINK INFORMATION -->
 
                             <div class="min-w-0 flex-1">
 
-                                <div class="flex items-start gap-2">
+                                <div class="flex min-w-0 items-start gap-2.5">
+
+                                    <!-- LINK ICON -->
 
                                     <div
                                         class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gray-100 text-[#123f5e]">
@@ -159,23 +188,36 @@
 
                                     </div>
 
-                                    <div class="min-w-0">
 
-                                        <h3 class="truncate text-xs font-semibold text-gray-800 sm:text-sm">
+                                    <!-- LINK TEXT -->
+
+                                    <div class="min-w-0 flex-1">
+
+                                        <!-- TITLE -->
+
+                                        <h3 class="break-words text-xs font-semibold leading-5 text-gray-800 sm:text-sm">
 
                                             {{ $usefulLink->title }}
 
                                         </h3>
 
+
+                                        <!-- DESCRIPTION -->
+
                                         @if ($usefulLink->description)
-                                            <p class="mt-1 text-[10px] leading-4 text-gray-500 sm:text-xs">
+                                            <p
+                                                class="mt-1 break-words text-[10px] leading-4 text-gray-500 sm:text-xs sm:leading-5">
 
                                                 {{ $usefulLink->description }}
 
                                             </p>
                                         @endif
 
-                                        <p class="mt-1 max-w-full truncate text-[9px] text-gray-400 sm:text-[10px]">
+
+                                        <!-- URL -->
+
+                                        <p
+                                            class="mt-1 max-w-full break-all text-[9px] leading-4 text-gray-400 sm:text-[10px]">
 
                                             {{ $usefulLink->url }}
 
@@ -187,16 +229,25 @@
 
                             </div>
 
-                            <div class="flex shrink-0 items-center gap-2 pl-9 sm:pl-0">
 
-                                <a href="{{ $usefulLink->url }}" target="_blank" rel="noopener noreferrer"
-                                    class="rounded-lg bg-[#123f5e] px-3 py-1.5 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:text-xs">
+                            <!-- ACTION BUTTONS -->
 
-                                    Open
+                            @if ($canManageUsefulLinks)
+                                <div
+                                    class="grid w-full grid-cols-3 gap-2 pl-[38px] sm:pl-[38px] lg:flex lg:w-auto lg:shrink-0 lg:items-center lg:gap-2 lg:pl-0">
 
-                                </a>
+                                    <!-- OPEN -->
 
-                                @if ($canManageUsefulLinks)
+                                    <a href="{{ $usefulLink->url }}" target="_blank" rel="noopener noreferrer"
+                                        class="inline-flex h-9 min-w-0 items-center justify-center rounded-lg bg-[#123f5e] px-2 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:px-3 sm:text-xs lg:w-auto">
+
+                                        Open
+
+                                    </a>
+
+
+                                    <!-- EDIT -->
+
                                     <button type="button"
                                         onclick='openEditUsefulLinkModal(
                                             @json($usefulLink->id),
@@ -204,32 +255,50 @@
                                             @json($usefulLink->description),
                                             @json($usefulLink->url)
                                         )'
-                                        class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-[10px] font-medium text-gray-600 transition hover:bg-gray-100 sm:text-xs">
+                                        class="inline-flex h-9 min-w-0 items-center justify-center rounded-lg border border-gray-300 bg-white px-2 text-[10px] font-medium text-gray-600 transition hover:bg-gray-100 sm:px-3 sm:text-xs lg:w-auto">
 
                                         Edit
 
                                     </button>
+
+
+                                    <!-- DELETE -->
 
                                     <button type="button"
                                         onclick='openDeleteUsefulLinkModal(
                                             @json($usefulLink->id),
                                             @json($usefulLink->title)
                                         )'
-                                        class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[10px] font-medium text-red-600 transition hover:bg-red-100 sm:text-xs">
+                                        class="inline-flex h-9 min-w-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2 text-[10px] font-medium text-red-600 transition hover:bg-red-100 sm:px-3 sm:text-xs lg:w-auto">
 
                                         Delete
 
                                     </button>
-                                @endif
 
-                            </div>
+                                </div>
+                            @else
+                                <!-- MEMBER OPEN BUTTON ONLY -->
+
+                                <div class="w-full pl-[38px] lg:w-auto lg:shrink-0 lg:pl-0">
+
+                                    <a href="{{ $usefulLink->url }}" target="_blank" rel="noopener noreferrer"
+                                        class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#123f5e] px-4 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:text-xs lg:w-auto">
+
+                                        Open Link
+
+                                    </a>
+
+                                </div>
+                            @endif
 
                         </div>
                     @endforeach
 
                 </div>
             @else
-                <div class="px-5 py-7 text-center">
+                <!-- EMPTY STATE -->
+
+                <div class="px-4 py-8 text-center sm:px-5">
 
                     <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-8 w-8 text-gray-300" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor">
@@ -240,7 +309,9 @@
                     </svg>
 
                     <p class="mt-2 text-xs font-medium text-gray-500">
+
                         No useful links have been added yet.
+
                     </p>
 
                     @if ($canManageUsefulLinks)
@@ -258,6 +329,7 @@
 
         </div>
 
+
         <!-- ============================================================= -->
         <!-- FORUM FEED -->
         <!-- ============================================================= -->
@@ -265,6 +337,7 @@
         @include('member.forums.partials.forum-feed')
 
     </div>
+
 
     <!-- ============================================================= -->
     <!-- EXISTING FORUM MODALS -->
@@ -278,20 +351,26 @@
 
     @include('member.forums.partials.delete-post-modal')
 
+
     <!-- ============================================================= -->
     <!-- USEFUL LINK MODALS -->
     <!-- ============================================================= -->
 
     @if ($canManageUsefulLinks)
-        <!-- ADD LINK MODAL -->
+        <!-- ============================================================= -->
+        <!-- ADD USEFUL LINK MODAL -->
+        <!-- ============================================================= -->
 
-        <div id="addUsefulLinkModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/50 p-4">
+        <div id="addUsefulLinkModal"
+            class="fixed inset-0 z-[70] hidden items-center justify-center overflow-y-auto bg-black/50 p-3 sm:p-4">
 
-            <div class="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-xl">
+            <div class="my-auto w-full max-w-md overflow-hidden rounded-xl bg-white shadow-xl">
 
-                <div class="flex items-center justify-between border-b px-5 py-4">
+                <!-- HEADER -->
 
-                    <div>
+                <div class="flex items-start justify-between gap-3 border-b px-4 py-4 sm:px-5">
+
+                    <div class="min-w-0 flex-1">
 
                         <h2 class="text-base font-bold text-gray-800">
 
@@ -299,7 +378,7 @@
 
                         </h2>
 
-                        <p class="mt-0.5 text-[11px] text-gray-500">
+                        <p class="mt-0.5 text-[11px] leading-4 text-gray-500">
 
                             Add a resource that members can easily access.
 
@@ -308,7 +387,7 @@
                     </div>
 
                     <button type="button" onclick="closeAddUsefulLinkModal()"
-                        class="text-2xl leading-none text-gray-400 hover:text-gray-600">
+                        class="shrink-0 text-2xl leading-none text-gray-400 transition hover:text-gray-600">
 
                         ×
 
@@ -316,11 +395,16 @@
 
                 </div>
 
+
+                <!-- FORM -->
+
                 <form method="POST" action="{{ route('forums.useful-links.store') }}">
 
                     @csrf
 
-                    <div class="space-y-4 px-5 py-5">
+                    <div class="space-y-4 px-4 py-4 sm:px-5 sm:py-5">
+
+                        <!-- TITLE -->
 
                         <div>
 
@@ -336,6 +420,9 @@
 
                         </div>
 
+
+                        <!-- DESCRIPTION -->
+
                         <div>
 
                             <label for="usefulLinkDescription" class="mb-1 block text-xs font-medium text-gray-700">
@@ -349,6 +436,9 @@
                                 class="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]"></textarea>
 
                         </div>
+
+
+                        <!-- URL -->
 
                         <div>
 
@@ -366,17 +456,21 @@
 
                     </div>
 
-                    <div class="flex justify-end gap-2 border-t bg-gray-50 px-5 py-4">
+
+                    <!-- FOOTER -->
+
+                    <div
+                        class="flex flex-col-reverse gap-2 border-t bg-gray-50 px-4 py-4 sm:flex-row sm:justify-end sm:px-5">
 
                         <button type="button" onclick="closeAddUsefulLinkModal()"
-                            class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100">
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-xs font-medium text-gray-600 transition hover:bg-gray-100 sm:w-auto sm:py-2">
 
                             Cancel
 
                         </button>
 
                         <button type="submit"
-                            class="rounded-lg bg-[#123f5e] px-4 py-2 text-xs font-medium text-white hover:bg-[#0f3650]">
+                            class="w-full rounded-lg bg-[#123f5e] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#0f3650] sm:w-auto sm:py-2">
 
                             Add Link
 
@@ -390,15 +484,21 @@
 
         </div>
 
-        <!-- EDIT LINK MODAL -->
 
-        <div id="editUsefulLinkModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/50 p-4">
+        <!-- ============================================================= -->
+        <!-- EDIT USEFUL LINK MODAL -->
+        <!-- ============================================================= -->
 
-            <div class="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-xl">
+        <div id="editUsefulLinkModal"
+            class="fixed inset-0 z-[70] hidden items-center justify-center overflow-y-auto bg-black/50 p-3 sm:p-4">
 
-                <div class="flex items-center justify-between border-b px-5 py-4">
+            <div class="my-auto w-full max-w-md overflow-hidden rounded-xl bg-white shadow-xl">
 
-                    <div>
+                <!-- HEADER -->
+
+                <div class="flex items-start justify-between gap-3 border-b px-4 py-4 sm:px-5">
+
+                    <div class="min-w-0 flex-1">
 
                         <h2 class="text-base font-bold text-gray-800">
 
@@ -406,7 +506,7 @@
 
                         </h2>
 
-                        <p class="mt-0.5 text-[11px] text-gray-500">
+                        <p class="mt-0.5 text-[11px] leading-4 text-gray-500">
 
                             Update the link information.
 
@@ -415,7 +515,7 @@
                     </div>
 
                     <button type="button" onclick="closeEditUsefulLinkModal()"
-                        class="text-2xl leading-none text-gray-400 hover:text-gray-600">
+                        class="shrink-0 text-2xl leading-none text-gray-400 transition hover:text-gray-600">
 
                         ×
 
@@ -423,13 +523,18 @@
 
                 </div>
 
+
+                <!-- FORM -->
+
                 <form id="editUsefulLinkForm" method="POST">
 
                     @csrf
 
                     @method('PUT')
 
-                    <div class="space-y-4 px-5 py-5">
+                    <div class="space-y-4 px-4 py-4 sm:px-5 sm:py-5">
+
+                        <!-- TITLE -->
 
                         <div>
 
@@ -444,6 +549,9 @@
 
                         </div>
 
+
+                        <!-- DESCRIPTION -->
+
                         <div>
 
                             <label for="editUsefulLinkDescription" class="mb-1 block text-xs font-medium text-gray-700">
@@ -456,6 +564,9 @@
                                 class="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#123f5e] focus:outline-none focus:ring-1 focus:ring-[#123f5e]"></textarea>
 
                         </div>
+
+
+                        <!-- URL -->
 
                         <div>
 
@@ -472,17 +583,21 @@
 
                     </div>
 
-                    <div class="flex justify-end gap-2 border-t bg-gray-50 px-5 py-4">
+
+                    <!-- FOOTER -->
+
+                    <div
+                        class="flex flex-col-reverse gap-2 border-t bg-gray-50 px-4 py-4 sm:flex-row sm:justify-end sm:px-5">
 
                         <button type="button" onclick="closeEditUsefulLinkModal()"
-                            class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100">
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-xs font-medium text-gray-600 transition hover:bg-gray-100 sm:w-auto sm:py-2">
 
                             Cancel
 
                         </button>
 
                         <button type="submit"
-                            class="rounded-lg bg-[#123f5e] px-4 py-2 text-xs font-medium text-white hover:bg-[#0f3650]">
+                            class="w-full rounded-lg bg-[#123f5e] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#0f3650] sm:w-auto sm:py-2">
 
                             Save Changes
 
@@ -496,13 +611,19 @@
 
         </div>
 
-        <!-- DELETE LINK MODAL -->
 
-        <div id="deleteUsefulLinkModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/50 p-4">
+        <!-- ============================================================= -->
+        <!-- DELETE USEFUL LINK MODAL -->
+        <!-- ============================================================= -->
 
-            <div class="w-full max-w-sm overflow-hidden rounded-xl bg-white shadow-xl">
+        <div id="deleteUsefulLinkModal"
+            class="fixed inset-0 z-[70] hidden items-center justify-center overflow-y-auto bg-black/50 p-3 sm:p-4">
 
-                <div class="px-5 py-5">
+            <div class="my-auto w-full max-w-sm overflow-hidden rounded-xl bg-white shadow-xl">
+
+                <!-- CONTENT -->
+
+                <div class="px-4 py-5 sm:px-5">
 
                     <h2 class="text-base font-bold text-gray-800">
 
@@ -510,14 +631,19 @@
 
                     </h2>
 
-                    <p class="mt-2 text-xs leading-5 text-gray-500">
+                    <p class="mt-2 break-words text-xs leading-5 text-gray-500">
 
                         Are you sure you want to delete
-                        <span id="deleteUsefulLinkTitle" class="font-semibold text-gray-700"></span>?
+
+                        <span id="deleteUsefulLinkTitle" class="font-semibold text-gray-700">
+                        </span>?
 
                     </p>
 
                 </div>
+
+
+                <!-- FORM -->
 
                 <form id="deleteUsefulLinkForm" method="POST">
 
@@ -525,17 +651,18 @@
 
                     @method('DELETE')
 
-                    <div class="flex justify-end gap-2 border-t bg-gray-50 px-5 py-4">
+                    <div
+                        class="flex flex-col-reverse gap-2 border-t bg-gray-50 px-4 py-4 sm:flex-row sm:justify-end sm:px-5">
 
                         <button type="button" onclick="closeDeleteUsefulLinkModal()"
-                            class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100">
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-xs font-medium text-gray-600 transition hover:bg-gray-100 sm:w-auto sm:py-2">
 
                             Cancel
 
                         </button>
 
                         <button type="submit"
-                            class="rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white hover:bg-red-700">
+                            class="w-full rounded-lg bg-red-600 px-4 py-2.5 text-xs font-medium text-white transition hover:bg-red-700 sm:w-auto sm:py-2">
 
                             Delete
 
@@ -550,28 +677,55 @@
         </div>
     @endif
 
+
+    <!-- ============================================================= -->
+    <!-- SCRIPTS -->
+    <!-- ============================================================= -->
+
     @push('scripts')
 
         @include('member.forums.scripts.forum-js')
 
+
         @if ($canManageUsefulLinks)
             <script>
+                /*
+                            |--------------------------------------------------------------------------
+                            | Show Useful Link Modal
+                            |--------------------------------------------------------------------------
+                            */
+
                 function showUsefulLinkModal(id) {
 
                     const modal =
                         document.getElementById(id);
 
                     if (!modal) {
+
                         return;
+
                     }
 
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
+                    modal.classList.remove(
+                        'hidden'
+                    );
+
+                    modal.classList.add(
+                        'flex'
+                    );
 
                     document.body.classList.add(
                         'overflow-hidden'
                     );
+
                 }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Hide Useful Link Modal
+                |--------------------------------------------------------------------------
+                */
 
                 function hideUsefulLinkModal(id) {
 
@@ -579,30 +733,93 @@
                         document.getElementById(id);
 
                     if (!modal) {
+
                         return;
+
                     }
 
-                    modal.classList.remove('flex');
-                    modal.classList.add('hidden');
-
-                    document.body.classList.remove(
-                        'overflow-hidden'
+                    modal.classList.remove(
+                        'flex'
                     );
+
+                    modal.classList.add(
+                        'hidden'
+                    );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Restore Body Scrolling
+                    |--------------------------------------------------------------------------
+                    |
+                    | Only restore scrolling when no Useful Link modal remains open.
+                    |
+                    */
+
+                    const usefulLinkModals = [
+                        'addUsefulLinkModal',
+                        'editUsefulLinkModal',
+                        'deleteUsefulLinkModal',
+                    ];
+
+                    const anotherModalIsOpen =
+                        usefulLinkModals.some(
+                            function(modalId) {
+
+                                const currentModal =
+                                    document.getElementById(
+                                        modalId
+                                    );
+
+                                return (
+                                    currentModal &&
+                                    !currentModal.classList.contains(
+                                        'hidden'
+                                    )
+                                );
+
+                            }
+                        );
+
+                    if (!anotherModalIsOpen) {
+
+                        document.body.classList.remove(
+                            'overflow-hidden'
+                        );
+
+                    }
+
                 }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Add Useful Link
+                |--------------------------------------------------------------------------
+                */
 
                 function openAddUsefulLinkModal() {
 
                     showUsefulLinkModal(
                         'addUsefulLinkModal'
                     );
+
                 }
+
 
                 function closeAddUsefulLinkModal() {
 
                     hideUsefulLinkModal(
                         'addUsefulLinkModal'
                     );
+
                 }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Edit Useful Link
+                |--------------------------------------------------------------------------
+                */
 
                 function openEditUsefulLinkModal(
                     id,
@@ -616,25 +833,39 @@
                             'editUsefulLinkForm'
                         );
 
-                    document
-                        .getElementById(
+                    const titleInput =
+                        document.getElementById(
                             'editUsefulLinkTitle'
-                        )
-                        .value =
+                        );
+
+                    const descriptionInput =
+                        document.getElementById(
+                            'editUsefulLinkDescription'
+                        );
+
+                    const urlInput =
+                        document.getElementById(
+                            'editUsefulLinkUrl'
+                        );
+
+                    if (
+                        !form ||
+                        !titleInput ||
+                        !descriptionInput ||
+                        !urlInput
+                    ) {
+
+                        return;
+
+                    }
+
+                    titleInput.value =
                         title || '';
 
-                    document
-                        .getElementById(
-                            'editUsefulLinkDescription'
-                        )
-                        .value =
+                    descriptionInput.value =
                         description || '';
 
-                    document
-                        .getElementById(
-                            'editUsefulLinkUrl'
-                        )
-                        .value =
+                    urlInput.value =
                         url || '';
 
                     form.action =
@@ -644,46 +875,77 @@
                     showUsefulLinkModal(
                         'editUsefulLinkModal'
                     );
+
                 }
+
 
                 function closeEditUsefulLinkModal() {
 
                     hideUsefulLinkModal(
                         'editUsefulLinkModal'
                     );
+
                 }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Delete Useful Link
+                |--------------------------------------------------------------------------
+                */
 
                 function openDeleteUsefulLinkModal(
                     id,
                     title
                 ) {
 
-                    document
-                        .getElementById(
+                    const titleElement =
+                        document.getElementById(
                             'deleteUsefulLinkTitle'
-                        )
-                        .textContent =
+                        );
+
+                    const form =
+                        document.getElementById(
+                            'deleteUsefulLinkForm'
+                        );
+
+                    if (
+                        !titleElement ||
+                        !form
+                    ) {
+
+                        return;
+
+                    }
+
+                    titleElement.textContent =
                         title || 'this link';
 
-                    document
-                        .getElementById(
-                            'deleteUsefulLinkForm'
-                        )
-                        .action =
+                    form.action =
                         "{{ url('/forums/useful-links') }}/" +
                         id;
 
                     showUsefulLinkModal(
                         'deleteUsefulLinkModal'
                     );
+
                 }
+
 
                 function closeDeleteUsefulLinkModal() {
 
                     hideUsefulLinkModal(
                         'deleteUsefulLinkModal'
                     );
+
                 }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Close Modal When Backdrop Is Clicked
+                |--------------------------------------------------------------------------
+                */
 
                 document.addEventListener(
                     'click',
@@ -697,20 +959,33 @@
                             function(id) {
 
                                 const modal =
-                                    document
-                                    .getElementById(id);
+                                    document.getElementById(
+                                        id
+                                    );
 
                                 if (
                                     modal &&
                                     event.target === modal
                                 ) {
 
-                                    hideUsefulLinkModal(id);
+                                    hideUsefulLinkModal(
+                                        id
+                                    );
+
                                 }
+
                             }
                         );
+
                     }
                 );
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Escape Key
+                |--------------------------------------------------------------------------
+                */
 
                 document.addEventListener(
                     'keydown',
@@ -720,12 +995,17 @@
                             event.key !==
                             'Escape'
                         ) {
+
                             return;
+
                         }
 
                         closeAddUsefulLinkModal();
+
                         closeEditUsefulLinkModal();
+
                         closeDeleteUsefulLinkModal();
+
                     }
                 );
             </script>
