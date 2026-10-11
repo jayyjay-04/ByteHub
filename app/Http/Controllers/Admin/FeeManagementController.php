@@ -106,6 +106,17 @@ class FeeManagementController extends Controller
         )->sum('amount');
 
         /*
+|--------------------------------------------------------------------------
+| Cash On Hand
+|--------------------------------------------------------------------------
+|
+| Total approved collections minus total approved expenses.
+|
+*/
+
+        $onHand = $totalCollected - $totalExpenses;
+
+        /*
 
 
 
@@ -1348,39 +1359,23 @@ class FeeManagementController extends Controller
         */
 
         return view(
-
             'admin.fees.index',
-
             compact(
-
                 'totalCollected',
-
                 'pendingPayments',
-
                 'verifiedPayments',
-
                 'rejectedPayments',
-
                 'totalExpenses',
-
+                'onHand',
                 'fees',
-
                 'archivedFees',
-
                 'payments',
-
                 'expenses',
-
                 'paymentQr',
-
                 'paymentSections',
-
                 'paymentTypes',
-
                 'paymentStatuses'
-
             )
-
         );
 
     }

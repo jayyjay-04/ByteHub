@@ -30,7 +30,7 @@
 
         <!-- STATISTICS -->
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 flex-shrink-0">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 flex-shrink-0">
 
             <!-- TOTAL COLLECTED -->
 
@@ -171,6 +171,36 @@
 
                     <p class="text-[10px] text-gray-400">
                         This Year
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- CASH ON HAND -->
+
+            <div class="bg-white border rounded-xl p-3 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center">
+
+                    <span class="text-yellow-700 font-bold text-lg">
+                        ₱
+                    </span>
+
+                </div>
+
+                <div>
+
+                    <p class="text-[11px] text-gray-500">
+                        On Hand
+                    </p>
+
+                    <h2 class="font-bold text-base {{ $onHand < 0 ? 'text-red-600' : 'text-gray-900' }}">
+                        ₱{{ number_format($onHand, 2) }}
+                    </h2>
+
+                    <p class="text-[10px] text-gray-400">
+                        Collected - Expenses
                     </p>
 
                 </div>

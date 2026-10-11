@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicPeriod;
 use App\Services\AuditTrailService;
-use App\Services\MembershipHistoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -66,12 +65,12 @@ class AcademicPeriodController extends Controller
             ],
 
             'start_date' => [
-                'nullable',
+                'required',
                 'date',
             ],
 
             'end_date' => [
-                'nullable',
+                'required',
                 'date',
                 'after_or_equal:start_date',
             ],
@@ -134,14 +133,18 @@ class AcademicPeriodController extends Controller
 
             'semester' => $validated['semester'],
 
-            'start_date' => $validated['start_date']
-                ?? null,
+            'start_date' => $validated['start_date'],
 
-            'end_date' => $validated['end_date']
-                ?? null,
+            'end_date' => $validated['end_date'],
 
             'is_active' => false,
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
 
         AuditTrailService::log(
             'Created academic period: '.
@@ -164,11 +167,12 @@ class AcademicPeriodController extends Controller
     | Semester transition:
     |
     | 1. Close the previous active academic period.
-    | 2. Keep its membership history untouched.
+    | 2. Preserve all existing membership history.
     | 3. Activate the selected academic period.
-    | 4. Copy only CURRENTLY ACTIVE members and officers into the new period.
+    | 4. Do NOT automatically copy members into the new semester.
     |
-    | User account statuses are NOT changed here.
+    | Members will only appear in the new semester archive after their
+    | membership payment / renewal is approved.
     |
     */
 
@@ -188,18 +192,77 @@ class AcademicPeriodController extends Controller
             );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Dates
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            ! $academicPeriod->start_date ||
+            ! $academicPeriod->end_date
+        ) {
+            return back()->with(
+                'error',
+                'This academic period must have both a start date and an end date before it can be activated.'
+            );
+        }
+
+        if (
+            $academicPeriod
+                ->end_date
+                ->copy()
+                ->endOfDay()
+                ->isPast()
+        ) {
+            return back()->with(
+                'error',
+                'This academic period has already ended and cannot be activated.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prevent Reactivating Historical Period
+        |--------------------------------------------------------------------------
+        |
+        | If a period already contains membership history and is inactive,
+        | it is treated as a historical/frozen period.
+        |
+        */
+
+        if (
+            $academicPeriod
+                ->membershipHistories()
+                ->exists()
+        ) {
+            return back()->with(
+                'error',
+                'This academic period already contains membership history and cannot be reactivated.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Get Previous Active Period
+        |--------------------------------------------------------------------------
+        */
+
         $previousPeriod = AcademicPeriod::where(
             'is_active',
             true
         )->first();
 
-        $syncedMembers = 0;
+        /*
+        |--------------------------------------------------------------------------
+        | Activate New Period
+        |--------------------------------------------------------------------------
+        */
 
         DB::transaction(
             function () use (
                 $academicPeriod,
-                $previousPeriod,
-                &$syncedMembers
+                $previousPeriod
             ) {
 
                 /*
@@ -207,12 +270,13 @@ class AcademicPeriodController extends Controller
                 | Close Previous Academic Period
                 |--------------------------------------------------------------------------
                 |
-                | We only change the period itself.
+                | We only change the academic period itself.
                 |
-                | We DO NOT:
-                | - change member account status
+                | We do NOT:
+                | - copy members
                 | - delete membership history
-                | - rewrite old archive records
+                | - rewrite old historical records
+                | - change member status here
                 |
                 */
 
@@ -221,31 +285,9 @@ class AcademicPeriodController extends Controller
                     $previousPeriod->id !==
                     $academicPeriod->id
                 ) {
-
-                    $updateData = [
+                    $previousPeriod->update([
                         'is_active' => false,
-                    ];
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Automatically Store Closing Date
-                    |--------------------------------------------------------------------------
-                    |
-                    | If the admin did not configure an end date, use the date the
-                    | next semester was activated.
-                    |
-                    | If an end date already exists, keep the admin's date.
-                    |
-                    */
-
-                    if (! $previousPeriod->end_date) {
-                        $updateData['end_date'] =
-                            now()->toDateString();
-                    }
-
-                    $previousPeriod->update(
-                        $updateData
-                    );
+                    ]);
                 }
 
                 /*
@@ -253,7 +295,7 @@ class AcademicPeriodController extends Controller
                 | Safety Check
                 |--------------------------------------------------------------------------
                 |
-                | Ensures no other period remains active.
+                | Ensures that only one academic period remains active.
                 |
                 */
 
@@ -272,32 +314,13 @@ class AcademicPeriodController extends Controller
 
                 /*
                 |--------------------------------------------------------------------------
-                | Activate New Academic Period
+                | Activate Selected Period
                 |--------------------------------------------------------------------------
                 */
 
                 $academicPeriod->update([
                     'is_active' => true,
                 ]);
-
-                /*
-                |--------------------------------------------------------------------------
-                | Sync Current Active Members
-                |--------------------------------------------------------------------------
-                |
-                | MembershipHistoryService only copies:
-                |
-                | - status = active
-                | - role = member or officer
-                |
-                | Inactive, suspended, pending and applicant accounts are skipped.
-                |
-                */
-
-                $syncedMembers =
-                    MembershipHistoryService::syncActiveMembers(
-                        $academicPeriod
-                    );
             }
         );
 
@@ -347,18 +370,8 @@ class AcademicPeriodController extends Controller
                 ' The previous academic period was closed and its membership archive was preserved.';
         }
 
-        if ($syncedMembers === 1) {
-            $message .=
-                ' 1 active member was added to the new semester archive.';
-        } elseif ($syncedMembers > 1) {
-            $message .=
-                ' '.
-                $syncedMembers.
-                ' active members were added to the new semester archive.';
-        } else {
-            $message .=
-                ' No new active members needed to be added.';
-        }
+        $message .=
+            ' Members will be added to this semester only after their membership or renewal is approved.';
 
         return back()->with(
             'success',
@@ -394,12 +407,12 @@ class AcademicPeriodController extends Controller
             ],
 
             'start_date' => [
-                'nullable',
+                'required',
                 'date',
             ],
 
             'end_date' => [
-                'nullable',
+                'required',
                 'date',
                 'after_or_equal:start_date',
             ],
@@ -458,6 +471,26 @@ class AcademicPeriodController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | Protect Historical Period
+        |--------------------------------------------------------------------------
+        |
+        | Once a period contains membership history, it should remain frozen.
+        |
+        */
+
+        if (
+            $academicPeriod
+                ->membershipHistories()
+                ->exists()
+        ) {
+            return back()->with(
+                'error',
+                'This academic period already contains membership history and can no longer be edited.'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | Update Period
         |--------------------------------------------------------------------------
         */
@@ -467,12 +500,16 @@ class AcademicPeriodController extends Controller
 
             'semester' => $validated['semester'],
 
-            'start_date' => $validated['start_date']
-                ?? null,
+            'start_date' => $validated['start_date'],
 
-            'end_date' => $validated['end_date']
-                ?? null,
+            'end_date' => $validated['end_date'],
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
 
         AuditTrailService::log(
             'Updated academic period: '.
@@ -526,12 +563,24 @@ class AcademicPeriodController extends Controller
             );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | Delete Period
+        |--------------------------------------------------------------------------
+        */
+
         $periodName =
             $academicPeriod->academic_year.
             ' - '.
             $academicPeriod->semester;
 
         $academicPeriod->delete();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Audit Trail
+        |--------------------------------------------------------------------------
+        */
 
         AuditTrailService::log(
             'Deleted academic period: '.
