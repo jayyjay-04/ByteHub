@@ -52,6 +52,11 @@
                 'evaluateEventBtn'
             );
 
+        const downloadCertificateBtn =
+            document.getElementById(
+                'downloadCertificateBtn'
+            );
+
 
         /*
         |--------------------------------------------------------------------------
@@ -263,6 +268,9 @@
 
                 const evaluationUrl =
                     this.dataset.evaluationUrl || '';
+
+                const certificateUrl =
+                    this.dataset.certificateUrl || '';
 
 
                 /*
@@ -639,6 +647,12 @@
                     */
                     else {
 
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Attendance
+                        |--------------------------------------------------------------------------
+                        */
+
                         if (modalAttendanceStatus) {
 
                             modalAttendanceStatus.textContent =
@@ -648,6 +662,25 @@
                                 'text-[11px] font-semibold text-green-600';
 
                         }
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Certificate Download URL
+                        |--------------------------------------------------------------------------
+                        */
+
+                        if (downloadCertificateBtn) {
+
+                            downloadCertificateBtn.href =
+                                certificateUrl;
+
+                        }
+
+                        /*
+                        |--------------------------------------------------------------------------
+                        | Show Completed State
+                        |--------------------------------------------------------------------------
+                        */
 
                         evaluationCompleted?.classList.remove(
                             'hidden'

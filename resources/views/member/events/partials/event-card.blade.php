@@ -81,6 +81,8 @@
             'data-evaluated' => $hasEvaluation ? 1 : 0,
 
             'data-evaluation-url' => route('member.events.evaluation', $event),
+
+            'data-certificate-url' => route('member.events.certificate', $event),
         ];
 
     @endphp

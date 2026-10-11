@@ -19,6 +19,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EventCertificateController;
 use App\Http\Controllers\EventEvaluationController;
 use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\ForumCommentController;
@@ -1009,6 +1010,29 @@ Route::middleware([
         ]
     )->name(
         'member.events.evaluation.store'
+    );
+
+    /*
+|--------------------------------------------------------------------------
+| Event Certificate
+|--------------------------------------------------------------------------
+|
+| Certificate download requires:
+|
+| - finished event
+| - recorded attendance
+| - submitted evaluation
+|
+*/
+
+    Route::get(
+        '/member/events/{event}/certificate',
+        [
+            EventCertificateController::class,
+            'download',
+        ]
+    )->name(
+        'member.events.certificate'
     );
 
     /*

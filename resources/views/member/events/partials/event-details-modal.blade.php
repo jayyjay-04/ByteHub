@@ -205,7 +205,7 @@
                         <p class="mt-1 text-[10px] leading-5 text-green-600">
 
                             You have completed the event evaluation.
-                            Your certificate is now eligible for generation.
+                            Your certificate of participation is now available.
 
                         </p>
 
@@ -213,12 +213,12 @@
 
                     <!-- CERTIFICATE BUTTON ADDED NEXT PHASE -->
 
-                    <button id="certificateComingSoonBtn" type="button" disabled
-                        class="mt-3 inline-flex h-[38px] w-[200px] cursor-not-allowed items-center justify-center rounded-lg bg-gray-300 text-[12px] font-semibold text-gray-500">
+                    <a id="downloadCertificateBtn" href="#"
+                        class="mt-3 inline-flex h-[38px] w-[200px] items-center justify-center rounded-lg bg-[#123f5e] text-[12px] font-semibold text-white shadow-md transition hover:bg-[#0f3650]">
 
-                        CERTIFICATE READY
+                        DOWNLOAD CERTIFICATE
 
-                    </button>
+                    </a>
 
                 </div>
 
