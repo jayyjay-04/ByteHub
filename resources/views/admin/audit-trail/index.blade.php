@@ -245,16 +245,57 @@
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#163f5c] focus:ring-1 focus:ring-[#163f5c]">
 
                                 <option value="all" {{ $who === 'all' ? 'selected' : '' }}>
+
                                     All
+
                                 </option>
 
                                 <option value="admin" {{ $who === 'admin' ? 'selected' : '' }}>
+
                                     Admin
+
                                 </option>
 
                                 <option value="officer" {{ $who === 'officer' ? 'selected' : '' }}>
-                                    Officer
+
+                                    All Officers
+
                                 </option>
+
+                                <optgroup label="Officer Positions">
+
+                                    <option value="president" {{ $who === 'president' ? 'selected' : '' }}>
+
+                                        President
+
+                                    </option>
+
+                                    <option value="vice_president_internal"
+                                        {{ $who === 'vice_president_internal' ? 'selected' : '' }}>
+
+                                        Vice President Internal
+
+                                    </option>
+
+                                    <option value="secretary" {{ $who === 'secretary' ? 'selected' : '' }}>
+
+                                        Secretary
+
+                                    </option>
+
+                                    <option value="treasurer" {{ $who === 'treasurer' ? 'selected' : '' }}>
+
+                                        Treasurer
+
+                                    </option>
+
+                                    <option value="pro" {{ $who === 'pro' ? 'selected' : '' }}>
+
+                                        PRO
+
+                                    </option>
+
+                                </optgroup>
 
                             </select>
 
