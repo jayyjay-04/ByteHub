@@ -6,6 +6,7 @@ use App\Http\Requests\StoreForumPostRequest;
 use App\Http\Requests\UpdateForumPostRequest;
 use App\Models\ForumCategory;
 use App\Models\ForumPost;
+use App\Models\UsefulLink;
 use App\Services\ForumContentFilterService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,52 +21,66 @@ class ForumController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function index(Request $request)
-    {
-        $query = ForumPost::query()
-            ->where('moderation_status', 'visible')
-            ->with([
-                'user.memberProfile',
-                'category',
-                'pollOptions.votes',
-                'pollVotes',
-            ])
-            ->withCount('comments');
+    public function index(
+        Request $request
+    ) {
+        $query =
+            ForumPost::query()
+                ->where(
+                    'moderation_status',
+                    'visible'
+                )
+                ->with([
+                    'user.memberProfile',
+                    'category',
+                    'pollOptions.votes',
+                    'pollVotes',
+                ])
+                ->withCount(
+                    'comments'
+                );
 
         /*
-|--------------------------------------------------------------------------
-| Search
-|--------------------------------------------------------------------------
-*/
+        |--------------------------------------------------------------------------
+        | Search
+        |--------------------------------------------------------------------------
+        */
 
-        if ($request->filled('search')) {
+        if (
+            $request->filled(
+                'search'
+            )
+        ) {
 
-            $search = $request->search;
+            $search =
+                $request->search;
 
-            $query->where(function ($q) use ($search) {
+            $query->where(
+                function ($q) use ($search) {
 
-                $q->where(
-                    'title',
-                    'like',
-                    "%{$search}%"
-                )
-                    ->orWhere(
-                        'body',
+                    $q->where(
+                        'title',
                         'like',
                         "%{$search}%"
                     )
-                    ->orWhereHas(
-                        'category',
-                        function ($category) use ($search) {
+                        ->orWhere(
+                            'body',
+                            'like',
+                            "%{$search}%"
+                        )
+                        ->orWhereHas(
+                            'category',
+                            function ($category) use ($search) {
 
-                            $category->where(
-                                'name',
-                                'like',
-                                "%{$search}%"
-                            );
-                        }
-                    );
-            });
+                                $category->where(
+                                    'name',
+                                    'like',
+                                    "%{$search}%"
+                                );
+                            }
+                        );
+                }
+            );
         }
 
         /*
@@ -74,13 +89,16 @@ class ForumController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($request->filled('category')) {
+        if (
+            $request->filled(
+                'category'
+            )
+        ) {
 
             $query->where(
                 'forum_category_id',
                 $request->category
             );
-
         }
 
         /*
@@ -89,11 +107,16 @@ class ForumController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $posts = $query
-            ->orderByDesc('last_activity_at')
-            ->orderByDesc('created_at')
-            ->paginate(10)
-            ->withQueryString();
+        $posts =
+            $query
+                ->orderByDesc(
+                    'last_activity_at'
+                )
+                ->orderByDesc(
+                    'created_at'
+                )
+                ->paginate(10)
+                ->withQueryString();
 
         /*
         |--------------------------------------------------------------------------
@@ -101,46 +124,93 @@ class ForumController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        foreach ($posts as $post) {
+        foreach (
+            $posts as $post
+        ) {
 
-            if ($post->post_type !== 'poll') {
+            if (
+                $post->post_type !==
+                'poll'
+            ) {
                 continue;
             }
 
-            $totalVotes = $post->pollVotes->count();
+            $totalVotes =
+                $post
+                    ->pollVotes
+                    ->count();
 
-            $post->total_votes = $totalVotes;
+            $post->total_votes =
+                $totalVotes;
 
-            $post->has_voted = $post->pollVotes
-                ->where('user_id', Auth::id())
-                ->isNotEmpty();
+            $post->has_voted =
+                $post
+                    ->pollVotes
+                    ->where(
+                        'user_id',
+                        Auth::id()
+                    )
+                    ->isNotEmpty();
 
-            foreach ($post->pollOptions as $option) {
+            foreach (
+                $post->pollOptions as $option
+            ) {
 
-                $voteCount = $option->votes->count();
+                $voteCount =
+                    $option
+                        ->votes
+                        ->count();
 
-                $option->vote_count = $voteCount;
+                $option->vote_count =
+                    $voteCount;
 
-                $option->percentage = $totalVotes > 0
-                    ? round(($voteCount / $totalVotes) * 100)
-                    : 0;
+                $option->percentage =
+                    $totalVotes > 0
+                        ? round(
+                            (
+                                $voteCount /
+                                $totalVotes
+                            ) * 100
+                        )
+                        : 0;
             }
         }
 
-        $categories = ForumCategory::orderBy('name')->get();
+        /*
+        |--------------------------------------------------------------------------
+        | Categories
+        |--------------------------------------------------------------------------
+        */
+
+        $categories =
+            ForumCategory::orderBy(
+                'name'
+            )->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Useful Links
+        |--------------------------------------------------------------------------
+        |
+        | Useful Links are stored separately from forum discussions.
+        | They are always displayed above the discussion feed.
+        |
+        */
+
+        $usefulLinks =
+            UsefulLink::query()
+                ->orderBy(
+                    'title'
+                )
+                ->get();
 
         return view(
-
             'member.forums.index',
-
             compact(
-
                 'posts',
-
-                'categories'
-
+                'categories',
+                'usefulLinks'
             )
-
         );
     }
 
@@ -154,22 +224,29 @@ class ForumController extends Controller
         StoreForumPostRequest $request,
         ForumContentFilterService $contentFilter
     ) {
-        $validated = $request->validated();
+        $validated =
+            $request->validated();
 
-        $validated['title'] = $contentFilter->censor(
-            $validated['title']
-        );
-
-        $validated['body'] = $contentFilter->censor(
-            $validated['body']
-        );
-
-        if (! empty($validated['options'])) {
-
-            $validated['options'] = $contentFilter->censorMany(
-                $validated['options']
+        $validated['title'] =
+            $contentFilter->censor(
+                $validated['title']
             );
 
+        $validated['body'] =
+            $contentFilter->censor(
+                $validated['body']
+            );
+
+        if (
+            ! empty(
+                $validated['options']
+            )
+        ) {
+
+            $validated['options'] =
+                $contentFilter->censorMany(
+                    $validated['options']
+                );
         }
 
         /*
@@ -178,14 +255,22 @@ class ForumController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($validated['post_type'] === 'poll') {
+        if (
+            $validated['post_type'] ===
+            'poll'
+        ) {
 
-            $user = Auth::user();
+            $user =
+                Auth::user();
+
             $canCreatePoll =
                 $user->role === 'admin'
-                || (
-                    $user->role === 'officer'
-                    && in_array(
+                ||
+                (
+                    $user->role ===
+                        'officer'
+                    &&
+                    in_array(
                         $user->officer_position,
                         [
                             'president',
@@ -196,91 +281,122 @@ class ForumController extends Controller
                     )
                 );
 
-            abort_if(! $canCreatePoll, 403);
+            abort_if(
+                ! $canCreatePoll,
+                403
+            );
         }
 
-        DB::transaction(function () use ($request, $validated) {
-
-            /*
-            |--------------------------------------------------------------------------
-            | Upload Image
-            |--------------------------------------------------------------------------
-            */
-
-            $imagePath = null;
-
-            if ($request->hasFile('image')) {
-
-                $imagePath = $request
-                    ->file('image')
-                    ->store(
-                        'forum-images',
-                        'public-bucket'
-                    );
-
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Create Post
-            |--------------------------------------------------------------------------
-            */
-
-            $post = ForumPost::create([
-
-                'user_id' => Auth::id(),
-
-                'forum_category_id' => $validated['forum_category_id'],
-
-                'post_type' => $validated['post_type'],
-
-                'title' => $validated['title'],
-
-                'body' => $validated['body'],
-
-                'image_path' => $imagePath,
-
-                'moderation_status' => 'visible',
-
-                'last_activity_at' => now(),
-
-            ]);
-
-            /*
-            |--------------------------------------------------------------------------
-            | Create Poll Options
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                $validated['post_type'] === 'poll' &&
-                ! empty($validated['options'])
+        DB::transaction(
+            function () use (
+                $request,
+                $validated
             ) {
 
-                foreach ($validated['options'] as $option) {
+                /*
+                |--------------------------------------------------------------------------
+                | Upload Image
+                |--------------------------------------------------------------------------
+                */
 
-                    $post->pollOptions()->create([
+                $imagePath =
+                    null;
 
-                        'option_text' => $option,
+                if (
+                    $request->hasFile(
+                        'image'
+                    )
+                ) {
+
+                    $imagePath =
+                        $request
+                            ->file(
+                                'image'
+                            )
+                            ->store(
+                                'forum-images',
+                                'public-bucket'
+                            );
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Create Post
+                |--------------------------------------------------------------------------
+                */
+
+                $post =
+                    ForumPost::create([
+
+                        'user_id' => Auth::id(),
+
+                        'forum_category_id' => $validated[
+                                'forum_category_id'
+                            ],
+
+                        'post_type' => $validated[
+                                'post_type'
+                            ],
+
+                        'title' => $validated[
+                                'title'
+                            ],
+
+                        'body' => $validated[
+                                'body'
+                            ],
+
+                        'image_path' => $imagePath,
+
+                        'moderation_status' => 'visible',
+
+                        'last_activity_at' => now(),
 
                     ]);
 
+                /*
+                |--------------------------------------------------------------------------
+                | Create Poll Options
+                |--------------------------------------------------------------------------
+                */
+
+                if (
+                    $validated[
+                        'post_type'
+                    ] === 'poll'
+                    &&
+                    ! empty(
+                        $validated[
+                            'options'
+                        ]
+                    )
+                ) {
+
+                    foreach (
+                        $validated[
+                            'options'
+                        ] as $option
+                    ) {
+
+                        $post
+                            ->pollOptions()
+                            ->create([
+
+                                'option_text' => $option,
+
+                            ]);
+                    }
                 }
-
             }
-
-        });
+        );
 
         return redirect()
-
-            ->route('forums.index')
-
+            ->route(
+                'forums.index'
+            )
             ->with(
-
                 'success',
-
                 'Discussion posted successfully.'
-
             );
     }
 
@@ -290,10 +406,15 @@ class ForumController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function show(ForumPost $forumPost)
-    {
-
-        abort_if($forumPost->moderation_status !== 'visible', 404);
+    public function show(
+        ForumPost $forumPost
+    ) {
+        abort_if(
+            $forumPost
+                ->moderation_status
+                !== 'visible',
+            404
+        );
 
         $forumPost->load([
 
@@ -302,13 +423,30 @@ class ForumController extends Controller
             'category',
 
             'comments' => function ($query) {
-                $query->where('moderation_status', 'visible')
+
+                $query
+                    ->where(
+                        'moderation_status',
+                        'visible'
+                    )
                     ->with([
+
                         'user.memberProfile',
-                        'replies' => function ($replyQuery) {
-                            $replyQuery->where('moderation_status', 'visible')
-                                ->with('user.memberProfile');
+
+                        'replies' => function (
+                            $replyQuery
+                        ) {
+
+                            $replyQuery
+                                ->where(
+                                    'moderation_status',
+                                    'visible'
+                                )
+                                ->with(
+                                    'user.memberProfile'
+                                );
                         },
+
                     ]);
             },
 
@@ -324,44 +462,57 @@ class ForumController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($forumPost->post_type === 'poll') {
+        if (
+            $forumPost->post_type ===
+            'poll'
+        ) {
 
-            $totalVotes = $forumPost->pollVotes->count();
+            $totalVotes =
+                $forumPost
+                    ->pollVotes
+                    ->count();
 
-            $forumPost->total_votes = $totalVotes;
+            $forumPost->total_votes =
+                $totalVotes;
 
-            $forumPost->has_voted = $forumPost->pollVotes
+            $forumPost->has_voted =
+                $forumPost
+                    ->pollVotes
+                    ->where(
+                        'user_id',
+                        Auth::id()
+                    )
+                    ->isNotEmpty();
 
-                ->where('user_id', Auth::id())
+            foreach (
+                $forumPost->pollOptions as $option
+            ) {
 
-                ->isNotEmpty();
+                $voteCount =
+                    $option
+                        ->votes
+                        ->count();
 
-            foreach ($forumPost->pollOptions as $option) {
+                $option->vote_count =
+                    $voteCount;
 
-                $voteCount = $option->votes->count();
-
-                $option->vote_count = $voteCount;
-
-                $option->percentage = $totalVotes > 0
-
-                    ? round(($voteCount / $totalVotes) * 100)
-
-                    : 0;
-
+                $option->percentage =
+                    $totalVotes > 0
+                        ? round(
+                            (
+                                $voteCount /
+                                $totalVotes
+                            ) * 100
+                        )
+                        : 0;
             }
-
         }
 
         return view(
-
             'member.forums.show',
-
             compact(
-
                 'forumPost'
-
             )
-
         );
     }
 
@@ -377,28 +528,40 @@ class ForumController extends Controller
         ForumContentFilterService $contentFilter
     ) {
         abort_if(
-            Auth::id() !== $forumPost->user_id,
+            Auth::id() !==
+                $forumPost->user_id,
             403
         );
 
-        $validated = $request->validated();
+        $validated =
+            $request->validated();
 
-        $validated['title'] = $contentFilter->censor(
-            $validated['title']
-        );
+        $validated['title'] =
+            $contentFilter->censor(
+                $validated['title']
+            );
 
-        $validated['body'] = $contentFilter->censor(
-            $validated['body']
-        );
+        $validated['body'] =
+            $contentFilter->censor(
+                $validated['body']
+            );
 
-        if ($request->hasFile('image')) {
+        if (
+            $request->hasFile(
+                'image'
+            )
+        ) {
 
-            if ($forumPost->image_path) {
+            if (
+                $forumPost->image_path
+            ) {
 
-                Storage::disk('public-bucket')
-                    ->delete(
-                        $forumPost->image_path
-                    );
+                Storage::disk(
+                    'public-bucket'
+                )->delete(
+                    $forumPost
+                        ->image_path
+                );
             }
 
             $forumPost->image_path =
@@ -411,13 +574,28 @@ class ForumController extends Controller
         }
 
         $forumPost->update([
-            'forum_category_id' => $validated['forum_category_id'],
-            'title' => $validated['title'],
-            'body' => $validated['body'],
-            'image_path' => $forumPost->image_path,
+
+            'forum_category_id' => $validated[
+                    'forum_category_id'
+                ],
+
+            'title' => $validated[
+                    'title'
+                ],
+
+            'body' => $validated[
+                    'body'
+                ],
+
+            'image_path' => $forumPost
+                ->image_path,
+
             'is_edited' => true,
+
             'edited_at' => now(),
+
             'last_activity_at' => now(),
+
         ]);
 
         return redirect()
@@ -432,25 +610,32 @@ class ForumController extends Controller
     }
 
     /*
-|--------------------------------------------------------------------------
-| Delete Post
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Delete Post
+    |--------------------------------------------------------------------------
+    */
 
-    public function destroy(ForumPost $forumPost)
-    {
-        $user = Auth::user();
+    public function destroy(
+        ForumPost $forumPost
+    ) {
+        $user =
+            Auth::user();
 
         abort_if(
-            Auth::id() !== $forumPost->user_id
-            && $user->role !== 'admin',
+            Auth::id() !==
+                $forumPost->user_id
+            &&
+            $user->role !==
+                'admin',
             403
         );
 
         $forumPost->delete();
 
         return redirect()
-            ->route('forums.index')
+            ->route(
+                'forums.index'
+            )
             ->with(
                 'success',
                 'Discussion deleted successfully.'

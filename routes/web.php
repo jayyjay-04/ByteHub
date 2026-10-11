@@ -30,6 +30,7 @@ use App\Http\Controllers\Member\RenewalController;
 use App\Http\Controllers\MemberEventController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UsefulLinkController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -1036,6 +1037,52 @@ Route::middleware([
     ->prefix('forums')
     ->name('forums.')
     ->group(function () {
+
+        /*
+|--------------------------------------------------------------------------
+| Useful Links Management
+|--------------------------------------------------------------------------
+|
+| Admin and officers may create, update, and delete Useful Links.
+| Regular members can only view them through the forum feed.
+|
+*/
+
+        Route::middleware(
+            'role:admin,officer'
+        )->group(function () {
+
+            Route::post(
+                '/useful-links',
+                [
+                    UsefulLinkController::class,
+                    'store',
+                ]
+            )->name(
+                'useful-links.store'
+            );
+
+            Route::put(
+                '/useful-links/{usefulLink}',
+                [
+                    UsefulLinkController::class,
+                    'update',
+                ]
+            )->name(
+                'useful-links.update'
+            );
+
+            Route::delete(
+                '/useful-links/{usefulLink}',
+                [
+                    UsefulLinkController::class,
+                    'destroy',
+                ]
+            )->name(
+                'useful-links.destroy'
+            );
+
+        });
 
         Route::get('/', [ForumController::class, 'index'])
             ->name('index');
