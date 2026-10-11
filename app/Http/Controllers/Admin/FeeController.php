@@ -21,85 +21,38 @@ class FeeController extends Controller
         $this->authorizeFeeManagement();
 
         $validated = $request->validate([
-            'title' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'description' => [
-                'required',
-                'string',
-            ],
-
-            'fee_type' => [
-                'required',
-                'in:membership,merchandise',
-            ],
-
-            'amount' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Duration
-            |--------------------------------------------------------------------------
-            |
-            | Membership duration is no longer based on a fixed number of months.
-            | Membership validity is controlled by the active Academic Period.
-            |
-            */
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'fee_type' => 'required|in:membership,merchandise',
+            'amount' => 'required|numeric|min:0',
 
             'duration_months' => [
                 'nullable',
-                'integer',
+                'required_if:fee_type,membership',
+                'in:5',
             ],
 
-            'due_date' => [
-                'required',
-                'date',
-            ],
-
-            'status' => [
-                'required',
-                'in:open,closed',
-            ],
+            'due_date' => 'required|date',
+            'status' => 'required|in:open,closed',
         ]);
 
         /*
         |--------------------------------------------------------------------------
         | Membership Fee Rules
         |--------------------------------------------------------------------------
-        |
-        | Membership price remains fixed at ₱50.
-        |
-        | duration_months is intentionally NULL because the membership expiration
-        | date will come from the active academic period instead.
-        |
         */
 
-        if (
-            $validated['fee_type'] ===
-            'membership'
-        ) {
-            $validated['duration_months'] = null;
+        if ($validated['fee_type'] === 'membership') {
 
+            $validated['duration_months'] = 5;
             $validated['amount'] = 50;
+
         } else {
+
             $validated['duration_months'] = null;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Creator
-        |--------------------------------------------------------------------------
-        */
-
-        $validated['created_by'] =
-            auth()->id();
+        $validated['created_by'] = auth()->id();
 
         /*
         |--------------------------------------------------------------------------
@@ -107,9 +60,7 @@ class FeeController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $fee = Fee::create(
-            $validated
-        );
+        $fee = Fee::create($validated);
 
         /*
         |--------------------------------------------------------------------------
@@ -127,18 +78,18 @@ class FeeController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $type =
-            ucfirst(
-                $fee->fee_type
-            );
+        $type = ucfirst($fee->fee_type);
 
         NotificationService::notifyMembers(
+
             "New {$type} Fee",
+
             '"'.$fee->title.'" is now available for payment.',
+
             'payment',
-            route(
-                'member.fees.index'
-            )
+
+            route('member.fees.index')
+
         );
 
         return redirect()
@@ -163,14 +114,11 @@ class FeeController extends Controller
     |
     */
 
-    public function show(
-        Fee $fee
-    ) {
+    public function show(Fee $fee)
+    {
         $this->authorizeFeeManagement();
 
-        return response()->json(
-            $fee
-        );
+        return response()->json($fee);
     }
 
     /*
@@ -186,53 +134,19 @@ class FeeController extends Controller
         $this->authorizeFeeManagement();
 
         $validated = $request->validate([
-            'title' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'description' => [
-                'required',
-                'string',
-            ],
-
-            'fee_type' => [
-                'required',
-                'in:membership,merchandise',
-            ],
-
-            'amount' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Duration
-            |--------------------------------------------------------------------------
-            |
-            | Kept nullable for database compatibility.
-            |
-            | It is no longer used to determine membership expiration.
-            |
-            */
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'fee_type' => 'required|in:membership,merchandise',
+            'amount' => 'required|numeric|min:0',
 
             'duration_months' => [
                 'nullable',
-                'integer',
+                'required_if:fee_type,membership',
+                'in:5',
             ],
 
-            'due_date' => [
-                'required',
-                'date',
-            ],
-
-            'status' => [
-                'required',
-                'in:open,closed',
-            ],
+            'due_date' => 'required|date',
+            'status' => 'required|in:open,closed',
         ]);
 
         /*
@@ -241,28 +155,13 @@ class FeeController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if (
-            $validated['fee_type'] ===
-            'membership'
-        ) {
-            /*
-            |--------------------------------------------------------------------------
-            | Membership Fee
-            |--------------------------------------------------------------------------
-            |
-            | Membership validity comes from:
-            |
-            | academic_periods.start_date
-            | academic_periods.end_date
-            |
-            | NOT from duration_months.
-            |
-            */
+        if ($validated['fee_type'] === 'membership') {
 
-            $validated['duration_months'] = null;
-
+            $validated['duration_months'] = 5;
             $validated['amount'] = 50;
+
         } else {
+
             $validated['duration_months'] = null;
         }
 
@@ -272,9 +171,7 @@ class FeeController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $fee->update(
-            $validated
-        );
+        $fee->update($validated);
 
         /*
         |--------------------------------------------------------------------------
@@ -305,9 +202,8 @@ class FeeController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function archive(
-        Fee $fee
-    ) {
+    public function archive(Fee $fee)
+    {
         $this->authorizeFeeManagement();
 
         /*
@@ -316,8 +212,7 @@ class FeeController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $feeTitle =
-            $fee->title;
+        $feeTitle = $fee->title;
 
         /*
         |--------------------------------------------------------------------------
@@ -386,15 +281,12 @@ class FeeController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function restore(
-        $id
-    ) {
+    public function restore($id)
+    {
         $this->authorizeFeeManagement();
 
         $fee = Fee::onlyTrashed()
-            ->findOrFail(
-                $id
-            );
+            ->findOrFail($id);
 
         /*
         |--------------------------------------------------------------------------
@@ -433,15 +325,12 @@ class FeeController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function forceDelete(
-        $id
-    ) {
+    public function forceDelete($id)
+    {
         $this->authorizePermanentDeletion();
 
         $fee = Fee::onlyTrashed()
-            ->findOrFail(
-                $id
-            );
+            ->findOrFail($id);
 
         /*
         |--------------------------------------------------------------------------
@@ -449,8 +338,7 @@ class FeeController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $feeTitle =
-            $fee->title;
+        $feeTitle = $fee->title;
 
         /*
         |--------------------------------------------------------------------------
@@ -467,8 +355,7 @@ class FeeController extends Controller
         */
 
         AuditTrailService::log(
-            'Permanently deleted fee: '.
-            $feeTitle
+            'Permanently deleted fee: '.$feeTitle
         );
 
         return redirect()
@@ -495,8 +382,7 @@ class FeeController extends Controller
 
     private function authorizeFeeManagement(): void
     {
-        $user =
-            auth()->user();
+        $user = auth()->user();
 
         /*
         |--------------------------------------------------------------------------
@@ -505,9 +391,9 @@ class FeeController extends Controller
         */
 
         if (
-            $user->role ===
-            'admin'
+            $user->role === 'admin'
         ) {
+
             return;
         }
 
@@ -519,9 +405,9 @@ class FeeController extends Controller
 
         if (
             $user->role === 'officer' &&
-            $user->officer_position ===
-            'treasurer'
+            $user->officer_position === 'treasurer'
         ) {
+
             return;
         }
 
@@ -539,13 +425,12 @@ class FeeController extends Controller
 
     private function authorizePermanentDeletion(): void
     {
-        $user =
-            auth()->user();
+        $user = auth()->user();
 
         if (
-            $user->role ===
-            'admin'
+            $user->role === 'admin'
         ) {
+
             return;
         }
 

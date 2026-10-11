@@ -26,11 +26,19 @@ class FeeManagementController extends Controller
 {
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Fee Management Dashboard
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
@@ -41,11 +49,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Dashboard Statistics
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -91,11 +107,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Records
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -109,11 +133,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Search
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -183,11 +215,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Year Level
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -215,11 +255,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Section
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -247,11 +295,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Fee Type
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -269,11 +325,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Method
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -291,11 +355,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Minimum Amount
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -321,11 +393,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Maximum Amount
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -351,11 +431,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Status
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -373,11 +461,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Submitted Date - From
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -397,11 +493,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Submitted Date - To
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -421,21 +525,39 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Sorting
 
+
+
         |--------------------------------------------------------------------------
 
+
+
         |
+
+
 
         | Pending payments always appear first.
 
+
+
         | The selected sort is applied within the pending
+
+
 
         | and non-pending groups.
 
+
+
         |
+
+
 
         */
 
@@ -443,9 +565,15 @@ class FeeManagementController extends Controller
 
             "CASE
 
+
+
                 WHEN payment_status = 'pending' THEN 0
 
+
+
                 ELSE 1
+
+
 
             END"
 
@@ -495,11 +623,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Dynamic Payment Filter Options
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -543,19 +679,35 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Fee Records
 
+
+
         |--------------------------------------------------------------------------
 
+
+
         |
+
+
 
         | Regular fees are stored in the fees table.
 
+
+
         | Paid event fees are stored directly in events.event_fee.
 
+
+
         |
+
+
 
         */
 
@@ -563,19 +715,35 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Regular Fee Records
 
+
+
         |--------------------------------------------------------------------------
 
+
+
         |
+
+
 
         | Event fees are handled separately because they are not stored
 
+
+
         | in the fees table.
 
+
+
         |
+
+
 
         */
 
@@ -639,11 +807,19 @@ class FeeManagementController extends Controller
 
             /*
 
+
+
             |--------------------------------------------------------------------------
+
+
 
             | Identify Regular Fee Records
 
+
+
             |--------------------------------------------------------------------------
+
+
 
             */
 
@@ -657,17 +833,31 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Paid Event Fee Records
 
+
+
         |--------------------------------------------------------------------------
 
+
+
         |
+
+
 
         | Only events with an actual fee greater than zero are included.
 
+
+
         |
+
+
 
         */
 
@@ -693,11 +883,19 @@ class FeeManagementController extends Controller
 
             /*
 
+
+
             |--------------------------------------------------------------------------
+
+
 
             | Event Fee Search
 
+
+
             |--------------------------------------------------------------------------
+
+
 
             */
 
@@ -717,11 +915,19 @@ class FeeManagementController extends Controller
 
             /*
 
+
+
             |--------------------------------------------------------------------------
+
+
 
             | Event Fee Status
 
+
+
             |--------------------------------------------------------------------------
+
+
 
             */
 
@@ -747,11 +953,19 @@ class FeeManagementController extends Controller
 
                     /*
 
+
+
                     |--------------------------------------------------------------------------
+
+
 
                     | Identify This As An Event Fee
 
+
+
                     |--------------------------------------------------------------------------
+
+
 
                     */
 
@@ -761,11 +975,19 @@ class FeeManagementController extends Controller
 
                     /*
 
+
+
                     |--------------------------------------------------------------------------
+
+
 
                     | Use Event Fee As Fee Amount
 
+
+
                     |--------------------------------------------------------------------------
+
+
 
                     */
 
@@ -773,19 +995,35 @@ class FeeManagementController extends Controller
 
                     /*
 
+
+
                     |--------------------------------------------------------------------------
+
+
 
                     | Event Payment Deadline
 
+
+
                     |--------------------------------------------------------------------------
 
+
+
                     |
+
+
 
                     | Paid pre-registration events have a registration fee
 
+
+
                     | deadline. If none exists, use the event date.
 
+
+
                     |
+
+
 
                     */
 
@@ -805,17 +1043,31 @@ class FeeManagementController extends Controller
 
                     /*
 
+
+
                     |--------------------------------------------------------------------------
+
+
 
                     | Convert Event Registration Status
 
+
+
                     |--------------------------------------------------------------------------
 
+
+
                     |
+
+
 
                     | Fee Management uses open/closed.
 
+
+
                     |
+
+
 
                     */
 
@@ -835,11 +1087,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Combine Fee Records And Event Fee Records
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -857,19 +1117,35 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Archived Regular Fees
 
+
+
         |--------------------------------------------------------------------------
 
+
+
         |
+
+
 
         | Event fees are not included here because Event Management owns
 
+
+
         | event archiving.
 
+
+
         |
+
+
 
         */
 
@@ -883,11 +1159,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Expense Records
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -1027,11 +1311,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment QR
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -1039,11 +1331,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Return Dashboard
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -1087,11 +1387,19 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | View Payment Details
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
@@ -1118,202 +1426,113 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Approve Payment
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
     public function approve(MembershipPayment $payment)
     {
-
         $this->authorizeFinancialManagement();
 
-        if (
-            $payment->fee_type === 'membership' &&
-            ! AcademicPeriod::where(
+        if ($payment->payment_status !== 'pending') {
+            return back()->with(
+                'error',
+                'Only pending payments can be approved.'
+            );
+        }
+
+        $academicPeriod = null;
+
+        if ($payment->fee_type === 'membership') {
+            $academicPeriod = AcademicPeriod::where(
                 'is_active',
                 true
-            )->exists()
-        ) {
-            return back()->with(
-                'error',
-                'No active academic period is configured. Please set an active academic year and semester in Admin Settings before approving a membership.'
-            );
+            )->first();
+
+            if (! $academicPeriod) {
+                return back()->with(
+                    'error',
+                    'No active academic period is configured. Please set an active academic year and semester in Admin Settings before approving a membership.'
+                );
+            }
+
+            if (! $academicPeriod->end_date) {
+                return back()->with(
+                    'error',
+                    'The active academic period does not have an end date. Please configure its end date before approving a membership.'
+                );
+            }
+
+            if ($academicPeriod->end_date->copy()->endOfDay()->isPast()) {
+                return back()->with(
+                    'error',
+                    'The active academic period has already ended. Please activate the correct academic period before approving a membership.'
+                );
+            }
         }
-
-        if ($payment->payment_status !== 'pending') {
-
-            return back()->with(
-
-                'error',
-
-                'Only pending payments can be approved.'
-
-            );
-
-        }
-
-        /*
-
-        |--------------------------------------------------------------------------
-
-        | Lock Membership ID Generation
-
-        |--------------------------------------------------------------------------
-
-        |
-
-        | The lock is acquired BEFORE the transaction.
-
-        | This prevents multiple requests from generating the same
-
-        | membership ID at the same time.
-
-        |
-
-        */
 
         $lockName = 'bytehub_membership_id_generation';
+        $lockAcquired = false;
 
-        $lock = DB::selectOne(
-
-            'SELECT GET_LOCK(?, 10) AS acquired',
-
-            [$lockName]
-
-        );
-
-        if (! $lock || ! $lock->acquired) {
-
-            return back()->with(
-
-                'error',
-
-                'The membership ID generator is currently busy. Please try again.'
-
+        if ($payment->fee_type === 'membership') {
+            $lock = DB::selectOne(
+                'SELECT GET_LOCK(?, 10) AS acquired',
+                [$lockName]
             );
 
+            if (! $lock || ! $lock->acquired) {
+                return back()->with(
+                    'error',
+                    'The membership ID generator is currently busy. Please try again.'
+                );
+            }
+
+            $lockAcquired = true;
         }
 
         try {
-
-            DB::transaction(function () use ($payment) {
-
+            DB::transaction(function () use ($payment, $academicPeriod) {
                 $payment->update([
-
                     'payment_status' => 'approved',
-
                     'approved_by' => auth()->id(),
-
                     'approved_at' => now(),
-
+                    'rejection_reason' => null,
                 ]);
 
                 if ($payment->fee_type === 'membership') {
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Active Academic Period
-                    |--------------------------------------------------------------------------
-                    */
-
-                    $academicPeriod = AcademicPeriod::where(
-                        'is_active',
-                        true
-                    )->first();
-
-                    if (! $academicPeriod) {
-                        throw new \RuntimeException(
-                            'No active academic period has been configured.'
-                        );
-                    }
-
-                    if (! $academicPeriod->end_date) {
-                        throw new \RuntimeException(
-                            'The active academic period does not have an end date.'
-                        );
-                    }
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Membership Validity
-                    |--------------------------------------------------------------------------
-                    |
-                    | Membership begins when the payment is approved and ends when the
-                    | current academic period ends.
-                    |
-                    */
-
                     $startDate = now();
-
-                    $endDate = $academicPeriod
-                        ->end_date
-                        ->copy()
-                        ->endOfDay();
-
-                    if ($endDate->isPast()) {
-                        throw new \RuntimeException(
-                            'The active academic period has already ended.'
-                        );
-                    }
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Save Membership Dates
-                    |--------------------------------------------------------------------------
-                    */
+                    $endDate = $academicPeriod->end_date->copy()->endOfDay();
 
                     $payment->update([
                         'membership_started_at' => $startDate,
-
                         'membership_expires_at' => $endDate,
                     ]);
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Activate User
-                    |--------------------------------------------------------------------------
-                    */
 
                     $payment->user->update([
                         'role' => 'member',
                         'status' => 'active',
                     ]);
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Generate Membership Assets
-                    |--------------------------------------------------------------------------
-                    */
-
-                    $this->generateMembershipAssets(
-                        $payment
-                    );
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Refresh Models
-                    |--------------------------------------------------------------------------
-                    */
+                    $this->generateMembershipAssets($payment);
 
                     $payment->refresh();
-
                     $payment->user->refresh();
 
                     if ($payment->user->memberProfile) {
-                        $payment->user
-                            ->memberProfile
-                            ->refresh();
+                        $payment->user->memberProfile->refresh();
                     }
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Record Membership History
-                    |--------------------------------------------------------------------------
-                    */
 
                     MembershipHistoryService::record(
                         $payment->user,
@@ -1322,100 +1541,62 @@ class FeeManagementController extends Controller
                 }
 
                 NotificationService::notifyUser(
-
                     $payment->user_id,
-
                     'Payment Approved',
-
-                    'Your '.
-
-                    ucfirst($payment->fee_type).
-
-                    ' payment has been approved.',
-
+                    'Your '.ucfirst($payment->fee_type).' payment has been approved.',
                     'payment',
-
                     route('member.fees.index')
-
                 );
 
                 try {
-
-                    Mail::to(
-
-                        $payment->user->email
-
-                    )->send(
-
-                        new PaymentApprovedMail(
-
-                            $payment
-
-                        )
-
+                    Mail::to($payment->user->email)->send(
+                        new PaymentApprovedMail($payment)
                     );
-
                 } catch (\Throwable $e) {
-
                     \Log::error(
-
                         'Payment approval email failed.',
-
                         [
-
                             'payment_id' => $payment->id,
-
                             'user_id' => $payment->user_id,
-
                             'error' => $e->getMessage(),
-
                         ]
-
                     );
-
                 }
-
             });
-
         } finally {
-
-            DB::selectOne(
-
-                'SELECT RELEASE_LOCK(?) AS released',
-
-                [$lockName]
-
-            );
-
+            if ($lockAcquired) {
+                DB::selectOne(
+                    'SELECT RELEASE_LOCK(?) AS released',
+                    [$lockName]
+                );
+            }
         }
 
-        AuditTrailService::log(
-
-            'Approved a payment'
-
-        );
+        AuditTrailService::log('Approved a payment');
 
         return redirect()
-
             ->route('admin.fees.index')
-
             ->with(
-
                 'success',
-
                 'Payment approved successfully.'
-
             );
-
     }
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Reject Payment
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
@@ -1557,11 +1738,19 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Archive Payment
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
@@ -1609,11 +1798,19 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Archived Payments
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
@@ -1652,11 +1849,19 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Restore Archived Payment
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
@@ -1689,11 +1894,19 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Permanently Delete Archived Payment
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
@@ -1732,11 +1945,19 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Update Payment
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
@@ -1745,16 +1966,6 @@ class FeeManagementController extends Controller
         MembershipPayment $payment
     ) {
         $this->authorizeFinancialManagement();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Prevent Rejected Payment From Being Approved
-        |--------------------------------------------------------------------------
-        |
-        | A rejected membership payment must be resubmitted by the applicant
-        | before it can be approved again.
-        |
-        */
 
         if (
             $payment->payment_status === 'rejected' &&
@@ -1766,29 +1977,13 @@ class FeeManagementController extends Controller
             );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Validation
-        |--------------------------------------------------------------------------
-        */
-
         $request->validate([
             'fee_type' => 'required|in:membership,event,merchandise,organization_dues,other',
-
             'amount' => 'required|numeric|min:0',
-
             'payment_status' => 'required|in:pending,approved,rejected',
-
             'remarks' => 'nullable|string',
-
             'rejection_reason' => 'nullable|string|max:1000',
         ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Rejection Reason Required
-        |--------------------------------------------------------------------------
-        */
 
         if (
             $request->payment_status === 'rejected' &&
@@ -1801,30 +1996,13 @@ class FeeManagementController extends Controller
                 ->withInput();
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Determine If Membership Generation Is Required
-        |--------------------------------------------------------------------------
-        */
-
         $requiresMembershipGeneration =
             $request->payment_status === 'approved' &&
             $request->fee_type === 'membership';
 
-        /*
-        |--------------------------------------------------------------------------
-        | Validate Active Academic Period
-        |--------------------------------------------------------------------------
-        |
-        | Membership approval is not allowed unless there is an active academic
-        | period with a valid end date.
-        |
-        */
-
         $academicPeriod = null;
 
         if ($requiresMembershipGeneration) {
-
             $academicPeriod = AcademicPeriod::where(
                 'is_active',
                 true
@@ -1844,13 +2022,7 @@ class FeeManagementController extends Controller
                 );
             }
 
-            if (
-                $academicPeriod
-                    ->end_date
-                    ->copy()
-                    ->endOfDay()
-                    ->isPast()
-            ) {
+            if ($academicPeriod->end_date->copy()->endOfDay()->isPast()) {
                 return back()->with(
                     'error',
                     'The active academic period has already ended. Please activate the correct academic period before approving a membership.'
@@ -1858,294 +2030,111 @@ class FeeManagementController extends Controller
             }
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Membership ID Generation Lock
-        |--------------------------------------------------------------------------
-        */
-
-        $lockName =
-            'bytehub_membership_id_generation';
+        $lockName = 'bytehub_membership_id_generation';
+        $lockAcquired = false;
 
         if ($requiresMembershipGeneration) {
-
             $lock = DB::selectOne(
                 'SELECT GET_LOCK(?, 10) AS acquired',
                 [$lockName]
             );
 
-            if (
-                ! $lock ||
-                ! $lock->acquired
-            ) {
+            if (! $lock || ! $lock->acquired) {
                 return back()->with(
                     'error',
                     'The membership ID generator is currently busy. Please try again.'
                 );
             }
+
+            $lockAcquired = true;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Update Payment
-        |--------------------------------------------------------------------------
-        */
-
         try {
+            DB::transaction(function () use (
+                $request,
+                $payment,
+                $academicPeriod
+            ) {
+                $payment->update([
+                    'fee_type' => $request->fee_type,
+                    'amount' => $request->amount,
+                    'payment_status' => $request->payment_status,
+                    'remarks' => $request->remarks,
+                    'rejection_reason' => $request->rejection_reason,
+                ]);
 
-            DB::transaction(
-                function () use (
-                    $request,
-                    $payment,
-                    $academicPeriod
-                ) {
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Update Basic Payment Information
-                    |--------------------------------------------------------------------------
-                    */
-
+                if ($request->payment_status === 'approved') {
                     $payment->update([
-                        'fee_type' => $request->fee_type,
-
-                        'amount' => $request->amount,
-
-                        'payment_status' => $request->payment_status,
-
-                        'remarks' => $request->remarks,
-
-                        'rejection_reason' => $request->rejection_reason,
+                        'approved_by' => auth()->id(),
+                        'approved_at' => now(),
+                        'rejection_reason' => null,
                     ]);
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Approved Payment
-                    |--------------------------------------------------------------------------
-                    */
-
-                    if (
-                        $request->payment_status ===
-                        'approved'
-                    ) {
+                    if ($payment->fee_type === 'membership') {
+                        $startDate = now();
+                        $endDate = $academicPeriod->end_date->copy()->endOfDay();
 
                         $payment->update([
-                            'approved_by' => auth()->id(),
-
-                            'approved_at' => now(),
-
-                            'rejection_reason' => null,
+                            'membership_started_at' => $startDate,
+                            'membership_expires_at' => $endDate,
                         ]);
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Approved Membership Payment
-                        |--------------------------------------------------------------------------
-                        */
-
-                        if (
-                            $payment->fee_type ===
-                            'membership'
-                        ) {
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Membership Validity
-                            |--------------------------------------------------------------------------
-                            |
-                            | The old:
-                            |
-                            | approval date + 5 months
-                            |
-                            | rule is no longer used.
-                            |
-                            | Membership now begins upon approval and expires at
-                            | the end of the CURRENT ACTIVE ACADEMIC PERIOD.
-                            |
-                            */
-
-                            $startDate =
-                                now();
-
-                            $endDate =
-                                $academicPeriod
-                                    ->end_date
-                                    ->copy()
-                                    ->endOfDay();
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Save Membership Dates
-                            |--------------------------------------------------------------------------
-                            */
-
-                            $payment->update([
-                                'membership_started_at' => $startDate,
-
-                                'membership_expires_at' => $endDate,
-                            ]);
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Activate Account
-                            |--------------------------------------------------------------------------
-                            */
-
-                            $payment->user->update([
-                                'role' => 'member',
-
-                                'status' => 'active',
-                            ]);
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Generate Membership ID / QR
-                            |--------------------------------------------------------------------------
-                            */
-
-                            $this->generateMembershipAssets(
-                                $payment
-                            );
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Refresh Models
-                            |--------------------------------------------------------------------------
-                            */
-
-                            $payment->refresh();
-
-                            $payment->user->refresh();
-
-                            if (
-                                $payment
-                                    ->user
-                                    ->memberProfile
-                            ) {
-                                $payment
-                                    ->user
-                                    ->memberProfile
-                                    ->refresh();
-                            }
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Membership History
-                            |--------------------------------------------------------------------------
-                            |
-                            | Adds the member to the current Academic Year /
-                            | Semester archive.
-                            |
-                            */
-
-                            MembershipHistoryService::record(
-                                $payment->user,
-                                $payment
-                            );
-                        }
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Approval Notification
-                        |--------------------------------------------------------------------------
-                        */
-
-                        NotificationService::notifyUser(
-                            $payment->user_id,
-                            'Payment Approved',
-                            'Your '.
-                                ucfirst(
-                                    $payment->fee_type
-                                ).
-                                ' payment has been approved.',
-                            'payment',
-                            route(
-                                'member.fees.index'
-                            )
-                        );
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Rejected Payment
-                        |--------------------------------------------------------------------------
-                        */
-
-                    } elseif (
-                        $request->payment_status ===
-                        'rejected'
-                    ) {
-
-                        $payment->update([
-                            'approved_by' => null,
-
-                            'approved_at' => null,
+                        $payment->user->update([
+                            'role' => 'member',
+                            'status' => 'active',
                         ]);
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Rejection Notification
-                        |--------------------------------------------------------------------------
-                        */
+                        $this->generateMembershipAssets($payment);
 
-                        NotificationService::notifyUser(
-                            $payment->user_id,
-                            'Payment Rejected',
-                            'Your '.
-                                ucfirst(
-                                    $payment->fee_type
-                                ).
-                                ' payment has been rejected. Reason: '.
-                                $request->rejection_reason,
-                            'payment',
-                            route(
-                                'member.fees.index'
-                            )
-                        );
+                        $payment->refresh();
+                        $payment->user->refresh();
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Membership Rejection
-                        |--------------------------------------------------------------------------
-                        */
-
-                        if (
-                            $payment->fee_type ===
-                            'membership'
-                        ) {
-                            $payment->user->update([
-                                'role' => 'applicant',
-
-                                'status' => 'pending',
-                            ]);
+                        if ($payment->user->memberProfile) {
+                            $payment->user->memberProfile->refresh();
                         }
 
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Pending Payment
-                        |--------------------------------------------------------------------------
-                        */
+                        MembershipHistoryService::record(
+                            $payment->user,
+                            $payment
+                        );
+                    }
 
-                    } else {
+                    NotificationService::notifyUser(
+                        $payment->user_id,
+                        'Payment Approved',
+                        'Your '.ucfirst($payment->fee_type).' payment has been approved.',
+                        'payment',
+                        route('member.fees.index')
+                    );
+                } elseif ($request->payment_status === 'rejected') {
+                    $payment->update([
+                        'approved_by' => null,
+                        'approved_at' => null,
+                    ]);
 
-                        $payment->update([
-                            'approved_by' => null,
+                    NotificationService::notifyUser(
+                        $payment->user_id,
+                        'Payment Rejected',
+                        'Your '.ucfirst($payment->fee_type).' payment has been rejected. Reason: '.$request->rejection_reason,
+                        'payment',
+                        route('member.fees.index')
+                    );
 
-                            'approved_at' => null,
+                    if ($payment->fee_type === 'membership') {
+                        $payment->user->update([
+                            'role' => 'applicant',
+                            'status' => 'pending',
                         ]);
                     }
+                } else {
+                    $payment->update([
+                        'approved_by' => null,
+                        'approved_at' => null,
+                    ]);
                 }
-            );
-
+            });
         } finally {
-
-            /*
-            |--------------------------------------------------------------------------
-            | Release Membership ID Lock
-            |--------------------------------------------------------------------------
-            */
-
-            if ($requiresMembershipGeneration) {
-
+            if ($lockAcquired) {
                 DB::selectOne(
                     'SELECT RELEASE_LOCK(?) AS released',
                     [$lockName]
@@ -2153,36 +2142,16 @@ class FeeManagementController extends Controller
             }
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Audit Trail
-        |--------------------------------------------------------------------------
-        */
+        $auditAction = match ($request->payment_status) {
+            'approved' => 'Approved a payment',
+            'rejected' => 'Rejected a payment',
+            default => 'Updated a payment',
+        };
 
-        $auditAction =
-            match ($request->payment_status) {
-
-                'approved' => 'Approved a payment',
-
-                'rejected' => 'Rejected a payment',
-
-                default => 'Updated a payment',
-            };
-
-        AuditTrailService::log(
-            $auditAction
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Redirect
-        |--------------------------------------------------------------------------
-        */
+        AuditTrailService::log($auditAction);
 
         return redirect()
-            ->route(
-                'admin.fees.index'
-            )
+            ->route('admin.fees.index')
             ->with(
                 'success',
                 'Payment updated successfully.'
@@ -2191,11 +2160,19 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Export Payment Records
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     */
 
@@ -2217,11 +2194,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Search
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2291,11 +2276,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Year
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2323,11 +2316,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Section
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2355,11 +2356,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Fee Type
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2377,11 +2386,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Payment Method
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2399,11 +2416,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Amount Minimum
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2429,11 +2454,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Amount Maximum
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2459,11 +2492,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Status
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2481,11 +2522,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Submitted Date Range
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2519,21 +2568,39 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Sorting
 
+
+
         |--------------------------------------------------------------------------
 
+
+
         |
+
+
 
         | Pending payments always appear first in exported records too.
 
+
+
         | The selected sort is applied within the pending and
+
+
 
         | non-pending groups.
 
+
+
         |
+
+
 
         */
 
@@ -2541,9 +2608,15 @@ class FeeManagementController extends Controller
 
             "CASE
 
+
+
                 WHEN payment_status = 'pending' THEN 0
 
+
+
                 ELSE 1
+
+
 
             END"
 
@@ -2593,11 +2666,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | CSV File
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2625,7 +2706,7 @@ class FeeManagementController extends Controller
 
             $file = fopen(
 
-                'php\://output',
+                'php://output',
 
                 'w'
 
@@ -2671,17 +2752,31 @@ class FeeManagementController extends Controller
 
                 /*
 
+
+
                 |--------------------------------------------------------------------------
+
+
 
                 | Member Name
 
+
+
                 |--------------------------------------------------------------------------
 
+
+
                 |
+
+
 
                 | Display as Last Name, First Name.
 
+
+
                 |
+
+
 
                 */
 
@@ -2721,7 +2816,7 @@ class FeeManagementController extends Controller
 
                         str_replace(
 
-                            '\_',
+                            '\\\_',
 
                             ' ',
 
@@ -2807,11 +2902,19 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
 \|--------------------------------------------------------------------------
+
+
 
 \| Generate Membership Assets
 
+
+
 \|--------------------------------------------------------------------------
+
+
 
 */
 
@@ -2835,11 +2938,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Skip If Membership Assets Already Exist
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2859,29 +2970,55 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Generate Membership ID
 
+
+
         |--------------------------------------------------------------------------
 
+
+
         |
+
+
 
         | The caller acquires the MySQL named lock before this method
 
+
+
         | is executed. This means only one request can generate a
+
+
 
         | membership ID at a time.
 
+
+
         |
+
+
 
         | withTrashed() is required because membership_id is UNIQUE
 
+
+
         | in the database. Soft-deleted profiles still occupy their
+
+
 
         | membership IDs and therefore must be considered unavailable.
 
+
+
         |
+
+
 
         */
 
@@ -2909,19 +3046,35 @@ class FeeManagementController extends Controller
 
             /*
 
+
+
             |--------------------------------------------------------------------------
+
+
 
             | Final Availability Check
 
+
+
             |--------------------------------------------------------------------------
 
+
+
             |
+
+
 
             | Check active AND soft-deleted profiles because the database
 
+
+
             | unique constraint applies to both.
 
+
+
             |
+
+
 
             */
 
@@ -2949,11 +3102,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Generate QR Token
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -2985,11 +3146,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Generate QR Image
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -3025,11 +3194,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Log Generated Membership ID
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -3057,11 +3234,19 @@ class FeeManagementController extends Controller
 
         /*
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         | Save Membership Assets
 
+
+
         |--------------------------------------------------------------------------
+
+
 
         */
 
@@ -3079,17 +3264,31 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Authorization: Financial Viewing
 
+
+
     |--------------------------------------------------------------------------
 
+
+
     |
+
+
 
     | Admin, President and Treasurer have financial oversight access.
 
+
+
     |
+
+
 
     */
 
@@ -3136,17 +3335,31 @@ class FeeManagementController extends Controller
 
     /*
 
+
+
     |--------------------------------------------------------------------------
+
+
 
     | Authorization: Financial Management
 
+
+
     |--------------------------------------------------------------------------
 
+
+
     |
+
+
 
     | Only Admin and Treasurer can modify financial records.
 
+
+
     |
+
+
 
     */
 
