@@ -36,7 +36,7 @@ class EventCertificateController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Event Must Be Finished
+        | Finished Event Required
         |--------------------------------------------------------------------------
         */
 
@@ -115,7 +115,7 @@ class EventCertificateController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Create / Retrieve Certificate Record
+        | Certificate Number
         |--------------------------------------------------------------------------
         */
 
@@ -138,6 +138,12 @@ class EventCertificateController extends Controller
                 '0',
                 STR_PAD_LEFT
             );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create / Reuse Certificate Record
+        |--------------------------------------------------------------------------
+        */
 
         $certificate =
             EventCertificate::firstOrCreate(
@@ -162,9 +168,9 @@ class EventCertificateController extends Controller
         */
 
         $templatePath =
-    app_path(
-        'certificates/templates/event-participation-template.pdf'
-    );
+            app_path(
+                'certificates/templates/event-participation-template.pdf'
+            );
 
         abort_unless(
             file_exists($templatePath),
@@ -204,6 +210,10 @@ class EventCertificateController extends Controller
         |--------------------------------------------------------------------------
         | Generated Date
         |--------------------------------------------------------------------------
+        |
+        | We use the original issuance date.
+        | Re-downloading the certificate does not change this.
+        |
         */
 
         $generatedDate =
@@ -215,16 +225,12 @@ class EventCertificateController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Generate PDF
+        | Create PDF
         |--------------------------------------------------------------------------
         */
 
         $pdf =
-            new Fpdi(
-                'L',
-                'mm',
-                'A4'
-            );
+            new Fpdi;
 
         $pdf->SetAutoPageBreak(
             false
@@ -232,7 +238,7 @@ class EventCertificateController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Import Template
+        | Import Existing Certificate Template
         |--------------------------------------------------------------------------
         */
 
@@ -270,32 +276,39 @@ class EventCertificateController extends Controller
         |--------------------------------------------------------------------------
         | Recipient Name
         |--------------------------------------------------------------------------
+        |
+        | Large serif font.
+        | Positioned directly above the decorative center line.
+        |
         */
 
-        $this->writeCenteredText(
+        $this->writeRecipientName(
             $pdf,
             $memberName,
-            40,
-            107,
-            217,
-            20,
-            12
+            54,
+            111.5,
+            189,
+            25,
+            15
         );
 
         /*
         |--------------------------------------------------------------------------
         | Membership ID
         |--------------------------------------------------------------------------
+        |
+        | Positioned directly above the Membership ID blank line.
+        |
         */
 
-        $this->writeText(
+        $this->writeFieldText(
             $pdf,
             (string) $memberProfile->membership_id,
-            211,
-            128.5,
-            38,
-            10,
-            7
+            210.5,
+            130.0,
+            39,
+            12,
+            9
         );
 
         /*
@@ -304,14 +317,14 @@ class EventCertificateController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $this->writeText(
+        $this->writeFieldText(
             $pdf,
             $event->title,
-            143,
-            158.5,
-            48,
-            10,
-            6
+            141.5,
+            159.7,
+            56,
+            11,
+            8
         );
 
         /*
@@ -320,14 +333,14 @@ class EventCertificateController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $this->writeText(
+        $this->writeFieldText(
             $pdf,
             $eventDate,
-            143,
-            166.2,
-            48,
-            9,
-            6
+            141.5,
+            167.4,
+            56,
+            10,
+            8
         );
 
         /*
@@ -335,7 +348,7 @@ class EventCertificateController extends Controller
         | Generated Date
         |--------------------------------------------------------------------------
         |
-        | Cover the template placeholder before printing the actual date.
+        | Cover the original [00/00/0000] placeholder first.
         |
         */
 
@@ -346,21 +359,20 @@ class EventCertificateController extends Controller
         );
 
         $pdf->Rect(
-            149,
-            188.1,
-            29,
-            5,
+            149.5,
+            187.9,
+            30,
+            5.5,
             'F'
         );
 
-        $this->writeText(
+        $this->writeGeneratedDate(
             $pdf,
             $generatedDate,
-            151,
-            188.2,
-            25,
-            7,
-            6
+            148.5,
+            187.9,
+            32,
+            8
         );
 
         /*
@@ -370,24 +382,24 @@ class EventCertificateController extends Controller
         */
 
         $pdf->SetTextColor(
-            80,
-            80,
-            80
+            70,
+            70,
+            70
         );
 
         $pdf->SetFont(
             'Helvetica',
             '',
-            7
+            8
         );
 
         $pdf->SetXY(
-            218,
-            16
+            202,
+            16.5
         );
 
         $pdf->Cell(
-            60,
+            75,
             4,
             $this->pdfText(
                 'Certificate No: '.
@@ -400,7 +412,7 @@ class EventCertificateController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Download File
+        | Safe Download Filename
         |--------------------------------------------------------------------------
         */
 
@@ -429,10 +441,22 @@ class EventCertificateController extends Controller
             ).
             '.pdf';
 
+        /*
+        |--------------------------------------------------------------------------
+        | Generate PDF Content
+        |--------------------------------------------------------------------------
+        */
+
         $pdfContent =
             $pdf->Output(
                 'S'
             );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Download Response
+        |--------------------------------------------------------------------------
+        */
 
         return response(
             $pdfContent,
@@ -453,11 +477,14 @@ class EventCertificateController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Write Normal Text
+    | Recipient Name
     |--------------------------------------------------------------------------
+    |
+    | Times Bold Italic gives a more elegant certificate appearance.
+    |
     */
 
-    private function writeText(
+    private function writeRecipientName(
         Fpdi $pdf,
         string $text,
         float $x,
@@ -475,11 +502,17 @@ class EventCertificateController extends Controller
         $fontSize =
             $maximumFontSize;
 
+        /*
+        |--------------------------------------------------------------------------
+        | Automatically Shrink Long Names
+        |--------------------------------------------------------------------------
+        */
+
         do {
 
             $pdf->SetFont(
-                'Helvetica',
-                '',
+                'Times',
+                'BI',
                 $fontSize
             );
 
@@ -499,20 +532,38 @@ class EventCertificateController extends Controller
             $minimumFontSize
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Similar Blue Used By Template
+        |--------------------------------------------------------------------------
+        */
+
         $pdf->SetTextColor(
-            25,
-            25,
-            25
+            40,
+            73,
+            145
         );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Position
+        |--------------------------------------------------------------------------
+        */
 
         $pdf->SetXY(
             $x,
             $y
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Center Name
+        |--------------------------------------------------------------------------
+        */
+
         $pdf->Cell(
             $width,
-            5,
+            9,
             $text,
             0,
             0,
@@ -522,11 +573,18 @@ class EventCertificateController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Write Centered Recipient Name
+    | Certificate Field Text
     |--------------------------------------------------------------------------
+    |
+    | Used for:
+    |
+    | - Membership ID
+    | - Event Name
+    | - Event Date
+    |
     */
 
-    private function writeCenteredText(
+    private function writeFieldText(
         Fpdi $pdf,
         string $text,
         float $x,
@@ -543,6 +601,12 @@ class EventCertificateController extends Controller
 
         $fontSize =
             $maximumFontSize;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Auto Fit Text
+        |--------------------------------------------------------------------------
+        */
 
         do {
 
@@ -570,24 +634,36 @@ class EventCertificateController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | CS BYTE Blue
+        | Dark Text
         |--------------------------------------------------------------------------
         */
 
         $pdf->SetTextColor(
-            49,
-            82,
-            160
+            35,
+            35,
+            35
         );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Position
+        |--------------------------------------------------------------------------
+        */
 
         $pdf->SetXY(
             $x,
             $y
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Center Field Value
+        |--------------------------------------------------------------------------
+        */
+
         $pdf->Cell(
             $width,
-            10,
+            5,
             $text,
             0,
             0,
@@ -597,7 +673,54 @@ class EventCertificateController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Convert UTF-8 Text For FPDF Core Fonts
+    | Generated Date
+    |--------------------------------------------------------------------------
+    */
+
+    private function writeGeneratedDate(
+        Fpdi $pdf,
+        string $text,
+        float $x,
+        float $y,
+        float $width,
+        float $fontSize
+    ): void {
+
+        $text =
+            $this->pdfText(
+                $text
+            );
+
+        $pdf->SetFont(
+            'Times',
+            'B',
+            $fontSize
+        );
+
+        $pdf->SetTextColor(
+            45,
+            45,
+            45
+        );
+
+        $pdf->SetXY(
+            $x,
+            $y
+        );
+
+        $pdf->Cell(
+            $width,
+            5,
+            $text,
+            0,
+            0,
+            'C'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Convert UTF-8 For FPDF Core Fonts
     |--------------------------------------------------------------------------
     */
 
@@ -612,9 +735,8 @@ class EventCertificateController extends Controller
                 $text
             );
 
-        return $converted
-            !== false
-                ? $converted
-                : $text;
+        return $converted !== false
+            ? $converted
+            : $text;
     }
 }
