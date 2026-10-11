@@ -25,14 +25,14 @@
 
         </div>
 
-
         <!-- FORM -->
 
         <form id="editMemberForm" method="POST">
 
             @csrf
-
             @method('PUT')
+
+            <input type="hidden" id="transferPosition" name="transfer_position" value="0">
 
             <div class="px-5 py-5">
 
@@ -83,16 +83,13 @@
                             </div>
                         @endif
 
-
                         <!-- OFFICER POSITION -->
 
                         @if (auth()->user()->role === 'admin')
                             <div id="officerPositionContainer" class="hidden">
 
                                 <label for="editOfficerPosition" class="block text-[11px] mb-1">
-
                                     Officer Position
-
                                 </label>
 
                                 <select id="editOfficerPosition" name="officer_position"
@@ -124,9 +121,26 @@
 
                                 </select>
 
+                                <!-- POSITION TRANSFER NOTICE -->
+
+                                <div id="positionTransferNotice"
+                                    class="hidden mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3">
+
+                                    <p class="text-[11px] font-semibold text-amber-800">
+                                        Position currently occupied
+                                    </p>
+
+                                    <p id="positionTransferText" class="mt-1 text-[11px] leading-4 text-amber-700">
+                                    </p>
+
+                                    <p class="mt-2 text-[10px] text-amber-600">
+                                        Saving will transfer the position and change the current officer back to Member.
+                                    </p>
+
+                                </div>
+
                             </div>
                         @endif
-
 
                         <!-- ACCOUNT STATUS -->
 
@@ -138,9 +152,7 @@
 
                             <button type="button" id="toggleSuspendBtn" onclick="toggleSuspendStatus()"
                                 class="w-full border rounded-md px-3 py-2 text-[12px] bg-red-50 text-red-700 border-red-300 hover:bg-red-100 transition">
-
                                 Suspend Account
-
                             </button>
 
                             <input type="hidden" id="editStatus" name="status">
@@ -151,16 +163,13 @@
 
                 </div>
 
-
                 <!-- SAVE BUTTON -->
 
                 <div class="flex justify-end mt-5">
 
-                    <button type="submit"
+                    <button type="submit" id="saveMemberBtn"
                         class="bg-[#123f5e] text-white px-5 py-2 rounded-md text-[11px] hover:bg-[#0f3650] transition">
-
                         Save Changes
-
                     </button>
 
                 </div>
@@ -173,18 +182,21 @@
 
 </div>
 
-
 <script>
     let currentStatus = 'active';
-
     let currentRole = 'member';
+    let currentMemberProfileId = null;
+    let transferRequired = false;
 
+    const officerPositionHolders = @json($officerPositionHolders ?? []);
 
-    /*
-    |--------------------------------------------------------------------------
-    | Open Edit Member Modal
-    |--------------------------------------------------------------------------
-    */
+    const officerPositionLabels = {
+        president: 'President',
+        vice_president_internal: 'Vice President Internal',
+        secretary: 'Secretary',
+        treasurer: 'Treasurer',
+        pro: 'PRO',
+    };
 
     function openEditMemberModal(
         id,
@@ -200,275 +212,221 @@
         role,
         officerPosition
     ) {
+        currentMemberProfileId = Number(id);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Form Action
-        |--------------------------------------------------------------------------
-        */
+        document.getElementById('editMemberForm').action = '/admin/members/' + id;
 
-        document
-            .getElementById('editMemberForm')
-            .action = '/admin/members/' + id;
+        transferRequired = false;
+        document.getElementById('transferPosition').value = '0';
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Current Role
-        |--------------------------------------------------------------------------
-        */
-
-        const roleField =
-            document.getElementById('editRole');
+        const roleField = document.getElementById('editRole');
 
         if (roleField) {
-
             roleField.value = role;
-
             currentRole = role;
-
             roleField.disabled = false;
 
             roleField.onchange = function() {
-
                 currentRole = this.value;
-
                 updateOfficerPositionVisibility();
-
+                updatePositionTransferState();
             };
-
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Current Officer Position
-        |--------------------------------------------------------------------------
-        */
-
-        const officerPositionField =
-            document.getElementById('editOfficerPosition');
+        const officerPositionField = document.getElementById('editOfficerPosition');
 
         if (officerPositionField) {
+            officerPositionField.value = officerPosition || '';
 
-            officerPositionField.value =
-                officerPosition || '';
-
+            officerPositionField.onchange = function() {
+                updatePositionTransferState();
+            };
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Show / Hide Officer Position
-        |--------------------------------------------------------------------------
-        */
-
         updateOfficerPositionVisibility();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Current Status
-        |--------------------------------------------------------------------------
-        */
+        updatePositionTransferState();
 
         currentStatus = status;
 
-        document
-            .getElementById('editStatus')
-            .value = status;
-
+        document.getElementById('editStatus').value = status;
 
         updateSuspendButton();
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | Open Modal
-        |--------------------------------------------------------------------------
-        */
-
-        const modal =
-            document.getElementById('editMemberModal');
+        const modal = document.getElementById('editMemberModal');
 
         modal.classList.remove('hidden');
-
         modal.classList.add('flex');
 
         document.body.classList.add('overflow-hidden');
-
     }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Officer Position Visibility
-    |--------------------------------------------------------------------------
-    */
 
     function updateOfficerPositionVisibility() {
-
-        const container =
-            document.getElementById('officerPositionContainer');
-
-        const positionField =
-            document.getElementById('editOfficerPosition');
+        const container = document.getElementById('officerPositionContainer');
+        const positionField = document.getElementById('editOfficerPosition');
 
         if (!container || !positionField) {
-
             return;
-
         }
-
 
         if (currentRole === 'officer') {
-
             container.classList.remove('hidden');
-
             positionField.disabled = false;
-
         } else {
-
             container.classList.add('hidden');
-
             positionField.value = '';
-
             positionField.disabled = true;
-
+            resetTransferState();
         }
-
     }
 
+    function updatePositionTransferState() {
+        const positionField = document.getElementById('editOfficerPosition');
+        const transferInput = document.getElementById('transferPosition');
+        const notice = document.getElementById('positionTransferNotice');
+        const noticeText = document.getElementById('positionTransferText');
+        const saveButton = document.getElementById('saveMemberBtn');
 
-    /*
-    |--------------------------------------------------------------------------
-    | Suspend / Unsuspend
-    |--------------------------------------------------------------------------
-    */
+        if (!positionField || !transferInput || !notice || !noticeText || !saveButton) {
+            return;
+        }
+
+        if (currentRole !== 'officer') {
+            resetTransferState();
+            return;
+        }
+
+        const selectedPosition = positionField.value;
+
+        if (!selectedPosition) {
+            resetTransferState();
+            return;
+        }
+
+        const holder = officerPositionHolders[selectedPosition];
+
+        if (!holder) {
+            resetTransferState();
+            return;
+        }
+
+        if (Number(holder.member_profile_id) === Number(currentMemberProfileId)) {
+            resetTransferState();
+            return;
+        }
+
+        transferRequired = true;
+        transferInput.value = '1';
+
+        const positionName = officerPositionLabels[selectedPosition] || 'Officer position';
+
+        noticeText.textContent = positionName + ' is currently assigned to ' + holder.name + '.';
+
+        notice.classList.remove('hidden');
+
+        saveButton.textContent = 'Transfer Position';
+        saveButton.className =
+            'bg-amber-600 text-white px-5 py-2 rounded-md text-[11px] hover:bg-amber-700 transition';
+    }
+
+    function resetTransferState() {
+        transferRequired = false;
+
+        const transferInput = document.getElementById('transferPosition');
+        const notice = document.getElementById('positionTransferNotice');
+        const saveButton = document.getElementById('saveMemberBtn');
+
+        if (transferInput) {
+            transferInput.value = '0';
+        }
+
+        if (notice) {
+            notice.classList.add('hidden');
+        }
+
+        if (saveButton) {
+            saveButton.textContent = 'Save Changes';
+            saveButton.className =
+                'bg-[#123f5e] text-white px-5 py-2 rounded-md text-[11px] hover:bg-[#0f3650] transition';
+        }
+    }
+
+    document.getElementById('editMemberForm')?.addEventListener('submit', function(event) {
+        if (!transferRequired) {
+            return;
+        }
+
+        const positionField = document.getElementById('editOfficerPosition');
+        const holder = officerPositionHolders[positionField.value];
+        const positionName = officerPositionLabels[positionField.value] || 'officer position';
+
+        const confirmed = window.confirm(
+            positionName +
+            ' is currently assigned to ' +
+            holder.name +
+            '.\n\nTransfer this position to the selected member?\n\n' +
+            holder.name +
+            ' will become a regular Member.'
+        );
+
+        if (!confirmed) {
+            event.preventDefault();
+        }
+    });
 
     function updateSuspendButton() {
-
-        const btn =
-            document.getElementById('toggleSuspendBtn');
-
+        const btn = document.getElementById('toggleSuspendBtn');
 
         if (currentStatus === 'suspended') {
-
-            btn.textContent =
-                'Unsuspend Account';
-
+            btn.textContent = 'Unsuspend Account';
             btn.className =
                 'w-full border rounded-md px-3 py-2 text-[12px] bg-green-50 text-green-700 border-green-300 hover:bg-green-100 transition';
-
         } else {
-
-            btn.textContent =
-                'Suspend Account';
-
+            btn.textContent = 'Suspend Account';
             btn.className =
                 'w-full border rounded-md px-3 py-2 text-[12px] bg-red-50 text-red-700 border-red-300 hover:bg-red-100 transition';
-
         }
-
     }
-
 
     function toggleSuspendStatus() {
-
         if (currentStatus === 'suspended') {
-
-            currentStatus =
-                currentRole === 'applicant' ?
-                'pending' :
-                'active';
-
+            currentStatus = currentRole === 'applicant' ? 'pending' : 'active';
         } else {
-
-            currentStatus =
-                'suspended';
-
+            currentStatus = 'suspended';
         }
 
-
-        document
-            .getElementById('editStatus')
-            .value = currentStatus;
-
+        document.getElementById('editStatus').value = currentStatus;
 
         updateSuspendButton();
-
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | Close Modal
-    |--------------------------------------------------------------------------
-    */
-
     function closeEditMemberModal() {
-
-        const modal =
-            document.getElementById('editMemberModal');
+        const modal = document.getElementById('editMemberModal');
 
         modal.classList.remove('flex');
-
         modal.classList.add('hidden');
 
         document.body.classList.remove('overflow-hidden');
 
+        resetTransferState();
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | Close When Clicking Outside
-    |--------------------------------------------------------------------------
-    */
-
     document.addEventListener('click', function(event) {
+        const modal = document.getElementById('editMemberModal');
 
-        const modal =
-            document.getElementById('editMemberModal');
-
-        if (
-            modal &&
-            event.target === modal
-        ) {
-
+        if (modal && event.target === modal) {
             closeEditMemberModal();
-
         }
-
     });
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | Escape Key
-    |--------------------------------------------------------------------------
-    */
-
     document.addEventListener('keydown', function(event) {
-
         if (event.key !== 'Escape') {
-
             return;
-
         }
 
+        const modal = document.getElementById('editMemberModal');
 
-        const modal =
-            document.getElementById('editMemberModal');
-
-        if (
-            modal &&
-            modal.classList.contains('flex')
-        ) {
-
+        if (modal && modal.classList.contains('flex')) {
             closeEditMemberModal();
-
         }
-
     });
 </script>
