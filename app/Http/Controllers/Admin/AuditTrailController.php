@@ -8,6 +8,12 @@ use Illuminate\Http\Request;
 
 class AuditTrailController extends Controller
 {
+    /*
+    |--------------------------------------------------------------------------
+    | Audit Trail List
+    |--------------------------------------------------------------------------
+    */
+
     public function index(
         Request $request
     ) {
@@ -34,10 +40,32 @@ class AuditTrailController extends Controller
             'all'
         );
 
-        $period = $request->get(
-            'period',
-            'all'
+        $dateFrom = $request->get(
+            'date_from'
         );
+
+        $dateTo = $request->get(
+            'date_to'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Date Range
+        |--------------------------------------------------------------------------
+        */
+
+        $request->validate([
+            'date_from' => [
+                'nullable',
+                'date',
+            ],
+
+            'date_to' => [
+                'nullable',
+                'date',
+                'after_or_equal:date_from',
+            ],
+        ]);
 
         /*
         |--------------------------------------------------------------------------
@@ -141,86 +169,32 @@ class AuditTrailController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Filter By Date / Time Period
+        | From Date Filter
         |--------------------------------------------------------------------------
         */
 
-        switch ($period) {
+        if ($dateFrom) {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Last 24 Hours
-            |--------------------------------------------------------------------------
-            */
+            $query->whereDate(
+                'created_at',
+                '>=',
+                $dateFrom
+            );
+        }
 
-            case 'day':
+        /*
+        |--------------------------------------------------------------------------
+        | To Date Filter
+        |--------------------------------------------------------------------------
+        */
 
-                $query->where(
-                    'created_at',
-                    '>=',
-                    now()->subDay()
-                );
+        if ($dateTo) {
 
-                break;
-
-                /*
-                |--------------------------------------------------------------------------
-                | Last 1 Week
-                |--------------------------------------------------------------------------
-                */
-
-            case 'week':
-
-                $query->where(
-                    'created_at',
-                    '>=',
-                    now()->subWeek()
-                );
-
-                break;
-
-                /*
-                |--------------------------------------------------------------------------
-                | Last 1 Month
-                |--------------------------------------------------------------------------
-                */
-
-            case 'month':
-
-                $query->where(
-                    'created_at',
-                    '>=',
-                    now()->subMonth()
-                );
-
-                break;
-
-                /*
-                |--------------------------------------------------------------------------
-                | Last 1 Year
-                |--------------------------------------------------------------------------
-                */
-
-            case 'year':
-
-                $query->where(
-                    'created_at',
-                    '>=',
-                    now()->subYear()
-                );
-
-                break;
-
-                /*
-                |--------------------------------------------------------------------------
-                | All Time
-                |--------------------------------------------------------------------------
-                */
-
-            case 'all':
-            default:
-
-                break;
+            $query->whereDate(
+                'created_at',
+                '<=',
+                $dateTo
+            );
         }
 
         /*
@@ -406,7 +380,8 @@ class AuditTrailController extends Controller
                 'search',
                 'sort',
                 'who',
-                'period',
+                'dateFrom',
+                'dateTo',
                 'totalActivities',
                 'todayActivities',
                 'latestActivity'

@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
+
     <div class="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
 
         <div class="mx-auto max-w-6xl">
-
 
             {{-- ============================================================= --}}
             {{-- PAGE HEADER --}}
@@ -24,7 +24,6 @@
 
                 </div>
 
-
                 <a href="{{ route('admin.settings.index') }}"
                     class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition hover:border-[#163f5c] hover:text-[#163f5c]">
 
@@ -41,16 +40,14 @@
 
             </div>
 
-
-
             {{-- ============================================================= --}}
             {{-- SUMMARY CARDS --}}
             {{-- ============================================================= --}}
 
             <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
 
-
                 {{-- TOTAL ACTIVITIES --}}
+
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 
                     <div class="flex items-center justify-between">
@@ -66,7 +63,6 @@
                             </p>
 
                         </div>
-
 
                         <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#e9f0f5] text-[#163f5c]">
 
@@ -84,9 +80,8 @@
 
                 </div>
 
-
-
                 {{-- ACTIVITIES TODAY --}}
+
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 
                     <div class="flex items-center justify-between">
@@ -102,7 +97,6 @@
                             </p>
 
                         </div>
-
 
                         <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#e9f0f5] text-[#163f5c]">
 
@@ -120,9 +114,8 @@
 
                 </div>
 
-
-
                 {{-- LATEST ACTIVITY --}}
+
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 
                     <div class="flex items-center justify-between gap-4">
@@ -133,16 +126,18 @@
                                 Latest Activity
                             </p>
 
-
                             @if ($latestActivity)
                                 <p class="mt-2 truncate text-sm font-semibold text-gray-800"
                                     title="{{ $latestActivity->action }}">
+
                                     {{ $latestActivity->action }}
+
                                 </p>
 
-
                                 <p class="mt-1 text-xs text-gray-500">
+
                                     {{ $latestActivity->created_at->format('M d, Y • g:i A') }}
+
                                 </p>
                             @else
                                 <p class="mt-2 text-sm text-gray-500">
@@ -151,7 +146,6 @@
                             @endif
 
                         </div>
-
 
                         <div
                             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#e9f0f5] text-[#163f5c]">
@@ -172,16 +166,14 @@
 
             </div>
 
-
-
             {{-- ============================================================= --}}
             {{-- FILTERS --}}
             {{-- ============================================================= --}}
 
             <div class="mb-5 rounded-xl border border-gray-200 bg-white shadow-sm">
 
-
                 {{-- FILTER HEADER --}}
+
                 <div class="border-b border-gray-100 px-5 py-4">
 
                     <div class="flex items-center gap-2">
@@ -193,7 +185,6 @@
 
                         </svg>
 
-
                         <h2 class="text-sm font-semibold text-gray-800">
                             Search & Filter
                         </h2>
@@ -202,22 +193,20 @@
 
                 </div>
 
-
-
                 <form method="GET" action="{{ route('admin.audit-trail.index') }}" class="p-5">
 
-
-                    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
 
                         {{-- SEARCH --}}
-                        <div class="lg:col-span-4">
+
+                        <div class="lg:col-span-3">
 
                             <label for="search"
                                 class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
-                                Search
-                            </label>
 
+                                Search
+
+                            </label>
 
                             <div class="relative">
 
@@ -233,7 +222,6 @@
 
                                 </div>
 
-
                                 <input id="search" type="text" name="search" value="{{ $search }}"
                                     placeholder="User or action..."
                                     class="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-[#163f5c] focus:ring-1 focus:ring-[#163f5c]">
@@ -242,16 +230,16 @@
 
                         </div>
 
-
-
                         {{-- WHO --}}
+
                         <div class="lg:col-span-2">
 
                             <label for="who"
                                 class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
-                                Who
-                            </label>
 
+                                Who
+
+                            </label>
 
                             <select id="who" name="who"
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#163f5c] focus:ring-1 focus:ring-[#163f5c]">
@@ -272,58 +260,58 @@
 
                         </div>
 
+                        {{-- FROM DATE --}}
 
-
-                        {{-- FROM WHEN --}}
                         <div class="lg:col-span-2">
 
-                            <label for="period"
+                            <label for="date_from"
                                 class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
-                                From When
+
+                                From Date
+
                             </label>
 
+                            <div class="relative">
 
-                            <select id="period" name="period"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#163f5c] focus:ring-1 focus:ring-[#163f5c]">
+                                <input id="date_from" type="date" name="date_from" value="{{ $dateFrom ?? '' }}"
+                                    max="{{ now()->format('Y-m-d') }}"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#163f5c] focus:ring-1 focus:ring-[#163f5c]">
 
-                                <option value="all" {{ $period === 'all' ? 'selected' : '' }}>
-                                    All Time
-                                </option>
-
-
-                                <option value="day" {{ $period === 'day' ? 'selected' : '' }}>
-                                    Last 24 Hours
-                                </option>
-
-
-                                <option value="week" {{ $period === 'week' ? 'selected' : '' }}>
-                                    Last 1 Week
-                                </option>
-
-
-                                <option value="month" {{ $period === 'month' ? 'selected' : '' }}>
-                                    Last 1 Month
-                                </option>
-
-
-                                <option value="year" {{ $period === 'year' ? 'selected' : '' }}>
-                                    Last 1 Year
-                                </option>
-
-                            </select>
+                            </div>
 
                         </div>
 
+                        {{-- TO DATE --}}
 
+                        <div class="lg:col-span-2">
+
+                            <label for="date_to"
+                                class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
+
+                                To Date
+
+                            </label>
+
+                            <div class="relative">
+
+                                <input id="date_to" type="date" name="date_to" value="{{ $dateTo ?? '' }}"
+                                    max="{{ now()->format('Y-m-d') }}"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#163f5c] focus:ring-1 focus:ring-[#163f5c]">
+
+                            </div>
+
+                        </div>
 
                         {{-- SORT --}}
+
                         <div class="lg:col-span-2">
 
                             <label for="sort"
                                 class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
-                                Sort By
-                            </label>
 
+                                Sort By
+
+                            </label>
 
                             <select id="sort" name="sort"
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#163f5c] focus:ring-1 focus:ring-[#163f5c]">
@@ -332,26 +320,21 @@
                                     Latest Time
                                 </option>
 
-
                                 <option value="oldest" {{ $sort === 'oldest' ? 'selected' : '' }}>
                                     Earliest Time
                                 </option>
-
 
                                 <option value="actor_asc" {{ $sort === 'actor_asc' ? 'selected' : '' }}>
                                     User A-Z
                                 </option>
 
-
                                 <option value="actor_desc" {{ $sort === 'actor_desc' ? 'selected' : '' }}>
                                     User Z-A
                                 </option>
 
-
                                 <option value="action_asc" {{ $sort === 'action_asc' ? 'selected' : '' }}>
                                     Action A-Z
                                 </option>
-
 
                                 <option value="action_desc" {{ $sort === 'action_desc' ? 'selected' : '' }}>
                                     Action Z-A
@@ -361,34 +344,50 @@
 
                         </div>
 
-
-
                         {{-- APPLY --}}
-                        <div class="flex items-end lg:col-span-2">
+
+                        <div class="flex items-end lg:col-span-1">
 
                             <button type="submit"
-                                class="w-full rounded-lg bg-[#163f5c] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#12344b]">
-                                Apply Filters
+                                class="w-full rounded-lg bg-[#163f5c] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#12344b]">
+
+                                Apply
+
                             </button>
 
                         </div>
 
                     </div>
 
+                    {{-- VALIDATION ERRORS --}}
 
+                    @if ($errors->any())
+                        <div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+
+                            @foreach ($errors->all() as $error)
+                                <p class="text-sm text-red-700">
+                                    {{ $error }}
+                                </p>
+                            @endforeach
+
+                        </div>
+                    @endif
 
                     {{-- RESET FILTERS --}}
-                    @if ($search !== '' || $sort !== 'newest' || $who !== 'all' || $period !== 'all')
-                        <div class="mt-4 flex items-center justify-between border-t border-gray-100 pt-4">
+
+                    @if ($search !== '' || $sort !== 'newest' || $who !== 'all' || !empty($dateFrom) || !empty($dateTo))
+                        <div
+                            class="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
 
                             <p class="text-xs text-gray-500">
                                 Filters are currently applied.
                             </p>
 
-
                             <a href="{{ route('admin.audit-trail.index') }}"
                                 class="text-sm font-semibold text-[#163f5c] transition hover:underline">
+
                                 Clear all filters
+
                             </a>
 
                         </div>
@@ -398,25 +397,22 @@
 
             </div>
 
-
-
             {{-- ============================================================= --}}
             {{-- ACTIVITY TABLE --}}
             {{-- ============================================================= --}}
 
             <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
 
-
                 {{-- TABLE HEADER --}}
+
                 <div
-                    class="flex flex-col gap-2 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    class="flex flex-col gap-3 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
 
                     <div>
 
                         <h2 class="text-sm font-semibold text-gray-800">
                             Activity Records
                         </h2>
-
 
                         <p class="mt-0.5 text-xs text-gray-500">
 
@@ -430,31 +426,29 @@
 
                     </div>
 
+                    {{-- CURRENT DATE RANGE BADGE --}}
 
-                    {{-- CURRENT PERIOD BADGE --}}
-                    @if ($period !== 'all')
+                    @if (!empty($dateFrom) || !empty($dateTo))
                         <div>
 
                             <span
-                                class="inline-flex rounded-full bg-[#e9f0f5] px-3 py-1 text-xs font-semibold text-[#163f5c]">
+                                class="inline-flex items-center rounded-full bg-[#e9f0f5] px-3 py-1 text-xs font-semibold text-[#163f5c]">
 
-                                @switch($period)
-                                    @case('day')
-                                        Last 24 Hours
-                                    @break
+                                @if (!empty($dateFrom) && !empty($dateTo))
+                                    {{ \Carbon\Carbon::parse($dateFrom)->format('M d, Y') }}
 
-                                    @case('week')
-                                        Last 1 Week
-                                    @break
+                                    <span class="mx-1">
+                                        -
+                                    </span>
 
-                                    @case('month')
-                                        Last 1 Month
-                                    @break
-
-                                    @case('year')
-                                        Last 1 Year
-                                    @break
-                                @endswitch
+                                    {{ \Carbon\Carbon::parse($dateTo)->format('M d, Y') }}
+                                @elseif (!empty($dateFrom))
+                                    From
+                                    {{ \Carbon\Carbon::parse($dateFrom)->format('M d, Y') }}
+                                @elseif (!empty($dateTo))
+                                    Until
+                                    {{ \Carbon\Carbon::parse($dateTo)->format('M d, Y') }}
+                                @endif
 
                             </span>
 
@@ -462,8 +456,6 @@
                     @endif
 
                 </div>
-
-
 
                 <div class="h-[420px] overflow-auto">
 
@@ -475,40 +467,43 @@
 
                                 <th
                                     class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+
                                     User
-                                </th>
 
+                                </th>
 
                                 <th
                                     class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+
                                     Action
-                                </th>
 
+                                </th>
 
                                 <th
                                     class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+
                                     Date
-                                </th>
 
+                                </th>
 
                                 <th
                                     class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+
                                     Time
+
                                 </th>
 
                             </tr>
 
                         </thead>
 
-
-
                         <tbody class="divide-y divide-gray-100 bg-white">
 
                             @forelse ($auditLogs as $log)
                                 <tr class="transition hover:bg-gray-50">
 
-
                                     {{-- USER --}}
+
                                     <td class="whitespace-nowrap px-6 py-4">
 
                                         <div class="flex items-center gap-3">
@@ -524,13 +519,11 @@
 
                                             </div>
 
-
                                             <div>
 
                                                 <p class="text-sm font-semibold text-gray-800">
                                                     {{ $log->actor }}
                                                 </p>
-
 
                                                 @if ($log->user)
                                                     <p class="mt-0.5 text-xs capitalize text-gray-400">
@@ -544,36 +537,39 @@
 
                                     </td>
 
-
-
                                     {{-- ACTION --}}
+
                                     <td class="px-6 py-4">
 
                                         <span
                                             class="inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-sm font-medium text-gray-700">
+
                                             {{ $log->action }}
+
                                         </span>
 
                                     </td>
 
-
-
                                     {{-- DATE --}}
+
                                     <td class="whitespace-nowrap px-6 py-4">
 
                                         <p class="text-sm font-medium text-gray-700">
+
                                             {{ $log->created_at->format('M d, Y') }}
+
                                         </p>
 
                                         <p class="mt-0.5 text-xs text-gray-400">
+
                                             {{ $log->created_at->diffForHumans() }}
+
                                         </p>
 
                                     </td>
 
-
-
                                     {{-- TIME --}}
+
                                     <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600">
 
                                         <div class="flex items-center gap-2">
@@ -586,7 +582,6 @@
 
                                             </svg>
 
-
                                             {{ $log->created_at->format('g:i A') }}
 
                                         </div>
@@ -594,7 +589,6 @@
                                     </td>
 
                                 </tr>
-
 
                             @empty
 
@@ -615,15 +609,13 @@
 
                                         </div>
 
-
                                         <h3 class="mt-4 text-sm font-semibold text-gray-700">
                                             No audit records found
                                         </h3>
 
-
                                         <p class="mt-1 text-sm text-gray-400">
 
-                                            @if ($search !== '' || $who !== 'all' || $period !== 'all')
+                                            @if ($search !== '' || $who !== 'all' || !empty($dateFrom) || !empty($dateTo))
                                                 No activities match the selected filters.
                                             @else
                                                 Recorded ByteHub activities will appear here.
@@ -631,11 +623,12 @@
 
                                         </p>
 
-
-                                        @if ($search !== '' || $who !== 'all' || $period !== 'all')
+                                        @if ($search !== '' || $who !== 'all' || !empty($dateFrom) || !empty($dateTo))
                                             <a href="{{ route('admin.audit-trail.index') }}"
                                                 class="mt-4 inline-flex rounded-lg bg-[#163f5c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#12344b]">
+
                                                 Clear Filters
+
                                             </a>
                                         @endif
 
@@ -652,8 +645,6 @@
 
             </div>
 
-
-
             {{-- ============================================================= --}}
             {{-- PAGINATION --}}
             {{-- ============================================================= --}}
@@ -666,8 +657,8 @@
                 </div>
             @endif
 
-
         </div>
 
     </div>
+
 @endsection
