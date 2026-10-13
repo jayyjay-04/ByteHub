@@ -18,11 +18,11 @@
 
             <p class="mt-2 text-sm leading-7 text-gray-600">
 
-                ByteHub is the official organization management system of the
-                BS Information Technology students of Bulacan State University
-                – Meneses Campus. It centralizes member records, organization
-                events, fee management, attendance, announcements, and other
-                organization-related services into one platform.
+                ByteHub is a centralized organizational management system developed for the CS-BYTE organization to
+                simplify and streamline its operations. It integrates essential features such as membership, event
+                management, attendance monitoring, fee management, announcements, meetings, and discussion forums into
+                one platform. ByteHub aims to improve organizational efficiency, enhance communication, and provide a
+                more organized way of managing member information and activities.
 
             </p>
 
