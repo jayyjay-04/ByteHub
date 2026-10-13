@@ -61,6 +61,21 @@
 
                     {{ ucfirst($user->role) }}
 
+                    @if ($user->role === 'officer' && !empty($user->officer_position))
+                        <span class="mx-1">
+                            •
+                        </span>
+
+                        {{ match ($user->officer_position) {
+                            'president' => 'President',
+                            'vice_president_internal' => 'Vice President Internal',
+                            'secretary' => 'Secretary',
+                            'treasurer' => 'Treasurer',
+                            'pro' => 'PRO',
+                            default => ucwords(str_replace('_', ' ', $user->officer_position)),
+                        } }}
+                    @endif
+
                 </p>
 
             </div>

@@ -301,7 +301,7 @@
                                     <div class="text-xs text-gray-500">
                                         ₱{{ number_format($fee->amount, 2) }}
                                         •
-                                        Valid for {{ $fee->duration_months }} months
+                                        Membership Plan
                                     </div>
 
                                 </div>

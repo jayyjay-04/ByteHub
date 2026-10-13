@@ -73,21 +73,22 @@
 
         </div>
 
-
         <!-- ============================================================= -->
         <!-- USEFUL LINKS -->
         <!-- ============================================================= -->
 
         <div class="mb-5 w-full overflow-hidden rounded-xl border border-[#cfd9e5] bg-white shadow-md">
 
-            <!-- HEADER -->
+            <!-- ============================================================= -->
+            <!-- USEFUL LINKS HEADER -->
+            <!-- ============================================================= -->
 
-            <div
-                class="flex flex-col gap-3 border-b border-gray-200 bg-[#f7fafc] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div class="flex flex-col gap-3 bg-[#f7fafc] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
 
-                <!-- HEADER LEFT -->
+                <!-- LEFT SIDE -->
 
-                <div class="flex min-w-0 items-start gap-2.5 sm:gap-3">
+                <button id="usefulLinksToggle" type="button" aria-expanded="false" aria-controls="usefulLinksContent"
+                    class="flex min-w-0 flex-1 items-center gap-2.5 text-left sm:gap-3">
 
                     <!-- ICON -->
 
@@ -103,7 +104,7 @@
 
                     </div>
 
-                    <!-- HEADER TEXT -->
+                    <!-- TITLE -->
 
                     <div class="min-w-0 flex-1">
 
@@ -122,9 +123,18 @@
 
                             </span>
 
+                            @if ($usefulLinks->isNotEmpty())
+                                <span class="text-[9px] font-medium text-gray-400 sm:text-[10px]">
+
+                                    {{ $usefulLinks->count() }}
+                                    {{ $usefulLinks->count() === 1 ? 'link' : 'links' }}
+
+                                </span>
+                            @endif
+
                         </div>
 
-                        <p class="mt-1 max-w-full text-[10px] leading-4 text-gray-500 sm:text-xs">
+                        <p class="mt-1 text-[10px] leading-4 text-gray-500 sm:text-xs">
 
                             Helpful websites, downloads, documentation,
                             and resources.
@@ -133,199 +143,252 @@
 
                     </div>
 
-                </div>
+                    <!-- CHEVRON -->
 
+                    <div
+                        class="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#123f5e] transition hover:bg-[#e8f0f6]">
 
-                <!-- ADD LINK -->
-
-                @if ($canManageUsefulLinks)
-                    <button type="button" onclick="openAddUsefulLinkModal()"
-                        class="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#123f5e] px-3 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:w-auto sm:text-xs">
-
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24"
+                        <svg id="usefulLinksChevron" xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 transition-transform duration-300" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
 
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
 
                         </svg>
 
-                        Add Link
+                    </div>
+
+                </button>
+
+
+                <!-- ============================================================= -->
+                <!-- RIGHT SIDE -->
+                <!-- ============================================================= -->
+
+                <div class="flex w-full items-center gap-2 sm:w-auto">
+
+                    <!-- VIEW LINKS BUTTON -->
+
+                    <button id="usefulLinksViewButton" type="button"
+                        class="inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-[#123f5e] bg-white px-3 text-[10px] font-medium text-[#123f5e] transition hover:bg-[#eef4f8] sm:flex-none sm:text-xs">
+
+                        <span id="usefulLinksButtonText">
+                            View Links
+                        </span>
 
                     </button>
-                @endif
 
-            </div>
 
-
-            <!-- LINKS -->
-
-            @if ($usefulLinks->isNotEmpty())
-
-                <div class="divide-y divide-gray-100">
-
-                    @foreach ($usefulLinks as $usefulLink)
-                        <div
-                            class="flex w-full min-w-0 flex-col gap-3 px-3 py-4 transition hover:bg-gray-50 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-
-                            <!-- LINK INFORMATION -->
-
-                            <div class="min-w-0 flex-1">
-
-                                <div class="flex min-w-0 items-start gap-2.5">
-
-                                    <!-- LINK ICON -->
-
-                                    <div
-                                        class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gray-100 text-[#123f5e]">
-
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor">
-
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M10 13a5 5 0 007.07 0l2-2a5 5 0 00-7.07-7.07l-1.15 1.15M14 11a5 5 0 00-7.07 0l-2 2A5 5 0 0012 20.07l1.15-1.15" />
-
-                                        </svg>
-
-                                    </div>
-
-
-                                    <!-- LINK TEXT -->
-
-                                    <div class="min-w-0 flex-1">
-
-                                        <!-- TITLE -->
-
-                                        <h3 class="break-words text-xs font-semibold leading-5 text-gray-800 sm:text-sm">
-
-                                            {{ $usefulLink->title }}
-
-                                        </h3>
-
-
-                                        <!-- DESCRIPTION -->
-
-                                        @if ($usefulLink->description)
-                                            <p
-                                                class="mt-1 break-words text-[10px] leading-4 text-gray-500 sm:text-xs sm:leading-5">
-
-                                                {{ $usefulLink->description }}
-
-                                            </p>
-                                        @endif
-
-
-                                        <!-- URL -->
-
-                                        <p
-                                            class="mt-1 max-w-full break-all text-[9px] leading-4 text-gray-400 sm:text-[10px]">
-
-                                            {{ $usefulLink->url }}
-
-                                        </p>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- ACTION BUTTONS -->
-
-                            @if ($canManageUsefulLinks)
-                                <div
-                                    class="grid w-full grid-cols-3 gap-2 pl-[38px] sm:pl-[38px] lg:flex lg:w-auto lg:shrink-0 lg:items-center lg:gap-2 lg:pl-0">
-
-                                    <!-- OPEN -->
-
-                                    <a href="{{ $usefulLink->url }}" target="_blank" rel="noopener noreferrer"
-                                        class="inline-flex h-9 min-w-0 items-center justify-center rounded-lg bg-[#123f5e] px-2 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:px-3 sm:text-xs lg:w-auto">
-
-                                        Open
-
-                                    </a>
-
-
-                                    <!-- EDIT -->
-
-                                    <button type="button"
-                                        onclick='openEditUsefulLinkModal(
-                                            @json($usefulLink->id),
-                                            @json($usefulLink->title),
-                                            @json($usefulLink->description),
-                                            @json($usefulLink->url)
-                                        )'
-                                        class="inline-flex h-9 min-w-0 items-center justify-center rounded-lg border border-gray-300 bg-white px-2 text-[10px] font-medium text-gray-600 transition hover:bg-gray-100 sm:px-3 sm:text-xs lg:w-auto">
-
-                                        Edit
-
-                                    </button>
-
-
-                                    <!-- DELETE -->
-
-                                    <button type="button"
-                                        onclick='openDeleteUsefulLinkModal(
-                                            @json($usefulLink->id),
-                                            @json($usefulLink->title)
-                                        )'
-                                        class="inline-flex h-9 min-w-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2 text-[10px] font-medium text-red-600 transition hover:bg-red-100 sm:px-3 sm:text-xs lg:w-auto">
-
-                                        Delete
-
-                                    </button>
-
-                                </div>
-                            @else
-                                <!-- MEMBER OPEN BUTTON ONLY -->
-
-                                <div class="w-full pl-[38px] lg:w-auto lg:shrink-0 lg:pl-0">
-
-                                    <a href="{{ $usefulLink->url }}" target="_blank" rel="noopener noreferrer"
-                                        class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#123f5e] px-4 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:text-xs lg:w-auto">
-
-                                        Open Link
-
-                                    </a>
-
-                                </div>
-                            @endif
-
-                        </div>
-                    @endforeach
-
-                </div>
-            @else
-                <!-- EMPTY STATE -->
-
-                <div class="px-4 py-8 text-center sm:px-5">
-
-                    <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-8 w-8 text-gray-300" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
-
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5m3.5-3.5l3-3a4 4 0 015.656 5.656l-1.5 1.5" />
-
-                    </svg>
-
-                    <p class="mt-2 text-xs font-medium text-gray-500">
-
-                        No useful links have been added yet.
-
-                    </p>
+                    <!-- ADD LINK -->
 
                     @if ($canManageUsefulLinks)
                         <button type="button" onclick="openAddUsefulLinkModal()"
-                            class="mt-3 text-xs font-medium text-[#123f5e] hover:underline">
+                            class="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#123f5e] px-3 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:flex-none sm:text-xs">
 
-                            Add the first useful link
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+
+                            </svg>
+
+                            Add Link
 
                         </button>
                     @endif
 
                 </div>
 
-            @endif
+            </div>
+
+
+            <!-- ============================================================= -->
+            <!-- COLLAPSIBLE CONTENT -->
+            <!-- ============================================================= -->
+
+            <div id="usefulLinksContent" class="hidden border-t border-gray-200">
+
+                @if ($usefulLinks->isNotEmpty())
+
+                    <!-- ============================================================= -->
+                    <!-- SCROLLABLE LINK LIST -->
+                    <!-- ============================================================= -->
+
+                    <div id="usefulLinksList" class="divide-y divide-gray-100">
+
+                        @foreach ($usefulLinks as $usefulLink)
+                            <div
+                                class="flex w-full min-w-0 flex-col gap-3 px-3 py-4 transition hover:bg-gray-50 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+
+                                <!-- ============================================================= -->
+                                <!-- LINK INFORMATION -->
+                                <!-- ============================================================= -->
+
+                                <div class="min-w-0 flex-1">
+
+                                    <div class="flex min-w-0 items-start gap-2.5">
+
+                                        <!-- LINK ICON -->
+
+                                        <div
+                                            class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gray-100 text-[#123f5e]">
+
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M10 13a5 5 0 007.07 0l2-2a5 5 0 00-7.07-7.07l-1.15 1.15M14 11a5 5 0 00-7.07 0l-2 2A5 5 0 0012 20.07l1.15-1.15" />
+
+                                            </svg>
+
+                                        </div>
+
+
+                                        <!-- LINK TEXT -->
+
+                                        <div class="min-w-0 flex-1">
+
+                                            <!-- TITLE -->
+
+                                            <h3
+                                                class="break-words text-xs font-semibold leading-5 text-gray-800 sm:text-sm">
+
+                                                {{ $usefulLink->title }}
+
+                                            </h3>
+
+
+                                            <!-- DESCRIPTION -->
+
+                                            @if ($usefulLink->description)
+                                                <p
+                                                    class="mt-1 break-words text-[10px] leading-4 text-gray-500 sm:text-xs sm:leading-5">
+
+                                                    {{ $usefulLink->description }}
+
+                                                </p>
+                                            @endif
+
+
+                                            <!-- URL -->
+
+                                            <p
+                                                class="mt-1 max-w-full break-all text-[9px] leading-4 text-gray-400 sm:text-[10px]">
+
+                                                {{ $usefulLink->url }}
+
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- ============================================================= -->
+                                <!-- ACTIONS -->
+                                <!-- ============================================================= -->
+
+                                @if ($canManageUsefulLinks)
+                                    <div
+                                        class="grid w-full grid-cols-3 gap-2 pl-[38px]
+                                       lg:flex lg:w-auto lg:shrink-0 lg:items-center lg:gap-2 lg:pl-0">
+
+                                        <!-- OPEN -->
+
+                                        <a href="{{ $usefulLink->url }}" target="_blank" rel="noopener noreferrer"
+                                            class="inline-flex h-9 min-w-0 items-center justify-center rounded-lg bg-[#123f5e] px-2 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:px-3 sm:text-xs lg:w-auto">
+
+                                            Open
+
+                                        </a>
+
+
+                                        <!-- EDIT -->
+
+                                        <button type="button"
+                                            onclick='openEditUsefulLinkModal(
+                                        @json($usefulLink->id),
+                                        @json($usefulLink->title),
+                                        @json($usefulLink->description),
+                                        @json($usefulLink->url)
+                                    )'
+                                            class="inline-flex h-9 min-w-0 items-center justify-center rounded-lg border border-gray-300 bg-white px-2 text-[10px] font-medium text-gray-600 transition hover:bg-gray-100 sm:px-3 sm:text-xs lg:w-auto">
+
+                                            Edit
+
+                                        </button>
+
+
+                                        <!-- DELETE -->
+
+                                        <button type="button"
+                                            onclick='openDeleteUsefulLinkModal(
+                                        @json($usefulLink->id),
+                                        @json($usefulLink->title)
+                                    )'
+                                            class="inline-flex h-9 min-w-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2 text-[10px] font-medium text-red-600 transition hover:bg-red-100 sm:px-3 sm:text-xs lg:w-auto">
+
+                                            Delete
+
+                                        </button>
+
+                                    </div>
+                                @else
+                                    <!-- MEMBER OPEN BUTTON -->
+
+                                    <div class="w-full pl-[38px] lg:w-auto lg:shrink-0 lg:pl-0">
+
+                                        <a href="{{ $usefulLink->url }}" target="_blank" rel="noopener noreferrer"
+                                            class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#123f5e] px-4 text-[10px] font-medium text-white transition hover:bg-[#0f3650] sm:text-xs lg:w-auto">
+
+                                            Open Link
+
+                                        </a>
+
+                                    </div>
+                                @endif
+
+                            </div>
+                        @endforeach
+
+                    </div>
+                @else
+                    <!-- ============================================================= -->
+                    <!-- EMPTY STATE -->
+                    <!-- ============================================================= -->
+
+                    <div class="px-4 py-8 text-center sm:px-5">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-8 w-8 text-gray-300" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5m3.5-3.5l3-3a4 4 0 015.656 5.656l-1.5 1.5" />
+
+                        </svg>
+
+                        <p class="mt-2 text-xs font-medium text-gray-500">
+
+                            No useful links have been added yet.
+
+                        </p>
+
+                        @if ($canManageUsefulLinks)
+                            <button type="button" onclick="openAddUsefulLinkModal()"
+                                class="mt-3 text-xs font-medium text-[#123f5e] hover:underline">
+
+                                Add the first useful link
+
+                            </button>
+                        @endif
+
+                    </div>
+
+                @endif
+
+            </div>
 
         </div>
 
@@ -687,13 +750,219 @@
         @include('member.forums.scripts.forum-js')
 
 
+        <!-- ============================================================= -->
+        <!-- USEFUL LINKS COLLAPSE -->
+        <!-- ============================================================= -->
+
+        <script>
+            document.addEventListener(
+                'DOMContentLoaded',
+                function() {
+
+                    const toggleButton =
+                        document.getElementById(
+                            'usefulLinksToggle'
+                        );
+
+                    const viewButton =
+                        document.getElementById(
+                            'usefulLinksViewButton'
+                        );
+
+                    const content =
+                        document.getElementById(
+                            'usefulLinksContent'
+                        );
+
+                    const chevron =
+                        document.getElementById(
+                            'usefulLinksChevron'
+                        );
+
+                    const buttonText =
+                        document.getElementById(
+                            'usefulLinksButtonText'
+                        );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Required Elements
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (
+                        !toggleButton ||
+                        !viewButton ||
+                        !content ||
+                        !chevron ||
+                        !buttonText
+                    ) {
+
+                        return;
+
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Set Useful Links State
+                    |--------------------------------------------------------------------------
+                    */
+
+                    function setUsefulLinksOpen(
+                        shouldOpen
+                    ) {
+
+                        if (shouldOpen) {
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Show Links
+                            |--------------------------------------------------------------------------
+                            */
+
+                            content.classList.remove(
+                                'hidden'
+                            );
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Rotate Arrow
+                            |--------------------------------------------------------------------------
+                            */
+
+                            chevron.classList.add(
+                                'rotate-180'
+                            );
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Update Button
+                            |--------------------------------------------------------------------------
+                            */
+
+                            buttonText.textContent =
+                                'Hide Links';
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Accessibility
+                            |--------------------------------------------------------------------------
+                            */
+
+                            toggleButton.setAttribute(
+                                'aria-expanded',
+                                'true'
+                            );
+
+                        } else {
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Hide Links
+                            |--------------------------------------------------------------------------
+                            */
+
+                            content.classList.add(
+                                'hidden'
+                            );
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Reset Arrow
+                            |--------------------------------------------------------------------------
+                            */
+
+                            chevron.classList.remove(
+                                'rotate-180'
+                            );
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Update Button
+                            |--------------------------------------------------------------------------
+                            */
+
+                            buttonText.textContent =
+                                'View Links';
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | Accessibility
+                            |--------------------------------------------------------------------------
+                            */
+
+                            toggleButton.setAttribute(
+                                'aria-expanded',
+                                'false'
+                            );
+
+                        }
+
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Toggle
+                    |--------------------------------------------------------------------------
+                    */
+
+                    function toggleUsefulLinks() {
+
+                        const currentlyHidden =
+                            content.classList.contains(
+                                'hidden'
+                            );
+
+                        setUsefulLinksOpen(
+                            currentlyHidden
+                        );
+
+                    }
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Header Click
+                    |--------------------------------------------------------------------------
+                    */
+
+                    toggleButton.addEventListener(
+                        'click',
+                        toggleUsefulLinks
+                    );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | View / Hide Button
+                    |--------------------------------------------------------------------------
+                    */
+
+                    viewButton.addEventListener(
+                        'click',
+                        toggleUsefulLinks
+                    );
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Start Collapsed
+                    |--------------------------------------------------------------------------
+                    */
+
+                    setUsefulLinksOpen(
+                        false
+                    );
+
+                }
+            );
+        </script>
+
+
         @if ($canManageUsefulLinks)
             <script>
                 /*
-                            |--------------------------------------------------------------------------
-                            | Show Useful Link Modal
-                            |--------------------------------------------------------------------------
-                            */
+                                                                            |--------------------------------------------------------------------------
+                                                                            | Show Useful Link Modal
+                                                                            |--------------------------------------------------------------------------
+                                                                            */
 
                 function showUsefulLinkModal(id) {
 
