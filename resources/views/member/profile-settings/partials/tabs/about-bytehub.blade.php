@@ -38,7 +38,7 @@
 
             <p class="mt-2 text-sm text-gray-600">
 
-                Version 1.0.0
+                Version 2.16.1
 
             </p>
 
@@ -54,23 +54,7 @@
 
             <p class="mt-2 text-sm text-gray-600">
 
-                BS Information Technology Students
-
-            </p>
-
-        </div>
-
-        <div class="border-t pt-6">
-
-            <h3 class="text-lg font-semibold text-gray-900">
-
-                Copyright
-
-            </h3>
-
-            <p class="mt-2 text-sm text-gray-600">
-
-                © {{ date('Y') }} ByteHub. All Rights Reserved.
+                BS Information Technology - Optimum Prides
 
             </p>
 
