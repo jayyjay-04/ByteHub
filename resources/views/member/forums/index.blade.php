@@ -116,13 +116,6 @@
 
                             </h2>
 
-                            <span
-                                class="rounded-full bg-[#123f5e] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white sm:text-[9px]">
-
-                                Pinned
-
-                            </span>
-
                             @if ($usefulLinks->isNotEmpty())
                                 <span class="text-[9px] font-medium text-gray-400 sm:text-[10px]">
 
@@ -959,10 +952,10 @@
         @if ($canManageUsefulLinks)
             <script>
                 /*
-                                                                            |--------------------------------------------------------------------------
-                                                                            | Show Useful Link Modal
-                                                                            |--------------------------------------------------------------------------
-                                                                            */
+                                                                                        |--------------------------------------------------------------------------
+                                                                                        | Show Useful Link Modal
+                                                                                        |--------------------------------------------------------------------------
+                                                                                        */
 
                 function showUsefulLinkModal(id) {
 
